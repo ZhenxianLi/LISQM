@@ -76,6 +76,11 @@
 - url: https://github.com/TUIlmenauAMS/Python-Audio-Coder
   reason: Audio codec, out of scope.
   checked: 2026-10-06
+- url: https://github.com/eerokaan/Gaingrab
+  reason: >-
+    Software for a listening experiment: participants set and rate preferred playback levels of ITU-T P.501 speech on
+    the ITU-T P.800 loudness-preference scale; computes no loudness model. Out of scope.
+  checked: 2026-12-01
 - url: https://github.com/dfeen87/ISLA
   reason: >-
     Music player and effects processor that smooths note transitions (Velvet, Legato and Melt modes); computes

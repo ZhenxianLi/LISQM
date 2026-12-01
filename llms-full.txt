@@ -3477,8 +3477,8 @@ Julia package for the Zwicker family of sound-quality metrics on top of ZwickerL
 - **GitHub stars:** 1
 - **Maintainers:** slink
 - **AI assistance:** not stated
-- **How to cite:** The README links a [Zenodo DOI](https://zenodo.org/badge/latestdoi/1292553110) for the latest version. Name the version or commit you used.
-- **Entry checked:** 2026-10-08
+- **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
+- **Entry checked:** 2026-12-01
 
 ## What it implements
 
@@ -3874,7 +3874,7 @@ Julia package that computes ISO 532-1:2017 Zwicker loudness from one-third-octav
 - **GitHub stars:** 4
 - **Maintainers:** slink
 - **AI assistance:** not stated
-- **How to cite:** The README links a [Zenodo DOI](https://zenodo.org/badge/latestdoi/1152458596) for the latest version. Name the version or commit you used.
+- **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
 - **Entry checked:** 2026-10-08
 
 ## What it implements
@@ -4878,7 +4878,7 @@ Julia front end to ZwickerLoudness.jl that computes ISO 532-1:2017 Zwicker loudn
 - **GitHub stars:** 2
 - **Maintainers:** slink
 - **AI assistance:** not stated
-- **How to cite:** The README links a [Zenodo DOI](https://zenodo.org/badge/latestdoi/1253784080) for the latest version. Name the version or commit you used.
+- **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
 - **Entry checked:** 2026-10-06
 
 ## What it implements

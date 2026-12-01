@@ -1,6 +1,13 @@
 # Dated notes shown on the Updates page, in the Atom feed and in CHANGELOG.md. Newest first.
 # Body: Markdown paragraphs and "- " bullet lists. See data/SCHEMA.md.
 
+- date: 2026-12-01
+  title: "Version 0.5.17: Broken Zenodo citation links removed from three entries"
+  body: |
+    - PsychoacousticMetrics.jl: removed a citation link to Zenodo that no longer works.
+    - ZwickerLoudness.jl: removed the Zenodo DOI link from "How to cite", because it no longer opens.
+    - ZwickerLoudnessAudio.jl: removed the Zenodo DOI link under "How to cite", which no longer opens.
+
 - date: 2026-11-25
   title: "Version 0.5.16: Sottek Hearing Model tonality from 2018"
   body: |

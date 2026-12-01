@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.5.16",
+  "version": "0.5.17",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -7382,9 +7382,6 @@
           ]
         }
       ],
-      "cite": {
-        "text": "The README links a [Zenodo DOI](https://zenodo.org/badge/latestdoi/1292553110) for the latest version."
-      },
       "sources": [
         "https://github.com/slink/PsychoacousticMetrics.jl",
         "https://github.com/slink/PsychoacousticMetrics.jl/blob/main/README.md#conformance",
@@ -7392,7 +7389,7 @@
         "https://github.com/slink/PsychoacousticMetrics.jl/blob/main/Project.toml",
         "https://github.com/JuliaRegistries/General/tree/master/P/PsychoacousticMetrics"
       ],
-      "checked": "2026-10-08",
+      "checked": "2026-12-01",
       "url": "https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html",
       "last_commit": "2026-09-03",
       "latest_release": {
@@ -8114,9 +8111,6 @@
           ]
         }
       ],
-      "cite": {
-        "text": "The README links a [Zenodo DOI](https://zenodo.org/badge/latestdoi/1152458596) for the latest version."
-      },
       "sources": [
         "https://github.com/slink/ZwickerLoudness.jl",
         "https://github.com/slink/ZwickerLoudness.jl/blob/main/README.md",
@@ -9591,9 +9585,6 @@
           "note": "The Annex A filter cascade is transcribed from MoSQITo (`_third_octave_levels`, `_square_and_smooth`)."
         }
       ],
-      "cite": {
-        "text": "The README links a [Zenodo DOI](https://zenodo.org/badge/latestdoi/1253784080) for the latest version."
-      },
       "sources": [
         "https://github.com/slink/ZwickerLoudnessAudio.jl",
         "https://github.com/slink/ZwickerLoudnessAudio.jl/blob/main/README.md",
@@ -9749,6 +9740,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-01",
+      "title": "Version 0.5.17: Broken Zenodo citation links removed from three entries",
+      "body": "- PsychoacousticMetrics.jl: removed a citation link to Zenodo that no longer works.\n- ZwickerLoudness.jl: removed the Zenodo DOI link from \"How to cite\", because it no longer opens.\n- ZwickerLoudnessAudio.jl: removed the Zenodo DOI link under \"How to cite\", which no longer opens.\n"
+    },
     {
       "date": "2026-11-25",
       "title": "Version 0.5.16: Sottek Hearing Model tonality from 2018",

@@ -2,6 +2,12 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-01: Version 0.5.17: Broken Zenodo citation links removed from three entries
+
+- PsychoacousticMetrics.jl: removed a citation link to Zenodo that no longer works.
+- ZwickerLoudness.jl: removed the Zenodo DOI link from "How to cite", because it no longer opens.
+- ZwickerLoudnessAudio.jl: removed the Zenodo DOI link under "How to cite", which no longer opens.
+
 ## 2026-11-25: Version 0.5.16: Sottek Hearing Model tonality from 2018
 
 The tonality of the Sottek Hearing Model now starts with ECMA-74:2018 (15th edition), which added it as

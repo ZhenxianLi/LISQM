@@ -114,8 +114,6 @@ implements:
       - >-
         Percentiles are Hyndman–Fan type 7 quantiles (linear interpolation); SQAT takes the nearest rank, which the
         README says differs by a full order-statistic step on the coarse fluctuation-strength track.
-cite:
-  text: The README links a [Zenodo DOI](https://zenodo.org/badge/latestdoi/1292553110) for the latest version.
 manual:
   last_commit: 2026-09-02
   latest_release: {version: 0.5.0, date: 2026-09-02}
@@ -126,4 +124,4 @@ sources:
   - https://github.com/slink/PsychoacousticMetrics.jl/blob/main/test/data/NOTICE
   - https://github.com/slink/PsychoacousticMetrics.jl/blob/main/Project.toml
   - https://github.com/JuliaRegistries/General/tree/master/P/PsychoacousticMetrics
-checked: 2026-10-08
+checked: 2026-12-01
