@@ -1,29 +1,21 @@
 {
   "failing": {
-    "https://github.com/cclin99/iso532-1-rs": {
-      "detail": "HTTP 404",
-      "since": "2026-11-15"
+    "https://web.archive.org/web/20150306205824/http://genesis-acoustics.com/index.php?page=32": {
+      "detail": "network error: timed out",
+      "since": "2026-12-01"
     },
-    "https://github.com/cclin99/iso532-1-rs/blob/main/CHANGELOG.md": {
+    "https://zenodo.org/badge/latestdoi/1152458596": {
       "detail": "HTTP 404",
-      "since": "2026-11-15"
+      "since": "2026-12-01"
     },
-    "https://github.com/cclin99/iso532-1-rs/blob/main/CITATION.cff": {
+    "https://zenodo.org/badge/latestdoi/1253784080": {
       "detail": "HTTP 404",
-      "since": "2026-11-15"
+      "since": "2026-12-01"
     },
-    "https://github.com/cclin99/iso532-1-rs/blob/main/README.md": {
+    "https://zenodo.org/badge/latestdoi/1292553110": {
       "detail": "HTTP 404",
-      "since": "2026-11-15"
-    },
-    "https://github.com/cclin99/iso532-1-rs/blob/main/THIRD_PARTY_NOTICES.md": {
-      "detail": "HTTP 404",
-      "since": "2026-11-15"
-    },
-    "https://github.com/cclin99/iso532-1-rs/blob/main/docs/ISO-ANNEXB-NUMERICAL-ERROR-2026-07-04.md": {
-      "detail": "HTTP 404",
-      "since": "2026-11-15"
+      "since": "2026-12-01"
     }
   },
-  "generated": "2026-11-15T07:54:26Z"
+  "generated": "2026-12-01T17:30:38Z"
 }
