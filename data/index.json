@@ -14,7 +14,7 @@
     "github": "ZhenxianLi"
   },
   "credit": "Developed by Zhenxian LI with assistance from Claude Code.",
-  "as_of": "2026-11-25",
+  "as_of": "2026-12-01",
   "schema": "https://github.com/ZhenxianLi/LISQM/blob/main/data/SCHEMA.md",
   "counts": {
     "metrics": 22,
@@ -5076,7 +5076,7 @@
       ],
       "checked": "2026-10-19",
       "url": "https://zhenxianli.github.io/LISQM/projects/sqat.html",
-      "last_commit": "2026-11-02",
+      "last_commit": "2026-11-30",
       "latest_release": {
         "version": "v2.0",
         "date": "2026-10-15",
@@ -5829,7 +5829,7 @@
       ],
       "checked": "2026-10-07",
       "url": "https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html",
-      "last_commit": "2026-11-14",
+      "last_commit": "2026-11-30",
       "latest_release": null,
       "prerelease": null,
       "activity": "active",
@@ -6658,10 +6658,10 @@
       ],
       "checked": "2026-10-07",
       "url": "https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html",
-      "last_commit": "2026-11-14",
+      "last_commit": "2026-11-24",
       "latest_release": {
-        "version": "v1.1.56",
-        "date": "2026-11-10",
+        "version": "v1.1.59",
+        "date": "2026-11-24",
         "source": "GitHub release"
       },
       "prerelease": null,
@@ -7250,19 +7250,16 @@
       ],
       "checked": "2026-11-01",
       "url": "https://zhenxianli.github.io/LISQM/projects/phonometry.html",
-      "last_commit": "2026-11-14",
+      "last_commit": "2026-11-29",
       "latest_release": {
-        "version": "v3.3.0",
-        "date": "2026-07-26",
+        "version": "v4.0.1",
+        "date": "2026-11-20",
         "source": "GitHub release"
       },
-      "prerelease": {
-        "date": "2026-09-10",
-        "version": "4.0.0rc1"
-      },
+      "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 133,
+      "stars": 136,
       "group": "newly-released"
     },
     {
@@ -7843,7 +7840,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 44,
+      "stars": 45,
       "group": "newly-released"
     },
     {
@@ -8433,7 +8430,7 @@
       "prerelease": null,
       "activity": "inactive",
       "archived": false,
-      "stars": 19,
+      "stars": 20,
       "group": "developing"
     },
     {
@@ -9051,7 +9048,7 @@
       "prerelease": null,
       "activity": "archived",
       "archived": true,
-      "stars": 566,
+      "stars": 565,
       "group": "legacy"
     },
     {
@@ -9107,7 +9104,7 @@
       "prerelease": null,
       "activity": "inactive",
       "archived": false,
-      "stars": 536,
+      "stars": 538,
       "group": "legacy"
     },
     {
