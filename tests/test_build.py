@@ -578,13 +578,13 @@ class BuildTest(unittest.TestCase):
         self.assertIn('href="references.bib"', standards)
 
     def test_status_unknown(self) -> None:
-        self.assertEqual([p["id"] for p in self.index.group("unknown")], ["iso532-1-rs", "psytools"])
+        self.assertEqual([p["id"] for p in self.index.group("unknown")], ["psytools"])
         page = (self.site / "projects/psytools.html").read_text(encoding="utf-8")
         self.assertIn("<strong>Status unknown.</strong> The repository cannot be opened without a login.", page)
         self.assertIn('<h2 id="claim">What it is said to implement</h2>', page)
         self.assertNotIn("Newly released project.", page)
         # A repository that could be read before and cannot be opened now: what its code did then.
-        page = (self.site / "projects/iso532-1-rs.html").read_text(encoding="utf-8")
+        page = render_html.project_page(self.index, dict(self.index.project["psytools"], access="unavailable"))
         self.assertIn("<strong>Status unknown.</strong> The repository cannot be opened at present.", page)
         self.assertIn("What it implemented cannot be checked now, so it is not listed under the metrics.", page)
         self.assertIn('<h2 id="claim">What it implemented when it could last be opened</h2>', page)
@@ -594,7 +594,9 @@ class BuildTest(unittest.TestCase):
         for m in self.index.metrics:
             html = (self.site / "metrics" / f"{m['id']}.html").read_text(encoding="utf-8")
             self.assertNotIn("projects/psytools.html", html, m["id"])
-            self.assertNotIn("projects/iso532-1-rs.html", html, m["id"])
+        # soneflow, which was under status unknown as iso532-1-rs until it returned, is listed again (issue #6).
+        zwicker = (self.site / "metrics/loudness-zwicker.html").read_text(encoding="utf-8")
+        self.assertIn('href="../projects/iso532-1-rs.html"', zwicker)
 
     def test_message_box_and_ai_page(self) -> None:
         faq = (self.site / "faq.html").read_text(encoding="utf-8")
@@ -986,8 +988,7 @@ class BuildTest(unittest.TestCase):
             conventions[:] = saved
         self.assertEqual(self.index.validate(), [])
         words = (self.site / "projects/map.html").read_text(encoding="utf-8")
-        self.assertIn('Left out, as their code could not be opened: <a href="../projects/iso532-1-rs.html">iso532-1-rs'
-                      '</a> and <a href="../projects/psytools.html">PsyTools', words)
+        self.assertIn('Left out, as its code could not be opened: <a href="../projects/psytools.html">PsyTools', words)
 
     def test_standards_in_force_look_current(self) -> None:
         # A national standard in force (DIN 45631, ANSI S3.4, NT ACOU 112) has its own scope beside the ISO one: it

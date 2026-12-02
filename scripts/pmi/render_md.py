@@ -563,7 +563,7 @@ def languages_page(index: Index) -> str:
               "(https://www.mathworks.com/help/matlab/call-python-libraries.html), for example MoSQITo.",
               "- C libraries from other languages: through ctypes or cffi in Python, ccall in Julia, or the foreign "
               "function interface of Rust and most other languages. MetaSona's Python package loads its C library "
-              "this way, and iso532-1-rs has a C interface.",
+              "this way, and soneflow has a C interface.",
               "- Python from Julia: PythonCall.jl (https://github.com/JuliaPy/PythonCall.jl).", ""]
     return "\n".join(lines)
 
@@ -669,7 +669,8 @@ def map_page(index: Index) -> str:
                   + join_words([name(p) for p in alone]) + "."]
     unknown = index.group("unknown")
     if unknown:
-        lines += ["", "Left out, as their code could not be opened: " + join_words([name(p) for p in unknown]) + "."]
+        whose = "its" if len(unknown) == 1 else "their"
+        lines += ["", f"Left out, as {whose} code could not be opened: " + join_words([name(p) for p in unknown]) + "."]
     return "\n".join(lines).rstrip("\n") + "\n"
 
 

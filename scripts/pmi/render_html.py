@@ -1205,7 +1205,7 @@ def languages_page(index: Index) -> str:
         "directly, so a Python package such as MoSQITo can be used from MATLAB.</li>",
         "<li><strong>C libraries from other languages.</strong> A C library can be called from Python "
         '(<a href="https://docs.python.org/3/library/ctypes.html">ctypes</a> or cffi), Julia (<code>ccall</code>), '
-        "Rust and most other languages. MetaSona's Python package loads its C library this way, and iso532-1-rs "
+        "Rust and most other languages. MetaSona's Python package loads its C library this way, and soneflow "
         "has a C interface for the same purpose.</li>",
         '<li><strong>Python from Julia.</strong> <a href="https://github.com/JuliaPy/PythonCall.jl">PythonCall.jl</a> '
         "calls Python packages from Julia.</li>",
@@ -1343,7 +1343,8 @@ def _map_words(index: Index, path: str, rel: dict) -> str:
                      + join_words([link(p) for p in alone]) + ".</p>")
     unknown = index.group("unknown")
     if unknown:
-        parts.append("<p>Left out, as their code could not be opened: " + join_words([link(p) for p in unknown])
+        whose = "its" if len(unknown) == 1 else "their"
+        parts.append(f"<p>Left out, as {whose} code could not be opened: " + join_words([link(p) for p in unknown])
                      + ".</p>")
     return "\n".join(parts)
 

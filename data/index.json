@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.5.17",
+  "version": "0.5.18",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -14,7 +14,7 @@
     "github": "ZhenxianLi"
   },
   "credit": "Developed by Zhenxian LI with assistance from Claude Code.",
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "schema": "https://github.com/ZhenxianLi/LISQM/blob/main/data/SCHEMA.md",
   "counts": {
     "metrics": 22,
@@ -379,6 +379,30 @@
           "validation_details": [
             "Annex B test signals are used in the tests."
           ]
+        },
+        {
+          "project": "iso532-1-rs",
+          "reference": "iso-532-1-2017",
+          "functions": [
+            "loudness_zwst",
+            "loudness_zwtv",
+            "ZwtvProcessor",
+            "ZwtvStream",
+            "sone2phon"
+          ],
+          "scope": "stationary, time-varying and streaming; free and diffuse field",
+          "status": "available",
+          "since": "0.1.0",
+          "validation": "cross-implementation",
+          "compared_with": [
+            "mosqito"
+          ],
+          "validation_details": [
+            "Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.3.0): total loudness within 4.7e-4 sone (stationary) and 1.7e-4 sone (time-varying, from MoSQITo's initial state; 3.9e-3 sone on a 60 to 80 dB step). Specific loudness differs by up to 2.2e-2 sone/Bark, which the README puts down to a slope that ends inside a 0.1 Bark cell being treated differently.",
+            "With its default zero initial state, time-varying loudness of a 3 s test signal differs from MoSQITo by 5.8e-3 sone: MoSQITo starts the nonlinear decay from the last frame of the signal.",
+            "The README says the test suite checks Annex B of ISO 532-1, but the results are not published."
+          ],
+          "note": "Python has the same names (`soneflow.loudness_zwst`, `soneflow.loudness_zwtv`, `soneflow.ZwtvStream`, `soneflow.sone2phon`); the C API has `snf_loudness_zwst`, `snf_loudness_zwtv` and `snf_stream_*`."
         },
         {
           "project": "soundpalette",
@@ -7841,6 +7865,88 @@
       "group": "newly-released"
     },
     {
+      "id": "iso532-1-rs",
+      "name": "soneflow",
+      "repository": "https://github.com/cclin99/soneflow-rs",
+      "languages": [
+        "Rust",
+        "C",
+        "Python"
+      ],
+      "kind": "library",
+      "core": "Rust",
+      "language_note": "The Rust crate `soneflow` has a C ABI (crate `soneflow-ffi`, header `soneflow.h`) and a Python module (`soneflow`, built with PyO3 and maturin). None of them is published on crates.io or PyPI, so all are built from the repository.",
+      "standing": "newly-released",
+      "standing_note": "Developed as iso532-1-rs from July 2026; first public release, as soneflow 0.1.0, on 2026-11-25.",
+      "license": "Apache-2.0",
+      "maintainers": [
+        "cclin99"
+      ],
+      "summary": "Rust engine for ISO 532-1:2017 Zwicker loudness, formerly iso532-1-rs: stationary, time-varying and a stateful 48 kHz stream on a 2 ms grid, with a C ABI and a Python binding (PyO3/maturin). Only ISO 532-1 loudness is implemented; the roadmap names sharpness next.",
+      "ai_assistance": "disclosed",
+      "ai_note": "The README describes \"An AI-assisted Rust engine\" developed \"through human-directed AI collaboration\"; all 103 commits up to 2026-12-02 carry co-author lines naming Claude or GPT models.",
+      "notes": [
+        "Renamed by its author from iso532-1-rs, whose repository has returned \"not found\" since November 2026, and published in a new repository whose version series restarts at 0.1.0; the earlier development is not published ([issue #6](https://github.com/ZhenxianLi/LISQM/issues/6), CHANGELOG.md). The entry keeps its address in this list.",
+        "Four GitHub releases from 0.1.0 (2026-11-25) to 0.3.0 (2026-12-01), each with the source code only; not on crates.io or PyPI.",
+        "MoSQITo 1.2.1 is the reference implementation, credited in THIRD_PARTY_NOTICES.md; the stationary front end follows MoSQITo's spectrum path.",
+        "Expects calibrated pressure in pascals at exactly 48 kHz. The stream outputs sone, phon and status flags on a 2 ms grid, with 24 samples of latency, and marks the first 580 frames as warm-up.",
+        "Uses AVX2 and FMA on x86-64 where the processor has them; since 0.3.0, aarch64 (Linux, and macOS on Apple silicon) computes on a scalar path."
+      ],
+      "caveats": [
+        "Its checks against Annex B of ISO 532-1 need the user's own licensed copy of the test signals, and their results are not published; the MoSQITo comparison data are generated locally. Continuous integration runs neither."
+      ],
+      "implements": [
+        {
+          "metric": "loudness-zwicker",
+          "reference": "iso-532-1-2017",
+          "functions": [
+            "loudness_zwst",
+            "loudness_zwtv",
+            "ZwtvProcessor",
+            "ZwtvStream",
+            "sone2phon"
+          ],
+          "scope": "stationary, time-varying and streaming; free and diffuse field",
+          "status": "available",
+          "since": "0.1.0",
+          "validation": "cross-implementation",
+          "compared_with": [
+            "mosqito"
+          ],
+          "validation_details": [
+            "Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.3.0): total loudness within 4.7e-4 sone (stationary) and 1.7e-4 sone (time-varying, from MoSQITo's initial state; 3.9e-3 sone on a 60 to 80 dB step). Specific loudness differs by up to 2.2e-2 sone/Bark, which the README puts down to a slope that ends inside a 0.1 Bark cell being treated differently.",
+            "With its default zero initial state, time-varying loudness of a 3 s test signal differs from MoSQITo by 5.8e-3 sone: MoSQITo starts the nonlinear decay from the last frame of the signal.",
+            "The README says the test suite checks Annex B of ISO 532-1, but the results are not published."
+          ],
+          "note": "Python has the same names (`soneflow.loudness_zwst`, `soneflow.loudness_zwtv`, `soneflow.ZwtvStream`, `soneflow.sone2phon`); the C API has `snf_loudness_zwst`, `snf_loudness_zwtv` and `snf_stream_*`."
+        }
+      ],
+      "cite": {
+        "cff": "https://github.com/cclin99/soneflow-rs/blob/main/CITATION.cff"
+      },
+      "sources": [
+        "https://github.com/ZhenxianLi/LISQM/issues/6",
+        "https://github.com/cclin99/soneflow-rs",
+        "https://github.com/cclin99/soneflow-rs/blob/main/README.md",
+        "https://github.com/cclin99/soneflow-rs/blob/main/CHANGELOG.md",
+        "https://github.com/cclin99/soneflow-rs/blob/main/THIRD_PARTY_NOTICES.md",
+        "https://github.com/cclin99/soneflow-rs/releases"
+      ],
+      "checked": "2026-12-02",
+      "url": "https://zhenxianli.github.io/LISQM/projects/iso532-1-rs.html",
+      "last_commit": "2026-12-02",
+      "latest_release": {
+        "version": "0.3.0",
+        "date": "2026-12-01",
+        "source": "GitHub release"
+      },
+      "prerelease": null,
+      "activity": "active",
+      "archived": false,
+      "stars": null,
+      "group": "newly-released"
+    },
+    {
       "id": "soundpalette",
       "name": "SoundPalette",
       "repository": "https://github.com/onyx-prismantium/soundpalette",
@@ -9609,62 +9715,6 @@
       ]
     },
     {
-      "id": "iso532-1-rs",
-      "name": "iso532-1-rs",
-      "repository": "https://github.com/cclin99/iso532-1-rs",
-      "languages": [
-        "Rust",
-        "C",
-        "Python"
-      ],
-      "kind": "library",
-      "core": "Rust",
-      "language_note": "It has a C ABI and a Python module built with PyO3 and maturin. Neither the crate nor the Python module is published, so both are built from the repository.",
-      "access": "unavailable",
-      "access_note": "Since 2026-11-15 the repository returns \"not found\" (HTTP 404) and cannot be cloned. It could still be opened on 2026-11-01, the date of its last commit. Whether it was removed, made private or is being reworked is not known; the entry returns to its group, with what it implements, when the repository can be opened again.",
-      "claim": "Its code, read for this list on 2026-10-06, implemented ISO 532-1:2017 Zwicker loudness in Rust: stationary, time-varying and streaming (`loudness_zwst`, `loudness_zwtv`, `ZwtvStream`), with a C ABI and a Python module. It compared its results with MoSQITo 1.2.1 (worst reported difference 1.3e-9) and with the Annex B signals of ISO 532-1.",
-      "standing": "newly-released",
-      "standing_note": "First version tagged in July 2026.",
-      "license": "Apache-2.0",
-      "maintainers": [
-        "cclin99"
-      ],
-      "summary": "Rust engine (README title \"ISO532\") for ISO 532-1:2017 Zwicker loudness: stationary, time-varying and a streaming interface, with a C ABI and a Python binding (PyO3/maturin). Only ISO 532-1 loudness is implemented.",
-      "ai_assistance": "disclosed",
-      "ai_note": "The README describes \"An AI-assisted Rust engine\" developed \"through human-directed AI collaboration\"; 16 commits from July 2026 carry Claude co-author lines, and the repository contains Codex agent configuration.",
-      "notes": [
-        "Not published on crates.io or PyPI (the crate and the Python module are named `iso532`). Version 0.1.0 exists as a git tag of 2026-07-19 and in CHANGELOG.md and CITATION.cff; there is no GitHub release.",
-        "MoSQITo 1.2.1 is the reference implementation, credited in THIRD_PARTY_NOTICES.md; the stationary front end follows MoSQITo's `noct_spectrum` path.",
-        "Expects calibrated pressure in pascals at 48 kHz. The stream outputs sone, phon and status flags on a 2 ms grid and marks the first 580 frames as warm-up."
-      ],
-      "caveats": [
-        "The MoSQITo golden data and the ISO Annex B fixtures are gitignored and must be regenerated locally; the README says \"Hosted CI does not by itself prove the local MoSQITo/Annex B golden chain\"."
-      ],
-      "cite": {
-        "cff": "https://github.com/cclin99/iso532-1-rs/blob/main/CITATION.cff"
-      },
-      "sources": [
-        "https://github.com/cclin99/iso532-1-rs",
-        "https://github.com/cclin99/iso532-1-rs/blob/main/README.md",
-        "https://github.com/cclin99/iso532-1-rs/blob/main/CHANGELOG.md",
-        "https://github.com/cclin99/iso532-1-rs/blob/main/THIRD_PARTY_NOTICES.md",
-        "https://github.com/cclin99/iso532-1-rs/blob/main/docs/ISO-ANNEXB-NUMERICAL-ERROR-2026-07-04.md"
-      ],
-      "checked": "2026-11-18",
-      "url": "https://zhenxianli.github.io/LISQM/projects/iso532-1-rs.html",
-      "last_commit": "2026-11-01",
-      "latest_release": {
-        "version": "0.1.0",
-        "date": "2026-07-19",
-        "source": ""
-      },
-      "prerelease": null,
-      "activity": "active",
-      "archived": false,
-      "stars": 1,
-      "group": "unknown"
-    },
-    {
       "id": "psytools",
       "name": "PsyTools",
       "repository": "https://gitlab.tugraz.at/11F34386B3DC1474/psytools",
@@ -9740,6 +9790,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-02",
+      "title": "Version 0.5.18: soneflow, formerly iso532-1-rs, is listed again",
+      "body": "iso532-1-rs has been renamed soneflow by its author and published in a new repository,\n[cclin99/soneflow-rs](https://github.com/cclin99/soneflow-rs), with releases since 25 November 2026. It is\nlisted again under ISO 532-1:2017 Zwicker loudness as a newly released project: stationary, time-varying and\nstreaming loudness in Rust, with a C interface and a Python module, compared with MoSQITo 1.2.1. Its page keeps\nits address.\n"
+    },
     {
       "date": "2026-12-01",
       "title": "Version 0.5.17: Broken Zenodo citation links removed from three entries",

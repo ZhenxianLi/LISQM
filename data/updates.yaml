@@ -1,6 +1,15 @@
 # Dated notes shown on the Updates page, in the Atom feed and in CHANGELOG.md. Newest first.
 # Body: Markdown paragraphs and "- " bullet lists. See data/SCHEMA.md.
 
+- date: 2026-12-02
+  title: "Version 0.5.18: soneflow, formerly iso532-1-rs, is listed again"
+  body: |
+    iso532-1-rs has been renamed soneflow by its author and published in a new repository,
+    [cclin99/soneflow-rs](https://github.com/cclin99/soneflow-rs), with releases since 25 November 2026. It is
+    listed again under ISO 532-1:2017 Zwicker loudness as a newly released project: stationary, time-varying and
+    streaming loudness in Rust, with a C interface and a Python module, compared with MoSQITo 1.2.1. Its page keeps
+    its address.
+
 - date: 2026-12-01
   title: "Version 0.5.17: Broken Zenodo citation links removed from three entries"
   body: |

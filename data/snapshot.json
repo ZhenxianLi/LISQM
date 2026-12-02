@@ -152,33 +152,6 @@
       },
       "packages": {}
     },
-    "iso532-1-rs": {
-      "errors": [
-        "GitHub: HTTP 404 Not Found (https://api.github.com/repos/cclin99/iso532-1-rs)"
-      ],
-      "fetched": "2026-12-01T17:24:06Z",
-      "github": {
-        "archived": false,
-        "default_branch": "main",
-        "description": " Rust engine for ISO 532-1:2017 Zwicker loudness, with batch/streaming APIs, AVX2 acceleration, C ABI, Python bindings, and locally reproducible MoSQITo parity tests.",
-        "forks": 0,
-        "full_name": "cclin99/iso532-1-rs",
-        "last_commit": "2026-11-01",
-        "latest_release": null,
-        "license": "Apache-2.0",
-        "open_issues": 0,
-        "pushed_at": "2026-11-01T05:46:00Z",
-        "stars": 1,
-        "topics": [
-          "iso-532-1",
-          "psychoacoustics",
-          "rust",
-          "simd",
-          "zwicker"
-        ]
-      },
-      "packages": {}
-    },
     "ita-toolbox": {
       "errors": [],
       "fetched": "2026-12-01T17:24:06Z",
