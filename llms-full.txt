@@ -2,14 +2,14 @@
 
 > A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.
 
-Data as of 2026-12-02. 22 metrics, 42 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust. Each implementation is tied to the standard edition or model paper it follows, with its validation evidence as stated by the project. Repository and package metadata are refreshed monthly. Implementations are listed with established projects first, SQAT and MoSQITo (widely used), and sottek-hearing-model (a very good implementation) at the top and in bold. Projects marked (newly released) were first released less than about a year ago and are not yet seen to be widely used in the community; projects marked (legacy) are archived or have had no commit for three years or more.
+Data as of 2026-12-02. 22 metrics, 43 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust. Each implementation is tied to the standard edition or model paper it follows, with its validation evidence as stated by the project. Repository and package metadata are refreshed monthly. Implementations are listed with established projects first, SQAT and MoSQITo (widely used), and sottek-hearing-model (a very good implementation) at the top and in bold. Projects marked (newly released) were first released less than about a year ago and are not yet seen to be widely used in the community; projects marked (legacy) are archived or have had no commit for three years or more.
 
 Developed by Zhenxian LI with assistance from Claude Code.
 
 ## Loudness
 
 - [Zwicker loudness (ISO 532-1, DIN 45631)](https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.md): current edition ISO 532-1:2017; implementations: SQAT, MoSQITo, AARAE, MetaSona (newly released), Kirin Hypha (newly released), Mosqito.NET (newly released), phonometry (newly released), soneflow (newly released), SoundPalette (newly released), ZwickerLoudness.jl (newly released), pySQAT (developing), PsychoacousticParametersMeasurer (legacy)
-- [Moore–Glasberg loudness of stationary sounds (ISO 532-2, ANSI S3.4)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.md): current edition ISO 532-2:2017; implementations: phonometry (newly released)
+- [Moore–Glasberg loudness of stationary sounds (ISO 532-2, ANSI S3.4)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.md): current edition ISO 532-2:2017; implementations: iso532_2_loudness (newly released), phonometry (newly released)
 - [Time-varying loudness, Moore–Glasberg–Schlittenlacher (ISO 532-3)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.md): current edition ISO 532-3:2023; implementations: iso532-3 (tv2018.m), phonometry (newly released)
 - [Loudness from the Sottek Hearing Model (ECMA-418-2)](https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.md): current edition ECMA-418-2:2025 (4th ed.); implementations: SQAT, sottek-hearing-model, refmap-psychoacoustics, MetaSona (newly released), phonometry (newly released), PySQA Web (newly released)
 
@@ -67,6 +67,7 @@ Developed by Zhenxian LI with assistance from Claude Code.
 - [PyDSM](https://zhenxianli.github.io/LISQM/projects/pydsm.md): Python; established; Python toolbox for the design and simulation of delta-sigma modulators.
 - [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.md): C, Python; newly released (not yet seen to be widely used); C library with a typed Python interface and prebuilt wheels, written to make repeated psychoacoustic analysis fast.
 - [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.md): Python; newly released (not yet seen to be widely used); Roughness (Clause 7) and fluctuation strength (Clause 9) of ECMA-418-2:2025 (4th edition) in PyTorch, differentiable end to end, with the binaural combination of two channels.
+- [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.md): Rust; newly released (not yet seen to be widely used); Rust crate for ISO 532-2:2017 Moore–Glasberg loudness of stationary sounds, from a spectrum or from third-octave band levels, with a faster approximate engine and a streaming analyser of music files.
 - [Kirin Hypha](https://zhenxianli.github.io/LISQM/projects/kirin-hypha.md): Rust; newly released (not yet seen to be widely used); Free PRE/POST measurement plug-in for mixing and mastering.
 - [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.md): C#; newly released (not yet seen to be widely used); C# (.NET 8) port of MoSQITo 1.2.1 with the same metrics: ISO 532-1 loudness, ECMA-418-2 (2nd edition) loudness and roughness, DIN 45692 sharpness, Daniel & Weber roughness, and ECMA-74 tone-to-noise and prominence ratios.
 - [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.md): Python; newly released (not yet seen to be widely used); Python (NumPy) adaptation of loudness models from the Auditory Modeling Toolbox (AMT), written as a second-year student project at Mines School of Nancy: the stationary model of Moore, Glasberg & Baer (1997) and the time-varying model of Glasberg & Moore (2002).
@@ -250,11 +251,11 @@ Questions, corrections and suggestions are welcome as GitHub issues: https://git
 
 ## Which code should I use for a psychoacoustic metric?
 
-Choose by your own environment first: the language you work in and how the results will be used. The [Languages](https://zhenxianli.github.io/LISQM/languages.html) page shows which metrics can be computed from each language and how each project can be called, also from another language. The [Metrics](https://zhenxianli.github.io/LISQM/metrics/) page names the current edition of each of the 22 metrics, and each metric page lists every implementation of it, with the validation it states, the code it was ported from and the choices that change its numbers. Those widely used projects, **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (MATLAB) and **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Python), come first in the lists, together with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Python), a very good implementation, but they are not the only choice. Newer projects, not yet seen to be widely used, often check their results against MoSQITo or SQAT (9 of the 13 newly released ones do), and some are built for a particular use: [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) is a C library written for fast, real-time analysis, with a rolling analyser for audio that arrives in chunks; [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) is a Rust engine with a streaming interface and a C interface; [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.html) brings the AMT loudness models to PyTorch, differentiable and able to run on GPU. [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) ports SQAT v1.3 to Python and checks each metric against that version; the graphical interface that SQAT added in v2.0 follows the layout of pySQAT's interface. Before relying on any of them, check the validation each project states and whether the fix you need is in a release or only on its main branch.
+Choose by your own environment first: the language you work in and how the results will be used. The [Languages](https://zhenxianli.github.io/LISQM/languages.html) page shows which metrics can be computed from each language and how each project can be called, also from another language. The [Metrics](https://zhenxianli.github.io/LISQM/metrics/) page names the current edition of each of the 22 metrics, and each metric page lists every implementation of it, with the validation it states, the code it was ported from and the choices that change its numbers. Those widely used projects, **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (MATLAB) and **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Python), come first in the lists, together with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Python), a very good implementation, but they are not the only choice. Newer projects, not yet seen to be widely used, often check their results against MoSQITo or SQAT (9 of the 14 newly released ones do), and some are built for a particular use: [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) is a C library written for fast, real-time analysis, with a rolling analyser for audio that arrives in chunks; [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) is a Rust engine with a streaming interface and a C interface; [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.html) brings the AMT loudness models to PyTorch, differentiable and able to run on GPU. [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) ports SQAT v1.3 to Python and checks each metric against that version; the graphical interface that SQAT added in v2.0 follows the layout of pySQAT's interface. Before relying on any of them, check the validation each project states and whether the fix you need is in a release or only on its main branch.
 
 ## Which metrics can I compute in Python, MATLAB or C?
 
-Metrics whose current edition has a released open-source implementation, by language: Python: 19 of 22 (8 only from newly released projects); MATLAB/Octave: 12 of 22; C/C++: 7 of 22 (7 only from newly released projects); Rust: 2 of 22 (2 only from newly released projects); Julia: 5 of 22 (5 only from newly released projects). The [Languages](https://zhenxianli.github.io/LISQM/languages.html) page lists them, and explains how each project can be used from another language, for example a MATLAB toolbox from Python through the MATLAB Engine API.
+Metrics whose current edition has a released open-source implementation, by language: Python: 19 of 22 (8 only from newly released projects); MATLAB/Octave: 12 of 22; C/C++: 7 of 22 (7 only from newly released projects); Rust: 3 of 22 (3 only from newly released projects); Julia: 5 of 22 (5 only from newly released projects). The [Languages](https://zhenxianli.github.io/LISQM/languages.html) page lists them, and explains how each project can be used from another language, for example a MATLAB toolbox from Python through the MATLAB Engine API.
 
 ## Why does it matter which edition a tool implements?
 
@@ -266,7 +267,7 @@ No available open-source implementation of the current edition was found for [Ro
 
 ## What do established, newly released, developing and legacy mean?
 
-Every project is in one group. Established: Described in a publication, used by others, or written by the authors of the model, with more than a year of history. Newly released: First released less than about a year ago, and not yet seen to be widely used in the community. Developing: Public for more than a year, but without a publication or documented use by others: research, teaching or personal code. Legacy: Archived, or no commit for three years or more. Kept for reference. The code may follow an older edition and may not run with current software. Others: Tools that do not compute the metrics themselves: interfaces, front ends and wrappers that call one of the listed projects. Status unknown: Projects whose code could not be opened, for example because the repository needs a login. What they implement is unverified, so they are listed with what they claim and not under the metrics. Lists follow this order, so a project that is new, little used, no longer maintained or unverified is never suggested first. SQAT and MoSQITo (widely used), and sottek-hearing-model (a very good implementation) come first in every list, in bold, and they and the reference programs published with a standard are never listed as legacy. Newly released projects: [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) (First released in September 2026), [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) (First published on GitHub on 2026-10-11 (version 0.1.0 in its metadata); no release or PyPI package yet), [Kirin Hypha](https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html) (First public commit in April 2026; v1.0.0 was released in May 2026), [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.html) (First published on GitHub in April 2026), [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html) (First published on GitHub in November 2025), [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (Its psychoacoustics module was first released in July 2026 (version 3.1.0)), [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) (First registered in July 2026), [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) (Its repository starts on 2026-06-25; there are no releases or tags), [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) (First released in October 2026; the README calls it pre-alpha), [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) (Developed as iso532-1-rs from July 2026; first public release, as soneflow 0.1.0, on 2026-11-25), [SoundPalette](https://zhenxianli.github.io/LISQM/projects/soundpalette.html) (Its psychoacoustic metrics were added in July 2026 (v0.5.0)), [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.html) (First released in February 2026), and [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (First registered in February 2026). Legacy projects: [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) (last commit 2019-08), [fluctuation-strength-TUe](https://zhenxianli.github.io/LISQM/projects/fluctuation-strength-tue.html) (last commit 2020-01), [HAW loudness tool](https://zhenxianli.github.io/LISQM/projects/haw-specific-loudness.html) (last commit 2022-12), [IoSR Matlab Toolbox](https://zhenxianli.github.io/LISQM/projects/iosr-matlab-toolbox.html) (last commit 2017-08), [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html) (archived), [PsychoacousticParametersMeasurer](https://zhenxianli.github.io/LISQM/projects/psychoacoustic-parameters-measurer.html) (last commit 2021-06), [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (last commit 2015-03), [python-acoustics](https://zhenxianli.github.io/LISQM/projects/python-acoustics.html) (archived), [SUAVE](https://zhenxianli.github.io/LISQM/projects/suave.html) (last commit 2022-12), [Swift & Gee codes](https://zhenxianli.github.io/LISQM/projects/rapid-loudness-sharpness.html) (last commit 2020-01), [Zhen-Ni/epnl](https://zhenxianli.github.io/LISQM/projects/zhen-ni-epnl.html) (last commit 2023-07), and [zwickerloudness](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-sourceforge.html) (last commit 2018-06). All groups are on the [Projects](https://zhenxianli.github.io/LISQM/projects/) page.
+Every project is in one group. Established: Described in a publication, used by others, or written by the authors of the model, with more than a year of history. Newly released: First released less than about a year ago, and not yet seen to be widely used in the community. Developing: Public for more than a year, but without a publication or documented use by others: research, teaching or personal code. Legacy: Archived, or no commit for three years or more. Kept for reference. The code may follow an older edition and may not run with current software. Others: Tools that do not compute the metrics themselves: interfaces, front ends and wrappers that call one of the listed projects. Status unknown: Projects whose code could not be opened, for example because the repository needs a login. What they implement is unverified, so they are listed with what they claim and not under the metrics. Lists follow this order, so a project that is new, little used, no longer maintained or unverified is never suggested first. SQAT and MoSQITo (widely used), and sottek-hearing-model (a very good implementation) come first in every list, in bold, and they and the reference programs published with a standard are never listed as legacy. Newly released projects: [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) (First released in September 2026), [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) (First published on GitHub on 2026-10-11 (version 0.1.0 in its metadata); no release or PyPI package yet), [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html) (First and only commit on 2026-11-29; no release yet), [Kirin Hypha](https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html) (First public commit in April 2026; v1.0.0 was released in May 2026), [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.html) (First published on GitHub in April 2026), [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html) (First published on GitHub in November 2025), [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (Its psychoacoustics module was first released in July 2026 (version 3.1.0)), [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) (First registered in July 2026), [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) (Its repository starts on 2026-06-25; there are no releases or tags), [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) (First released in October 2026; the README calls it pre-alpha), [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) (Developed as iso532-1-rs from July 2026; first public release, as soneflow 0.1.0, on 2026-11-25), [SoundPalette](https://zhenxianli.github.io/LISQM/projects/soundpalette.html) (Its psychoacoustic metrics were added in July 2026 (v0.5.0)), [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.html) (First released in February 2026), and [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (First registered in February 2026). Legacy projects: [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) (last commit 2019-08), [fluctuation-strength-TUe](https://zhenxianli.github.io/LISQM/projects/fluctuation-strength-tue.html) (last commit 2020-01), [HAW loudness tool](https://zhenxianli.github.io/LISQM/projects/haw-specific-loudness.html) (last commit 2022-12), [IoSR Matlab Toolbox](https://zhenxianli.github.io/LISQM/projects/iosr-matlab-toolbox.html) (last commit 2017-08), [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html) (archived), [PsychoacousticParametersMeasurer](https://zhenxianli.github.io/LISQM/projects/psychoacoustic-parameters-measurer.html) (last commit 2021-06), [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (last commit 2015-03), [python-acoustics](https://zhenxianli.github.io/LISQM/projects/python-acoustics.html) (archived), [SUAVE](https://zhenxianli.github.io/LISQM/projects/suave.html) (last commit 2022-12), [Swift & Gee codes](https://zhenxianli.github.io/LISQM/projects/rapid-loudness-sharpness.html) (last commit 2020-01), [Zhen-Ni/epnl](https://zhenxianli.github.io/LISQM/projects/zhen-ni-epnl.html) (last commit 2023-07), and [zwickerloudness](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-sourceforge.html) (last commit 2018-06). All groups are on the [Projects](https://zhenxianli.github.io/LISQM/projects/) page.
 
 ## How are the entries checked?
 
@@ -336,7 +337,7 @@ The lines of the project map for Zwicker loudness only, between the projects lis
 
 - [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) and [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) (slink)
 
-On the map without a line, as no relation to another project listed for Zwicker loudness is recorded for them: [PsychoacousticParametersMeasurer](https://zhenxianli.github.io/LISQM/projects/psychoacoustic-parameters-measurer.html).
+On the map without a line, as no relation to another project listed for Zwicker loudness is recorded for it: [PsychoacousticParametersMeasurer](https://zhenxianli.github.io/LISQM/projects/psychoacoustic-parameters-measurer.html).
 
 ## Implementations
 
@@ -477,14 +478,14 @@ What the projects state:
 
 Loudness of stationary sounds from the Moore–Glasberg model: the spectrum is turned into an excitation pattern on the ERB-number scale, then into specific loudness, which is summed. ANSI S3.4-2007 standardised the model of Moore, Glasberg & Baer (1997) with later modifications; ISO 532-2:2017 specifies the method for monaural and binaural listening.
 
-The current edition is ISO 532-2:2017. In development: ISO/DIS 532-2. Open-source implementations of it: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (Python; newly released, not yet seen to be widely used; with binaural inhibition). So far, only newly released projects, not yet seen to be widely used in the community, have released an implementation of it. Check their validation before relying on them. Implementations of earlier editions or related models: [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) (MATLAB, Octave; Chen et al. (2011)), [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) (MATLAB, Octave; Moore, Glasberg & Baer (1997)), [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html) (MATLAB; Moore, Glasberg & Baer (1997); one channel, or two channels for binaural loudness), [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html) (Python; newly released, not yet seen to be widely used; Moore, Glasberg & Baer (1997)), [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) (C++, Python; legacy, no commit since 2019-08; Chen et al. (2011)), [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) (C++, Python; legacy, no commit since 2019-08; ANSI/ASA S3.4-2007; with the binaural inhibition of Moore & Glasberg (2007) for two ears), [Swift & Gee codes](https://zhenxianli.github.io/LISQM/projects/rapid-loudness-sharpness.html) (MATLAB; legacy, no commit since 2020-01; ANSI/ASA S3.4-2007), and [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (MATLAB; legacy, no commit since 2015-03; Moore, Glasberg & Baer (1997)).
+The current edition is ISO 532-2:2017. In development: ISO/DIS 532-2. Open-source implementations of it: [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html) (Rust; newly released, not yet seen to be widely used; stationary; spectrum or third-octave levels; free field, diffuse field or eardrum; one or two ears) and [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (Python; newly released, not yet seen to be widely used; with binaural inhibition). So far, only newly released projects, not yet seen to be widely used in the community, have released an implementation of it. Check their validation before relying on them. Implementations of earlier editions or related models: [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) (MATLAB, Octave; Chen et al. (2011)), [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) (MATLAB, Octave; Moore, Glasberg & Baer (1997)), [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html) (MATLAB; Moore, Glasberg & Baer (1997); one channel, or two channels for binaural loudness), [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html) (Python; newly released, not yet seen to be widely used; Moore, Glasberg & Baer (1997)), [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) (C++, Python; legacy, no commit since 2019-08; Chen et al. (2011)), [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) (C++, Python; legacy, no commit since 2019-08; ANSI/ASA S3.4-2007; with the binaural inhibition of Moore & Glasberg (2007) for two ears), [Swift & Gee codes](https://zhenxianli.github.io/LISQM/projects/rapid-loudness-sharpness.html) (MATLAB; legacy, no commit since 2020-01; ANSI/ASA S3.4-2007), and [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (MATLAB; legacy, no commit since 2015-03; Moore, Glasberg & Baer (1997)).
 
 ## Editions and who implements them
 
 | Date | Edition | Status | What changed | Implemented by |
 |---|---|---|---|---|
 | 2026 | [ISO/DIS 532-2](https://www.iso.org/standard/90812.html) | in development; Stage 40.00 (DIS registered) in ISO's open data read on 2026-11-15, after stage 30.99 (CD approved for registration as DIS) from 2024-11-01; the data read on 2026-10-06 still listed it as ISO/CD 532-2. | Second edition, registered as a draft International Standard (DIS) in 2026. | — |
-| 2017-06 | [ISO 532-2:2017](https://www.iso.org/standard/63078.html) | current; Under revision; the 2nd edition was registered as ISO/DIS 532-2 (enquiry stage) in 2026. | Monaural and binaural loudness of stationary sounds; source code supplied with the standard. | [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) |
+| 2017-06 | [ISO 532-2:2017](https://www.iso.org/standard/63078.html) | current; Under revision; the 2nd edition was registered as ISO/DIS 532-2 (enquiry stage) in 2026. | Monaural and binaural loudness of stationary sounds; source code supplied with the standard. | [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html), [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) |
 | 2011 | [Chen et al. (2011)](https://doi.org/10.1016/j.heares.2011.08.001) | published | Faster excitation-pattern calculation, also for hearing loss (not standardised). | [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html), [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) |
 | 2007 | [ANSI/ASA S3.4-2007](https://webstore.ansi.org/standards/asa/ANSIASAS32007R2020) | current | American standard based on the 1997 model with later modifications. | [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html), [Swift & Gee codes](https://zhenxianli.github.io/LISQM/projects/rapid-loudness-sharpness.html) |
 | 1997 | [Moore, Glasberg & Baer (1997)](https://aes2.org/publications/elibrary-page/?id=10272) | published | Model paper (thresholds, loudness and partial loudness). | [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html), [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html), [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html), [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) |
@@ -501,7 +502,11 @@ The lines of the project map for Moore–Glasberg loudness only, between the pro
 
 - From [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (Densil Cabrera): [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html) (Moore, Glasberg & Baer (1997))
 
-On the map without a line, as no relation to another project listed for Moore–Glasberg loudness is recorded for them: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html), and [Swift & Gee codes](https://zhenxianli.github.io/LISQM/projects/rapid-loudness-sharpness.html).
+### Results checked against another project
+
+- [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html) against [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (ISO 532-2:2017)
+
+On the map without a line, as no relation to another project listed for Moore–Glasberg loudness is recorded for them: [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) and [Swift & Gee codes](https://zhenxianli.github.io/LISQM/projects/rapid-loudness-sharpness.html).
 
 ## Implementations
 
@@ -510,6 +515,7 @@ On the map without a line, as no relation to another project listed for Moore–
 | [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) | MATLAB, Octave | [Chen et al. (2011)](https://doi.org/10.1016/j.heares.2011.08.001) | `chen2011` | standard or paper data | Listed as "CHEN2011 - Fast excitation pattern estimation". |
 | [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) | MATLAB, Octave | [Moore, Glasberg & Baer (1997)](https://aes2.org/publications/elibrary-page/?id=10272) | `moore1997` | standard or paper data | Listed as "MOORE1997 - Loudness model for stationary signals" in models/Contents.m. |
 | [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html) | MATLAB | [Moore, Glasberg & Baer (1997)](https://aes2.org/publications/elibrary-page/?id=10272) (one channel, or two channels for binaural loudness) | `Loudness_MGB2b` | not stated | A port and extension of PsySound3's code by Densil Cabrera and Doheon Lee, version 1.02 (27 October 2015). Two-channel input gives binaural loudness after Moore & Glasberg (2007). The audio is resampled to 32 kHz. |
+| [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html) | Rust | [ISO 532-2:2017](https://www.iso.org/standard/63078.html) (stationary; spectrum or third-octave levels; free field, diffuse field or eardrum; one or two ears) | `loudness_from_spectrum`, `loudness_from_third_octave` | compared with phonometry (six cases from phonometry) | Newly released project, not yet seen to be widely used. |
 | [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) | Python | [ISO 532-2:2017](https://www.iso.org/standard/63078.html) (with binaural inhibition; since 3.1.0) | `loudness_moore_glasberg`, `loudness_moore_glasberg_from_spectrum`, `loudness_moore_glasberg_from_third_octave` | standard or paper data | Newly released project, not yet seen to be widely used. |
 | [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html) | Python | [Moore, Glasberg & Baer (1997)](https://aes2.org/publications/elibrary-page/?id=10272) | `model.moore1997`, `equalSones.getEqualSones` | standard or paper data; also compared with AMT (its source) | Newly released project, not yet seen to be widely used. No licence file: by default, copying, changing or sharing the code needs the author's permission. |
 | [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) | C++, Python | [Chen et al. (2011)](https://doi.org/10.1016/j.heares.2011.08.001) | `StationaryLoudnessCHGM2011` | own tests only | Legacy project, no longer maintained. |
@@ -529,6 +535,8 @@ As reported by each project; LISQM has not run the code. Two implementations tha
   - AMT's experiment scripts (`exp_…`) reproduce published results; this model has `exp_moore1997`.
 - [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html), Moore, Glasberg & Baer (1997): not stated
   - Ported or adapted from [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (the author's own code).
+- [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html), ISO 532-2:2017: compared with [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (six cases from phonometry)
+  - Tests compare the exact functions with reference values that their names attribute to phonometry: a 1 kHz tone at 40 dB (1.000 sone, 40 phon), a 1 kHz tone at 70 dB in a diffuse field heard with one ear, and three third-octave spectra (pink noise in free and diffuse field, and two music-like spectra), within 0.02 phon.
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ISO 532-2:2017: standard or paper data
   - The documentation says it reproduces the Annex B tone and broadband cases to within a percent or two.
 - [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html), Moore, Glasberg & Baer (1997): standard or paper data; also compared with [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) (its source)
@@ -714,7 +722,7 @@ The lines of the project map for Sottek Hearing Model loudness only, between the
 
 - **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Mike Lotinga)
 
-On the map without a line, as no relation to another project listed for Sottek Hearing Model loudness is recorded for them: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
+On the map without a line, as no relation to another project listed for Sottek Hearing Model loudness is recorded for it: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
 
 ## Implementations
 
@@ -976,7 +984,7 @@ The lines of the project map for roughness (Daniel & Weber) only, between the pr
 
 - [SoundPalette](https://zhenxianli.github.io/LISQM/projects/soundpalette.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Daniel & Weber (1997))
 
-On the map without a line, as no relation to another project listed for roughness (Daniel & Weber) is recorded for them: [ITA-Toolbox](https://zhenxianli.github.io/LISQM/projects/ita-toolbox.html).
+On the map without a line, as no relation to another project listed for roughness (Daniel & Weber) is recorded for it: [ITA-Toolbox](https://zhenxianli.github.io/LISQM/projects/ita-toolbox.html).
 
 ## Implementations
 
@@ -1104,7 +1112,7 @@ The lines of the project map for Sottek Hearing Model roughness only, between th
 
 - **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Mike Lotinga)
 
-On the map without a line, as no relation to another project listed for Sottek Hearing Model roughness is recorded for them: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
+On the map without a line, as no relation to another project listed for Sottek Hearing Model roughness is recorded for it: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
 
 ## Implementations
 
@@ -1255,7 +1263,7 @@ The lines of the project map for fluctuation strength (Osses et al.) only, betwe
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) against **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Osses et al. (2016))
 - [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) against **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Osses et al. (2016))
 
-On the map without a line, as no relation to another project listed for fluctuation strength (Osses et al.) is recorded for them: [PsychoacousticParametersMeasurer](https://zhenxianli.github.io/LISQM/projects/psychoacoustic-parameters-measurer.html).
+On the map without a line, as no relation to another project listed for fluctuation strength (Osses et al.) is recorded for it: [PsychoacousticParametersMeasurer](https://zhenxianli.github.io/LISQM/projects/psychoacoustic-parameters-measurer.html).
 
 ## Implementations
 
@@ -1343,7 +1351,7 @@ The lines of the project map for Sottek Hearing Model fluctuation strength only,
 
 - **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Mike Lotinga)
 
-On the map without a line, as no relation to another project listed for Sottek Hearing Model fluctuation strength is recorded for them: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
+On the map without a line, as no relation to another project listed for Sottek Hearing Model fluctuation strength is recorded for it: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
 
 ## Implementations
 
@@ -1419,7 +1427,7 @@ The lines of the project map for tonality (Aures) only, between the projects lis
 
 - From **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**: [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) (Aures (1985b)); [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) (Aures (1985b))
 
-On the map without a line, as no relation to another project listed for tonality (Aures) is recorded for them: **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**.
+On the map without a line, as no relation to another project listed for tonality (Aures) is recorded for it: **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**.
 
 ## Implementations
 
@@ -1511,7 +1519,7 @@ The lines of the project map for Sottek Hearing Model tonality only, between the
 
 - **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Mike Lotinga)
 
-On the map without a line, as no relation to another project listed for Sottek Hearing Model tonality is recorded for them: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
+On the map without a line, as no relation to another project listed for Sottek Hearing Model tonality is recorded for it: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
 
 ## Implementations
 
@@ -1625,7 +1633,7 @@ The lines of the project map for tone-to-noise ratio and prominence ratio only, 
 
 - **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** and [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html) (Daniel Jiménez-Caminero Costa)
 
-On the map without a line, as no relation to another project listed for tone-to-noise ratio and prominence ratio is recorded for them: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
+On the map without a line, as no relation to another project listed for tone-to-noise ratio and prominence ratio is recorded for it: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html).
 
 ## Implementations
 
@@ -3138,6 +3146,57 @@ For single metrics:
 - https://github.com/agrathwohl/ecma418-torch/blob/master/tests/test_fidelity.py
 - https://github.com/agrathwohl/ecma418-torch/blob/master/tests/fixtures/make_oracle_fixtures.py
 - https://github.com/agrathwohl/ecma418-torch/blob/master/src/ecma418_torch/fluctuation.py
+
+
+---
+
+# iso532_2_loudness
+
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-02. Web page: https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html
+
+**Newly released project.** First and only commit on 2026-11-29; no release yet. Not yet seen to be widely used in the community. Check its validation before relying on it.
+
+Rust crate for ISO 532-2:2017 Moore–Glasberg loudness of stationary sounds, from a spectrum or from third-octave band levels, with a faster approximate engine and a streaming analyser of music files.
+
+- **Repository:** https://github.com/axel10/iso532_2_loudness
+- **Language:** Rust
+- **Kind:** Library/Toolbox (Functions to call from your own code: a Python package, a MATLAB toolbox, or a C, C++, C#, Rust or Julia library.)
+- **Group:** newly released (First released less than about a year ago, and not yet seen to be widely used in the community.)
+- **Licence:** MIT — Declared in Cargo.toml; the repository has no licence file.
+- **Latest release:** no release
+- **Last commit:** 2026-11-29 (active)
+- **Maintainers:** axel10
+- **AI assistance:** not stated
+- **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
+- **Entry checked:** 2026-12-02
+
+## What it implements
+
+| Metric | Edition | Functions | Status | Validation (as stated) | Notes |
+|---|---|---|---|---|---|
+| [Moore–Glasberg loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.html) | [ISO 532-2:2017](https://www.iso.org/standard/63078.html) (stationary; spectrum or third-octave levels; free field, diffuse field or eardrum; one or two ears) | `loudness_from_spectrum`, `loudness_from_third_octave` | available | compared with phonometry (six cases from phonometry) | — |
+
+## How it was validated
+
+As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+
+- [Moore–Glasberg loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.html), ISO 532-2:2017: compared with [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (six cases from phonometry)
+  - Tests compare the exact functions with reference values that their names attribute to phonometry: a 1 kHz tone at 40 dB (1.000 sone, 40 phon), a 1 kHz tone at 70 dB in a diffuse field heard with one ear, and three third-octave spectra (pink noise in free and diffuse field, and two music-like spectra), within 0.02 phon.
+
+## Notes
+
+- Besides the functions of the standard it has a precomputed `ThirdOctaveEngine`, which its tests keep within 0.25 phon of the exact calculation, and `Iso532Analyzer`, which summarises the loudness of streamed PCM audio in phon for loudness normalisation; neither is part of ISO 532-2.
+
+## Before you rely on it
+
+- No README or other documentation: what it implements is taken from the doc comments of the code and from Cargo.toml.
+
+## Sources
+
+- https://github.com/axel10/iso532_2_loudness
+- https://github.com/axel10/iso532_2_loudness/blob/master/Cargo.toml
+- https://github.com/axel10/iso532_2_loudness/blob/master/src/lib.rs
+- https://github.com/axel10/iso532_2_loudness/blob/master/tests/golden_reference.rs
 
 
 ---
@@ -5070,6 +5129,7 @@ Each line of the map joins two projects: code ported or adapted from another pro
 ## Results checked against another project
 
 - [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) against **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model roughness and Sottek Hearing Model fluctuation strength)
+- [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html) against [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (Moore–Glasberg loudness)
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) against **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Fluctuation strength (Osses et al.))
 - [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Sharpness)
 - [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) against **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Fluctuation strength (Osses et al.) and Psychoacoustic annoyance)

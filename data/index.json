@@ -18,7 +18,7 @@
   "schema": "https://github.com/ZhenxianLi/LISQM/blob/main/data/SCHEMA.md",
   "counts": {
     "metrics": 22,
-    "projects": 42,
+    "projects": 43,
     "references": 56
   },
   "ordering": "Implementations and projects are listed by group: established, newly released, developing, legacy, others, status unknown. Newly released projects were first released less than about a year ago and are not yet seen to be widely used in the community. Legacy projects are archived or have had no commit for three years or more; the projects with a highlight (shown in bold on the website) and reference programs are never legacy. Within each group the projects with a highlight come first, then ranked and active ones. Projects in the others group do not compute the metrics themselves; they call another listed project (listed in calls), and their rows appear under also_through instead of implementations. Projects in the unknown group could not be opened (access); they list a claim and no implementations.",
@@ -704,7 +704,7 @@
         "Python": "new",
         "MATLAB/Octave": "partial",
         "C/C++": "partial",
-        "Rust": "",
+        "Rust": "new",
         "Julia": "",
         "Other": ""
       },
@@ -749,6 +749,24 @@
           ],
           "derived_by_author": true,
           "note": "A port and extension of PsySound3's code by Densil Cabrera and Doheon Lee, version 1.02 (27 October 2015). Two-channel input gives binaural loudness after Moore & Glasberg (2007). The audio is resampled to 32 kHz."
+        },
+        {
+          "project": "iso532-2-loudness",
+          "reference": "iso-532-2-2017",
+          "functions": [
+            "loudness_from_spectrum",
+            "loudness_from_third_octave"
+          ],
+          "scope": "stationary; spectrum or third-octave levels; free field, diffuse field or eardrum; one or two ears",
+          "status": "available",
+          "validation": "cross-implementation",
+          "compared_with": [
+            "phonometry"
+          ],
+          "validation_details": [
+            "Tests compare the exact functions with reference values that their names attribute to phonometry: a 1 kHz tone at 40 dB (1.000 sone, 40 phon), a 1 kHz tone at 70 dB in a diffuse field heard with one ear, and three third-octave spectra (pink noise in free and diffuse field, and two music-like spectra), within 0.02 phon."
+          ],
+          "validation_scope": "six cases from phonometry"
         },
         {
           "project": "phonometry",
@@ -6605,6 +6623,66 @@
       "group": "newly-released"
     },
     {
+      "id": "iso532-2-loudness",
+      "name": "iso532_2_loudness",
+      "repository": "https://github.com/axel10/iso532_2_loudness",
+      "languages": [
+        "Rust"
+      ],
+      "kind": "library",
+      "language_note": "A Rust crate (version 0.1.0 in Cargo.toml) built from the repository; it is not on crates.io.",
+      "standing": "newly-released",
+      "standing_note": "First and only commit on 2026-11-29; no release yet.",
+      "license": "MIT",
+      "license_note": "Declared in Cargo.toml; the repository has no licence file.",
+      "maintainers": [
+        "axel10"
+      ],
+      "summary": "Rust crate for ISO 532-2:2017 Moore–Glasberg loudness of stationary sounds, from a spectrum or from third-octave band levels, with a faster approximate engine and a streaming analyser of music files.",
+      "ai_assistance": "not-stated",
+      "notes": [
+        "Besides the functions of the standard it has a precomputed `ThirdOctaveEngine`, which its tests keep within 0.25 phon of the exact calculation, and `Iso532Analyzer`, which summarises the loudness of streamed PCM audio in phon for loudness normalisation; neither is part of ISO 532-2."
+      ],
+      "caveats": [
+        "No README or other documentation: what it implements is taken from the doc comments of the code and from Cargo.toml."
+      ],
+      "implements": [
+        {
+          "metric": "loudness-moore-glasberg",
+          "reference": "iso-532-2-2017",
+          "functions": [
+            "loudness_from_spectrum",
+            "loudness_from_third_octave"
+          ],
+          "scope": "stationary; spectrum or third-octave levels; free field, diffuse field or eardrum; one or two ears",
+          "status": "available",
+          "validation": "cross-implementation",
+          "compared_with": [
+            "phonometry"
+          ],
+          "validation_details": [
+            "Tests compare the exact functions with reference values that their names attribute to phonometry: a 1 kHz tone at 40 dB (1.000 sone, 40 phon), a 1 kHz tone at 70 dB in a diffuse field heard with one ear, and three third-octave spectra (pink noise in free and diffuse field, and two music-like spectra), within 0.02 phon."
+          ],
+          "validation_scope": "six cases from phonometry"
+        }
+      ],
+      "sources": [
+        "https://github.com/axel10/iso532_2_loudness",
+        "https://github.com/axel10/iso532_2_loudness/blob/master/Cargo.toml",
+        "https://github.com/axel10/iso532_2_loudness/blob/master/src/lib.rs",
+        "https://github.com/axel10/iso532_2_loudness/blob/master/tests/golden_reference.rs"
+      ],
+      "checked": "2026-12-02",
+      "url": "https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html",
+      "last_commit": "2026-11-29",
+      "latest_release": null,
+      "prerelease": null,
+      "activity": "active",
+      "archived": false,
+      "stars": null,
+      "group": "newly-released"
+    },
+    {
       "id": "kirin-hypha",
       "name": "Kirin Hypha",
       "repository": "https://github.com/heyalohaloha/kirin_hypha",
@@ -9792,8 +9870,8 @@
   "updates": [
     {
       "date": "2026-12-02",
-      "title": "Version 0.5.18: soneflow, formerly iso532-1-rs, is listed again",
-      "body": "iso532-1-rs has been renamed soneflow by its author and published in a new repository,\n[cclin99/soneflow-rs](https://github.com/cclin99/soneflow-rs), with releases since 25 November 2026. It is\nlisted again under ISO 532-1:2017 Zwicker loudness as a newly released project, on its own page under its new\nname: stationary, time-varying and streaming loudness in Rust, with a C interface and a Python module, compared\nwith MoSQITo 1.2.1.\n"
+      "title": "Version 0.5.18: soneflow listed again, iso532_2_loudness added",
+      "body": "- iso532-1-rs has been renamed soneflow by its author and published in a new repository,\n  [cclin99/soneflow-rs](https://github.com/cclin99/soneflow-rs), with releases since 25 November 2026. It is\n  listed again under ISO 532-1:2017 Zwicker loudness as a newly released project, on its own page under its\n  new name: stationary, time-varying and streaming loudness in Rust, with a C interface and a Python module,\n  compared with MoSQITo 1.2.1.\n- Added iso532_2_loudness, a new Rust crate for ISO 532-2:2017 Moore–Glasberg loudness of stationary sounds;\n  its tests compare it with values from phonometry.\n"
     },
     {
       "date": "2026-12-01",

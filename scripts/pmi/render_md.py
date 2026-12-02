@@ -230,7 +230,8 @@ def _metric_map(index: Index, m: dict) -> list[str]:
     if alone:
         name = _namer(index)
         lines += [f"On the map without a line, as no relation to another project listed for {in_sentence(m['name'])} "
-                  "is recorded for them: " + join_words([name(p) for p in alone]) + ".", ""]
+                  f"is recorded for {'it' if len(alone) == 1 else 'them'}: " + join_words([name(p) for p in alone])
+                  + ".", ""]
     return lines
 
 
@@ -665,7 +666,7 @@ def map_page(index: Index) -> str:
     lines += _relation_lines(index, rel, "##")
     alone = RL.alone(index, rel)
     if alone:
-        lines += ["On the map without a line, as no relation is recorded for them: "
+        lines += [f"On the map without a line, as no relation is recorded for {'it' if len(alone) == 1 else 'them'}: "
                   + join_words([name(p) for p in alone]) + "."]
     unknown = index.group("unknown")
     if unknown:

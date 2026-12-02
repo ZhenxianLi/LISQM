@@ -1,0 +1,47 @@
+id: iso532-2-loudness
+name: iso532_2_loudness
+repository: https://github.com/axel10/iso532_2_loudness
+languages: [Rust]
+kind: library
+language_note: A Rust crate (version 0.1.0 in Cargo.toml) built from the repository; it is not on crates.io.
+standing: newly-released
+standing_note: First and only commit on 2026-11-29; no release yet.
+license: MIT
+license_note: Declared in Cargo.toml; the repository has no licence file.
+maintainers: [axel10]
+summary: >-
+  Rust crate for ISO 532-2:2017 Moore–Glasberg loudness of stationary sounds, from a spectrum or from third-octave
+  band levels, with a faster approximate engine and a streaming analyser of music files.
+ai_assistance: not-stated
+notes:
+  - >-
+    Besides the functions of the standard it has a precomputed `ThirdOctaveEngine`, which its tests keep within
+    0.25 phon of the exact calculation, and `Iso532Analyzer`, which summarises the loudness of streamed PCM audio in
+    phon for loudness normalisation; neither is part of ISO 532-2.
+caveats:
+  - >-
+    No README or other documentation: what it implements is taken from the doc comments of the code and from
+    Cargo.toml.
+implements:
+  - metric: loudness-moore-glasberg
+    reference: iso-532-2-2017
+    functions: [loudness_from_spectrum, loudness_from_third_octave]
+    scope: stationary; spectrum or third-octave levels; free field, diffuse field or eardrum; one or two ears
+    status: available
+    validation: cross-implementation
+    compared_with: [phonometry]
+    validation_details:
+      - >-
+        Tests compare the exact functions with reference values that their names attribute to phonometry: a 1 kHz
+        tone at 40 dB (1.000 sone, 40 phon), a 1 kHz tone at 70 dB in a diffuse field heard with one ear, and three
+        third-octave spectra (pink noise in free and diffuse field, and two music-like spectra), within 0.02 phon.
+    validation_scope: six cases from phonometry
+manual:
+  last_commit: 2026-11-29
+  archived: false
+sources:
+  - https://github.com/axel10/iso532_2_loudness
+  - https://github.com/axel10/iso532_2_loudness/blob/master/Cargo.toml
+  - https://github.com/axel10/iso532_2_loudness/blob/master/src/lib.rs
+  - https://github.com/axel10/iso532_2_loudness/blob/master/tests/golden_reference.rs
+checked: 2026-12-02

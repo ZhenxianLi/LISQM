@@ -1339,7 +1339,8 @@ def _map_words(index: Index, path: str, rel: dict) -> str:
              "<h3>Same contributor</h3>", f'<ul class="map-words">{people}</ul>']
     alone = RL.alone(index, rel)
     if alone:
-        parts.append("<p>On the map without a line, as no relation is recorded for them: "
+        whom = "it" if len(alone) == 1 else "them"
+        parts.append(f"<p>On the map without a line, as no relation is recorded for {whom}: "
                      + join_words([link(p) for p in alone]) + ".</p>")
     unknown = index.group("unknown")
     if unknown:

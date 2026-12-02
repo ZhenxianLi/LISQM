@@ -2,13 +2,15 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
-## 2026-12-02: Version 0.5.18: soneflow, formerly iso532-1-rs, is listed again
+## 2026-12-02: Version 0.5.18: soneflow listed again, iso532_2_loudness added
 
-iso532-1-rs has been renamed soneflow by its author and published in a new repository,
-[cclin99/soneflow-rs](https://github.com/cclin99/soneflow-rs), with releases since 25 November 2026. It is
-listed again under ISO 532-1:2017 Zwicker loudness as a newly released project, on its own page under its new
-name: stationary, time-varying and streaming loudness in Rust, with a C interface and a Python module, compared
-with MoSQITo 1.2.1.
+- iso532-1-rs has been renamed soneflow by its author and published in a new repository,
+  [cclin99/soneflow-rs](https://github.com/cclin99/soneflow-rs), with releases since 25 November 2026. It is
+  listed again under ISO 532-1:2017 Zwicker loudness as a newly released project, on its own page under its
+  new name: stationary, time-varying and streaming loudness in Rust, with a C interface and a Python module,
+  compared with MoSQITo 1.2.1.
+- Added iso532_2_loudness, a new Rust crate for ISO 532-2:2017 Moore–Glasberg loudness of stationary sounds;
+  its tests compare it with values from phonometry.
 
 ## 2026-12-01: Version 0.5.17: Broken Zenodo citation links removed from three entries
 

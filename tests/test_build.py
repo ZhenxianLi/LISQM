@@ -793,7 +793,7 @@ class BuildTest(unittest.TestCase):
         self.assertIn("- From [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html): "
                       "**[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (ISO 532-1:2017)", md)
         # Every project of a metric is on its map: a project that no line joins is a box without a line, under
-        # "no relation recorded" (phonometry for Moore-Glasberg loudness), as on the whole map.
+        # "no relation recorded" (as on the whole map).
         for m in self.index.metrics:
             page = (self.site / f"metrics/{m['id']}.html").read_text(encoding="utf-8")
             if '<h2 id="map">' not in page:
@@ -813,15 +813,19 @@ class BuildTest(unittest.TestCase):
                     for k in (line["source"], line["user"])}
             self.assertLessEqual(ends & set(self.index.project), listed, m["id"])
         self.assertIn(("psychoacousticmetrics-jl", "zwickerloudness-jl"), RL.relations(self.index)["uses"])
+        # Moore-Glasberg loudness has such projects; which ones depends on the data, so they are taken from it.
+        alone = RL.alone(self.index, RL.relations(self.index, self.index.metric["loudness-moore-glasberg"]))
+        self.assertTrue(alone)
         moore = (self.site / "metrics/loudness-moore-glasberg.html").read_text(encoding="utf-8")
         start = moore.index('<svg class="map-graph"')
         svg = moore[start:moore.index("</svg>", start)]
         self.assertIn(">no relation recorded</text>", svg)
-        self.assertIn('xlink:href="../projects/phonometry.html"', svg)
+        moore_md = (self.site / "metrics/loudness-moore-glasberg.md").read_text(encoding="utf-8")
+        for p in alone:
+            self.assertIn(f'xlink:href="../projects/{p["id"]}.html"', svg, p["id"])
+            self.assertRegex(moore_md, r"On the map without a line, as no relation to another project listed for "
+                                       r"[^\n]* is recorded for (them|it): [^\n]*\[" + re.escape(p["name"]) + r"\]")
         self.assertNotIn("Not on the map", moore)
-        self.assertRegex((self.site / "metrics/loudness-moore-glasberg.md").read_text(encoding="utf-8"),
-                         r"On the map without a line, as no relation to another project listed for [^\n]* is recorded "
-                         r"for them: [^\n]*\[phonometry\]")
         for page in ("projects/map.html", "projects/index.html"):
             whole = (self.site / page).read_text(encoding="utf-8")
             start = whole.index('<svg class="map-graph"')
