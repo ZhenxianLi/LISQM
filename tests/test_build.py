@@ -596,7 +596,8 @@ class BuildTest(unittest.TestCase):
             self.assertNotIn("projects/psytools.html", html, m["id"])
         # soneflow, which was under status unknown as iso532-1-rs until it returned, is listed again (issue #6).
         zwicker = (self.site / "metrics/loudness-zwicker.html").read_text(encoding="utf-8")
-        self.assertIn('href="../projects/iso532-1-rs.html"', zwicker)
+        self.assertIn('href="../projects/soneflow.html"', zwicker)
+        self.assertFalse((self.site / "projects/iso532-1-rs.html").exists())
 
     def test_message_box_and_ai_page(self) -> None:
         faq = (self.site / "faq.html").read_text(encoding="utf-8")

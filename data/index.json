@@ -381,7 +381,7 @@
           ]
         },
         {
-          "project": "iso532-1-rs",
+          "project": "soneflow",
           "reference": "iso-532-1-2017",
           "functions": [
             "loudness_zwst",
@@ -7865,7 +7865,7 @@
       "group": "newly-released"
     },
     {
-      "id": "iso532-1-rs",
+      "id": "soneflow",
       "name": "soneflow",
       "repository": "https://github.com/cclin99/soneflow-rs",
       "languages": [
@@ -7886,7 +7886,7 @@
       "ai_assistance": "disclosed",
       "ai_note": "The README describes \"An AI-assisted Rust engine\" developed \"through human-directed AI collaboration\"; all 103 commits up to 2026-12-02 carry co-author lines naming Claude or GPT models.",
       "notes": [
-        "Renamed by its author from iso532-1-rs, whose repository has returned \"not found\" since November 2026, and published in a new repository whose version series restarts at 0.1.0; the earlier development is not published ([issue #6](https://github.com/ZhenxianLi/LISQM/issues/6), CHANGELOG.md). The entry keeps its address in this list.",
+        "Renamed by its author from iso532-1-rs, whose repository has returned \"not found\" since November 2026, and published in a new repository whose version series restarts at 0.1.0; the earlier development is not published ([issue #6](https://github.com/ZhenxianLi/LISQM/issues/6), CHANGELOG.md).",
         "Four GitHub releases from 0.1.0 (2026-11-25) to 0.3.0 (2026-12-01), each with the source code only; not on crates.io or PyPI.",
         "MoSQITo 1.2.1 is the reference implementation, credited in THIRD_PARTY_NOTICES.md; the stationary front end follows MoSQITo's spectrum path.",
         "Expects calibrated pressure in pascals at exactly 48 kHz. The stream outputs sone, phon and status flags on a 2 ms grid, with 24 samples of latency, and marks the first 580 frames as warm-up.",
@@ -7933,7 +7933,7 @@
         "https://github.com/cclin99/soneflow-rs/releases"
       ],
       "checked": "2026-12-02",
-      "url": "https://zhenxianli.github.io/LISQM/projects/iso532-1-rs.html",
+      "url": "https://zhenxianli.github.io/LISQM/projects/soneflow.html",
       "last_commit": "2026-12-02",
       "latest_release": {
         "version": "0.3.0",
@@ -9793,7 +9793,7 @@
     {
       "date": "2026-12-02",
       "title": "Version 0.5.18: soneflow, formerly iso532-1-rs, is listed again",
-      "body": "iso532-1-rs has been renamed soneflow by its author and published in a new repository,\n[cclin99/soneflow-rs](https://github.com/cclin99/soneflow-rs), with releases since 25 November 2026. It is\nlisted again under ISO 532-1:2017 Zwicker loudness as a newly released project: stationary, time-varying and\nstreaming loudness in Rust, with a C interface and a Python module, compared with MoSQITo 1.2.1. Its page keeps\nits address.\n"
+      "body": "iso532-1-rs has been renamed soneflow by its author and published in a new repository,\n[cclin99/soneflow-rs](https://github.com/cclin99/soneflow-rs), with releases since 25 November 2026. It is\nlisted again under ISO 532-1:2017 Zwicker loudness as a newly released project, on its own page under its new\nname: stationary, time-varying and streaming loudness in Rust, with a C interface and a Python module, compared\nwith MoSQITo 1.2.1.\n"
     },
     {
       "date": "2026-12-01",

@@ -1,4 +1,4 @@
-id: iso532-1-rs
+id: soneflow
 name: soneflow
 repository: https://github.com/cclin99/soneflow-rs
 languages: [Rust, C, Python]
@@ -24,8 +24,7 @@ notes:
   - >-
     Renamed by its author from iso532-1-rs, whose repository has returned "not found" since November 2026, and
     published in a new repository whose version series restarts at 0.1.0; the earlier development is not
-    published ([issue #6](https://github.com/ZhenxianLi/LISQM/issues/6), CHANGELOG.md). The entry keeps its
-    address in this list.
+    published ([issue #6](https://github.com/ZhenxianLi/LISQM/issues/6), CHANGELOG.md).
   - >-
     Four GitHub releases from 0.1.0 (2026-11-25) to 0.3.0 (2026-12-01), each with the source code only; not on
     crates.io or PyPI.

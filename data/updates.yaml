@@ -6,9 +6,9 @@
   body: |
     iso532-1-rs has been renamed soneflow by its author and published in a new repository,
     [cclin99/soneflow-rs](https://github.com/cclin99/soneflow-rs), with releases since 25 November 2026. It is
-    listed again under ISO 532-1:2017 Zwicker loudness as a newly released project: stationary, time-varying and
-    streaming loudness in Rust, with a C interface and a Python module, compared with MoSQITo 1.2.1. Its page keeps
-    its address.
+    listed again under ISO 532-1:2017 Zwicker loudness as a newly released project, on its own page under its new
+    name: stationary, time-varying and streaming loudness in Rust, with a C interface and a Python module, compared
+    with MoSQITo 1.2.1.
 
 - date: 2026-12-01
   title: "Version 0.5.17: Broken Zenodo citation links removed from three entries"

@@ -555,7 +555,7 @@ def faq(index: Index, name: Fmt, metric_link: Callable[[dict], str], t: Esc,
     uses = [name(index.project[pid]) + t(text) for pid, text in (
         ("metasona", " is a C library written for fast, real-time analysis, with a rolling analyser for audio that "
                      "arrives in chunks"),
-        ("iso532-1-rs", " is a Rust engine with a streaming interface and a C interface"),
+        ("soneflow", " is a Rust engine with a streaming interface and a C interface"),
         ("torch-amt", " brings the AMT loudness models to PyTorch, differentiable and able to run on GPU"),
     ) if pid in index.project]
     choose = [
