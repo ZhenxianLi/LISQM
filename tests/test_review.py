@@ -199,7 +199,8 @@ class GuardTest(unittest.TestCase):
         self.assertIn("- [x] a/b (https://github.com/a/b): Added.", text)
         self.assertIn("**Question:** List it?", text)
         self.assertIn("@​x", text)  # no mention
-        self.assertIn("estimated API cost $3.46", text)
+        for words in ("cost", "$3", "Model", RA.MODEL, "workflow reads"):
+            self.assertNotIn(words, text)
         self.assertTrue(text.rstrip().endswith(RG.MARKER.format(sha="abc")))
         self.assertFalse(RG.can_close(report))
         report["items"].pop()

@@ -212,12 +212,8 @@ def comment(report: dict[str, Any], run_url: str) -> str:
     if report.get("rejected"):
         lines += ["", "Nothing was published, because the changes did not pass the checks:", ""]
         lines += [f"- {md_text(p, 300)}" for p in report["rejected"]]
-    if owner:
-        lines += ["", "Answer in a comment on this issue: the workflow reads the owner's comments and applies the "
-                      "answers."]
-    cost = report.get("cost_usd")
-    if cost is not None:
-        lines += ["", f"Model {report.get('model')}, estimated API cost ${cost:.2f}."]
+    # Neither the model, nor the cost, nor how the answers are read: the owner's wish (2026-12-02). The cost is in
+    # the run's log.
     lines += ["", MARKER.format(sha=report.get("issue_body_sha256", ""))]
     return "\n".join(lines) + "\n"
 
