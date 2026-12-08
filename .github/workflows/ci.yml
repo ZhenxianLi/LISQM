@@ -24,7 +24,8 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        # validation/requirements.txt: the harness of LISQM's own runs, for its tests (no listed project is installed)
+        run: pip install -r requirements.txt -r validation/requirements.txt
 
       - name: Install Graphviz (it draws the project map)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq graphviz fonts-dejavu-core

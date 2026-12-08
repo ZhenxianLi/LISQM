@@ -1,0 +1,24 @@
+# MetaSona, run by LISQM (validation/README.md). The adapter run.py calls the functions below on every input.
+project: metasona
+version: 0.2.2
+source:
+  package: pypi:metasona==0.2.2
+  url: https://pypi.org/project/metasona/0.2.2/
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [metasona==0.2.2]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N: stationary_loudness(signal, fs, sound_field="free").loudness_sone
+      N_t: time_varying_loudness(signal, fs, sound_field="free").loudness_sone
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      S: sharpness_din45692(stationary_loudness(signal, fs, sound_field="free").specific_loudness_sone_per_bark).sharpness_acum

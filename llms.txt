@@ -125,5 +125,7 @@ Projects whose code could not be opened, for example because the repository need
 - [About](https://zhenxianli.github.io/LISQM/about.md): scope, how entries are checked, definitions and data access
 - [Standards timeline](https://zhenxianli.github.io/LISQM/standards.md)
 - [Updates](https://zhenxianli.github.io/LISQM/updates.md)
-- [Independent validation](https://zhenxianli.github.io/LISQM/validation.md): planned for version 0.6; ideas and sound samples are welcome
+- [Independent validation](https://zhenxianli.github.io/LISQM/validation.md): LISQM's own runs of the implementations on the same sound samples (a preview of version 0.6); ideas and sound samples are welcome
+- [Zwicker loudness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.md): 5 implementations, every value
+- [Sharpness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/sharpness.md): 4 implementations, every value
 - [Source repository](https://github.com/ZhenxianLi/LISQM)

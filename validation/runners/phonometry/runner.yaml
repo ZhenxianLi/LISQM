@@ -1,0 +1,24 @@
+# phonometry, run by LISQM (validation/README.md). The adapter run.py calls the functions below on every input.
+project: phonometry
+version: 4.0.1
+source:
+  package: pypi:phonometry==4.0.1
+  url: https://pypi.org/project/phonometry/4.0.1/
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [phonometry==4.0.1]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N: loudness_zwicker(signal, fs, field="free", stationary=True).loudness
+      N_t: loudness_zwicker(signal, fs, field="free").loudness_vs_time
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      S: sharpness_din(signal, fs, field="free", method="din")

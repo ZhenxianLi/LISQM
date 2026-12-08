@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pmi import export, render_html, render_md, search  # noqa: E402
 from pmi.data import ROOT, DataError, load  # noqa: E402
 from pmi.paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS,  # noqa: E402
-                       UPDATES, VALIDATION_PAGE, md_twin, metric_path, project_path)
+                       UPDATES, VALIDATION_PAGE, md_twin, metric_path, project_path, run_path)
 
 
 def write(path: Path, text: str) -> bool:
@@ -76,6 +76,10 @@ def build_site(index, out: Path) -> int:
         pages[metric_path(m)] = (render_html.metric_page(index, m), render_md.metric_page(index, m))
     for p in index.projects:
         pages[project_path(p)] = (render_html.project_page(index, p), render_md.project_page(index, p))
+    for mid in index.runs:  # LISQM's own runs: a results page per metric, and its values as JSON and CSV
+        pages[run_path(mid)] = (render_html.run_page(index, mid), render_md.run_page(index, mid))
+        write(out / "validation" / f"{mid}.json", export.run_json(index, mid))
+        write(out / "validation" / f"{mid}.csv", export.run_csv(index, mid))
     for path, (html_text, md_text) in pages.items():
         write(out / path, html_text)
         write(out / md_twin(path), md_text)

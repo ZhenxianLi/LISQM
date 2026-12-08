@@ -17,6 +17,10 @@ directory. Edit these files, never the generated output.
 | `standards-watch.json` | `scripts/watch_standards.py` | Last seen state of those sources (format described in `scripts/watch_standards.py`) |
 | `link-check.json` | `scripts/check_links.py` | External links that failed in the last check, with the date each first failed |
 | `index.json` | `scripts/build.py` | The whole index as one JSON document (generated, do not edit) |
+| `validation/samples.yaml` | people | The shared set of sound samples of LISQM's own runs ([below](#validation-lisqms-own-runs)) |
+| `validation/settings.yaml` | people | What every implementation receives in those runs, which metrics and quantities are run, how values are compared |
+| `validation/inputs.json` | `validation/run.py collect` | Checksums, durations and levels of the prepared inputs that the results were computed from |
+| `validation/results/<runner>.json` | `validation/run.py collect` | The numbers of one runner (one project, one version), its environment and the run it came from |
 
 Identifiers (`id`) are lowercase kebab-case and never change once published, because they are part of page URLs.
 Dates are written `YYYY-MM-DD`, `YYYY-MM` or `YYYY`. Text fields marked *markdown* accept inline Markdown:
@@ -241,7 +245,8 @@ About page lists them all.
 | `self-tests` | Tests exist, but without external reference data |
 | `not-stated` | The project does not say how it was validated |
 
-These record what the project itself claims. The list does not run the code. `compared_with` names what an
+These record what the project itself claims. The list does not run the code for them (its own runs are kept
+apart: [below](#validation-lisqms-own-runs)). `compared_with` names what an
 implementation was compared with: the tag then reads "compared with MoSQITo" (cross-implementation), "reference
 code: SQAT" (reference-code) or adds "also compared with …" to another kind of evidence. `validation_details` are
 shown, one bullet each, under *How it was validated* on the project and metric pages. Agreement with another
@@ -342,3 +347,88 @@ planned:
   why: Why it has not been checked yet (markdown).
   checked: 2026-10-06
 ```
+
+## Validation: LISQM's own runs
+
+LISQM runs the listed implementations itself on a shared set of sound samples, and shows the numbers apart from
+what the projects report ([validation/README.md](../validation/README.md) says how). The website reads the four
+kinds of files below; `inputs.json` and `results/` are written by `validation/run.py collect` and are not edited
+by hand.
+
+### `validation/samples.yaml`
+
+```yaml
+groups:
+  - id: synthetic                             # kebab-case
+    name: Synthetic signals
+    text: markdown                            # where the samples come from, their licence and calibration
+samples:
+  - id: sine-1k-40                            # kebab-case, never changes once published
+    group: synthetic
+    title: Sine, 1 kHz, 40 dB SPL
+    note: markdown                            # optional: why it is in the set
+    make: {signal: sine, frequency: 1000, level: 40, duration: 2}   # a synthetic signal: its parameters
+  - id: ev-40
+    group: vehicle
+    title: Electric vehicle, 40 km/h, left ear
+    licence: CC-BY-4.0                        # SPDX; needed for a file: it must allow sharing
+    credit: Author (year), title, where       # who made it
+    file:                                     # a file: either url, or archive with member
+      url: https://…                          #   the file itself
+      archive: https://…/audio.zip            #   or an archive that holds it,
+      archive_sha256: …                       #   with its checksum,
+      member: EV/EV40_MIX.wav                 #   and its path in the archive
+      page: https://…                         # the page that describes it
+      sha256: …                               # the checksum of the file itself
+    channel: 1                                # optional: the channel used (1 = first, the left ear)
+    calibration:
+      pa_per_full_scale: 1.0                  # the sound pressure in Pa of a digital full scale of 1
+      source: https://…                       # optional: where the calibration is stated
+      note: plain text                        # optional: how it was chosen
+```
+
+Synthetic signals (`make.signal`): `sine` (`frequency`, `level`), `noise` (`shape` white or pink, `low`, `high`,
+`level`, `seed`), `am` (`frequency`, `modulation`, `depth`, `level`), `bursts` (`frequency`, `burst`, `gap`,
+`level`), `step` (`shape`, `low`, `high`, `levels` [before, after], `seed`), each with `duration` in seconds and
+levels in dB SPL; they are made by `validation/lisqm_validation/signals.py`. Never add the test signals or
+reference values of a standard, or a recording in which a private person can be recognised.
+
+### `validation/settings.yaml`
+
+```yaml
+status: preview                               # optional: preview while the set of samples is being settled
+input: [markdown, …]                          # what every implementation receives (shown on the Validation page)
+metrics:
+  - metric: loudness-zwicker                  # an id of metrics.yaml
+    reference: iso-532-1-2017                 # the edition run; it must be one of the metric's references
+    settings: [markdown, …]                   # the settings every implementation is called with
+    quantities:                               # the values reported for each sample, in this order
+      - id: N
+        name: N
+        unit: sone
+        text: markdown                        # what it is and, when LISQM derives it, how
+comparison: [markdown, …]                     # how the values are compared on the website
+```
+
+### `validation/results/<runner>.json` (machine-written)
+
+One file per runner, named after its folder in `validation/runners/`:
+
+| Field | Contents |
+|---|---|
+| `runner`, `project`, `version` | the runner, the project id (`data/projects/<id>.yaml`) and the version run |
+| `source` | where the code came from: the package and version, or the repository, tag and commit |
+| `environment_kind`, `environment` | `python` or `matlab`; the runtime, the platform and the installed packages, as the run reported them |
+| `date`, `inputs`, `harness`, `run` | the date of the run, the `set_sha256` of its inputs, the commit of the harness, the workflow run |
+| `metrics.<metric id>` | `reference` (the edition, as in the project's row), `calls` (what was called), `values` (per sample, per quantity, six significant digits), `errors` (per sample, the message of a call that failed) |
+
+The build checks that the project and its row for the metric and edition exist, and that every sample and quantity
+is in the two files above. Results whose `inputs` differ from `inputs.json` were computed from other inputs: they
+are not compared, and `validation/run.py status` reports them.
+
+### `validation/inputs.json` (machine-written)
+
+`set_sha256` (the checksum of the whole set of prepared inputs), `fs`, `format`, `made_with` (the versions of NumPy
+and SciPy that made them), and per sample its `id`, `sha256`, `duration` (s) and `level` (dB SPL, over the whole
+input).
+

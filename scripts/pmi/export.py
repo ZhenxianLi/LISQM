@@ -1,4 +1,5 @@
-"""Machine-readable output: index.json, references.bib, the Atom feed, sitemap.xml and robots.txt."""
+"""Machine-readable output: index.json, references.bib, the Atom feed, sitemap.xml, robots.txt and the values of
+LISQM's own runs (validation/<metric>.json and .csv)."""
 
 from __future__ import annotations
 
@@ -9,7 +10,7 @@ from xml.sax.saxutils import escape as xml_escape
 from .data import ACCESS, GROUPS, IMPL_STATUS_LONG, KINDS, STANDING, VALIDATION_LONG, Index, update_anchor
 from .describe import coverage
 from .paths import (ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS, UPDATES, VALIDATION_PAGE,
-                    absolute, metric_path, project_path)
+                    absolute, metric_path, project_path, run_path)
 from .text import blocks, date_str, plain
 
 
@@ -306,6 +307,7 @@ def sitemap(index: Index) -> str:
     urls = [(absolute(index, p), as_of) for p in (HOME, METRICS, PROJECTS, MAP, LANGUAGES, STANDARDS, UPDATES,
                                                  ABOUT, FAQ, AI, VALIDATION_PAGE)]
     urls += [(absolute(index, metric_path(m)), as_of) for m in index.metrics]
+    urls += [(absolute(index, run_path(mid)), r["date"]) for mid, r in index.runs.items()]
     urls += [(absolute(index, project_path(p)), max(date_str(p["checked"]), (p["_last_commit"] or "")[:10]))
              for p in index.projects]
     body = "\n".join(f"  <url><loc>{xml_escape(u)}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)
@@ -318,3 +320,54 @@ def robots(index: Index) -> str:
             "# and index.json.\n"
             "User-agent: *\nAllow: /\n\n"
             f"Sitemap: {index.site['base_url']}sitemap.xml\n")
+
+
+# ---------------------------------------------------------------------------------------------- LISQM's own runs
+
+def run_json(index: Index, mid: str) -> str:
+    """Every value of LISQM's runs of one metric, with what is needed to read it: the implementations (version,
+    source, environment, calls), the samples, the quantities, the medians and the differences from them."""
+    r = index.runs[mid]
+    inputs = index.validation.get("inputs") or {}
+    out = {
+        "metric": mid,
+        "reference": r["spec"]["reference"],
+        "date": r["date"],
+        "page": absolute(index, run_path(mid)),
+        "inputs": inputs.get("set_sha256", ""),
+        "settings": r["spec"].get("settings") or [],
+        "comparison": (index.validation["settings"].get("comparison") or []),
+        "quantities": [{k: q[k] for k in ("id", "name", "unit", "text") if k in q} for q in r["quantities"]],
+        "implementations": [{
+            "runner": run["result"]["runner"], "project": run["project"]["id"], "name": run["project"]["name"],
+            "version": run["result"]["version"], "source": run["result"].get("source") or {},
+            "runtime": (run["result"].get("environment") or {}).get("runtime", ""),
+            "calls": run["calls"], "run": run["result"].get("run", ""),
+        } for run in r["runs"]],
+        "samples": [{"id": s["id"], "title": s["title"], "group": s["group"]} for s in r["samples"]],
+        "values": r["table"],
+        "median": r["median"],
+        "difference_percent": {q: {s: {k: round(d, 4) for k, d in ds.items()} for s, ds in by.items()}
+                               for q, by in r["diff"].items()},
+        "errors": {run["result"]["runner"]: run["errors"] for run in r["runs"] if run["errors"]},
+    }
+    return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
+
+
+def run_csv(index: Index, mid: str) -> str:
+    """The same values as one table: a row per sample, quantity and implementation."""
+    r = index.runs[mid]
+    lines = ["sample,group,quantity,unit,implementation,version,value,median,difference_percent"]
+    for q in r["quantities"]:
+        for s in r["samples"]:
+            values = r["table"][q["id"]].get(s["id"], {})
+            for run in r["runs"]:
+                rid = run["result"]["runner"]
+                if rid not in values:
+                    continue
+                d = r["diff"][q["id"]][s["id"]].get(rid)
+                lines.append(",".join([s["id"], s["group"], q["id"], q["unit"], rid,
+                                       '"' + str(run["result"]["version"]).replace('"', '""') + '"',
+                                       repr(values[rid]), repr(r["median"][q["id"]][s["id"]]),
+                                       "" if d is None else f"{d:.4f}"]))
+    return "\n".join(lines) + "\n"

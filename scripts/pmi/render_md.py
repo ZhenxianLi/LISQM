@@ -18,10 +18,12 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        legacy_label, licence_flag, licence_flag_text, licence_names, licence_terms, name_note,
                        ref_status, release_text,
                        silent_line, standing_sentence, stated_conventions, timeline, validation_also,
-                       validation_groups, validation_label, version_label)
+                       validation_groups, validation_label, version_label,
+                       fmt_diff, fmt_value, largest_pair, run_environment, run_method, run_name, run_reading,
+                       run_related, run_sentence, sample_source, within)
 from . import relations as RL
 from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS, UPDATES,
-                    VALIDATION_PAGE, absolute, md_twin, metric_path, project_path)
+                    VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, run_path)
 from .text import first_sentence, join_words, long_date, month, oneline, plain, plural
 
 def _plain(text: str) -> str:
@@ -116,9 +118,17 @@ def _validation_section(index: Index, impls: list[dict], on_metric: bool) -> lis
         return f"{head}, {edition}"
 
     who = "each project" if on_metric else "the project"
+    site = index.site["name"]
+    if any(i.get("_run") for i in impls):
+        reported = (f"As reported by {who}. Where {site} has run the code itself, the result of its run follows, set "
+                    f"apart ([independent validation]({absolute(index, VALIDATION_PAGE)})).")
+    else:
+        reported = f"As reported by {who}; {site} has not run the code."
     lines = [f"## How {'they were' if on_metric else 'it was'} validated", "",
-             f"As reported by {who}; {index.site['name']} has not run the code. Two implementations that agree can "
-             "still share the same error.", ""]
+             f"{reported} Two implementations that agree can still share the same error.", ""]
+    # A row that LISQM has run gets an entry even when its project states nothing, so that its run can follow.
+    groups += [[i] for i in silent if i.get("_run")]
+    silent = [i for i in silent if not i.get("_run")]
     if not on_metric and impls and impls[0]["_project"].get("maintainer_check"):
         lines += [maintainer_check(index, impls[0]["_project"]), ""]
     checked_by_maintainer: set[str] = set()
@@ -140,6 +150,9 @@ def _validation_section(index: Index, impls: list[dict], on_metric: bool) -> lis
         if on_metric and p.get("maintainer_check") and p["id"] not in checked_by_maintainer:
             lines.append(f"  - {maintainer_check(index, p)}")
             checked_by_maintainer.add(p["id"])
+        for j in group:
+            if j.get("_run"):
+                lines.append(f"  - {run_line(index, j, named=len(group) > 1 and not on_metric)}")
     if groups:
         lines.append("")
     if silent:
@@ -150,6 +163,14 @@ def _validation_section(index: Index, impls: list[dict], on_metric: bool) -> lis
             lines.append(silent_line(impls, groups, silent, on_metric))
         lines.append("")
     return lines
+
+
+def run_line(index: Index, i: dict, named: bool = False) -> str:
+    """LISQM's run of the code of one row, set apart from what its project states."""
+    r = index.runs[i["metric"]]
+    what = f" ({i['_metric']['name']})" if named else ""
+    return (f"**Run by {index.site['name']}{what}:** {run_sentence(index, r, i['_run'], _namer(index))} "
+            f"[Results and charts]({absolute(index, run_path(i['metric']))}).")
 
 
 def maintainer_check(index: Index, p: dict) -> str:
@@ -314,6 +335,8 @@ def metric_page(index: Index, m: dict) -> str:
     checked = m["_all_impls"]  # every row, also those computed by another project
     if checked:
         lines += _validation_section(index, checked, on_metric=True)
+    if m["id"] in index.runs:
+        lines += _runs_section(index, index.runs[m["id"]])
     lines += _conventions(index, checked, m.get("conventions") or [], on_metric=True)
     lines += ["## References", ""] + _reference_list([index.ref[r] for r in m["references"]]) + [""]
     return "\n".join(lines)
@@ -363,6 +386,10 @@ def project_page(index: Index, p: dict) -> str:
         link = p["paper"].get("url") or (f"https://doi.org/{p['paper']['doi']}" if p["paper"].get("doi") else "")
         facts.append(("Paper", oneline(p["paper"]["citation"]) + (f" {link}" if link else "")))
     facts.append(("How to cite", how_to_cite(p)))
+    if p["_runs"]:
+        facts.append((f"Run by {index.site['name']}", "; ".join(
+            f"[{run['metric']['name']}]({absolute(index, run_path(run['metric']['id']))}): version "
+            f"{run['result']['version']}, {long_date(run['result']['date'])}" for run in p["_runs"])))
     facts.append(("Entry checked", str(p["checked"])))
     lines += [f"- **{k}:** {v}" for k, v in facts] + [""]
 
@@ -581,6 +608,8 @@ def validation_page(index: Index) -> str:
     status, intro, sections = validation_guide(index)
     repo = index.site["repository"]
     lines = ["# Independent validation", "", _header(index, VALIDATION_PAGE), "", f"*{status}.*", "", intro, ""]
+    if index.runs:
+        lines += _runs_hub(index)
     for anchor, heading, paragraph, items, closing in sections:
         lines += [f"## {heading}", "", paragraph, ""] + [f"- {item}" for item in items] + [""]
         if closing:
@@ -588,6 +617,175 @@ def validation_page(index: Index) -> str:
         if anchor in VALIDATION_FORMS:
             template, label = VALIDATION_FORMS[anchor]
             lines += [f"[{label}]({repo}/issues/new?template={template}) (you need a GitHub account)", ""]
+    return "\n".join(lines)
+
+
+def _pair_matrix(index: Index, r: dict, q: dict) -> list[str]:
+    """Markdown twin of a table of the largest difference between every two implementations (row against column)."""
+    name = _namer(index)
+    runs = r["runs"]
+    rows = []
+    for a in runs:
+        row = [f"{name(a['project'])} {a['result']['version']}"]
+        for b in runs:
+            x = r["pairs"][q["id"]].get((b["result"]["runner"], a["result"]["runner"]))
+            row.append("—" if a is b or not x else within(x["max"]).replace("less than ", "< "))
+        rows.append(row)
+    return ([f"**{q['name']}** ({q['unit']}): largest difference over {plural(len(r['samples']), 'sample')}, the row "
+             "against the column", ""]
+            + _table([""] + [run_name(b) for b in runs], rows) + [""])
+
+
+def _runs_section(index: Index, r: dict) -> list[str]:
+    """Markdown twin of the metric page's table of LISQM's runs."""
+    site = index.site["name"]
+    first, *rest = r["quantities"]
+    others = [f"{q['name']} {within(lp[0])}" for q in rest if (lp := largest_pair(r, q))]
+    more = (" For the other quantities, the largest difference between two of them is " + join_words(others) + "."
+            if others else "")
+    return ([f"## Run by {site}", "",
+             f"{site} ran {plural(len(r['runs']), 'implementation')} of {r['reference']['label']} on the same "
+             f"{plural(len(r['samples']), 'sound sample')}, on {long_date(r['date'])}, with the same settings. The "
+             f"table gives the largest difference between every two of them.{more} No value is a reference: agreement "
+             "shows that implementations compute the same numbers, not that they follow the standard.", ""]
+            + _pair_matrix(index, r, first)
+            + [f"[Every value, the charts and the settings]({absolute(index, run_path(r['metric']['id']))})", ""])
+
+
+def _runs_hub(index: Index) -> list[str]:
+    """Markdown twin of the results part of the Validation page."""
+    v = index.validation
+    name = _namer(index)
+    repo = index.site["repository"]
+    lines = ["## Results by metric", ""]
+    rows = []
+    for mid, r in index.runs.items():
+        largest = [f"{q['name']} {within(lp[0])}" for q in r["quantities"] if (lp := largest_pair(r, q))]
+        rows.append([_metric_link(index, r["metric"]), r["reference"]["label"],
+                     ", ".join(f"{name(run['project'])} {run['result']['version']}" for run in r["runs"]),
+                     ", ".join(largest),
+                     f"[{plural(len(r['samples']), 'sample')}: values]({absolute(index, run_path(mid))})"])
+    lines += _table(["Metric", "Edition", "Implementations run", "Largest difference between two", "Results"],
+                    rows) + ["", run_reading(index), ""]
+
+    lines += ["## Not run yet", ""]
+    items = []
+    for r in index.runs.values():
+        m = r["metric"]
+        missing = dedupe([i for i in m["_impls"] if i["reference"] == r["spec"]["reference"]
+                          and i["status"] == "available" and not i.get("_run")])
+        if missing:
+            items.append(f"- {_metric_link(index, m)}, {r['reference']['label']}: "
+                         + join_words(list(dict.fromkeys(name(i["_project"]) for i in missing))) + ".")
+    if items:
+        lines += ["Released implementations of the same editions that have not been run yet:", ""] + items + [""]
+    if v.get("stale"):
+        lines += ["Run on an earlier set of samples, so not compared until they are run again: "
+                  + join_words([f"{index.project[x['project']]['name']} {x['version']}" for x in v["stale"]
+                                if x.get("project") in index.project]) + ".", ""]
+    others = [m for m in index.metrics if m["id"] not in index.runs]
+    lines += [f"No implementation of the other {plural(len(others), 'metric')} of the list has been run yet. A runner "
+              f"for a listed project is welcome: see [validation/README.md]({repo}/blob/main/validation/README.md).",
+              ""]
+
+    lines += ["## Sound samples", "", "Every implementation is given the same inputs, made once from these samples: "
+              "calibrated sound pressure in pascals, one channel, 48 kHz. The level is that of the whole input, "
+              "unweighted.", ""]
+    samples = v["samples"].get("samples") or []
+    for g in v["samples"].get("groups") or []:
+        mine = [s for s in samples if s["group"] == g["id"]]
+        if not mine:
+            continue
+        lines += [f"### {g['name']}", "", oneline(g["text"]), ""]
+        rows = []
+        for s in mine:
+            inp = s.get("_input") or {}
+            rows.append([s["title"] + (f" ({s['note']})" if s.get("note") else ""), f"`{s['id']}`",
+                         f"{inp['duration']:g} s" if inp.get("duration") else "",
+                         f"{inp['level']:.1f} dB" if inp.get("level") is not None else "", sample_source(s)])
+        lines += _table(["Sample", "Id", "Length", "Level", "Source"], rows) + [""]
+
+    settings = v["settings"]
+    lines += ["## Settings", "", "Every implementation receives:", ""]
+    lines += [f"- {oneline(x)}" for x in settings.get("input") or []] + [""]
+    for spec in settings.get("metrics") or []:
+        m = index.metric[spec["metric"]]
+        lines += [f"### {m['name']}, {index.ref[spec['reference']]['label']}", ""]
+        lines += [f"- {oneline(x)}" for x in spec.get("settings") or []] + [""]
+        lines += [f"- **{q['name']}** ({q['unit']}): {oneline(q['text'])}" for q in spec.get("quantities") or []]
+        lines += [""]
+    lines += ["### How the values are compared", ""]
+    lines += [f"- {oneline(x)}" for x in settings.get("comparison") or []] + [""]
+    lines += ["## How the runs are made", ""] + [f"- {x}" for x in run_method(index)] + [""]
+    return lines
+
+
+def run_page(index: Index, mid: str) -> str:
+    """Markdown twin of the results page of one metric: the summary and every value (no charts)."""
+    r = index.runs[mid]
+    m = r["metric"]
+    name = _namer(index)
+    site = index.site["name"]
+    repo = index.site["repository"]
+    label = r["reference"]["label"]
+    lines = [f"# {m['name']}: results of {site}'s runs", "", _header(index, run_path(mid)), "",
+             f"*{label} · run on {long_date(r['date'])} · {plural(len(r['runs']), 'implementation')} · "
+             f"{plural(len(r['samples']), 'sound sample')}*", "",
+             f"{site} ran each implementation of {m['name']} ({label}) on the same sound samples, with the same "
+             f"settings. {run_reading(index, r)}", "",
+             f"What each project reports about its own validation is on the [page of the metric]"
+             f"({absolute(index, metric_path(m))}#validation).", "",
+             "## Summary", "", "The largest difference between every two implementations over all the samples.", ""]
+    for q in r["quantities"]:
+        lines += _pair_matrix(index, r, q)
+    notes = [f"- {name(run['project'])}: {run_related(run, name)}." for run in r["runs"] if run_related(run, name)]
+    notes += [f"- {name(run['project'])} returned no value for {plural(len(run['errors']), 'sample')}."
+              for run in r["runs"] if run["errors"]]
+    if notes:
+        lines += notes + [""]
+
+    lines += ["## Values", "", "For each sample: the median of all the implementations, then each value with its "
+              "difference from the median.", ""]
+    for q in r["quantities"]:
+        lines += [f"### {q['name']} ({q['unit']})", ""]
+        if q.get("text"):
+            lines += [oneline(q["text"]), ""]
+        rows = []
+        for s in r["samples"]:
+            values = r["table"][q["id"]].get(s["id"], {})
+            row = [s["title"], fmt_value(r["median"][q["id"]].get(s["id"]))]
+            for run in r["runs"]:
+                rid = run["result"]["runner"]
+                if rid in values:
+                    row.append(f"{fmt_value(values[rid])} ({fmt_diff(r['diff'][q['id']][s['id']].get(rid))})")
+                else:
+                    row.append("no value" if s["id"] in run["errors"] else "—")
+            rows.append(row)
+        lines += _table(["Sample", "Median"] + [run_name(run) for run in r["runs"]], rows) + [""]
+
+    errors = [(run, sid, msg) for run in r["runs"] for sid, msg in run["errors"].items()]
+    if errors:
+        titles = {s["id"]: s["title"] for s in r["samples"]}
+        lines += ["## No value returned", ""] + [f"- {run_name(run)}, {titles.get(sid, sid)}: `{msg}`"
+                                                 for run, sid, msg in errors] + [""]
+
+    lines += ["## How each implementation was called", ""]
+    rows = []
+    for run in r["runs"]:
+        res = run["result"]
+        src = res.get("source") or {}
+        where = src.get("package") or (f"{src.get('git', '')} at {str(src.get('commit', ''))[:12]}"
+                                        if src.get("git") else "")
+        rows.append([f"{name(run['project'])} {res['version']} ({where})", run_environment(run),
+                     "; ".join(f"`{c}`" for c in run["calls"].values()),
+                     f"[runner]({repo}/tree/main/validation/runners/{res['runner']})"])
+    lines += _table(["Implementation", "Run in", "Calls", "Code"], rows) + [""]
+    lines += ["## Settings", ""] + [f"- {oneline(x)}" for x in r["spec"].get("settings") or []] + [""]
+    lines += [f"What every implementation receives, the sound samples and how the runs are made: [Independent "
+              f"validation]({absolute(index, VALIDATION_PAGE)}#settings).", ""]
+    lines += ["## Data", "", f"[All values (JSON)]({absolute(index, f'validation/{mid}.json')}) · "
+              f"[All values (CSV)]({absolute(index, f'validation/{mid}.csv')}) · "
+              f"[The results of each runner]({repo}/tree/main/data/validation/results)", ""]
     return "\n".join(lines)
 
 
@@ -846,8 +1044,16 @@ def llms_txt(index: Index) -> str:
               f"- [About]({site['base_url']}{md_twin(ABOUT)}): scope, how entries are checked, definitions and data access",
               f"- [Standards timeline]({site['base_url']}{md_twin(STANDARDS)})",
               f"- [Updates]({site['base_url']}{md_twin(UPDATES)})",
-              f"- [Independent validation]({site['base_url']}{md_twin(VALIDATION_PAGE)}): planned for version 0.6; "
-              "ideas and sound samples are welcome",
+              *([f"- [Independent validation]({site['base_url']}{md_twin(VALIDATION_PAGE)}): {site['name']}'s own runs "
+                 "of the implementations on the same sound samples"
+                 + (" (a preview of version 0.6)" if (index.validation.get("settings") or {}).get("status")
+                    == "preview" else "") + "; ideas and sound samples are welcome"]
+                + [f"- [{r['metric']['name']}: results of {site['name']}'s runs]"
+                   f"({site['base_url']}{md_twin(run_path(mid))}): {len(r['runs'])} implementations, every value"
+                   for mid, r in index.runs.items()]
+                if index.runs else
+                [f"- [Independent validation]({site['base_url']}{md_twin(VALIDATION_PAGE)}): planned for version "
+                 "0.6; ideas and sound samples are welcome"]),
               f"- [Source repository]({site['repository']})", ""]
     return "\n".join(lines)
 

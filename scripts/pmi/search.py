@@ -16,7 +16,7 @@ import re
 from .data import Index
 from .describe import faq
 from .paths import ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS, UPDATES, VALIDATION_PAGE, \
-    metric_path, project_path
+    metric_path, project_path, run_path
 
 PAPERS = ("paper", "book", "thesis")
 GROUP_TAG = {"newly-released": "new", "developing": "dev", "legacy": "legacy"}
@@ -64,7 +64,8 @@ def search_index(index: Index, lang_codes: dict, about_sections: list, language_
              ("Standards and models", STANDARDS, "Standards references.bib BibTeX"),
              ("Frequently asked questions", FAQ, "FAQ"), ("Updates", UPDATES, "changelog feed"),
              ("For AI agents and language models", AI, "For AI llms.txt index.json"), ("About LISQM", ABOUT, "About"),
-             ("Independent validation (planned)", VALIDATION_PAGE, "Validation sound samples test signals"),
+             ("Independent validation" + ("" if index.runs else " (planned)"), VALIDATION_PAGE,
+              "Validation sound samples test signals" + (" results runs comparison" if index.runs else "")),
              ("Editions and implementations (timeline)", f"{HOME}#timeline", ""), ("Gaps", f"{HOME}#gaps", ""),
              ("Project map", MAP, "relations"), ("Ask a question or leave a message", f"{FAQ}#message", "")]
     listed = [p for p in index.projects_by_group() if p["_group"] not in ("others", "unknown")]
@@ -75,4 +76,9 @@ def search_index(index: Index, lang_codes: dict, about_sections: list, language_
     pages += [(question, f"{FAQ}#q{n}", "") for n, (question, _) in enumerate(questions, 1)]
     for title, url, words in pages:
         add("Page", title, url, words=[words])
+    # The results of LISQM's own runs, one page per metric.
+    for mid, r in index.runs.items():
+        add("Page", f"{r['metric']['name']}: results of {index.site['name']}'s runs", run_path(mid),
+            f"{len(r['runs'])} implementations · {r['reference']['label']}",
+            ["validation results comparison values", *(run["project"]["name"] for run in r["runs"])])
     return json.dumps(entries, ensure_ascii=False, separators=(",", ":"))

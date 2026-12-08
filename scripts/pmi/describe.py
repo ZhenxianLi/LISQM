@@ -6,6 +6,7 @@ Each function takes formatting callbacks so the same wording is produced in both
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Callable
 
@@ -742,40 +743,253 @@ VALIDATION_FORMS = {"ideas": ("validation-idea.yml", "Share an idea on GitHub"),
 def validation_guide(index: Index) -> tuple[str, str, list[tuple[str, str, str, list[str], str]]]:
     """The Validation page, in inline Markdown with absolute links (shared by the HTML page and its Markdown twin):
     a status line, an introduction and (anchor, heading, paragraph, items, closing paragraph) sections. Work
-    planned for version 0.6 (the owner's decision of 2026-11-23); see docs/maintaining/owner-decisions.md."""
+    planned for version 0.6 (the owner's decision of 2026-11-23); see docs/maintaining/owner-decisions.md. Once
+    LISQM has run some implementations (data/validation/), the page shows their results first and these sections
+    after them."""
     planned = next((p for p in index.site.get("planned") or [] if p.get("page") == "validation.html"), {})
     version = planned.get("version", "0.6")
-    status = f"Planned for version {version}: ideas and sound samples are welcome now"
-    intro = ("Today LISQM lists the validation that each project reports about itself. The next step is to check "
-             "every listed implementation independently: to run each one on the same sound samples, with the same "
-             "settings, and to publish the numerical results side by side, so that the projects can be compared "
-             "directly.")
-    sections = [
-        ("plan", "What is planned", "This work has not started yet. It is the goal of version " + version + ".", [
-            "Every listed implementation of a metric is run on one shared set of sound samples, with the settings of "
-            "each run stated: calibration, sound field, sampling rate, and the time and frequency resolution.",
-            "The results are compared with the reference values of the standards where they exist, such as the "
-            "test signals of ISO 532-1 and of ECMA-418-2, and with each other.",
-            "The numbers are published on each metric's page, with the differences, the version of the code that "
-            "produced them and everything needed to repeat a run.",
-        ], ""),
-        ("ideas", "Share your ideas", "Before the work starts, I would like to hear from the people who use and "
-         "write these tools. For example:", [
-            "which metrics and editions should come first;",
-            "which signals to use: the test signals of the standards, recordings, or synthetic sounds;",
-            "how to choose settings that are fair to every implementation;",
-            "how the results should be shown: tables, plots, tolerances;",
-            "if you maintain a listed project: how your code should be called and which version to use.",
-        ], "Messages sent through the form below are public."),
-        ("samples", "Contribute sound samples", "Sound samples will make up the shared test set, so they are "
-         "published with the results. A sample helps most when it comes with:", [
-            "a licence that lets anyone share and reuse it, such as CC0 or CC BY 4.0;",
-            "its calibration: what a sample value of 1 (digital full scale) corresponds to, in pascals or dB SPL, or "
-            "a calibration tone;",
-            "a WAV file with its sampling rate and bit depth, mono, or binaural with the recording setup;",
-            "a description: what the sound is, how it was made or recorded, and the sound field if it matters;",
-            "results you have already computed for it, if any, with the name and version of the software.",
-        ], "Please send no recording in which a private person can be recognised. Attach the files to the issue as a "
-           "zip archive, or give a link where they can be downloaded. Everything sent this way is public."),
+    ran = bool(index.runs)
+    status = (runs_byline(index) if ran else
+              f"Planned for version {version}: ideas and sound samples are welcome now")
+    intro = runs_intro(index) if ran else (
+        "Today LISQM lists the validation that each project reports about itself. The next step is to check "
+        "every listed implementation independently: to run each one on the same sound samples, with the same "
+        "settings, and to publish the numerical results side by side, so that the projects can be compared "
+        "directly.")
+    plan = ("plan", "What is planned", "This work has not started yet. It is the goal of version " + version + ".", [
+        "Every listed implementation of a metric is run on one shared set of sound samples, with the settings of "
+        "each run stated: calibration, sound field, sampling rate, and the time and frequency resolution.",
+        "The results are compared with the reference values of the standards where they exist, such as the "
+        "test signals of ISO 532-1 and of ECMA-418-2, and with each other.",
+        "The numbers are published on each metric's page, with the differences, the version of the code that "
+        "produced them and everything needed to repeat a run.",
+    ], "")
+    ideas = ("ideas", "Share your ideas",
+             ("I would like to hear from the people who use and write these tools. For example:" if ran else
+              "Before the work starts, I would like to hear from the people who use and write these tools. "
+              "For example:"), [
+        "which metrics and editions should come " + ("next;" if ran else "first;"),
+        "which signals to " + ("add: recordings or synthetic sounds;" if ran else
+                               "use: the test signals of the standards, recordings, or synthetic sounds;"),
+        ("whether the settings are fair to every implementation;" if ran else
+         "how to choose settings that are fair to every implementation;"),
+        "how the results should be shown: tables, plots, tolerances;",
+        ("if you maintain a listed project: whether your code is called the right way and which version to use "
+         "(the runner of each project is public);" if ran else
+         "if you maintain a listed project: how your code should be called and which version to use."),
+    ], "Messages sent through the form below are public.")
+    samples = ("samples", "Contribute sound samples", "Sound samples make up the shared test set, so they are "
+               "published with the results. A sample helps most when it comes with:", [
+        "a licence that lets anyone share and reuse it, such as CC0 or CC BY 4.0;",
+        "its calibration: what a sample value of 1 (digital full scale) corresponds to, in pascals or dB SPL, or "
+        "a calibration tone;",
+        "a WAV file with its sampling rate and bit depth, mono, or binaural with the recording setup;",
+        "a description: what the sound is, how it was made or recorded, and the sound field if it matters;",
+        "results you have already computed for it, if any, with the name and version of the software.",
+    ], "Please send no recording in which a private person can be recognised. Attach the files to the issue as a "
+       "zip archive, or give a link where they can be downloaded. Everything sent this way is public.")
+    return status, intro, ([ideas, samples] if ran else [plan, ideas, samples])
+
+
+# ---------------------------------------------------------------------------------------------- LISQM's own runs
+# The results of data/validation/ (scripts/pmi/validation.py), in words shared by the HTML pages and their twins.
+
+def fmt_value(x: float | None) -> str:
+    """A value to four significant digits (0.9982, 4.010, 16.23, 123.4)."""
+    if x is None:
+        return "—"
+    if x == 0:
+        return "0"
+    digits = max(0, 3 - int(math.floor(math.log10(abs(x)))))
+    return f"{x:.{digits}f}"
+
+
+def fmt_diff(d: float | None, sign: bool = True) -> str:
+    """A difference in per cent, with a true minus sign: "+0.27 %", "−1.64 %", "0.00 %"."""
+    if d is None:
+        return "—"
+    if abs(d) < 0.005:
+        return "0.00 %"
+    text = f"{abs(d):.2f} %"
+    return (("+" if d > 0 else "−") + text) if sign else text
+
+
+def run_name(run: dict) -> str:
+    """An implementation that was run, with the version that was run: "MoSQITo 1.2.1", "SQAT v2.0"."""
+    return f"{run['project']['name']} {run['result']['version']}"
+
+
+def run_environment(run: dict) -> str:
+    """Where the code ran: "Python 3.13.18, 15 packages pinned", "GNU Octave 8.4.0"."""
+    env = run["result"].get("environment") or {}
+    text = env.get("runtime") or run["result"].get("environment_kind", "")
+    n = len(env.get("packages") or {})
+    return text + (f", {plural(n, 'package')} pinned" if n else "")
+
+
+def run_largest(r: dict, run: dict) -> list[str]:
+    """For each quantity, the largest difference of one implementation from the median: ["N 1.64 %", …]."""
+    out = []
+    for q in r["quantities"]:
+        s = run["summary"].get(q["id"])
+        if s and s["compared"]:
+            out.append(f"{q['name']} {fmt_diff(s['max'], sign=False)}")
+    return out
+
+
+def run_related(run: dict, name: Callable[[dict], str]) -> str:
+    """Implementations run that share code with this one, so that their agreement is not an independent check
+    (inline Markdown, starting in lower case; empty when there are none)."""
+    sources = [name(o) for o, (kind, _) in run["related"] if kind == "source"]
+    ports = [name(o) for o, (kind, _) in run["related"] if kind == "port"]
+    bits = []
+    if sources:
+        bits.append(f"its code was ported or adapted from that of {join_words(sources)}")
+    if ports:
+        bits.append(f"the code of {join_words(ports)} was ported or adapted from it")
+    bits += [f"it and {name(o)} both come from the code of {name(via)}" for o, (kind, via) in run["related"]
+             if kind == "shared"]
+    return "; ".join(bits) + ", so agreement between them is not an independent check" if bits else ""
+
+
+def within(x: float) -> str:
+    """A largest difference, without sign: "1.67 %", or "less than 0.01 %"."""
+    return "less than 0.01 %" if x < 0.01 else fmt_diff(x, sign=False)
+
+
+def run_sentence(index: Index, r: dict, run: dict, name: Callable[[dict], str] = lambda p: p["name"]) -> str:
+    """LISQM's run of one implementation, in a few sentences (inline Markdown): when, which version, on how many
+    samples, how far its values were from those of the other implementations run, which of them are closest, and
+    what to keep in mind."""
+    res = run["result"]
+    version = str(res["version"])
+    version = version[1:] if re.match(r"v\d", version) else version  # "version 2.0", not "version v2.0"
+    head = (f"{long_date(res['date'])}, version {version}, "
+            f"{plural(len(run['values']) + len(run['errors']), 'sound sample')}")
+    others = len(r["runs"]) - 1
+    if others == 0:
+        text = f"{head}. No other implementation has been run yet, so there is nothing to compare with."
+    else:
+        far = [f"{within(run['farthest'][q['id']])} for {q['name']}" for q in r["quantities"]
+               if run["farthest"].get(q["id"]) is not None]
+        text = (f"{head}. Compared with the {plural(others, 'other implementation')} run, its values differ by up to "
+                f"{join_words(far)}")
+        if others > 1 and run["closest"]:
+            best = run["closest"][0][1]
+            # Implementations as close as the closest one (to the hundredth of a per cent) are named with it.
+            near = [r["by_id"][cid] for cid, x in run["closest"] if round(x, 2) == round(best, 2)]
+            if len(near) < others:
+                text += (f"; they are closest to those of "
+                         f"{join_words([name(o['project']) + ' ' + str(o['result']['version']) for o in near])}"
+                         + (" (differences below 0.01 %)" if best < 0.01 else f" (within {within(best)})"))
+        text += "."
+    if run["errors"]:
+        text += f" It returned no value for {plural(len(run['errors']), 'sample')}."
+    related = run_related(run, name)
+    return text + (f" {related[:1].upper()}{related[1:]}." if related else "")
+
+
+def largest_pair(r: dict, q: dict) -> tuple[float, str, str] | None:
+    """The largest difference between two implementations for one quantity: (per cent, runner, runner)."""
+    found = [(x["max"], a, b) for (a, b), x in r["pairs"][q["id"]].items()]
+    return max(found) if found else None
+
+
+def runs_intro(index: Index) -> str:
+    """What LISQM's own runs are, in one paragraph (inline Markdown, no links)."""
+    return (f"{index.site['name']} runs the listed implementations itself: each one on the same sound samples, with "
+            "the same settings, and the numbers side by side, so that the projects can be compared directly. This "
+            "is apart from the validation that each project reports about itself, which the metric and project "
+            "pages give as reported, with the result of LISQM's run added below it.")
+
+
+def runs_byline(index: Index) -> str:
+    runs = index.runs
+    n_impl = len({run["result"]["runner"] for r in runs.values() for run in r["runs"]})
+    n_samples = len({s["id"] for r in runs.values() for s in r["samples"]})
+    date = max(r["date"] for r in runs.values())
+    text = (f"run on {long_date(date)}: {plural(n_impl, 'implementation')} of {plural(len(runs), 'metric')} on "
+            f"{plural(n_samples, 'sound sample')}")
+    if (index.validation.get("settings") or {}).get("status") == "preview":  # first runs, before the release
+        planned = next((p for p in index.site.get("planned") or [] if p.get("page") == "validation.html"), {})
+        return f"Preview of version {planned.get('version', '0.6')}, {text}"
+    return text[:1].upper() + text[1:]
+
+
+def run_reading(index: Index, r: dict | None = None) -> str:
+    """How to read the comparison of one metric, or of every metric run when r is None (inline Markdown)."""
+    low, high = 1, 5
+    of = f"the {len(r['runs'])} implementations" if r else "all the implementations"
+    return ("Differences are in per cent: (value − other value) / other value. For each pair of implementations, "
+            "the summary gives their largest difference over all the samples; the tables give every value with its "
+            f"difference from the median of {of} for the same sample. Differences "
+            f"of {low} % or more are marked, those of {high} % or more more strongly. Neither the median nor any "
+            "implementation is a reference value: agreement shows that implementations compute the same numbers, "
+            "not that any of them follows the standard.")
+
+
+def run_method(index: Index) -> list[str]:
+    """How the runs are made (inline Markdown items)."""
+    repo = index.site["repository"]
+    # MATLAB code that was run in GNU Octave (a local run) rather than in MATLAB, as the Validation workflow does.
+    octave = [r for r in index.validation.get("results") or []
+              if r.get("environment_kind") == "matlab" and r.get("project") in index.project
+              and str((r.get("environment") or {}).get("runtime", "")).startswith("GNU Octave")]
+    matlab = ("MATLAB code runs in MATLAB" if not octave else
+              "MATLAB code runs in MATLAB in the Validation workflow; the results of "
+              + join_words([index.project[r["project"]]["name"] for r in octave]) + " shown here come from "
+              + join_words(list(dict.fromkeys(r["environment"]["runtime"] for r in octave)))
+              + ", which runs the same code")
+    return [
+        "Each project is run at a fixed version (a release, or a commit for code without releases), named with every "
+        "result.",
+        "Each project runs in its own environment, in a container of a fixed image: its Python packages are "
+        "installed with their checksums, and code that has to be built is built from a fixed commit with fixed "
+        f"tools. The code then runs with no network, and can only read the inputs and write its numbers. {matlab}. "
+        f"The [runner of each project]({repo}/tree/main/validation/runners) (its settings and the few lines that "
+        "call it) is public.",
+        "The inputs are made once, from the samples, and the same files are given to every implementation; their "
+        f"checksums are in [`data/validation/inputs.json`]({repo}/blob/main/data/validation/inputs.json).",
+        "In the Validation workflow the projects run in separate jobs that cannot change the repository, and a "
+        "last step, which runs no project code, checks their output (numbers only) and publishes it."
+        + (" The results shown were made with the same steps outside the workflow, before its first run."
+           if any(not r.get("run") for r in index.validation.get("results") or []) else ""),
+        f"Anyone can repeat a run in a copy of the [repository]({repo}): `python validation/run.py prepare`, then "
+        "`python validation/run.py run <runner> --container` "
+        f"(see [`validation/README.md`]({repo}/blob/main/validation/README.md)).",
     ]
-    return status, intro, sections
+
+
+def sample_source(s: dict) -> str:
+    """Where a sample comes from (inline Markdown): the parameters of a synthetic signal, or the file, its
+    licence, its credit and its calibration."""
+    mk = s.get("make")
+    if mk:
+        kind = mk["signal"]
+        length = f"{mk['duration']:g} s"
+        if kind == "sine":
+            what = f"sine, {mk['frequency']:g} Hz, {mk['level']:g} dB SPL"
+        elif kind == "noise":
+            what = f"{mk['shape']} noise, {mk['low']:g} to {mk['high']:g} Hz, {mk['level']:g} dB SPL, seed {mk['seed']}"
+        elif kind == "am":
+            what = (f"{mk['frequency']:g} Hz tone, amplitude-modulated at {mk['modulation']:g} Hz (depth "
+                    f"{mk['depth']:g}), {mk['level']:g} dB SPL")
+        elif kind == "bursts":
+            what = (f"{mk['frequency']:g} Hz bursts, {1000 * mk['burst']:g} ms on, {1000 * mk['gap']:g} ms off, "
+                    f"{mk['level']:g} dB SPL")
+        elif kind == "step":
+            what = (f"{mk['shape']} noise, {mk['low']:g} to {mk['high']:g} Hz, {mk['levels'][0]:g} then "
+                    f"{mk['levels'][1]:g} dB SPL, seed {mk['seed']}")
+        else:
+            what = kind
+        return f"Made by LISQM: {what}, {length}. CC0."
+    f = s.get("file") or {}
+    link = f.get("page") or f.get("url") or f.get("archive")
+    name = f.get("member") or (f.get("url") or "").rsplit("/", 1)[-1]
+    cal = s.get("calibration") or {}
+    calibration = f"{cal['pa_per_full_scale']:g} Pa per full scale"
+    if cal.get("source"):
+        calibration = f"[{calibration}]({cal['source']})"
+    channel = f", channel {s['channel']}" if s.get("channel") else ""
+    return (f"[`{name}`]({link}){channel}. {s['licence']}, {s['credit']}. Calibration: {calibration}"
+            + (f" ({cal['note']})" if cal.get("note") else "") + ".")

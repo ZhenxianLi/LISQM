@@ -1,0 +1,37 @@
+# soneflow, run by LISQM (validation/README.md). Not on PyPI or crates.io: its Python module is built from the
+# source at the commit below with maturin, and run.py calls the functions below on every input.
+project: soneflow
+version: 0.4.0
+source:
+  git: https://github.com/cclin99/soneflow-rs
+  ref: v0.4.0
+  commit: 5ea009e3617b202cb1d94a37df4715ee51b4ed36
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [numpy]
+  requirements: requirements.txt
+  build:
+    # Run in a copy of the checkout, in a container of the Rust image, with maturin taken from its wheel on PyPI
+    # (checked against its SHA-256); the wheel it writes to {out} is installed without dependencies. Outside a
+    # container, maturin is installed from `tools` with pip.
+    image: rust:1.97.0-slim-bookworm@sha256:6d220bf85c74e842a79da63997af8d2e74455c0b8847d8bb3a5888572334991d
+    tools: [maturin==1.16.0]
+    binaries:
+      - name: maturin
+        url: https://files.pythonhosted.org/packages/0a/dc/e77f490557cb5e045a75c3d18a7965425ac576235c970dfff4d903eb2c74/maturin-1.16.0-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl
+        sha256: 837db2f4d93d4899c3ac393fb3cc9eebf35b6002336e5d574f4a4fb6c49fe283
+        member: maturin-1.16.0.data/scripts/maturin
+    command: [maturin, build, --release, --locked, -m, soneflow-py/Cargo.toml, -o, "{out}"]
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N: loudness_zwst(signal, fs, field_type="free")[0]
+      N_t: loudness_zwtv(signal, fs, field_type="free")[0]
+notes:
+  - Version 0.4.0 also computes DIN 45692 sharpness, which the list does not record yet; it is run once the list
+    has the row.

@@ -289,7 +289,17 @@ class BuildTest(unittest.TestCase):
     def test_validation_page_asks_for_ideas_and_sound_samples(self) -> None:
         html = (self.site / "validation.html").read_text(encoding="utf-8")
         self.assertIn("<h1>Independent validation</h1>", html)
-        self.assertIn("Planned for version 0.6", html)
+        # With LISQM's own runs (data/validation/) the page shows their results first; without them, the plan.
+        self.assertIn('<h2 id="results">Results by metric</h2>', html)
+        self.assertIn("version 0.6", html)
+        saved = self.index.runs
+        self.index.runs = {}
+        try:
+            planned = render_html.validation_page(self.index)
+        finally:
+            self.index.runs = saved
+        self.assertIn("Planned for version 0.6", planned)
+        self.assertNotIn('id="results"', planned)
         for template in ("validation-idea.yml", "sound-sample.yml"):
             self.assertIn(f'name="template" value="{template}"', html)
             form = yaml.safe_load((ROOT / ".github" / "ISSUE_TEMPLATE" / template).read_text(encoding="utf-8"))

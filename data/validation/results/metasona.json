@@ -1,0 +1,245 @@
+{
+ "runner": "metasona",
+ "project": "metasona",
+ "version": "0.2.2",
+ "source": {
+  "package": "pypi:metasona==0.2.2",
+  "url": "https://pypi.org/project/metasona/0.2.2/"
+ },
+ "environment_kind": "python",
+ "date": "2026-12-08",
+ "inputs": "3f86db6ac3bca742d97858c03f49f926b05eadb80bfd40f583c309bc81b8c222",
+ "harness": "2a3198ed55b15a447aff8ed8f90821f1fa4a9752",
+ "run": "",
+ "environment": {
+  "runtime": "Python 3.13.18",
+  "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+  "packages": {
+   "metasona": "0.2.2",
+   "numpy": "2.5.5",
+   "pip": "26.2.2",
+   "scipy": "1.18.1"
+  }
+ },
+ "metrics": {
+  "loudness-zwicker": {
+   "reference": "iso-532-1-2017",
+   "calls": {
+    "N": "stationary_loudness(signal, fs, sound_field=\"free\").loudness_sone",
+    "N_t": "time_varying_loudness(signal, fs, sound_field=\"free\").loudness_sone"
+   },
+   "values": {
+    "am-1k-70hz-60": {
+     "N": 4.13993,
+     "N5": 4.24132,
+     "Nmax": 4.24787
+    },
+    "band-1k-60": {
+     "N": 4.16553,
+     "N5": 4.56554,
+     "Nmax": 5.26529
+    },
+    "band-250-60": {
+     "N": 3.24725,
+     "N5": 3.8248,
+     "Nmax": 4.20978
+    },
+    "band-4k-60": {
+     "N": 6.21393,
+     "N5": 6.5939,
+     "Nmax": 7.19411
+    },
+    "band-8k-60": {
+     "N": 3.0744,
+     "N5": 3.20546,
+     "Nmax": 3.44065
+    },
+    "bursts-2k-65": {
+     "N": 5.05593,
+     "N5": 6.37687,
+     "Nmax": 6.4606
+    },
+    "ev-100": {
+     "N": 5.07952,
+     "N5": 5.43661,
+     "Nmax": 5.73117
+    },
+    "ev-132": {
+     "N": 7.67769,
+     "N5": 8.04536,
+     "Nmax": 8.55299
+    },
+    "ev-40": {
+     "N": 1.69214,
+     "N5": 1.8678,
+     "Nmax": 2.15843
+    },
+    "ev-50": {
+     "N": 2.38406,
+     "N5": 2.58746,
+     "Nmax": 2.79223
+    },
+    "icev-100": {
+     "N": 10.0115,
+     "N5": 10.3183,
+     "Nmax": 12.0828
+    },
+    "icev-132": {
+     "N": 13.838,
+     "N5": 14.2646,
+     "Nmax": 14.672
+    },
+    "icev-40": {
+     "N": 5.4871,
+     "N5": 5.78189,
+     "Nmax": 6.11504
+    },
+    "icev-50": {
+     "N": 5.58348,
+     "N5": 5.86717,
+     "Nmax": 6.13274
+    },
+    "mosqito-tones-noise-st": {
+     "N": 3.48504,
+     "N5": 3.5275,
+     "Nmax": 3.5716
+    },
+    "mosqito-tones-noise-tv": {
+     "N": 3.34842,
+     "N5": 3.90707,
+     "Nmax": 3.94964
+    },
+    "pink-60": {
+     "N": 12.4132,
+     "N5": 12.5437,
+     "Nmax": 12.8334
+    },
+    "sine-100-70": {
+     "N": 4.1617,
+     "N5": 4.17058,
+     "Nmax": 4.17058
+    },
+    "sine-1k-40": {
+     "N": 0.998165,
+     "N5": 1.00049,
+     "Nmax": 1.00049
+    },
+    "sine-1k-60": {
+     "N": 4.01008,
+     "N5": 4.01885,
+     "Nmax": 4.01885
+    },
+    "sine-1k-80": {
+     "N": 16.2292,
+     "N5": 16.266,
+     "Nmax": 16.266
+    },
+    "sine-250-60": {
+     "N": 3.41317,
+     "N5": 3.42056,
+     "Nmax": 3.42056
+    },
+    "sine-4k-60": {
+     "N": 6.09319,
+     "N5": 6.10478,
+     "Nmax": 6.10478
+    },
+    "step-pink-50-70": {
+     "N": 19.7377,
+     "N5": 23.828,
+     "Nmax": 24.5389
+    },
+    "white-60": {
+     "N": 10.8441,
+     "N5": 10.8926,
+     "Nmax": 11.1299
+    }
+   },
+   "errors": {}
+  },
+  "sharpness": {
+   "reference": "din-45692-2009",
+   "calls": {
+    "S": "sharpness_din45692(stationary_loudness(signal, fs, sound_field=\"free\").specific_loudness_sone_per_bark).sharpness_acum"
+   },
+   "values": {
+    "am-1k-70hz-60": {
+     "S": 1.02082
+    },
+    "band-1k-60": {
+     "S": 1.01976
+    },
+    "band-250-60": {
+     "S": 0.375256
+    },
+    "band-4k-60": {
+     "S": 2.84527
+    },
+    "band-8k-60": {
+     "S": 6.80571
+    },
+    "bursts-2k-65": {
+     "S": 1.54947
+    },
+    "ev-100": {
+     "S": 0.564069
+    },
+    "ev-132": {
+     "S": 0.678742
+    },
+    "ev-40": {
+     "S": 0.385194
+    },
+    "ev-50": {
+     "S": 0.438027
+    },
+    "icev-100": {
+     "S": 0.589852
+    },
+    "icev-132": {
+     "S": 0.580328
+    },
+    "icev-40": {
+     "S": 0.403031
+    },
+    "icev-50": {
+     "S": 0.419447
+    },
+    "mosqito-tones-noise-st": {
+     "S": 1.7533
+    },
+    "mosqito-tones-noise-tv": {
+     "S": 1.76961
+    },
+    "pink-60": {
+     "S": 2.03522
+    },
+    "sine-100-70": {
+     "S": 0.256577
+    },
+    "sine-1k-40": {
+     "S": 1.0357
+    },
+    "sine-1k-60": {
+     "S": 1.02916
+    },
+    "sine-1k-80": {
+     "S": 1.06014
+    },
+    "sine-250-60": {
+     "S": 0.377629
+    },
+    "sine-4k-60": {
+     "S": 2.87506
+    },
+    "step-pink-50-70": {
+     "S": 2.01791
+    },
+    "white-60": {
+     "S": 2.6937
+    }
+   },
+   "errors": {}
+  }
+ }
+}

@@ -1,0 +1,167 @@
+# The shared test set of LISQM's own runs (validation/README.md). Every listed implementation is run on these
+# samples, after `validation/run.py prepare` has turned each one into the same input: calibrated sound pressure in
+# pascals, one channel, 48 kHz, as a 32-bit float WAV file. Fields are described in data/SCHEMA.md.
+#
+# Never add the test signals or reference values of a standard (ISO 532-1 Annex B, DIN 45692, ECMA-418-2 …): they
+# are licensed with the standard. Recordings need a licence that allows sharing (CC0 or CC BY 4.0), a stated
+# calibration, and no private person who can be recognised.
+
+groups:
+  - id: synthetic
+    name: Synthetic signals
+    text: >-
+      Made by LISQM's own script (`validation/lisqm_validation/signals.py`) from the parameters below, and
+      released under CC0. Noises are random-phase sums of sines with a fixed seed, so the same file is made every
+      time. Each signal starts and ends with a 10 ms raised-cosine ramp; the level is that of the steady part.
+  - id: mosqito
+    name: Test files of MoSQITo
+    text: >-
+      Sound files from MoSQITo's own tests, Apache-2.0, at a fixed commit of its repository. The calibration is
+      the one MoSQITo's tests use for the same file.
+  - id: vehicle
+    name: Vehicle interior sounds
+    text: >-
+      Cabin sounds of an electric (EV) and a combustion-engine (ICEV) car at constant speed, rendered from vehicle
+      NVH models for a listening test (Driving-Speed-JND, CC BY 4.0, [doi:10.5281/zenodo.20617494](https://doi.org/10.5281/zenodo.20617494)).
+      The WAV files are binaural; the left-ear channel is used. They carry no absolute calibration, so one
+      digital full scale is taken as 1 Pa for every file. The levels then lie between 51 and 79 dB SPL; A-weighted,
+      they are 4 to 9 dB below those played in the listening test at 40 and 100 km/h.
+
+samples:
+  # --- synthetic: tones ---------------------------------------------------------------------------------------
+  - id: sine-1k-40
+    group: synthetic
+    title: Sine, 1 kHz, 40 dB SPL
+    note: The definition of the sone (1 sone, free field).
+    make: {signal: sine, frequency: 1000, level: 40, duration: 2}
+  - id: sine-1k-60
+    group: synthetic
+    title: Sine, 1 kHz, 60 dB SPL
+    make: {signal: sine, frequency: 1000, level: 60, duration: 2}
+  - id: sine-1k-80
+    group: synthetic
+    title: Sine, 1 kHz, 80 dB SPL
+    make: {signal: sine, frequency: 1000, level: 80, duration: 2}
+  - id: sine-100-70
+    group: synthetic
+    title: Sine, 100 Hz, 70 dB SPL
+    make: {signal: sine, frequency: 100, level: 70, duration: 2}
+  - id: sine-250-60
+    group: synthetic
+    title: Sine, 250 Hz, 60 dB SPL
+    make: {signal: sine, frequency: 250, level: 60, duration: 2}
+  - id: sine-4k-60
+    group: synthetic
+    title: Sine, 4 kHz, 60 dB SPL
+    make: {signal: sine, frequency: 4000, level: 60, duration: 2}
+  # --- synthetic: noises --------------------------------------------------------------------------------------
+  - id: pink-60
+    group: synthetic
+    title: Pink noise, 20 Hz to 20 kHz, 60 dB SPL
+    make: {signal: noise, shape: pink, low: 20, high: 20000, level: 60, duration: 2, seed: 1}
+  - id: white-60
+    group: synthetic
+    title: White noise, 20 Hz to 20 kHz, 60 dB SPL
+    make: {signal: noise, shape: white, low: 20, high: 20000, level: 60, duration: 2, seed: 2}
+  - id: band-1k-60
+    group: synthetic
+    title: Critical-band noise at 1 kHz (920 to 1080 Hz), 60 dB SPL
+    note: The definition of the acum (1 acum).
+    make: {signal: noise, shape: white, low: 920, high: 1080, level: 60, duration: 2, seed: 3}
+  - id: band-250-60
+    group: synthetic
+    title: Critical-band noise at 250 Hz (200 to 300 Hz), 60 dB SPL
+    make: {signal: noise, shape: white, low: 200, high: 300, level: 60, duration: 2, seed: 4}
+  - id: band-4k-60
+    group: synthetic
+    title: Critical-band noise at 4 kHz (3700 to 4400 Hz), 60 dB SPL
+    make: {signal: noise, shape: white, low: 3700, high: 4400, level: 60, duration: 2, seed: 5}
+  - id: band-8k-60
+    group: synthetic
+    title: Critical-band noise at 8.5 kHz (7700 to 9500 Hz), 60 dB SPL
+    make: {signal: noise, shape: white, low: 7700, high: 9500, level: 60, duration: 2, seed: 6}
+  # --- synthetic: sounds that change over time ----------------------------------------------------------------
+  - id: am-1k-70hz-60
+    group: synthetic
+    title: 1 kHz tone, fully amplitude-modulated at 70 Hz, 60 dB SPL
+    make: {signal: am, frequency: 1000, modulation: 70, depth: 1, level: 60, duration: 2}
+  - id: bursts-2k-65
+    group: synthetic
+    title: 2 kHz tone bursts, 200 ms on and 300 ms off, 65 dB SPL during the bursts
+    make: {signal: bursts, frequency: 2000, burst: 0.2, gap: 0.3, level: 65, duration: 3}
+  - id: step-pink-50-70
+    group: synthetic
+    title: Pink noise stepping from 50 to 70 dB SPL after 1.5 s
+    make: {signal: step, shape: pink, low: 20, high: 20000, levels: [50, 70], duration: 3, seed: 7}
+
+  # --- MoSQITo's test files ------------------------------------------------------------------------------------
+  - id: mosqito-tones-noise-st
+    group: mosqito
+    title: White noise with tones at 442 and 1768 Hz, stationary, 46 dB SPL
+    licence: Apache-2.0
+    credit: MoSQITo (Eomys), tests/input/white_noise_442_1768_Hz_stationary.wav
+    file:
+      url: https://raw.githubusercontent.com/Eomys/MoSQITo/d990c33f94f1b2050b2d811dea492219ebe97b30/tests/input/white_noise_442_1768_Hz_stationary.wav
+      page: https://github.com/Eomys/MoSQITo/blob/d990c33f94f1b2050b2d811dea492219ebe97b30/tests/input/white_noise_442_1768_Hz_stationary.wav
+      sha256: 289ce8701e85d59c9846b48d6b21d1df1c1b0928962da6bd5159e2339d9857ad
+    calibration:
+      pa_per_full_scale: 0.01
+      source: https://github.com/Eomys/MoSQITo/blob/d990c33f94f1b2050b2d811dea492219ebe97b30/tests/sq_metrics/tonality/test_pr_ecma_st.py
+  - id: mosqito-tones-noise-tv
+    group: mosqito
+    title: White noise with tones at 442 and 1768 Hz, varying, 46 dB SPL
+    licence: Apache-2.0
+    credit: MoSQITo (Eomys), tests/input/white_noise_442_1768_Hz_varying.wav
+    file:
+      url: https://raw.githubusercontent.com/Eomys/MoSQITo/d990c33f94f1b2050b2d811dea492219ebe97b30/tests/input/white_noise_442_1768_Hz_varying.wav
+      page: https://github.com/Eomys/MoSQITo/blob/d990c33f94f1b2050b2d811dea492219ebe97b30/tests/input/white_noise_442_1768_Hz_varying.wav
+      sha256: df77f8ba3384a526e42701dc2d8fea8eb9d25d012b102d96ec4985eeb9986a1e
+    calibration:
+      pa_per_full_scale: 0.01
+      source: https://github.com/Eomys/MoSQITo/blob/d990c33f94f1b2050b2d811dea492219ebe97b30/tests/sq_metrics/tonality/test_tnr_ecma_tv.py
+
+  # --- Driving-Speed-JND vehicle interior sounds (CC BY 4.0) ---------------------------------------------------
+  - &vehicle
+    id: ev-40
+    group: vehicle
+    title: Electric vehicle, 40 km/h, left ear
+    licence: CC-BY-4.0
+    credit: LI, Z. (2026), Driving-Speed-JND, Zenodo, doi:10.5281/zenodo.20617494
+    file: &dsjnd
+      archive: https://zenodo.org/records/20617494/files/DrivingSpeedJND_audio_v1.0.0.zip
+      archive_sha256: 43110a6eec0810e2d71545953f5aa342eb3e86dfcd38983801591296e610a395
+      page: https://doi.org/10.5281/zenodo.20617494
+      member: EV/EV40_MIX.wav
+      sha256: b6b084f2cbeba4fa996c55451a779a40dd153602f1013a65e4b212c63f9e8042
+    channel: 1
+    calibration:
+      pa_per_full_scale: 1.0
+      note: no absolute calibration in the file; 1 Pa per full scale for every vehicle sound
+  - <<: *vehicle
+    id: ev-50
+    title: Electric vehicle, 50 km/h, left ear
+    file: {<<: *dsjnd, member: EV/EV50_MIX.wav, sha256: 6d112c6bfeb81483118796f502948ee2e099196100c82efe41445101886b6c2b}
+  - <<: *vehicle
+    id: ev-100
+    title: Electric vehicle, 100 km/h, left ear
+    file: {<<: *dsjnd, member: EV/EV100_MIX.wav, sha256: 935e9c045aaf120c78bb831dc7581f665a6083e52b5a1b673b38d9ac3e428e6f}
+  - <<: *vehicle
+    id: ev-132
+    title: Electric vehicle, 132 km/h, left ear
+    file: {<<: *dsjnd, member: EV/EV132_MIX.wav, sha256: 4ea9edf481842f62f1657b0e17b8c8b6297e58c4f4515d74e3e9ede13a7079ca}
+  - <<: *vehicle
+    id: icev-40
+    title: Combustion-engine vehicle, 40 km/h, left ear
+    file: {<<: *dsjnd, member: ICEV/ICEV40_MIX.wav, sha256: bb930ffd6d30c3f01dc1e3d48ce52826016af5df16cd29d09baa1deab41e237f}
+  - <<: *vehicle
+    id: icev-50
+    title: Combustion-engine vehicle, 50 km/h, left ear
+    file: {<<: *dsjnd, member: ICEV/ICEV50_MIX.wav, sha256: 6f69b298d7a93e1518f9262914334f1b6690cc291f2d6b31025e392175b5e417}
+  - <<: *vehicle
+    id: icev-100
+    title: Combustion-engine vehicle, 100 km/h, left ear
+    file: {<<: *dsjnd, member: ICEV/ICEV100_MIX.wav, sha256: bd85139652c7209280b2ff0685c8293fabcf05e8669b7199ba592ebd245fbaf9}
+  - <<: *vehicle
+    id: icev-132
+    title: Combustion-engine vehicle, 132 km/h, left ear
+    file: {<<: *dsjnd, member: ICEV/ICEV132_MIX.wav, sha256: 99a36a317cd6aed61f59c2e2c2b7f5f8ff74cdf84456a4a246ec99b92b6b6659}

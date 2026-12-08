@@ -15,6 +15,7 @@ from typing import Any
 
 import yaml
 
+from . import validation as runs
 from .text import date_str
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -224,6 +225,9 @@ class Index:
         self.leads: list[dict] = (_load_yaml(data / "leads.yaml") or []) if (data / "leads.yaml").exists() else []
         snap_path = data / "snapshot.json"
         self.snapshot: dict = json.loads(snap_path.read_text(encoding="utf-8")) if snap_path.exists() else {}
+        # LISQM's own runs of the implementations (data/validation/, see scripts/pmi/validation.py).
+        self.validation: dict = runs.load(root)
+        self.runs: dict = {}
 
         self.family = {f.get("id"): f for f in self.families}
         self.metric = {m.get("id"): m for m in self.metrics}
@@ -546,6 +550,8 @@ class Index:
                              ("data/updates.yaml", self.updates)):
             for item in items:
                 check_brackets(item, f"{where}: '{item.get('id') or item.get('title')}'")
+        if not problems:  # the runs refer to projects and metrics, which must be sound first
+            problems += runs.check(self)
         return problems
 
     # ------------------------------------------------------------------ derived data
@@ -672,6 +678,7 @@ class Index:
         for p in self.projects:
             p["_impls"].sort(key=lambda i: (self.metrics.index(i["_metric"]),
                                             -(i["_metric"]["references"].index(i["reference"]))))
+        runs.enrich(self)
 
     def _relate_comparisons(self) -> None:
         """Mark the comparisons that are not independent checks: with the code a row was ported from ("source"),

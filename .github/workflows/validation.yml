@@ -1,0 +1,203 @@
+name: Validation
+
+# LISQM's own runs of the listed implementations: every implementation on the same sound samples, with the same
+# settings (validation/README.md, docs/maintaining/validation.md).
+#   prepare  downloads the samples, checks them against their SHA-256 and makes the inputs. No project code.
+#   run      one job per runner. A Python runner's packages are installed from wheels with their checksums, and its
+#            adapter runs in a container with no network, a read-only file system and the inputs read-only. A
+#            MATLAB runner runs in MATLAB on the job's machine (MathWorks' actions). Either way the job has no
+#            secret and a read-only token that is not kept, and its only output is a JSON file.
+#   collect  runs no project code: it checks each JSON file, keeps only the numbers that the settings ask for,
+#            and commits the results. The website shows them from its next build.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runners:
+        description: "Runner ids, separated by spaces (empty: every runner)"
+        type: string
+        default: ""
+  # Once a month after the release of version 0.6 (the owner turns this on):
+  # schedule:
+  #   - cron: "23 4 3 * *" # 04:23 UTC on the 3rd of every month
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validation
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      runners: ${{ steps.matrix.outputs.runners }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install the harness
+        run: pip install -r validation/requirements.txt
+
+      - name: Download the samples and prepare the inputs
+        run: python validation/run.py prepare --inputs "$RUNNER_TEMP/inputs"
+
+      - name: List the runners
+        id: matrix
+        env:
+          CHOSEN: ${{ inputs.runners }}
+        # Unknown ids stop the run here.
+        run: python validation/run.py matrix $CHOSEN >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: inputs
+          path: ${{ runner.temp }}/inputs
+          retention-days: 7
+          if-no-files-found: error
+
+  run:
+    needs: prepare
+    name: run ${{ matrix.runner.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(needs.prepare.outputs.runners) }}
+    env:
+      LISQM_RUNNER: ${{ matrix.runner.id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: inputs
+          path: ${{ runner.temp }}/inputs
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install the harness
+        run: pip install -r validation/requirements.txt
+
+      - name: Install and run in locked containers
+        if: matrix.runner.kind == 'python'
+        run: python validation/run.py run "$LISQM_RUNNER" --container --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw"
+
+      - name: Check out the project and write the MATLAB call
+        if: matrix.runner.kind == 'matlab'
+        id: matlab
+        run: python validation/run.py matlab "$LISQM_RUNNER" --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw" >> "$GITHUB_OUTPUT"
+
+      - uses: matlab-actions/setup-matlab@v2
+        if: matrix.runner.kind == 'matlab'
+        with:
+          release: ${{ steps.matlab.outputs.release }}
+
+      - uses: matlab-actions/run-command@v2
+        if: matrix.runner.kind == 'matlab'
+        with:
+          command: ${{ steps.matlab.outputs.command }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: raw-${{ matrix.runner.id }}
+          path: ${{ runner.temp }}/raw/${{ matrix.runner.id }}.json
+          retention-days: 30
+          if-no-files-found: error
+
+  collect:
+    needs: [prepare, run]
+    # The results of the runners that succeeded are kept even when another one failed.
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r validation/requirements.txt
+
+      - name: Install Graphviz (it draws the project map)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq graphviz fonts-dejavu-core
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: inputs
+          path: ${{ runner.temp }}/inputs
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: raw-*
+          path: ${{ runner.temp }}/raw
+
+      - name: Check and collect the results
+        # Only the runners of this run, each from its own artifact; collect reads JSON and runs no project code.
+        env:
+          RUNNERS: ${{ needs.prepare.outputs.runners }}
+        run: |
+          {
+            echo "## Results"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          for id in $(echo "$RUNNERS" | jq -r '.[].id'); do
+            raw="$RUNNER_TEMP/raw/raw-$id/$id.json"
+            if [ -f "$raw" ]; then
+              python validation/run.py collect "$id" --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw/raw-$id"
+              echo "- $id: collected" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- $id: no output (the run failed; see its job)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+      - name: Validate data, test and build
+        run: |
+          python scripts/build.py --check
+          python -m unittest discover -s tests
+          python scripts/build.py
+
+      - name: Commit the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/validation/results data/validation/inputs.json
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          {
+            echo "Validation results: $(date -u +%F)"
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            git diff --cached --name-only | sed 's/^/- /'
+          } > "$RUNNER_TEMP/message.txt"
+          git commit -F "$RUNNER_TEMP/message.txt"
+          git push || { git pull --rebase origin "$GITHUB_REF_NAME" && git push; }
+
+  # On main, publish at once (pushes made with GITHUB_TOKEN start no other workflow).
+  pages:
+    needs: collect
+    if: ${{ github.ref == 'refs/heads/main' && needs.collect.result == 'success' }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

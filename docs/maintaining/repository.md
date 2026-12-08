@@ -72,6 +72,7 @@ creates them when they are missing.
 | Review (`review.yml`) | after each successful Refresh; when the owner comments on the open review issue; by hand | Claude works through the review issue; a second job checks its changes, raises the version, tests, commits, reports on the issue, then Pages and search engines |
 | Search engines (`indexnow.yml`) | after Refresh and Review; by hand | submits the pages in the sitemap to IndexNow |
 | Release (`release.yml`) | pushes to `main` whose last commit begins "Release X.Y.Z"; by hand, with the version | checks, tests and a build, then the tag and the GitHub release with the notes and the data file |
+| Validation (`validation.yml`) | by hand, with the runners to run (monthly once 0.6 is released: [validation.md](validation.md)) | prepares the sound samples, runs each implementation in its own job (in locked containers, MATLAB in MathWorks' actions), checks the outputs in a job that runs no project code, commits `data/validation/results/`; on `main` then Pages |
 | Dependabot (`dependabot.yml`) | monthly | proposes newer versions of the actions; merge when CI passes |
 
 The site says the list is renewed "monthly" while Refresh runs twice a month: the owner wants it more active while

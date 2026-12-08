@@ -1,0 +1,5 @@
+# The harness of LISQM's own runs (validation/run.py): it prepares the inputs and collects the results.
+# The listed projects are installed only in their runners' own environments (validation/runners/<id>/).
+numpy==2.5.5
+scipy==1.18.1
+PyYAML>=6.0

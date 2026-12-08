@@ -1,0 +1,26 @@
+# MoSQITo, run by LISQM (validation/README.md). The adapter run.py calls the functions below on every input.
+project: mosqito
+version: 1.2.1
+source:
+  package: pypi:mosqito==1.2.1
+  url: https://pypi.org/project/mosqito/1.2.1/
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [mosqito==1.2.1, matplotlib]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N: loudness_zwst(signal, fs, field_type="free")
+      N_t: loudness_zwtv(signal, fs, field_type="free")
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      S: sharpness_din_st(signal, fs, weighting="din", field_type="free")
+notes:
+  - MoSQITo 1.2.1 imports matplotlib without listing it among its dependencies, so the environment adds it.

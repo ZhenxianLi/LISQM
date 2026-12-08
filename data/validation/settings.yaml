@@ -1,0 +1,62 @@
+# The settings of LISQM's own runs: what every runner is given, which quantities it returns, and how LISQM
+# derives the reported values from them. Fields are described in data/SCHEMA.md; how the runs are made is in
+# validation/README.md.
+
+# preview: the first runs, shown while the shared set of samples is being settled (the Validation page says so).
+status: preview
+
+# What every implementation receives, whatever its own defaults are.
+input:
+  - Calibrated sound pressure in pascals, as prepared by LISQM from the samples (`validation/run.py prepare`).
+  - One channel. From a binaural recording, the channel named in the sample.
+  - 48 kHz. Samples recorded at another rate are resampled once by LISQM (SciPy `resample_poly`, its default
+    Kaiser window), so that no implementation's own resampling changes its result.
+  - A 32-bit float WAV file, or the same values as an array where the implementation is called as a library.
+
+# One entry per metric that is run. `quantities` are the values reported for each sample, in this order.
+metrics:
+  - metric: loudness-zwicker
+    reference: iso-532-1-2017
+    settings:
+      - Free sound field.
+      - Each implementation's stationary method for N, and its time-varying method for N5 and Nmax, called with
+        its defaults otherwise (no time skip, no smoothing of its own).
+      - N5 and Nmax are computed by LISQM from the loudness-time series that each implementation returns, the same
+        way for all, so that differences in their statistics do not count.
+    quantities:
+      - id: N
+        name: N
+        unit: sone
+        text: Total loudness, stationary method.
+      - id: N5
+        name: N5
+        unit: sone
+        text: >-
+          Percentile loudness: the value exceeded 5 % of the time, from the time-varying loudness series over the
+          whole signal (the 95th percentile, NumPy's linear interpolation).
+      - id: Nmax
+        name: Nmax
+        unit: sone
+        text: Maximum of the time-varying loudness series.
+  - metric: sharpness
+    reference: din-45692-2009
+    settings:
+      - Free sound field.
+      - The weighting function of DIN 45692 (not Aures or von Bismarck).
+      - Sharpness of the whole signal, from its stationary specific loudness.
+    quantities:
+      - id: S
+        name: S
+        unit: acum
+        text: Sharpness from the stationary specific loudness.
+
+# How the values of different implementations are compared on the website.
+comparison:
+  - Every two implementations are compared sample by sample, as the difference of one from the other in per cent
+    of the other's value. The summaries give the largest such difference over all the samples.
+  - For each sample, the tables also give the median of all the implementations that returned a value, and each
+    value's difference from it. The median is only a common point of comparison, not a reference value.
+  - Differences of 1 % and more are marked, and more strongly from 5 %.
+  - Agreement shows that implementations compute the same numbers, not that any of them follows the standard. Code
+    ported from another implementation that was run is marked, as their agreement is not an independent check.
+  - No test signal or reference value of a standard is used or published.

@@ -1,0 +1,160 @@
+{
+ "set_sha256": "3f86db6ac3bca742d97858c03f49f926b05eadb80bfd40f583c309bc81b8c222",
+ "fs": 48000,
+ "format": "32-bit float WAV, one channel, sound pressure in Pa",
+ "made_with": {
+  "numpy": "2.5.5"
+ },
+ "samples": [
+  {
+   "id": "sine-1k-40",
+   "sha256": "fe1b99652282edac51b27f9f44f44d31a342cb800be18c846a42a7a89673b339",
+   "duration": 2.0,
+   "level": 39.97
+  },
+  {
+   "id": "sine-1k-60",
+   "sha256": "e7a6f6134f2c775f6dd78ee557933de15fc741e4f22d0c6f45f4c2e86a9c5d0f",
+   "duration": 2.0,
+   "level": 59.97
+  },
+  {
+   "id": "sine-1k-80",
+   "sha256": "24c42c11997c9171f2b1e550a222bdba632661a3f8dbff66d98bb956608d01fe",
+   "duration": 2.0,
+   "level": 79.97
+  },
+  {
+   "id": "sine-100-70",
+   "sha256": "7f939e3d9e4a8bf44d56cdd2cad694b441dc7f5ac60505b558eb2c0ef630a2f1",
+   "duration": 2.0,
+   "level": 69.97
+  },
+  {
+   "id": "sine-250-60",
+   "sha256": "f674240a738a4a626ed08f4069ce4a5ee9d4adcfcb4a9d871e565720fad32d30",
+   "duration": 2.0,
+   "level": 59.97
+  },
+  {
+   "id": "sine-4k-60",
+   "sha256": "7d3852ac6001ac9df510db2a71351dbf1c4d28719c2ef64ec38938e3f2761364",
+   "duration": 2.0,
+   "level": 59.97
+  },
+  {
+   "id": "pink-60",
+   "sha256": "86f7df1407ffa15c569b1058bb12bfd683381946ef79ef3f1e97670834a0296a",
+   "duration": 2.0,
+   "level": 59.98
+  },
+  {
+   "id": "white-60",
+   "sha256": "39b83ceda6c37e693c47c77677ff7b62723c006c4199f746ce69e2c36bd4bbc7",
+   "duration": 2.0,
+   "level": 59.97
+  },
+  {
+   "id": "band-1k-60",
+   "sha256": "4508effce0c3372238347886ea06a6a2e04725fc7e5c3e2acc71ca9cae10ec51",
+   "duration": 2.0,
+   "level": 59.99
+  },
+  {
+   "id": "band-250-60",
+   "sha256": "e6dfef5cd498994d2262baf5afdcfa5685b3a90c539a4ee1bcb6aff59b033c77",
+   "duration": 2.0,
+   "level": 60.0
+  },
+  {
+   "id": "band-4k-60",
+   "sha256": "6dfbbc877e3f2903c69b824dc33ea8e80382d5f845c99f3d6d63179c7001427e",
+   "duration": 2.0,
+   "level": 59.98
+  },
+  {
+   "id": "band-8k-60",
+   "sha256": "629c588923f6c94cf7018f93215bc1728b3f060c812b30cb702aba1ec96278c9",
+   "duration": 2.0,
+   "level": 59.98
+  },
+  {
+   "id": "am-1k-70hz-60",
+   "sha256": "73a158ff70d497c74ca5838937c8cbada669be7993fae6865a739001998e07a4",
+   "duration": 2.0,
+   "level": 59.97
+  },
+  {
+   "id": "bursts-2k-65",
+   "sha256": "5851b9f1d409d7402f1d6b8c0bb5e52bbbbe004a535c3d33309672b4ac2aa3e8",
+   "duration": 3.0,
+   "level": 60.87
+  },
+  {
+   "id": "step-pink-50-70",
+   "sha256": "669e4e70d61b7e0f0dc771ef4a9340d46674c19a7220ba0cdcc060dccb9dd4ca",
+   "duration": 3.0,
+   "level": 66.97
+  },
+  {
+   "id": "mosqito-tones-noise-st",
+   "sha256": "a74bb1e26eb178d7074848c37bca06bfbbb5b27824fb97f62172305c2725660b",
+   "duration": 3.0,
+   "level": 46.36
+  },
+  {
+   "id": "mosqito-tones-noise-tv",
+   "sha256": "568a150631e18d99b5782b0f6a25e00cd0bbf37e16c5e616ba933866ee603f9a",
+   "duration": 3.0,
+   "level": 45.78
+  },
+  {
+   "id": "ev-40",
+   "sha256": "54bd4ce2a11e5220969677eba182ba105d31eea2210a3e95ffd6395ce3f7029f",
+   "duration": 15.0,
+   "level": 51.05
+  },
+  {
+   "id": "ev-50",
+   "sha256": "601fc40778eb08161f719cd3c76ddd84b70525d8c987a335d00e3dd936ce976c",
+   "duration": 15.0,
+   "level": 53.21
+  },
+  {
+   "id": "ev-100",
+   "sha256": "95e014bf31e6b823c230026585ef08af56c0c1250b4cfca867c2bd1eff1ac053",
+   "duration": 15.0,
+   "level": 64.78
+  },
+  {
+   "id": "ev-132",
+   "sha256": "bde970e318d32c35517674b397ea60bf94ae8e4c3f152d95baba0f53457229a0",
+   "duration": 15.0,
+   "level": 67.16
+  },
+  {
+   "id": "icev-40",
+   "sha256": "2441af6efd57fb238638ab85a469706d9cb404b5dc8a87e4bcda97219cd13bc7",
+   "duration": 15.0,
+   "level": 76.49
+  },
+  {
+   "id": "icev-50",
+   "sha256": "044488454f5d7762e9cec9d251eefee218905d43a2a77a4c99eaa7c20145329f",
+   "duration": 15.0,
+   "level": 71.93
+  },
+  {
+   "id": "icev-100",
+   "sha256": "cf9e190ad53038eb091e2d82c52ee81e666c460855c257f5125227e2c7357881",
+   "duration": 15.0,
+   "level": 76.47
+  },
+  {
+   "id": "icev-132",
+   "sha256": "1da10541c07be34c0dd441976bba970daa54c5b0e6e1f518ee1aa99669e01564",
+   "duration": 15.0,
+   "level": 79.07
+  }
+ ]
+}

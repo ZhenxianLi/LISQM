@@ -14,7 +14,7 @@ STANDARDS = "standards.html"
 UPDATES = "updates.html"
 ABOUT = "about.html"
 FAQ = "faq.html"
-VALIDATION_PAGE = "validation.html"  # independent validation, planned for version 0.6
+VALIDATION_PAGE = "validation.html"  # independent validation: LISQM's own runs of the implementations
 BIBTEX = "references.bib"  # every standard, model paper and software paper, as BibTeX
 
 
@@ -24,6 +24,11 @@ def metric_path(m: dict) -> str:
 
 def project_path(p: dict) -> str:
     return f"projects/{p['id']}.html"
+
+
+def run_path(mid: str) -> str:
+    """The results of LISQM's runs of one metric (validation/<metric id>.html)."""
+    return f"validation/{mid}.html"
 
 
 def md_twin(path: str) -> str:

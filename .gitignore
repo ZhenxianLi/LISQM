@@ -27,3 +27,6 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Local runs of validation/run.py: downloaded samples, prepared inputs, runner environments and raw outputs
+.cache/

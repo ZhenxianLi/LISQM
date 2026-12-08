@@ -96,7 +96,14 @@ Built by `metric_page()` from the metric in `data/metrics.yaml`, its editions in
   functions; validation (the evidence tag, `validation_scope` under it, "also compared with …"); notes (group tag,
   licence tag, `unreleased`, `PR` or `partial`, the project it is computed by or uses, the row's `note`).
 - **How they were validated**: as reported by each project. The owner's own check (`maintainer_check`) appears
-  apart, under the project's first entry.
+  apart, under the project's first entry. Under each implementation that LISQM ran, a box *Run by LISQM*, set
+  apart from what the project reports: the date, the version and the number of samples, the largest difference
+  from the others for each quantity, the closest implementations, and whether its code is related to one of them;
+  with a link to the results page. Where no implementation was run, the section says that LISQM has not run the
+  code.
+- **Run by LISQM**, when the metric was run: the largest difference between every two implementations for its first
+  quantity (the row against the column), the largest for the other quantities, and links to the results page and
+  the Validation page.
 - **Before you compare numbers**: the metric's `conventions`, then the projects' (their rows' conventions, and the
   project conventions that hold for this metric; a project convention with `metrics` appears only on those pages).
 - **References**.
@@ -126,7 +133,8 @@ Built by `project_page()` from `data/projects/<id>.yaml` and the snapshot.
   group (with the standing note), licence (with `license_note`), packages, install command, latest release, last
   commit, stars, maintainers, AI assistance (only as disclosed by the project), paper, how to cite, the date the
   entry was checked. The licence is given here, not as a tag.
-- **What it implements**, **How it was validated** (with the owner's `maintainer_check` where there is one),
+- **What it implements**, **How it was validated** (with the owner's `maintainer_check` where there is one, and the
+  box *Run by LISQM* under each row that LISQM ran, as on the metric pages; the facts then list the runs),
   **Before you compare numbers** (the project's conventions), **Notes**, **Before you rely on it** (`caveats`: known
   problems, with links), **Sources**.
 - A project whose code cannot be opened shows *Status unknown*, its `access_note` and `claim`, and is not listed
@@ -205,15 +213,48 @@ Built by `faq()` in `describe.py`, so that the numbers in the answers stay true.
 
 ## Validation (`validation.html`)
 
-Built from `validation_guide()` in `describe.py`. It announces the independent validation planned for version 0.6
-(every listed implementation run on the same sound samples, with the numerical results side by side) and asks for
-ideas and sound samples now.
+Built by `validation_page()` from `data/validation/` and `validation_guide()` in `describe.py`. While nothing has
+been run, it announces the independent validation planned for version 0.6 and asks for ideas and sound samples.
+Once there are results ([validation.md](validation.md)):
 
-- A status line under the title says what version it is planned for and that contributions are welcome now.
-- What is planned, then two boxes: ideas, and sound samples (licence, calibration, format, description, earlier
-  results; no recording in which a private person can be recognised). Each box has a button that opens a GitHub
-  issue form (`.github/ISSUE_TEMPLATE/validation-idea.yml`, `sound-sample.yml`, label `validation`).
-- When the validation is done, the page shows its method and results instead.
+- A status line under the title: a preview of version 0.6 and the date of the latest run, while
+  `data/validation/settings.yaml` has `status: preview`; then a lead that says what LISQM runs and that agreement is
+  not proof of following the standard.
+- **Results by metric**: per metric, the edition, the implementations run with their versions, the largest
+  difference between two of them for each quantity, and a link to its results page; a line on how to read them.
+- **Not run yet**: released implementations of the same editions without a runner, results of an earlier set of
+  samples (not compared), and the metrics not run, with a link to `validation/README.md`.
+- **Sound samples**: by group, with the group's text (source, licence, calibration), each sample's title, id,
+  length, level and source; every sample has an anchor (`#s-<id>`) that the results pages link to.
+- **Settings** (what every implementation receives, per metric its settings and quantities, how the values are
+  compared) and **How the runs are made** (environments, isolation, what the collect step keeps, the code).
+- Then the two boxes that ask for ideas and sound samples, each with a button that opens a GitHub issue form
+  (`.github/ISSUE_TEMPLATE/validation-idea.yml`, `sound-sample.yml`, label `validation`).
+- *Check* after every run, and after a change of the samples or the settings.
+
+## Results pages (`validation/<metric>.html`)
+
+Built by `run_page()`, one per metric that was run, with the same numbers as `validation/<metric>.json` and
+`.csv`.
+
+- Breadcrumb back to the Validation page; title "<metric>: results of LISQM's runs"; a byline with the edition, the
+  date, the number of implementations and of samples; a lead on how to read the numbers, and a link to what the
+  projects report on the metric page.
+- **Summary**: for each quantity, the largest difference between every two implementations (the row against the
+  column); a cell opens that pair in the charts. Under it, code relations between the implementations run, and
+  implementations that returned no value for some samples.
+- **Compare** (`site-src/validation.js`, JavaScript only; the tables hold the same numbers): a quantity, one
+  implementation or the median, and either every implementation (one row of dots per implementation: the
+  difference for each sample, the samples shaped by group, a band of ±1 %) or one other implementation (its values
+  against the first on log axes with the line of equality, and their difference sample by sample). Every dot has a
+  tooltip with the sample, the values and the difference.
+- **Values**: per quantity, a table of the samples (grouped, each linked to its row on the Validation page), the
+  median, and each implementation's value with its difference from the median; differences from 1 % are marked,
+  and more strongly from 5 %.
+- **No value returned** (the messages), **How each implementation was called** (version, source, environment,
+  the calls, the run), the settings of the metric, and the downloads.
+- *Check* at desktop width and at about 390 px: the tables scroll sideways with the first column fixed, and the
+  charts fit.
 
 ## Updates (`updates.html`)
 

@@ -1,0 +1,58 @@
+# LISQM's own runs (validation)
+
+The independent validation of version 0.6: LISQM runs every listed implementation of a metric on the same sound
+samples, with the same settings, and publishes the numbers side by side, apart from what the projects report. How
+the runs are made, and how the code of others is kept apart, is in [validation/README.md](../../validation/README.md);
+the fields of `data/validation/` are in [data/SCHEMA.md](../../data/SCHEMA.md#validation-lisqms-own-runs). Until
+the owner releases 0.6, the results are a preview (`status: preview` in `data/validation/settings.yaml`), and the
+pages say so.
+
+## Who does what
+
+| Part | Done by |
+|---|---|
+| The shared set of samples (`samples.yaml`), the settings, which metrics are run | the owner; agents propose |
+| A runner: `runner.yaml`, its adapter, its locked environment | an agent or a person, from the project's documentation; checked by a person before its first results are published |
+| Running the code | the Validation workflow only (or a person locally, in containers): never an agent's own environment, never the collect job, never Refresh or Review |
+| Checking the outputs and writing `data/validation/results/` | `collect`, which runs no project code |
+| Comparing and showing the numbers | the build (`scripts/pmi/validation.py`) |
+
+## Running the workflow
+
+Actions → Validation → Run workflow, with the ids of the runners to run (empty: all). It prepares the inputs, runs
+each runner in its own job, collects the outputs, commits `data/validation/results/` and `inputs.json` to the branch
+it ran on, and on `main` publishes the site. A runner that fails leaves its previous results in place; the run's
+summary lists it.
+
+Before results are published for the first time, or when they change by more than about 0.1 %:
+
+1. Read the diff of the results commit: the versions, the environment, the errors, the values that changed.
+2. Look at the results page of the metric (`validation/<metric>.html`): a value far from the others is checked
+   against the project's documentation first. It is often the adapter (a wrong argument, a quantity of another
+   method) rather than the project; fix the adapter, run again, and say in `notes` what the project needs.
+3. A difference that remains is the finding. Tell the project when it looks like a bug, with the input, the
+   values and how to repeat the run; LISQM states the numbers and does not judge.
+
+## Keeping runners up to date
+
+- `python validation/run.py status` names each runner behind its project's latest release (from
+  `data/snapshot.json`), and each runner whose results are of another version or of other inputs. Its report has
+  the format of the review issue.
+- A new release: read the release notes, change `version` and the source in `runner.yaml` (for a package also
+  `direct`), run `python validation/run.py lock <id>` (it reads PyPI and runs nothing), check that the adapter still
+  calls the same documented functions, and run the workflow for that runner.
+- A new implementation of a metric that is run: add a runner (validation/README.md, *Adding or updating a runner*).
+- A new metric: the owner chooses it and its settings in `settings.yaml`, then a runner per implementation.
+
+## After the release of 0.6 (to turn on with the owner)
+
+- **Monthly runs**: uncomment the `schedule` of `.github/workflows/validation.yml`.
+- **Review issue**: Refresh adds a section *Validation* from `python validation/run.py status --report …`, so that
+  new releases of run projects reach the Review workflow. The agent may then edit `validation/runners/<id>/`
+  (`runner.yaml`, the adapter) and lock the environment, which `scripts/review_guard.py` refuses today; the second
+  job of Review, which runs no model, starts the Validation workflow for those runners
+  (`gh workflow run validation.yml -f runners="<ids>"`, which needs `actions: write`). The agent never runs a
+  project's code itself; the numbers come only from the Validation workflow.
+- **Texts**: the README, `AGENTS.md`, `CONTRIBUTING.md` and the Facts rule of [README.md](README.md) say that LISQM
+  does not run the code of the projects; at the release they say that it runs it only in its own validation runs,
+  kept apart from what the projects report.

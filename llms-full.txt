@@ -125,7 +125,9 @@ Projects whose code could not be opened, for example because the repository need
 - [About](https://zhenxianli.github.io/LISQM/about.md): scope, how entries are checked, definitions and data access
 - [Standards timeline](https://zhenxianli.github.io/LISQM/standards.md)
 - [Updates](https://zhenxianli.github.io/LISQM/updates.md)
-- [Independent validation](https://zhenxianli.github.io/LISQM/validation.md): planned for version 0.6; ideas and sound samples are welcome
+- [Independent validation](https://zhenxianli.github.io/LISQM/validation.md): LISQM's own runs of the implementations on the same sound samples (a preview of version 0.6); ideas and sound samples are welcome
+- [Zwicker loudness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.md): 5 implementations, every value
+- [Sharpness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/sharpness.md): 4 implementations, every value
 - [Source repository](https://github.com/ZhenxianLi/LISQM)
 
 
@@ -369,15 +371,17 @@ Also available through tools that call one of these implementations: [PySQA Web]
 
 ## How they were validated
 
-As reported by each project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by each project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**, ISO 532-1:2017: standard or paper data
   - Ported or adapted from [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html).
   - Checked with the 25 test signals of Annex B.2–B.5 against the standard's tolerances.
   - For v2.0, the validation notes say that the maximum loudness and N5 of the time-varying test signals are close to the reference values, apart from offsets in the N5 of test signals 12 and 13 that they trace to the standard's reference spreadsheet. In v1.3, test signal 10 deviated by 18.14 % (PR #48).
+  - **Run by LISQM:** 8 December 2026, version 2.0, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.50 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 and [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.0.1 (within 0.50 %). The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, ISO 532-1:2017: standard or paper data (outcome not stated)
   - Ported or adapted from BASIC program of DIN 45631 (Zwicker et al., 1991).
   - Validation scripts use the ISO 532-1 Annex B test signals; the documentation marks it as validated.
+  - **Run by LISQM:** 8 December 2026, version 1.2.1, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.67 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) 0.4.0 (within 0.05 %). The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html), ISO 532-1:2017: standard or paper data (time-varying signals only)
   - Ported or adapted from ISO 532-1 Annex A reference program.
   - A commit of 2017-12-11 says the code was verified with the time-varying test signals of Annex B.5; no check of the stationary method is stated.
@@ -392,6 +396,7 @@ As reported by each project; LISQM has not run the code. Two implementations tha
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** and **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**. It was compared with the code it was ported from, which checks the port only.
   - Model tables taken from MoSQITo were checked element by element; one upper-slope value (0.22) follows the ISO 532-1 reference C table where MoSQITo uses 0.24.
   - The project says that detailed validation and reference comparisons are kept outside the repository; the results are not published. The README says standards conformance has not been established.
+  - **Run by LISQM:** 8 December 2026, version 0.2.2, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.64 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.0.1 (differences below 0.01 %). Its code was ported or adapted from that of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [Kirin Hypha](https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html), ISO 532-1:2017: compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (its source)
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**. It was compared with the code it was ported from, which checks the port only.
   - Tests assert specific loudness within a relative 1e-3 of MoSQITo.
@@ -402,10 +407,12 @@ As reported by each project; LISQM has not run the code. Two implementations tha
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ISO 532-1:2017: standard or paper data
   - Ported or adapted from ISO 532-1 Annex A reference program.
   - Annex B test signals are used in the tests.
+  - **Run by LISQM:** 8 December 2026, version 4.0.1, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.64 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 (differences below 0.01 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html), ISO 532-1:2017: compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**
   - Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.3.0): total loudness within 4.7e-4 sone (stationary) and 1.7e-4 sone (time-varying, from MoSQITo's initial state; 3.9e-3 sone on a 60 to 80 dB step). Specific loudness differs by up to 2.2e-2 sone/Bark, which the README puts down to a slope that ends inside a 0.1 Bark cell being treated differently.
   - With its default zero initial state, time-varying loudness of a 3 s test signal differs from MoSQITo by 5.8e-3 sone: MoSQITo starts the nonlinear decay from the last frame of the signal.
   - The README says the test suite checks Annex B of ISO 532-1, but the results are not published.
+  - **Run by LISQM:** 8 December 2026, version 0.4.0, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.67 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** 1.2.1 (within 0.05 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [SoundPalette](https://zhenxianli.github.io/LISQM/projects/soundpalette.html), ISO 532-1:2017: compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**
   - Compared with MoSQITo 1.2.1 on calibrated test signals, used as a development-time reference (`NOTES.md`, `tools/psycho_oracle`).
 - [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html), ISO 532-1:2017 (stationary, from 28 one-third-octave band levels): standard or paper data (one Annex B signal); also compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**
@@ -437,6 +444,22 @@ As reported by each project; LISQM has not run the code. Two implementations tha
   - An Annex B.4 test is skipped when the ISO recording is not available locally.
 
 Not stated by PySQA Web, PsychoacousticParametersMeasurer, PsySound3, PsychoBox, and Soundscapy.
+
+## Run by LISQM
+
+LISQM ran 5 implementations of ISO 532-1:2017 on the same 25 sound samples, on 8 December 2026, with the same settings. The table gives the largest difference between every two of them. For the other quantities, the largest difference between two of them is N5 0.48 % and Nmax 0.48 %. No value is a reference: agreement shows that implementations compute the same numbers, not that they follow the standard.
+
+**N** (sone): largest difference over 25 samples, the row against the column
+
+|  | SQAT v2.0 | MoSQITo 1.2.1 | MetaSona 0.2.2 | phonometry 4.0.1 | soneflow 0.4.0 |
+|---|---|---|---|---|---|
+| **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** v2.0 | — | 1.52 % | 0.50 % | 0.50 % | 1.52 % |
+| **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** 1.2.1 | 1.50 % | — | 1.64 % | 1.64 % | 0.02 % |
+| [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 | 0.50 % | 1.67 % | — | < 0.01 % | 1.67 % |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.0.1 | 0.50 % | 1.67 % | < 0.01 % | — | 1.67 % |
+| [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) 0.4.0 | 1.49 % | 0.02 % | 1.64 % | 1.64 % | — |
+
+[Every value, the charts and the settings](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html)
 
 ## Before you compare numbers
 
@@ -884,12 +907,14 @@ Also available through tools that call one of these implementations: [PySQA Web]
 
 ## How they were validated
 
-As reported by each project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by each project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**, DIN 45692:2009: standard or paper data
   - Checked with the narrowband and broadband test signals of DIN 45692.
+  - **Run by LISQM:** 8 December 2026, version 2.0, 25 sound samples. Compared with the 3 other implementations run, its values differ by up to 2.30 % for S; they are closest to those of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 (within 0.40 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, DIN 45692:2009: standard or paper data (outcome not stated)
   - Validation scripts use the DIN 45692 test signals; the documentation marks it as validated.
+  - **Run by LISQM:** 8 December 2026, version 1.2.1, 25 sound samples. Compared with the 3 other implementations run, its values differ by up to 2.54 % for S; they are closest to those of [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.0.1 (within 1.66 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [Kirin Hypha](https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html), DIN 45692:2009: compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (its source)
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**. It was compared with the code it was ported from, which checks the port only.
   - Tests assert agreement with MoSQITo within 0.05 acum.
@@ -898,6 +923,7 @@ As reported by each project; LISQM has not run the code. Two implementations tha
   - Every public function is compared with the output of Python MoSQITo for seven WAV files (three of them ISO 532-1 test signals), within 1 % (0.5 dB for levels); MoSQITo's unit tests are ported too.
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), DIN 45692:2009: standard or paper data
   - Checked with the DIN 45692 reference signal and Tables A.2 and A.3.
+  - **Run by LISQM:** 8 December 2026, version 4.0.1, 25 sound samples. Compared with the 3 other implementations run, its values differ by up to 1.94 % for S; they are closest to those of **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** 1.2.1 (within 1.69 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html), DIN 45692:2009: standard or paper data; also compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**
   - Tested against all 41 reference signals of DIN 45692:2009 chapter 6 (21 narrowband, 20 broadband) within the standard's tolerance of ±max(5 %, 0.05 acum).
   - Cross-checked against MoSQITo for all four weightings.
@@ -911,8 +937,25 @@ As reported by each project; LISQM has not run the code. Two implementations tha
 - [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html), DIN 45692:2009: compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (its source)
   - Ported or adapted from **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**. It was compared with the code it was ported from, which checks the port only.
   - Compared with SQAT v1.3, run in MATLAB, by `validation/FINAL_VAL.py`; the generated reports are not committed.
+- [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html), DIN 45692:2009: not stated
+  - **Run by LISQM:** 8 December 2026, version 0.2.2, 25 sound samples. Compared with the 3 other implementations run, its values differ by up to 2.47 % for S; they are closest to those of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** v2.0 (within 0.39 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 
-Not stated by refmap-psychoacoustics, AARAE, MetaSona, PySQA Web, Swift & Gee codes, PsychoacousticParametersMeasurer, PsychoBox, and Soundscapy.
+Not stated by refmap-psychoacoustics, AARAE, PySQA Web, Swift & Gee codes, PsychoacousticParametersMeasurer, PsychoBox, and Soundscapy.
+
+## Run by LISQM
+
+LISQM ran 4 implementations of DIN 45692:2009 on the same 25 sound samples, on 8 December 2026, with the same settings. The table gives the largest difference between every two of them. No value is a reference: agreement shows that implementations compute the same numbers, not that they follow the standard.
+
+**S** (acum): largest difference over 25 samples, the row against the column
+
+|  | SQAT v2.0 | MoSQITo 1.2.1 | MetaSona 0.2.2 | phonometry 4.0.1 |
+|---|---|---|---|---|
+| **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** v2.0 | — | 2.35 % | 0.39 % | 1.94 % |
+| **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** 1.2.1 | 2.30 % | — | 2.47 % | 1.69 % |
+| [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 | 0.40 % | 2.54 % | — | 1.91 % |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.0.1 | 1.90 % | 1.66 % | 1.87 % | — |
+
+[Every value, the charts and the settings](https://zhenxianli.github.io/LISQM/validation/sharpness.html)
 
 ## Before you compare numbers
 
@@ -2173,6 +2216,7 @@ MATLAB toolbox for sound quality analysis that bundles most psychoacoustic metri
 - **AI assistance:** disclosed — At v2.0, header comments in 44 files (24 of them in the graphical interface) say that changes or code written from August to October 2026 were assisted by Claude (Anthropic) and verified by the authors; 132 commits carry AI co-author trailers. Neither the README nor the v2.0 release notes have an AI statement.
 - **Paper:** Felix Greco, G., Merino-Martínez, R., Osses, A., & Langer, S. C. (2023). SQAT: a MATLAB-based toolbox for quantitative sound quality analysis. *Proceedings of INTER-NOISE 2023*, Chiba, Japan. https://doi.org/10.3397/IN_2023_1075
 - **How to cite:** The README asks for the toolbox itself: Felix Greco, G., Merino-Martínez, R., Osses, A., & Lotinga, M. J. B. (2026). *SQAT: a sound quality analysis toolbox for MATLAB*. Zenodo. It recommends citing the specific version used, since results differ between releases; each release has its own DOI (for v2.0, `citation.cff` gives 10.5281/zenodo.23387628). The paper above describes the first release. Software DOI: [10.5281/zenodo.7934709](https://doi.org/10.5281/zenodo.7934709). The repository has a [CITATION.cff](https://github.com/ggrecow/SQAT/blob/main/citation.cff) file. Name the version or commit you used.
+- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version v2.0, 8 December 2026; [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html): version v2.0, 8 December 2026
 - **Entry checked:** 2026-10-19
 
 ## What it implements
@@ -2199,12 +2243,13 @@ MATLAB toolbox for sound quality analysis that bundles most psychoacoustic metri
 
 ## How it was validated
 
-As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by the project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [Zwicker loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html), ISO 532-1:2017: standard or paper data
   - Ported or adapted from [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html).
   - Checked with the 25 test signals of Annex B.2–B.5 against the standard's tolerances.
   - For v2.0, the validation notes say that the maximum loudness and N5 of the time-varying test signals are close to the reference values, apart from offsets in the N5 of test signals 12 and 13 that they trace to the standard's reference spreadsheet. In v1.3, test signal 10 deviated by 18.14 % (PR #48).
+  - **Run by LISQM:** 8 December 2026, version 2.0, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.50 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 and [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.0.1 (within 0.50 %). The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [Sottek Hearing Model loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): compared with ArtemiS SUITE (HEAD acoustics)
   - Ported or adapted from [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (the author's own code).
   - Checked for the 4th edition against the ISO 226:2003 equal-loudness contours and against reference results from HEAD acoustics ArtemiS SUITE 17.1 (named in the source of SQAT's validation page) for a binaural recording of a train station (last checked in November 2025).
@@ -2213,6 +2258,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Checked against the ISO 226:2003 equal-loudness contours and against reference results from HEAD acoustics ArtemiS SUITE 15.7 (named in the source of SQAT's validation page) for a binaural recording of a train station.
 - [Sharpness](https://zhenxianli.github.io/LISQM/metrics/sharpness.html), DIN 45692:2009: standard or paper data
   - Checked with the narrowband and broadband test signals of DIN 45692.
+  - **Run by LISQM:** 8 December 2026, version 2.0, 25 sound samples. Compared with the 3 other implementations run, its values differ by up to 2.30 % for S; they are closest to those of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 (within 0.40 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [Roughness (Daniel & Weber)](https://zhenxianli.github.io/LISQM/metrics/roughness-daniel-weber.html), Daniel & Weber (1997): standard or paper data
   - Ported or adapted from [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html).
   - Checked against amplitude- and frequency-modulation dependences from the literature.
@@ -2315,6 +2361,7 @@ Python library for sound quality metrics: ISO 532-1 loudness, DIN 45692 sharpnes
 - **AI assistance:** not stated
 - **Paper:** San Millán-Castillo, R., Latorre-Iglesias, E., Glesser, M., Wanty, S., Jiménez-Caminero, D., & Álvarez-Jimeno, J. M. (2021). MOSQITO: an open-source and free toolbox for sound quality metrics in the industry and education. *INTER-NOISE 2021*, INCE Conference Proceedings 263(5), 1164–1175. https://doi.org/10.3397/IN-2021-1767
 - **How to cite:** Cite the paper above. Software DOI: [10.5281/zenodo.11026796](https://doi.org/10.5281/zenodo.11026796). The repository has a [CITATION.cff](https://github.com/Eomys/MoSQITo/blob/master/CITATION.cff) file. Name the version or commit you used.
+- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version 1.2.1, 8 December 2026; [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html): version 1.2.1, 8 December 2026
 - **Entry checked:** 2026-10-08
 
 ## What it implements
@@ -2333,15 +2380,17 @@ Python library for sound quality metrics: ISO 532-1 loudness, DIN 45692 sharpnes
 
 ## How it was validated
 
-As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by the project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [Zwicker loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html), ISO 532-1:2017: standard or paper data (outcome not stated)
   - Ported or adapted from BASIC program of DIN 45631 (Zwicker et al., 1991).
   - Validation scripts use the ISO 532-1 Annex B test signals; the documentation marks it as validated.
+  - **Run by LISQM:** 8 December 2026, version 1.2.1, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.67 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) 0.4.0 (within 0.05 %). The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [Sottek Hearing Model loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html), ECMA-418-2:2022 (2nd ed.): standard or paper data (outcome not stated)
   - Validation scripts compare with figures of the standard.
 - [Sharpness](https://zhenxianli.github.io/LISQM/metrics/sharpness.html), DIN 45692:2009: standard or paper data (outcome not stated)
   - Validation scripts use the DIN 45692 test signals; the documentation marks it as validated.
+  - **Run by LISQM:** 8 December 2026, version 1.2.1, 25 sound samples. Compared with the 3 other implementations run, its values differ by up to 2.54 % for S; they are closest to those of [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.0.1 (within 1.66 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [Roughness (Daniel & Weber)](https://zhenxianli.github.io/LISQM/metrics/roughness-daniel-weber.html), Daniel & Weber (1997): standard or paper data (outcome not stated)
   - The documentation marks it as validated against reference data.
 - [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html), ECMA-418-2:2022 (2nd ed.): standard or paper data; also compared with ArtemiS SUITE (HEAD acoustics)
@@ -3003,6 +3052,7 @@ C library with a typed Python interface and prebuilt wheels, written to make rep
 - **Maintainers:** Jiahua Zhang
 - **AI assistance:** disclosed — README and NOTICE state that it was developed with assistance from OpenAI Codex.
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
+- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version 0.2.2, 8 December 2026; [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html): version 0.2.2, 8 December 2026
 - **Entry checked:** 2026-10-08
 
 ## What it implements
@@ -3019,12 +3069,13 @@ C library with a typed Python interface and prebuilt wheels, written to make rep
 
 ## How it was validated
 
-As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by the project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [Zwicker loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html), ISO 532-1:2017: compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (its source)
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** and **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**. It was compared with the code it was ported from, which checks the port only.
   - Model tables taken from MoSQITo were checked element by element; one upper-slope value (0.22) follows the ISO 532-1 reference C table where MoSQITo uses 0.24.
   - The project says that detailed validation and reference comparisons are kept outside the repository; the results are not published. The README says standards conformance has not been established.
+  - **Run by LISQM:** 8 December 2026, version 0.2.2, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.64 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.0.1 (differences below 0.01 %). Its code was ported or adapted from that of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [Sottek Hearing Model loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.); [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.); [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/metrics/tonality-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (its source)
   - Ported or adapted from **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**. It was compared with the code it was ported from, which checks the port only.
   - The project says that detailed validation and reference comparisons are kept outside the repository; the results are not published.
@@ -3036,8 +3087,8 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Ported or adapted from **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**. It was compared with the code it was ported from, which checks the port only.
   - The project calls its source-based Python comparisons "development checks, not an executed MATLAB/Octave validation"; exact agreement with MATLAB is not established.
   - The results are not published.
-
-Not stated for Sharpness · DIN 45692:2009.
+- [Sharpness](https://zhenxianli.github.io/LISQM/metrics/sharpness.html), DIN 45692:2009: not stated
+  - **Run by LISQM:** 8 December 2026, version 0.2.2, 25 sound samples. Compared with the 3 other implementations run, its values differ by up to 2.47 % for S; they are closest to those of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** v2.0 (within 0.39 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 
 ## Before you compare numbers
 
@@ -3417,6 +3468,7 @@ Python acoustics library (formerly PyOctaveBand) that added a large psychoacoust
 - **Maintainers:** José M. Requena Plens
 - **AI assistance:** disclosed — The draft paper (`paper/paper.md`) has an AI usage disclosure: language models drafted code, tests and documentation from the author's clause-by-clause readings, under the author's direction and review. 34 commits from July 2026 contain Claude Code session links.
 - **How to cite:** Software DOI: [10.5281/zenodo.21215280](https://doi.org/10.5281/zenodo.21215280). The repository has a [CITATION.cff](https://github.com/jmrplens/phonometry/blob/main/CITATION.cff) file. Name the version or commit you used.
+- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version 4.0.1, 8 December 2026; [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html): version 4.0.1, 8 December 2026
 - **Entry checked:** 2026-11-01
 
 ## What it implements
@@ -3446,11 +3498,12 @@ Python acoustics library (formerly PyOctaveBand) that added a large psychoacoust
 
 ## How it was validated
 
-As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by the project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [Zwicker loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html), ISO 532-1:2017: standard or paper data
   - Ported or adapted from ISO 532-1 Annex A reference program.
   - Annex B test signals are used in the tests.
+  - **Run by LISQM:** 8 December 2026, version 4.0.1, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.64 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 (differences below 0.01 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [Moore–Glasberg loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.html), ISO 532-2:2017: standard or paper data
   - The documentation says it reproduces the Annex B tone and broadband cases to within a percent or two.
 - [Time-varying loudness (Moore–Glasberg–Schlittenlacher)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.html), ISO 532-3:2023: standard or paper data
@@ -3459,6 +3512,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Checked at the calibration signal only, where it gives 0.9843 sone_HMS (−1.55 %).
 - [Sharpness](https://zhenxianli.github.io/LISQM/metrics/sharpness.html), DIN 45692:2009: standard or paper data
   - Checked with the DIN 45692 reference signal and Tables A.2 and A.3.
+  - **Run by LISQM:** 8 December 2026, version 4.0.1, 25 sound samples. Compared with the 3 other implementations run, its values differ by up to 1.94 % for S; they are closest to those of **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** 1.2.1 (within 1.69 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.); [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/metrics/tonality-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal only)
   - Checked at the calibration signal only.
 - [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-osses.html), Osses et al. (2016): standard or paper data; also compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**
@@ -3816,6 +3870,7 @@ Rust engine for ISO 532-1:2017 Zwicker loudness, formerly iso532-1-rs: stationar
 - **Maintainers:** cclin99
 - **AI assistance:** disclosed — The README describes "An AI-assisted Rust engine" developed "through human-directed AI collaboration"; all 103 commits up to 2026-12-02 carry co-author lines naming Claude or GPT models.
 - **How to cite:** The repository has a [CITATION.cff](https://github.com/cclin99/soneflow-rs/blob/main/CITATION.cff) file. Name the version or commit you used.
+- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version 0.4.0, 8 December 2026
 - **Entry checked:** 2026-12-02
 
 ## What it implements
@@ -3826,12 +3881,13 @@ Rust engine for ISO 532-1:2017 Zwicker loudness, formerly iso532-1-rs: stationar
 
 ## How it was validated
 
-As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by the project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [Zwicker loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html), ISO 532-1:2017: compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**
   - Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.3.0): total loudness within 4.7e-4 sone (stationary) and 1.7e-4 sone (time-varying, from MoSQITo's initial state; 3.9e-3 sone on a 60 to 80 dB step). Specific loudness differs by up to 2.2e-2 sone/Bark, which the README puts down to a slope that ends inside a 0.1 Bark cell being treated differently.
   - With its default zero initial state, time-varying loudness of a 3 s test signal differs from MoSQITo by 5.8e-3 sone: MoSQITo starts the nonlinear decay from the last frame of the signal.
   - The README says the test suite checks Annex B of ISO 532-1, but the results are not published.
+  - **Run by LISQM:** 8 December 2026, version 0.4.0, 25 sound samples. Compared with the 4 other implementations run, its values differ by up to 1.67 % for N, 0.48 % for N5, and 0.48 % for Nmax; they are closest to those of **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** 1.2.1 (within 0.05 %). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 
 ## Notes
 

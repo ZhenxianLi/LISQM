@@ -12,6 +12,7 @@ repository settings; it is enough to work through the automated review issue wit
 | [pages.md](pages.md) | you change what a page shows, or check the pages after a change of data |
 | [repository.md](repository.md) | you touch the README, CHANGELOG, CITATION, licences, templates, workflows, versions or GitHub settings |
 | [owner-decisions.md](owner-decisions.md) | before you change any wording, order, label, colour or rule: these were set by the owner |
+| [validation.md](validation.md) | you work on LISQM's own runs of the implementations (`data/validation/`, `validation/`) |
 
 ## How the list is built
 
@@ -79,8 +80,9 @@ reserved project ids `index` and `map`. When validation fails, fix the data, not
 
 ### Facts
 
-- Record what the project, its paper or the standards body states. LISQM does not run the code, and the pages say
-  "as reported by the project" where it matters. Leave a field out rather than guess.
+- Record what the project, its paper or the standards body states. LISQM does not run the code for this, and the
+  pages say "as reported by the project" where it matters. Leave a field out rather than guess. LISQM's own runs of
+  the code are kept apart, in `data/validation/` ([validation.md](validation.md)).
 - Every fact has a source, in `sources` or linked in the text. Prefer the project's own pages; link a release, a
   tag or a commit when a statement may change.
 - `validation` is the kind of evidence the project describes; `validation_details` say what was checked, against

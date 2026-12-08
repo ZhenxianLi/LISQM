@@ -1,0 +1,27 @@
+# SQAT, run by LISQM (validation/README.md). The adapter lisqm_run.m calls the functions below on every input.
+project: sqat
+version: v2.0
+source:
+  git: https://github.com/ggrecow/SQAT
+  ref: v2.0
+  commit: 94f489c053d1366da05d5e62838c3f54ac7715c3
+environment:
+  # MATLAB, as SQAT is written for it (in the Validation workflow: MathWorks' setup-matlab and run-command
+  # actions, which public repositories may use without a licence of their own). GNU Octave runs the same adapter
+  # for local checks (python validation/run.py run sqat --interpreter octave).
+  kind: matlab
+  release: R2025b
+  octave: "8.4"
+# The adapter is a MATLAB function, called in the runner's folder with the inputs, the output file and a checkout
+# of SQAT at the commit above.
+call: lisqm_run('{inputs}', '{output}', '{source}')
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N: Loudness_ISO532_1(signal, fs, 0, 1, 0, false).Loudness
+      N_t: Loudness_ISO532_1(signal, fs, 0, 2, 0, false).InstantaneousLoudness
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      S: Sharpness_DIN45692(signal, fs, 'DIN45692', 0, 1, 0, false, false).Sharpness

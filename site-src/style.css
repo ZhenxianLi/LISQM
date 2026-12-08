@@ -1931,6 +1931,333 @@ table.langs td:nth-child(2) { width: 50%; }
 
 /* ---------------------------------------------------------------- smaller screens */
 
+/* ---------------------------------------------------------------- LISQM's own runs (Validation tab)
+
+   The result of LISQM's run of a project's code, under what the project reports about its validation: blue, set
+   apart from the project's statements and from the maintainer's green note. */
+.lisqm-run {
+  margin: .5rem 0;
+  padding: .4rem .7rem;
+  border-left: 3px solid var(--info);
+  background: var(--note-bg);
+}
+
+dl.validation dd .lisqm-run {
+  margin-top: .45rem;
+}
+
+/* A second line in a column head (the version, or what the column gives). */
+thead th .unit {
+  display: block;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-size: .9em;
+}
+
+/* Differences from the median: marked from 1 %, more strongly from 5 %. */
+.diff {
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: .92em;
+  color: var(--muted);
+}
+
+.diff.d1 {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.diff.d5 {
+  color: var(--new);
+  background: var(--new-bg);
+  font-weight: 700;
+  padding: 0 .2em;
+}
+
+/* Every value: a column per implementation, the numbers aligned on the right. */
+table.run-values td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.run-values thead th + th {
+  text-align: right;
+}
+
+table.run-values tbody th[scope="row"] {
+  font-weight: 400;
+  text-align: left;
+  padding-right: 1.2rem;
+  min-width: 12rem;
+}
+
+table.run-values tr.group-row th {
+  padding: .9rem 0 .3rem;
+  font-family: var(--sans);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+}
+
+table.run-values td.empty {
+  color: var(--faint);
+}
+
+/* Every pair of implementations: the row against the column. */
+table.pairs {
+  width: auto;
+  min-width: 0;
+}
+
+table.pairs caption {
+  font-style: normal;
+}
+
+table.pairs .q {
+  font-weight: 700;
+  color: var(--text);
+}
+
+table.pairs thead th {
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  text-align: right;
+  white-space: normal;
+}
+
+table.pairs th,
+table.pairs td {
+  padding: .4rem .5rem .4rem .9rem;
+}
+
+table.pairs tbody th {
+  font-weight: 400;
+  text-align: left;
+  padding-left: 0;
+}
+
+table.pairs td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.pairs td.self {
+  color: var(--faint);
+}
+
+table.pairs td a {
+  text-decoration: none;
+}
+
+table.pairs td a:hover .diff,
+table.pairs td a:focus-visible .diff {
+  text-decoration: underline;
+}
+
+ul.run-notes {
+  max-width: var(--measure);
+}
+
+.chart-legend .key[hidden] {
+  display: none;
+}
+
+table.samples td:nth-child(3),
+table.samples td:nth-child(4) {
+  white-space: nowrap;
+}
+
+dl.quantities dt {
+  font-weight: 700;
+  margin-top: .5rem;
+}
+
+dl.quantities dd {
+  margin: .1rem 0 0 1.1rem;
+}
+
+/* The comparison: choices in one row above the chart, a summary line, the chart, its legend. */
+.js .no-js {
+  display: none;
+}
+
+.compare-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.2rem;
+  align-items: center;
+  margin: .4rem 0 .6rem;
+  font-family: var(--sans);
+  font-size: .9rem;
+}
+
+.compare-controls label {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: center;
+}
+
+.compare-controls label > span {
+  color: var(--muted);
+}
+
+.compare-controls select {
+  font: inherit;
+  min-height: 2rem;
+  padding: .2rem 1.6rem .2rem .5rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  max-width: 100%;
+}
+
+.compare-controls select:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+
+.chart-summary {
+  max-width: var(--measure);
+  min-height: 1.4em;
+  color: var(--muted);
+}
+
+.run-chart {
+  position: relative;
+  margin: .2rem 0 .4rem;
+}
+
+.run-chart.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px; /* GAP in validation.js */
+}
+
+.run-chart svg {
+  display: block;
+  overflow: visible;
+  font-family: var(--sans);
+  touch-action: pan-y;
+}
+
+.run-chart text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.run-chart .row-label {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.run-chart .row-none {
+  fill: var(--faint);
+  font-style: italic;
+}
+
+.run-chart .axis-title {
+  font-size: 12.5px;
+}
+
+.run-chart .axis-line {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+}
+
+.run-chart .gridline,
+.run-chart .row-rule {
+  stroke: var(--hairline);
+  stroke-width: 1;
+}
+
+.run-chart .zero {
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+}
+
+.run-chart .band,
+.band-swatch {
+  fill: var(--ok-bg);
+  background: var(--ok-bg);
+}
+
+.run-chart .diagonal {
+  stroke: var(--faint);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+/* Sample groups: colour and shape, and a ring of the page colour so that overlapping marks stay apart. */
+.run-chart .pt {
+  stroke: var(--bg);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+
+.g1 { fill: #257de0; }
+.g2 { fill: #f47230; }
+.g3 { fill: #00b894; }
+.g4 { fill: #8b949e; }
+
+.run-chart .pt-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.chart-tip {
+  position: absolute;
+  z-index: 5;
+  max-width: 17rem;
+  padding: .45rem .6rem;
+  font-family: var(--sans);
+  font-size: .8rem;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+  pointer-events: none;
+}
+
+.chart-tip .tip-head {
+  font-weight: 700;
+  margin-bottom: .15rem;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1.2rem;
+  font-family: var(--sans);
+  color: var(--muted);
+}
+
+.chart-legend .key {
+  display: inline-flex;
+  gap: .35rem;
+  align-items: center;
+}
+
+.chart-legend svg {
+  flex: none;
+}
+
+.band-swatch {
+  display: inline-block;
+  width: 1.1rem;
+  height: .8rem;
+  border: 1px solid var(--ok);
+}
+
 @media (max-width: 64rem) {
   /* One column: the content first, the sidebar after it. */
   .page.with-sidebar,
@@ -2175,6 +2502,78 @@ table.langs td:nth-child(2) { width: 50%; }
   /* The name that opens each block. */
   :is(table.projects, table.impls, table.metrics, table.langs) td:first-child {
     font-size: 1rem;
+  }
+
+  /* LISQM's runs: summaries, samples and calls as blocks; every value scrolls sideways with the samples in view. */
+  :is(table.runs, table.run-hub, table.samples, table.calls) thead {
+    display: none;
+  }
+
+  :is(table.runs, table.run-hub, table.samples, table.calls) :is(tr, td) {
+    display: block;
+    width: auto !important;
+  }
+
+  :is(table.runs, table.run-hub, table.samples, table.calls) tr {
+    padding: .6rem 0 .7rem;
+  }
+
+  :is(table.runs, table.run-hub, table.samples, table.calls) td {
+    padding: .1rem 0;
+    border: 0 !important;
+    white-space: normal;
+  }
+
+  :is(table.runs, table.run-hub, table.samples, table.calls) tbody tr + tr {
+    border-top: 1px solid var(--rule);
+  }
+
+  :is(table.runs, table.run-hub, table.samples, table.calls) td + td::before {
+    content: attr(data-label);
+    display: block;
+    margin-top: .3rem;
+    font-family: var(--sans);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  :is(table.runs, table.run-hub, table.samples, table.calls) td.empty {
+    display: none;
+  }
+
+  :is(table.runs, table.run-hub, table.samples, table.calls) td:first-child {
+    font-size: 1rem;
+  }
+
+  table.run-values tbody th[scope="row"] {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 9rem;
+    max-width: 9rem;
+    white-space: normal;
+    background: var(--bg);
+    box-shadow: 1px 0 0 var(--hairline);
+  }
+
+  table.run-values tr.group-row th {
+    position: static;
+    max-width: none;
+  }
+
+  .compare-controls label {
+    width: 100%;
+  }
+
+  .compare-controls label > span {
+    min-width: 4.6rem;
+  }
+
+  .compare-controls select {
+    flex: 1;
   }
 
   /* Coverage by language: the metric column stays in view. */
