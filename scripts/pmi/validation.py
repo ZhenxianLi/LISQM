@@ -211,17 +211,18 @@ def enrich(index) -> None:
                         pairs[qid][(a, b)] = {"max": worst[0], "worst": worst[1], "n": len(ds)}
         for run in runs:
             rid = run["result"]["runner"]
-            # The other implementations, from the closest to the farthest (by their largest difference over every
-            # quantity), and per quantity the largest difference from any of them.
+            # The other implementations, from the closest to the farthest (by the largest difference of this one's
+            # values from theirs over every quantity, as in its row of the pairwise tables), and per quantity the
+            # largest difference from any of them.
             reach = {}
             for other in ids:
                 if other != rid:
-                    found = [pairs[q["id"]][(rid, other)]["max"] for q in quantities if (rid, other) in pairs[q["id"]]]
+                    found = [pairs[q["id"]][(other, rid)]["max"] for q in quantities if (other, rid) in pairs[q["id"]]]
                     if found:
                         reach[other] = max(found)
             run["closest"] = sorted(reach.items(), key=lambda kv: kv[1])
-            run["farthest"] = {q["id"]: max((pairs[q["id"]][(rid, o)]["max"] for o in ids
-                                             if (rid, o) in pairs[q["id"]]), default=None) for q in quantities}
+            run["farthest"] = {q["id"]: max((pairs[q["id"]][(o, rid)]["max"] for o in ids
+                                             if (o, rid) in pairs[q["id"]]), default=None) for q in quantities}
             summary = {}
             for q in quantities:
                 ds = [(abs(d[rid]), sid) for sid, d in diff[q["id"]].items() if rid in d]

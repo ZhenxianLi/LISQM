@@ -2013,11 +2013,13 @@ table.pairs {
   min-width: 0;
 }
 
-table.pairs caption {
-  font-style: normal;
+/* The title of a table, outside the box that scrolls sideways so that it wraps on a phone. */
+.table-caption {
+  margin: 1.4rem 0 .4rem;
+  color: var(--muted);
 }
 
-table.pairs .q {
+.table-caption .q {
   font-weight: 700;
   color: var(--text);
 }

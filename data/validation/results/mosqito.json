@@ -9,11 +9,11 @@
  "environment_kind": "python",
  "date": "2026-12-08",
  "inputs": "3f86db6ac3bca742d97858c03f49f926b05eadb80bfd40f583c309bc81b8c222",
- "harness": "2a3198ed55b15a447aff8ed8f90821f1fa4a9752",
+ "harness": "0d90523cbba484740c6d32fb74cc313c93cec97d",
  "run": "",
  "environment": {
   "runtime": "Python 3.13.18",
-  "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+  "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.36",
   "packages": {
    "contourpy": "1.4.0",
    "cycler": "0.12.1",

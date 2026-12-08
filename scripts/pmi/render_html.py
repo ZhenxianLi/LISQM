@@ -1774,9 +1774,12 @@ def _pair_matrix(path: str, r: dict, q: dict, links: bool = False) -> str:
                 cells.append(f"<td>{text}</td>")
         rows.append(f'<tr><th scope="row">{_project_link(path, a["project"])} <span class="unit">'
                     f'{esc(a["result"]["version"])}</span></th>{"".join(cells)}</tr>')
+    # The title stays outside the box that scrolls sideways, so that it wraps on a phone.
+    title = f'pairs-{esc(q["id"])}'
     caption = (f'<span class="q">{esc(q["name"])}</span> ({esc(q["unit"])}): largest difference over '
                f'{plural(len(r["samples"]), "sample")}, the row against the column')
-    return (f'<div class="table-wrap"><table class="grid pairs"><caption>{caption}</caption>'
+    return (f'<p class="table-caption small" id="{title}">{caption}</p>'
+            f'<div class="table-wrap"><table class="grid pairs" aria-labelledby="{title}">'
             f'<thead><tr><td></td>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
