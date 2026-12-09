@@ -10,6 +10,7 @@ import json
 import math
 import re
 import shutil
+import statistics
 import sys
 import tempfile
 import unittest
@@ -24,6 +25,7 @@ sys.path.insert(0, str(ROOT / "validation"))
 import build  # noqa: E402
 from pmi import describe  # noqa: E402
 from pmi.data import Index, load  # noqa: E402
+from pmi.text import plural  # noqa: E402
 
 try:
     import numpy as np
@@ -72,17 +74,61 @@ class RunsTest(unittest.TestCase):
                     self.assertLessEqual(min(values.values()), med)
                     self.assertGreaterEqual(max(values.values()), med)
 
-    def test_the_samples_are_no_standard_test_signals(self) -> None:
-        """The test signals of ISO 532-1 Annex B, DIN 45692 and other standards are licensed with the standards."""
+    def test_samples_are_only_downloaded_or_made(self) -> None:
+        """Every file is downloaded from its publisher and checked (LISQM does not host it), with a licence and a
+        calibration; the test signals of a standard come only from the standard's own site; LISQM's own signals are
+        kept as WAV files."""
         samples = yaml.safe_load((ROOT / "data" / "validation" / "samples.yaml").read_text(encoding="utf-8"))
+        kinds = {g["id"]: g["kind"] for g in samples["groups"]}
         for s in samples["samples"]:
-            text = json.dumps(s).lower()
-            for word in ("annex", "test signal", "test_signal", "iso532", "iso_532", "din45692", "din_45692",
-                         "ecma-418", "ecma418"):
-                self.assertNotIn(word, text, s["id"])
             if "file" in s:
-                self.assertIn(s["licence"], ("CC0-1.0", "CC-BY-4.0", "Apache-2.0", "MIT", "BSD-3-Clause"), s["id"])
+                self.assertIn(s["licence"], ("CC0-1.0", "CC-BY-4.0", "Apache-2.0", "MIT", "BSD-3-Clause",
+                                             "LicenseRef-ISO-electronic-insert"), s["id"])
                 self.assertTrue(s["calibration"]["pa_per_full_scale"] > 0, s["id"])
+                self.assertRegex(s["file"]["sha256"], r"^[0-9a-f]{64}$", s["id"])
+                where = s["file"].get("archive") or s["file"]["url"]
+                self.assertTrue(where.startswith("https://"), s["id"])
+                if kinds[s["group"]] == "standard":
+                    self.assertTrue(where.startswith("https://standards.iso.org/"), s["id"])
+                    self.assertEqual(s["licence"], "LicenseRef-ISO-electronic-insert", s["id"])
+            else:
+                self.assertEqual(kinds[s["group"]], "synthetic", s["id"])
+                self.assertTrue((ROOT / "validation" / "sounds" / f"{s['id']}.wav").exists(), s["id"])
+        self.assertFalse([p for p in (ROOT / "validation").rglob("*") if p.suffix.lower() in (".zip", ".xlsx")])
+
+    def test_published_values(self) -> None:
+        """Each published value is shown on the results page with its source, and compared apart."""
+        for mid, r in self.index.runs.items():
+            page = (self.site / "validation" / f"{mid}.html").read_text(encoding="utf-8")
+            exported = json.loads((self.site / "validation" / f"{mid}.json").read_text(encoding="utf-8"))
+            entries = [x for q in r["published"].values() for x in q]
+            self.assertEqual(len(exported["published"]), len(entries), mid)
+            if entries:
+                self.assertIn('<h2 id="published">Published values</h2>', page)
+            for x in entries:
+                self.assertIn(f'id="source-{x["source"]}"', page)
+                for rid, y in r["table"][x["quantity"]][x["sample"]].items():
+                    self.assertAlmostEqual(x["_diff"][rid], 100 * (y - x["value"]) / x["value"])
+                    if "low" in x:
+                        self.assertEqual(x["_within"][rid], x["low"] <= y <= x["high"])
+                # not part of the median
+                self.assertEqual(r["median"][x["quantity"]][x["sample"]],
+                                 statistics.median(r["table"][x["quantity"]][x["sample"]].values()))
+
+    def test_check_finds_bad_published_values(self) -> None:
+        tmp, root = copy_data()
+        with tmp:
+            path = root / "data" / "validation" / "published.yaml"
+            pub = yaml.safe_load(path.read_text(encoding="utf-8"))
+            pub["values"] += [{"sample": "no-such-sample", "metric": "loudness-zwicker", "quantity": "N", "value": 1,
+                               "source": "unit-definitions"},
+                              {"sample": "sine-1k-40", "metric": "loudness-zwicker", "quantity": "N", "value": 1,
+                               "low": 1.1, "high": 1.2, "source": "nowhere"}]
+            path.write_text(yaml.safe_dump(pub), encoding="utf-8")
+            problems = "\n".join(Index(root).validate())
+        for expected in ("no-such-sample N: unknown sample", "unknown source 'nowhere'", "given twice",
+                         "give low and high together, around the value"):
+            self.assertIn(expected, problems)
 
     def test_no_personal_email_in_validation_data(self) -> None:
         for path in (ROOT / "data" / "validation").rglob("*"):
@@ -130,7 +176,7 @@ class RunsTest(unittest.TestCase):
         r = self.index.runs["loudness-zwicker"]
         for run in r["runs"]:
             text = describe.run_sentence(self.index, r, run)
-            self.assertIn(f"Compared with the {len(r['runs']) - 1} other implementations run", text)
+            self.assertIn(f"Compared with the {plural(len(r['runs']) - 1, 'other implementation')} run", text)
             self.assertNotIn("version v", text)
         self.assertNotIn("automated", json.dumps(self.index.validation["settings"]).lower())
 
@@ -189,20 +235,41 @@ class HarnessTest(unittest.TestCase):
             steady = x[fs // 10: -fs // 10]  # without the ramps
             level = 20 * math.log10(math.sqrt(float(np.mean(steady ** 2))) / signals.P_REF)
             self.assertAlmostEqual(level, params["level"], delta=0.05, msg=params["signal"])
+        for params in ({"signal": "fm", "frequency": 1600, "deviation": 800, "modulation": 70, "level": 60,
+                        "duration": 2},
+                       {"signal": "mix", "duration": 2, "parts": [{"signal": "sine", "frequency": 1000, "level": 57},
+                                                                  {"signal": "sine", "frequency": 1060, "level": 57}]},
+                       {"signal": "am", "shape": "white", "low": 20, "high": 20000, "modulation": 4, "depth": 1,
+                        "level": 60, "duration": 2, "seed": 14}):
+            x = signals.make(params, fs)[fs // 10: -fs // 10]
+            level = 20 * math.log10(math.sqrt(float(np.mean(x ** 2))) / signals.P_REF)
+            self.assertAlmostEqual(level, 60, delta=0.3, msg=params["signal"])
+        self.assertFalse(signals.make({"signal": "silence", "duration": 1}, fs).any())
         # The same seed gives the same numbers on every platform (PCG64, 53-bit floats).
         self.assertEqual(round(float(signals.uniform(1, 3)[0]), 12), round(float(signals.uniform(1, 3)[0]), 12))
 
     def test_derived_statistics(self) -> None:
         from lisqm_validation import collect
         out = collect.derive("loudness-zwicker", {"N": 1.5, "N_t": list(range(101))})
-        self.assertEqual(out, {"N": 1.5, "N5": 95.0, "Nmax": 100.0})
+        self.assertEqual(out, {"N": 1.5, "N5": 95.0, "N50": 50.0, "Nmax": 100.0})
+        # Skipped edges (seconds at the start and the end) are left out of N5 and N50, not of Nmax.
+        series = [100.0] + [float(x) for x in range(1, 100)] + [500.0]  # 101 values over 1.01 s
+        out = collect.derive("loudness-zwicker", {"N_t": series}, {"duration": 1.01, "skip": [0.01, 0.01]})
+        self.assertEqual((out["N5"], out["N50"], out["Nmax"]), (np.percentile(range(1, 100), 95), 50.0, 500.0))
         for bad in ("1.0", float("nan"), float("inf"), True, None):
             with self.assertRaises((ValueError, TypeError)):
                 collect.derive("sharpness", {"S": bad})
         self.assertEqual(collect._round(16.229213), 16.2292)
+        with self.assertRaises(ValueError):
+            collect.derive("loudness-zwicker", {"N_t": [1.0, 2.0]}, {"duration": 1, "skip": [0.5, 0.5]})
         self.assertNotIn("\x00", collect._text("a\x00b\nc"))
         self.assertLessEqual(len(collect._text("x" * 1000)), collect.MAX_TEXT)
 
+
+
+    def test_kept_sounds_are_what_their_parameters_make(self) -> None:
+        from lisqm_validation import prepare
+        self.assertEqual(prepare.check_sounds(), [])
 
 
 class RunnersTest(unittest.TestCase):

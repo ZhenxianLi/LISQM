@@ -16,9 +16,9 @@ metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
     calls:
-      N: loudness_zwicker(signal, fs, field="free", stationary=True).loudness
-      N_t: loudness_zwicker(signal, fs, field="free").loudness_vs_time
+      N: loudness_zwicker(signal, fs, field=field, stationary=True).loudness
+      N_t: loudness_zwicker(signal, fs, field=field).loudness_vs_time
   sharpness:
     reference: din-45692-2009
     calls:
-      S: sharpness_din(signal, fs, field="free", method="din")
+      S: sharpness_din(signal, fs, field=field, method="din")

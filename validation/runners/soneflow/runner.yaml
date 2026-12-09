@@ -30,8 +30,8 @@ metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
     calls:
-      N: loudness_zwst(signal, fs, field_type="free")[0]
-      N_t: loudness_zwtv(signal, fs, field_type="free")[0]
+      N: loudness_zwst(signal, fs, field_type=field)[0]
+      N_t: loudness_zwtv(signal, fs, field_type=field)[0]
 notes:
   - Version 0.4.0 also computes DIN 45692 sharpness, which the list does not record yet; it is run once the list
     has the row.

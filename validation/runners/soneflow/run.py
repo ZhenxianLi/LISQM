@@ -15,8 +15,8 @@ from soneflow import loudness_zwst, loudness_zwtv
 
 CALLS = {
     "loudness-zwicker": {
-        "N": lambda x, fs: loudness_zwst(x, fs, field_type="free")[0],
-        "N_t": lambda x, fs: loudness_zwtv(x, fs, field_type="free")[0],
+        "N": lambda x, fs, field: loudness_zwst(x, fs, field_type=field)[0],
+        "N_t": lambda x, fs, field: loudness_zwtv(x, fs, field_type=field)[0],
     },
 }
 
@@ -58,7 +58,7 @@ def main(inputs, output):
         for metric, calls in CALLS.items():
             for quantity, call in calls.items():
                 try:
-                    values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs))
+                    values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs, sample.get("field", "free")))
                 except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
                     errors[metric].setdefault(sample["id"], {})[quantity] = f"{type(e).__name__}: {e}"
     packages = {d.metadata["Name"]: d.version for d in metadata.distributions()}

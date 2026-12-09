@@ -12,7 +12,7 @@ from typing import Callable
 
 from .data import GROUPS as GROUPS_TEXT, REF_STATUS, STATUS_ORDER, VALIDATION, Index, impl_rank, only_new
 from .paths import BIBTEX, LANGUAGES, MAP, METRICS, PROJECTS, md_twin
-from .text import join_words, long_date, month, plural
+from .text import esc, join_words, long_date, month, plural
 
 Fmt = Callable[[dict], str]
 Esc = Callable[[str], str]
@@ -925,7 +925,10 @@ def run_reading(index: Index, r: dict | None = None) -> str:
             f"difference from the median of {of} for the same sample. Differences "
             f"of {low} % or more are marked, those of {high} % or more more strongly. Neither the median nor any "
             "implementation is a reference value: agreement shows that implementations compute the same numbers, "
-            "not that any of them follows the standard.")
+            "not that any of them follows the standard."
+            + (" The values published with some samples, among them the reference values of a standard for its own "
+               "test signals, are compared apart." if ((index.validation or {}).get("published") or {}).get("values")
+               else ""))
 
 
 def run_method(index: Index) -> list[str]:
@@ -960,29 +963,60 @@ def run_method(index: Index) -> list[str]:
     ]
 
 
-def sample_source(s: dict) -> str:
-    """Where a sample comes from (inline Markdown): the parameters of a synthetic signal, or the file, its
-    licence, its credit and its calibration."""
+def _signal(mk: dict) -> str:
+    """The parameters of a synthetic signal (or of one part of a mix), in words."""
+    kind = mk["signal"]
+    level = f"{mk['level']:g} dB SPL" if "level" in mk else ""
+    if kind == "silence":
+        return "digital zero"
+    if kind == "sine":
+        return f"sine, {mk['frequency']:g} Hz, {level}"
+    if kind == "noise":
+        return f"{mk['shape']} noise, {mk['low']:g} to {mk['high']:g} Hz, {level}, seed {mk['seed']}"
+    if kind == "am":
+        carrier = (f"{mk['shape']} noise, {mk['low']:g} to {mk['high']:g} Hz, seed {mk['seed']}," if mk.get("shape")
+                   else f"{mk['frequency']:g} Hz tone")
+        return f"{carrier} amplitude-modulated at {mk['modulation']:g} Hz (depth {mk['depth']:g}), {level}"
+    if kind == "fm":
+        return (f"{mk['frequency']:g} Hz tone, frequency-modulated at {mk['modulation']:g} Hz with a deviation of "
+                f"{mk['deviation']:g} Hz, {level}")
+    if kind == "harmonics":
+        return f"harmonics of {mk['fundamental']:g} Hz up to {mk['high']:g} Hz, in sine phase, {level} each"
+    if kind == "mix":
+        return "the sum of " + "; ".join(_signal(part) for part in mk["parts"])
+    if kind == "burst":
+        return (f"one {mk['frequency']:g} Hz burst of {1000 * mk['length']:g} ms from {mk['start']:g} s, "
+                f"{1000 * mk['ramp']:g} ms ramps, {level}")
+    if kind == "bursts":
+        return f"{mk['frequency']:g} Hz bursts, {1000 * mk['burst']:g} ms on, {1000 * mk['gap']:g} ms off, {level}"
+    if kind == "step":
+        return (f"{mk['shape']} noise, {mk['low']:g} to {mk['high']:g} Hz, {mk['levels'][0]:g} then "
+                f"{mk['levels'][1]:g} dB SPL, seed {mk['seed']}")
+    if kind == "events":
+        times = ", ".join(f"{t:g}" for t in mk["times"])
+        return (f"{mk['shape']} noise, {mk['low']:g} to {mk['high']:g} Hz, {level}, seed {mk['seed']}, rising by "
+                f"{mk['rise_db']:g} dB at {times} s (in {mk['rise']:g} s, held {mk['hold']:g} s, falling in "
+                f"{mk['fall']:g} s)")
+    if kind == "clicks":
+        return (f"rectangular clicks of {mk['peak']:g} Pa and {mk['width']} samples, {mk['rate']:g} per second "
+                f"from {mk['start']:g} s")
+    return kind
+
+
+def sample_source(s: dict, repo: str = "") -> str:
+    """Where a sample comes from (inline Markdown): the parameters of a synthetic signal and its file, or the
+    file, its licence, its credit and its calibration; then what it is evaluated with, when not the default."""
     mk = s.get("make")
+    extra = ""
+    if s.get("field", "free") != "free":
+        extra += f" Evaluated for a {s['field']} sound field."
+    skip = s.get("skip") or [0, 0]
+    if any(skip):
+        extra += (f" N5 and N50 leave out the first {skip[0]:g} s"
+                  + (f" and the last {skip[1]:g} s" if skip[1] else "") + ".")
     if mk:
-        kind = mk["signal"]
-        length = f"{mk['duration']:g} s"
-        if kind == "sine":
-            what = f"sine, {mk['frequency']:g} Hz, {mk['level']:g} dB SPL"
-        elif kind == "noise":
-            what = f"{mk['shape']} noise, {mk['low']:g} to {mk['high']:g} Hz, {mk['level']:g} dB SPL, seed {mk['seed']}"
-        elif kind == "am":
-            what = (f"{mk['frequency']:g} Hz tone, amplitude-modulated at {mk['modulation']:g} Hz (depth "
-                    f"{mk['depth']:g}), {mk['level']:g} dB SPL")
-        elif kind == "bursts":
-            what = (f"{mk['frequency']:g} Hz bursts, {1000 * mk['burst']:g} ms on, {1000 * mk['gap']:g} ms off, "
-                    f"{mk['level']:g} dB SPL")
-        elif kind == "step":
-            what = (f"{mk['shape']} noise, {mk['low']:g} to {mk['high']:g} Hz, {mk['levels'][0]:g} then "
-                    f"{mk['levels'][1]:g} dB SPL, seed {mk['seed']}")
-        else:
-            what = kind
-        return f"Made by LISQM: {what}, {length}. CC0."
+        wav = f"[WAV]({repo}/blob/main/validation/sounds/{s['id']}.wav)" if repo else "WAV"
+        return f"Made by LISQM: {_signal(mk)}, {mk['duration']:g} s. CC0, {wav}.{extra}"
     f = s.get("file") or {}
     link = f.get("page") or f.get("url") or f.get("archive")
     name = f.get("member") or (f.get("url") or "").rsplit("/", 1)[-1]
@@ -991,5 +1025,23 @@ def sample_source(s: dict) -> str:
     if cal.get("source"):
         calibration = f"[{calibration}]({cal['source']})"
     channel = f", channel {s['channel']}" if s.get("channel") else ""
-    return (f"[`{name}`]({link}){channel}. {s['licence']}, {s['credit']}. Calibration: {calibration}"
-            + (f" ({cal['note']})" if cal.get("note") else "") + ".")
+    licence = LICENCE_WORDS.get(s["licence"], s["licence"])
+    return (f"[`{name}`]({link}){channel}. {licence}, {s['credit']}. Calibration: {calibration}"
+            + (f" ({cal['note']})" if cal.get("note") else "") + "." + extra)
+
+
+# Licences of sound files that are no SPDX licence, in words.
+LICENCE_WORDS = {"LicenseRef-ISO-electronic-insert": "ISO's licence for electronic inserts"}
+
+
+def same_as(s: dict, ref: dict, link) -> str:
+    """What a synthetic signal has the parameters of: a standard's own test signal or the definition of a unit
+    (inline HTML; `link(sample_id, text)` links a text to another sample of the set)."""
+    out = []
+    for x in s.get("same_as") or []:
+        label = esc(ref.get(x["reference"], {}).get("label", x["reference"]))
+        text = esc(x["text"])
+        if x.get("sample"):
+            text = link(x["sample"], text)
+        out.append(f"{'Close to' if x.get('close') else 'Same parameters as'} {text}, in {label}.")
+    return " ".join(out)

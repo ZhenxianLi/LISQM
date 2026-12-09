@@ -18,11 +18,11 @@ metrics:
   - metric: loudness-zwicker
     reference: iso-532-1-2017
     settings:
-      - Free sound field.
-      - Each implementation's stationary method for N, and its time-varying method for N5 and Nmax, called with
-        its defaults otherwise (no time skip, no smoothing of its own).
-      - N5 and Nmax are computed by LISQM from the loudness-time series that each implementation returns, the same
-        way for all, so that differences in their statistics do not count.
+      - Free sound field, except for the samples that name a diffuse field (test signal 15 of ISO 532-1).
+      - Each implementation's stationary method for N, and its time-varying method for N5, N50 and Nmax, called
+        with its defaults otherwise (no time skip, no smoothing of its own).
+      - N5, N50 and Nmax are computed by LISQM from the loudness-time series that each implementation returns, the
+        same way for all, so that differences in their statistics do not count.
     quantities:
       - id: N
         name: N
@@ -32,8 +32,15 @@ metrics:
         name: N5
         unit: sone
         text: >-
-          Percentile loudness: the value exceeded 5 % of the time, from the time-varying loudness series over the
-          whole signal (the 95th percentile, NumPy's linear interpolation).
+          Percentile loudness: the value exceeded 5 % of the time, from the time-varying loudness series (the 95th
+          percentile, NumPy's linear interpolation). It covers the whole signal, except the silent edges that some
+          test signals of ISO 532-1 have: they are left out as the standard's reference values leave them out.
+      - id: N50
+        name: N50
+        unit: sone
+        text: >-
+          The value exceeded 50 % of the time (the median of the time-varying loudness series), over the same part
+          of the signal as N5.
       - id: Nmax
         name: Nmax
         unit: sone
@@ -41,7 +48,7 @@ metrics:
   - metric: sharpness
     reference: din-45692-2009
     settings:
-      - Free sound field.
+      - Free sound field, except for the samples that name a diffuse field.
       - The weighting function of DIN 45692 (not Aures or von Bismarck).
       - Sharpness of the whole signal, from its stationary specific loudness.
     quantities:
@@ -59,4 +66,8 @@ comparison:
   - Differences of 1 % and more are marked, and more strongly from 5 %.
   - Agreement shows that implementations compute the same numbers, not that any of them follows the standard. Code
     ported from another implementation that was run is marked, as their agreement is not an independent check.
-  - No test signal or reference value of a standard is used or published.
+  - >-
+    Values published with a sample are shown apart, each with its source (the reference values of a standard for
+    its own test signals, the values that a unit's definition gives, and the values that a dataset's authors
+    computed). They are not part of the median. Where a published value comes with a tolerance, the tables say
+    whether each implementation lies within it.

@@ -26,7 +26,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
                        only_related, ref_status, release_text, silent_line, standing_sentence, stated_conventions,
                        time_bins, timeline, validation_also, validation_groups, validation_label,
                        fmt_diff, fmt_value, largest_pair, run_environment, run_method, run_name, run_reading,
-                       run_related, run_sentence, sample_source, within)
+                       run_related, run_sentence, same_as, sample_source, within)
 from . import relations as RL
 from . import validation as V
 from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS, UPDATES,
@@ -1852,7 +1852,7 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
                  f'A runner for a listed project is welcome: see <a href="{repo}/blob/main/validation/README.md">'
                  "validation/README.md</a>.</p>")
 
-    parts.append('<h2 id="samples">Sound samples</h2>')
+    parts.append('<h2 id="sound-samples">Sound samples</h2>')
     parts.append("<p>Every implementation is given the same inputs, made once from these samples: calibrated sound "
                  "pressure in pascals, one channel, 48 kHz. The level is that of the whole input, unweighted.</p>")
     samples = v["samples"].get("samples") or []
@@ -1865,12 +1865,14 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
         rows = []
         for s in mine:
             inp = s.get("_input") or {}
-            title = esc(s["title"]) + (f'<br><span class="small muted">{inline(s["note"])}</span>'
-                                       if s.get("note") else "")
+            notes = " ".join(x for x in (inline(s["note"]) if s.get("note") else "",
+                                         same_as(s, index.ref, lambda sid, text: f'<a href="#s-{esc(sid)}">{text}</a>'))
+                             if x)
+            title = esc(s["title"]) + (f'<br><span class="small muted">{notes}</span>' if notes else "")
             rows.append([title, f'<code>{esc(s["id"])}</code>',
                          f'{inp["duration"]:g} s' if inp.get("duration") else "",
                          f'{inp["level"]:.1f} dB' if inp.get("level") is not None else "",
-                         inline(sample_source(s))])
+                         inline(sample_source(s, index.site["repository"]))])
         parts.append(_table("samples", ["Sample", "Id", "Length", "Level", "Source"], rows,
                             ids=[f's-{s["id"]}' for s in mine]))
 
@@ -1891,9 +1893,62 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
 
     parts.append('<h2 id="method">How the runs are made</h2>')
     parts.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in run_method(index)) + "</ul>")
-    sections = [("results", "Results by metric"), ("not-run", "Not run yet"), ("samples", "Sound samples"),
+    sections = [("results", "Results by metric"), ("not-run", "Not run yet"), ("sound-samples", "Sound samples"),
                 ("settings", "Settings"), ("method", "How the runs are made")]
     return parts, sections
+
+
+def _published_section(index: Index, path: str, r: dict) -> list[str]:
+    """The values published with some samples, and each implementation's difference from them."""
+    kinds = {"standard": "Reference value of the standard", "definition": "By definition",
+             "dataset": "Computed by the dataset's authors"}
+    parts = ['<h2 id="published">Published values</h2>',
+             "<p>Values that come with some of the samples, from outside LISQM: the reference values that a standard "
+             "gives for its own test signals, the values that the definition of a unit gives, and values that the "
+             "authors of a dataset computed. Each implementation's value is given as its difference from the "
+             "published one; where the source gives a tolerance, a cross marks a value outside it. The published "
+             "values are not part of the median.</p>"]
+    sources = {}
+    for q in r["quantities"]:
+        rows = r["published"].get(q["id"])
+        if not rows:
+            continue
+        parts.append(f'<h3 id="published-{esc(q["id"])}">{esc(q["name"])} ({esc(q["unit"])})</h3>')
+        head = ["Sample", "Published"] + [f'{esc(run["project"]["name"])} <span class="unit">'
+                                           f'{esc(run["result"]["version"])}</span>' for run in r["runs"]]
+        body = []
+        for x in rows:
+            src = x["_source"]
+            n = sources.setdefault(x["source"], len(sources) + 1)
+            tol = (f'<br><span class="small muted range">{x["low"]:.6g} to {x["high"]:.6g}</span>' if "low" in x else "")
+            note = f'<br><span class="small muted">{inline(x["note"])}</span>' if x.get("note") else ""
+            cells = [f'<th scope="row"><a href="{relative(path, VALIDATION_PAGE)}#s-{esc(x["sample"])}">'
+                     f'{esc(x["_sample"]["title"])}</a>{note}</th>',
+                     f'<td>{x["value"]:.6g}<sup><a href="#source-{esc(x["source"])}" '
+                     f'title="{esc(src.get("name", ""))}">{n}</a></sup>{tol}</td>']
+            for run in r["runs"]:
+                rid = run["result"]["runner"]
+                if rid in x["_diff"]:
+                    outside = ('<span class="outside" title="outside the tolerance">✗</span> '
+                               if x["_within"].get(rid) is False else "")
+                    cells.append(f'<td>{outside}{_diff_cell(x["_diff"][rid])}</td>')
+                else:
+                    cells.append('<td class="empty">—</td>')
+            body.append("<tr>" + "".join(cells) + "</tr>")
+        thead = "".join(f'<th scope="col">{h}</th>' for h in head)
+        parts.append(f'<div class="table-wrap"><table class="grid run-values run-published"><thead><tr>{thead}</tr>'
+                     f'</thead><tbody>{"".join(body)}</tbody></table></div>')
+    items = []
+    by_id = {src["id"]: src for src in (index.validation.get("published") or {}).get("sources") or []}
+    for sid, n in sources.items():
+        src = by_id.get(sid, {})
+        name = esc(src.get("name", sid))
+        if src.get("url"):
+            name = f'<a href="{esc(src["url"])}">{name}</a>'
+        items.append(f'<li id="source-{esc(sid)}"><strong>{n}.</strong> {kinds.get(src.get("kind"), "")}: '
+                     f'{name}. {inline(src.get("text", ""))}</li>')
+    parts.append(f'<ol class="small published-sources">{"".join(items)}</ol>')
+    return parts
 
 
 # The marks of the sample groups in the charts and their legend (site-src/validation.js draws the same shapes).
@@ -1939,8 +1994,8 @@ def run_page(index: Index, mid: str) -> str:
 
     # Comparison charts (site-src/validation.js); the tables below hold the same numbers.
     data = V.chart_data(index, mid)
-    data["groups"] = [{"id": g["id"], "name": g["name"]} for g in index.validation["samples"].get("groups") or []
-                      if any(s["group"] == g["id"] for s in r["samples"])]
+    data["groups"] = [{"id": k, "name": name} for k, name in V.KINDS.items()
+                      if any(s["_kind"] == k for s in r["samples"])]
     options = '<option value="">the median of all</option>' + "".join(
         f'<option value="{esc(x["id"])}">{esc(x["name"])} {esc(x["version"])}</option>' for x in data["runners"])
     quantities = "".join(f'<option value="{esc(q["id"])}">{esc(q["name"])} ({esc(q["unit"])})</option>'
@@ -1964,6 +2019,10 @@ def run_page(index: Index, mid: str) -> str:
         f'<script type="application/json" id="run-data">{payload}</script>',
         f'<script src="{relative(path, "validation.js")}?v={CHARTS_VERSION}" defer></script>',
     ]
+
+    # Values published with the samples: a standard's reference values, the definitions of units, a dataset's own
+    if r["published"]:
+        parts += _published_section(index, path, r)
 
     # Every value
     parts.append('<h2 id="values">Values</h2>')
@@ -2044,7 +2103,8 @@ def run_page(index: Index, mid: str) -> str:
         parts.append(f'<p class="small muted">Inputs: set <code>{esc(inputs["set_sha256"][:16])}</code> '
                      f'(<a href="{repo}/blob/main/data/validation/inputs.json">checksums of every file</a>).</p>')
 
-    on_page = ([("summary", "Summary"), ("compare", "Compare"), ("values", "Values")]
+    on_page = ([("summary", "Summary"), ("compare", "Compare")]
+               + ([("published", "Published values")] if r["published"] else []) + [("values", "Values")]
                + ([("errors", "No value returned")] if errors else [])
                + [("calls", "How each implementation was called"), ("settings", "Settings"), ("data", "Data")])
     ld = [{"@type": "Dataset", "name": f"{m['name']} ({label}): results of {index.site['name']}'s runs",

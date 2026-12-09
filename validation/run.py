@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """LISQM's own runs of the listed implementations (see validation/README.md).
 
+    python validation/run.py sounds                  # make LISQM's own signals: validation/sounds/ (kept in git)
     python validation/run.py prepare                 # make the inputs: .cache/validation/inputs/
     python validation/run.py lock mosqito            # pin a Python runner's environment (requirements.txt)
     python validation/run.py run mosqito             # run one runner on the inputs: .cache/validation/raw/
@@ -28,7 +29,7 @@ from lisqm_validation import CACHE, collect, prepare, runners, status  # noqa: E
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["prepare", "lock", "run", "collect", "all", "list", "matrix", "matlab", "status"])
+    parser.add_argument("command", choices=["sounds", "prepare", "lock", "run", "collect", "all", "list", "matrix", "matlab", "status"])
     parser.add_argument("runner", nargs="*", help="runner ids (default: every runner)")
     parser.add_argument("--inputs", type=Path, default=CACHE / "inputs", help="prepared inputs")
     parser.add_argument("--raw", type=Path, default=CACHE / "raw", help="raw outputs of the runners")
@@ -63,7 +64,13 @@ def main() -> None:
         if args.report:
             args.report.write_text(report, encoding="utf-8")
         print(report, end="")
+    if args.command == "sounds":
+        written = prepare.write_sounds()
+        print(f"{len(written)} signals in {prepare.SOUNDS}")
     if args.command in ("prepare", "all"):
+        problems = prepare.check_sounds()
+        if problems:
+            raise SystemExit("\n".join(problems))
         manifest = prepare.prepare(args.inputs, only=args.only)
         print(f"{len(manifest['samples'])} inputs in {args.inputs} (set {manifest['set_sha256'][:12]})")
     if args.command == "lock":

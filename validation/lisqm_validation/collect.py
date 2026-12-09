@@ -2,8 +2,8 @@
 
 This is the only step that writes to the repository, and it runs none of the project's code: it reads a JSON file,
 accepts only what the settings ask for (known metrics, samples and quantities, finite numbers, short texts), and
-derives the statistics that LISQM computes the same way for every implementation (N5 and Nmax from a loudness-time
-series). Anything else in the file is refused, so a runner cannot put more than numbers on the website.
+derives the statistics that LISQM computes the same way for every implementation (N5, N50 and Nmax from a
+loudness-time series). Anything else in the file is refused, so a runner cannot put more than numbers on the website.
 """
 
 from __future__ import annotations
@@ -48,15 +48,27 @@ def _round(x: float, digits: int = 6) -> float:
     return 0.0 if x == 0 else round(x, digits - 1 - int(math.floor(math.log10(abs(x)))))
 
 
-def derive(metric: str, raw: dict) -> dict[str, float]:
-    """The reported quantities of one sample from the raw values of a runner."""
+def derive(metric: str, raw: dict, sample: dict | None = None) -> dict[str, float]:
+    """The reported quantities of one sample from the raw values of a runner. `sample` is the sample's entry in
+    the manifest: the seconds it skips at the start and at the end (silent edges) are left out of the percentiles
+    (N5, N50), as the reference values of ISO 532-1 Annex B leave them out. The series is taken to span the whole
+    input evenly."""
     out: dict[str, float] = {}
     for key, value in raw.items():
         if key == "N_t" and metric == "loudness-zwicker":
             series = np.asarray([_number(v) for v in value[:MAX_SERIES]], dtype=float)
             if series.size == 0:
                 raise ValueError("empty loudness-time series")
-            out["N5"] = float(np.percentile(series, 95))
+            start, end = (sample or {}).get("skip", [0, 0])
+            duration = (sample or {}).get("duration") or 0
+            kept = series
+            if (start or end) and duration > 0:
+                per_second = series.size / duration
+                kept = series[int(round(start * per_second)):series.size - int(round(end * per_second))]
+                if kept.size == 0:
+                    raise ValueError("no loudness values outside the skipped edges")
+            out["N5"] = float(np.percentile(kept, 95))
+            out["N50"] = float(np.percentile(kept, 50))
             out["Nmax"] = float(series.max())
         else:
             out[key] = _number(value)
@@ -67,7 +79,7 @@ def collect(runner_id: str, raw_path: Path, manifest_path: Path, *, run_url: str
     spec = runners.load(runner_id)
     raw = json.loads(raw_path.read_text(encoding="utf-8"))
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    samples = {s["id"] for s in manifest["samples"]}
+    samples = {s["id"]: s for s in manifest["samples"]}
     wanted = {m["metric"]: {q["id"] for q in m["quantities"]} for m in settings()["metrics"]}
 
     metrics: dict[str, dict] = {}
@@ -80,7 +92,7 @@ def collect(runner_id: str, raw_path: Path, manifest_path: Path, *, run_url: str
             if sample not in samples:
                 raise SystemExit(f"{runner_id}: unknown sample {sample!r}")
             try:
-                derived = derive(metric, quantities)
+                derived = derive(metric, quantities, samples[sample])
             except (ValueError, TypeError) as e:
                 errors[sample] = _text(e)
                 continue
@@ -139,7 +151,10 @@ def write_inputs(manifest: dict) -> Path:
         "fs": manifest["fs"],
         "format": manifest["format"],
         "made_with": {k: manifest[k] for k in ("numpy", "scipy") if k in manifest},
-        "samples": [{k: s[k] for k in ("id", "sha256", "duration", "level")} for s in manifest["samples"]],
+        "samples": [{**{k: s[k] for k in ("id", "sha256", "duration", "level")},
+                     **({"field": s["field"]} if s.get("field", "free") != "free" else {}),
+                     **({"skip": s["skip"]} if s.get("skip", [0, 0]) != [0, 0] else {})}
+                    for s in manifest["samples"]],
     }
     out = DATA / "inputs.json"
     out.write_text(json.dumps(inputs, indent=1) + "\n", encoding="utf-8")

@@ -2,46 +2,154 @@
 # samples, after `validation/run.py prepare` has turned each one into the same input: calibrated sound pressure in
 # pascals, one channel, 48 kHz, as a 32-bit float WAV file. Fields are described in data/SCHEMA.md.
 #
-# Never add the test signals or reference values of a standard (ISO 532-1 Annex B, DIN 45692, ECMA-418-2 …): they
-# are licensed with the standard. Recordings need a licence that allows sharing (CC0 or CC BY 4.0), a stated
-# calibration, and no private person who can be recognised.
+# LISQM's own signals are kept in validation/sounds/ (CC0). Every other file is downloaded from where its authors
+# publish it, at a fixed version, and checked against its SHA-256: LISQM does not host it. Recordings need a licence
+# that allows research use and sharing of results, a stated calibration, and no private person who can be
+# recognised. The test signals of ISO 532-1 Annex B are used under ISO's licence for electronic inserts, in their
+# original form and for the purpose the standard gives them.
 
 groups:
   - id: synthetic
-    name: Synthetic signals
+    kind: synthetic
+    name: LISQM's synthetic signals
     text: >-
-      Made by LISQM's own script (`validation/lisqm_validation/signals.py`) from the parameters below, and
-      released under CC0. Noises are random-phase sums of sines with a fixed seed, so the same file is made every
-      time. Each signal starts and ends with a 10 ms raised-cosine ramp; the level is that of the steady part.
+      Made by LISQM's own script (`validation/lisqm_validation/signals.py`) from the parameters below, and released
+      under CC0 as WAV files in `validation/sounds/`. Noises are random-phase sums of sines with a fixed seed. Each
+      signal starts and ends with a 10 ms raised-cosine ramp. Levels are RMS levels; for a modulated signal, that
+      of the whole signal. Where a signal has the parameters of a standard's own test signal or of the definition
+      of a unit, it says so.
+  - id: iso-532-1
+    kind: standard
+    name: ISO 532-1:2017, Annex B test signals
+    text: >-
+      The test signals of the standard itself, from its electronic insert on ISO's website
+      ([standards.iso.org/iso/532/-1/ed-1/en](https://standards.iso.org/iso/532/-1/ed-1/en/)), which ISO licenses
+      for use in their original form for the purposes of the standard. LISQM downloads them at every run and does
+      not host them. Test signals 6 to 9 and 14 to 25 begin with 100 ms and end with 500 ms of silence, which the
+      standard's reference values of N5 leave out; LISQM leaves out the same stretch of time, as each reference
+      value is computed (`skip`). Test signal 15 is evaluated for a diffuse sound field, as in the standard.
+      Every test signal is read with 2√2 Pa per full scale, so that the 1 kHz tone of test signal 3 (amplitude
+      0.01) is 60 dB SPL, as its name says; the same scale gives every other test signal the level in its name.
   - id: mosqito
+    kind: recording
     name: Test files of MoSQITo
     text: >-
       Sound files from MoSQITo's own tests, Apache-2.0, at a fixed commit of its repository. The calibration is
       the one MoSQITo's tests use for the same file.
   - id: vehicle
-    name: Vehicle interior sounds
+    kind: recording
+    name: Vehicle interior sounds (Driving-Speed-JND)
     text: >-
       Cabin sounds of an electric (EV) and a combustion-engine (ICEV) car at constant speed, rendered from vehicle
       NVH models for a listening test (Driving-Speed-JND, CC BY 4.0, [doi:10.5281/zenodo.20617494](https://doi.org/10.5281/zenodo.20617494)).
       The WAV files are binaural; the left-ear channel is used. They carry no absolute calibration, so one
       digital full scale is taken as 1 Pa for every file. The levels then lie between 51 and 79 dB SPL; A-weighted,
       they are 4 to 9 dB below those played in the listening test at 40 and 100 km/h.
+  - id: ccsm
+    kind: recording
+    name: CCSM, sounds rated for roughness, sharpness, tonality, loudness and annoyance
+    text: >-
+      The sounds of two listening experiments at the University of Oldenburg and Fraunhofer IDMT (Schell-Majoor,
+      Kollmeier, Ewert and Rennies, CC BY 4.0, [doi:10.5281/zenodo.13683339](https://doi.org/10.5281/zenodo.13683339)):
+      critical-band noises, amplitude-modulated tones, pure tones, white noise and household appliances, 2 s each,
+      44.1 kHz, as sound pressure in pascals. The file names give the presented level. Files that occur twice in
+      the dataset are used once.
+  - id: chalmers
+    kind: recording
+    name: Stationary electric vehicles (Chalmers)
+    text: >-
+      The mono stimuli of a localisation experiment with stationary vehicles: combustion engines and three kinds
+      of acoustic vehicle alerting sound (two-tone, multi-tone, noise), 10 s each, as calibrated sound pressure
+      (Müller, Forssén and Kropp, CC BY 4.0, [doi:10.5281/zenodo.14261300](https://doi.org/10.5281/zenodo.14261300)).
+  - id: rwth
+    kind: recording
+    name: Vehicle pass-by in roadside wall configurations (RWTH Aachen)
+    text: >-
+      Pass-by recordings of a diesel and an electric car at 10, 30 and 50 km/h, at four receiver positions, with
+      repetitions, 44.1 kHz, scaled to sound pressure in pascals (Möhlmann, Aspöck and Fels, CC BY 4.0,
+      [doi:10.5281/zenodo.21469910](https://doi.org/10.5281/zenodo.21469910)).
+  - id: antwerp
+    kind: recording
+    name: Road traffic pass-by (University of Antwerp)
+    text: >-
+      Five pass-bys of a statistical pass-by campaign (Grangeiro de Barros and Vuye, CC BY 4.0,
+      [doi:10.5281/zenodo.7904680](https://doi.org/10.5281/zenodo.7904680)), as the 4 s extracts that
+      phonometry cut from the hour-long recordings for its tests (24-bit, 48 kHz). The calibration is the
+      full scale the sound level meter wrote into each recording.
+  - id: osses2023
+    kind: recording
+    name: Aircraft, trains and hummer (Osses, Greco and Merino-Martínez)
+    text: >-
+      The stimuli of a study of psychoacoustic metrics for steady and time-varying sounds (CC BY 4.0,
+      [doi:10.5281/zenodo.7933489](https://doi.org/10.5281/zenodo.7933489)): four aircraft fly-overs, five train
+      pass-bys and two sounds of a hummer. The calibration of each set is the one the authors' own script uses.
+  - id: ecma-418-2-audio
+    kind: recording
+    name: ECMA-418-2 verification scenes
+    text: >-
+      The three sound scenes of a dataset made to verify implementations of ECMA-418-2:2025 (Lotinga, CC BY 4.0,
+      [doi:10.5281/zenodo.19090750](https://doi.org/10.5281/zenodo.19090750)): a busy street, a train station and a
+      park with a drone, from the EigenScape recordings. They are 25 to 30 s long and binaural; the left channel is
+      used, at 1 Pa per full scale.
 
 samples:
-  # --- synthetic: tones ---------------------------------------------------------------------------------------
+  # --- synthetic: the units and the standards' signals ----------------------------------------------------------
   - id: sine-1k-40
     group: synthetic
     title: Sine, 1 kHz, 40 dB SPL
-    note: The definition of the sone (1 sone, free field).
+    note: The definition of the sone.
+    same_as:
+      - {reference: ecma-418-2-ed4, text: "the calibration signal of loudness and tonality (1 sone_HMS, 1 tu_HMS)"}
     make: {signal: sine, frequency: 1000, level: 40, duration: 2}
   - id: sine-1k-60
     group: synthetic
     title: Sine, 1 kHz, 60 dB SPL
+    same_as:
+      - {reference: iso-532-1-2017, text: "test signal 3 of Annex B.3", sample: iso-532-1-ts03}
     make: {signal: sine, frequency: 1000, level: 60, duration: 2}
+  - id: band-1k-60
+    group: synthetic
+    title: Critical-band noise at 1 kHz (920 to 1080 Hz), 60 dB SPL
+    note: The definition of the acum.
+    same_as:
+      - {reference: din-45692-2009, text: "the reference sound of the acum"}
+    make: {signal: noise, shape: white, low: 920, high: 1080, level: 60, duration: 2, seed: 3}
+  - id: am-1k-70hz-60
+    group: synthetic
+    title: 1 kHz tone, fully amplitude-modulated at 70 Hz, 60 dB SPL
+    note: The definition of the asper.
+    same_as:
+      - {reference: ecma-418-2-ed4, text: "the calibration signal of roughness (1 asper_HMS)"}
+    make: {signal: am, frequency: 1000, modulation: 70, depth: 1, level: 60, duration: 5}
+  - id: am-1k-4hz-60
+    group: synthetic
+    title: 1 kHz tone, fully amplitude-modulated at 4 Hz, 60 dB SPL
+    note: The definition of the vacil.
+    same_as:
+      - {reference: ecma-418-2-ed4, text: "the calibration signal of fluctuation strength (1 vacil_HMS)"}
+    make: {signal: am, frequency: 1000, modulation: 4, depth: 1, level: 60, duration: 10}
+  - id: silence
+    group: synthetic
+    title: Silence (digital zero)
+    note: Every value should be zero; an implementation may also refuse a signal without sound.
+    make: {signal: silence, duration: 2}
+  # --- synthetic: stationary tones and noises -------------------------------------------------------------------
+  - id: sine-1k-20
+    group: synthetic
+    title: Sine, 1 kHz, 20 dB SPL
+    make: {signal: sine, frequency: 1000, level: 20, duration: 2}
   - id: sine-1k-80
     group: synthetic
     title: Sine, 1 kHz, 80 dB SPL
     make: {signal: sine, frequency: 1000, level: 80, duration: 2}
+  - id: sine-1k-100
+    group: synthetic
+    title: Sine, 1 kHz, 100 dB SPL
+    make: {signal: sine, frequency: 1000, level: 100, duration: 2}
+  - id: sine-50-60
+    group: synthetic
+    title: Sine, 50 Hz, 60 dB SPL
+    make: {signal: sine, frequency: 50, level: 60, duration: 2}
   - id: sine-100-70
     group: synthetic
     title: Sine, 100 Hz, 70 dB SPL
@@ -54,20 +162,37 @@ samples:
     group: synthetic
     title: Sine, 4 kHz, 60 dB SPL
     make: {signal: sine, frequency: 4000, level: 60, duration: 2}
-  # --- synthetic: noises --------------------------------------------------------------------------------------
+  - id: sine-8k-60
+    group: synthetic
+    title: Sine, 8 kHz, 60 dB SPL
+    make: {signal: sine, frequency: 8000, level: 60, duration: 2}
+  - id: band-1k-30hz-60
+    group: synthetic
+    title: Noise band at 1 kHz, 30 Hz wide (985 to 1015 Hz), 60 dB SPL
+    make: {signal: noise, shape: white, low: 985, high: 1015, level: 60, duration: 2, seed: 8}
+  - id: band-1k-640hz-60
+    group: synthetic
+    title: Noise band at 1 kHz, 640 Hz wide (730 to 1370 Hz), 60 dB SPL
+    make: {signal: noise, shape: white, low: 730, high: 1370, level: 60, duration: 2, seed: 9}
+  - id: band-1k-2560hz-60
+    group: synthetic
+    title: Noise band at 1 kHz, 2560 Hz wide (345 to 2905 Hz), 60 dB SPL
+    make: {signal: noise, shape: white, low: 345, high: 2905, level: 60, duration: 2, seed: 10}
+  - id: harmonics-200-50
+    group: synthetic
+    title: Harmonic complex, 200 Hz to 2 kHz in 200 Hz steps, 50 dB SPL each
+    make: {signal: harmonics, fundamental: 200, high: 2000, level: 50, duration: 2}
   - id: pink-60
     group: synthetic
     title: Pink noise, 20 Hz to 20 kHz, 60 dB SPL
+    same_as:
+      - {reference: iso-532-1-2017, text: "test signal 5 of Annex B.3, a pink noise at 60 dB whose band limits may differ", sample: iso-532-1-ts05, close: true}
     make: {signal: noise, shape: pink, low: 20, high: 20000, level: 60, duration: 2, seed: 1}
   - id: white-60
     group: synthetic
     title: White noise, 20 Hz to 20 kHz, 60 dB SPL
     make: {signal: noise, shape: white, low: 20, high: 20000, level: 60, duration: 2, seed: 2}
-  - id: band-1k-60
-    group: synthetic
-    title: Critical-band noise at 1 kHz (920 to 1080 Hz), 60 dB SPL
-    note: The definition of the acum (1 acum).
-    make: {signal: noise, shape: white, low: 920, high: 1080, level: 60, duration: 2, seed: 3}
+  # --- synthetic: critical-band noises across frequency -------------------------------------------------------
   - id: band-250-60
     group: synthetic
     title: Critical-band noise at 250 Hz (200 to 300 Hz), 60 dB SPL
@@ -80,19 +205,1388 @@ samples:
     group: synthetic
     title: Critical-band noise at 8.5 kHz (7700 to 9500 Hz), 60 dB SPL
     make: {signal: noise, shape: white, low: 7700, high: 9500, level: 60, duration: 2, seed: 6}
-  # --- synthetic: sounds that change over time ----------------------------------------------------------------
-  - id: am-1k-70hz-60
+  - id: band-1k-80
     group: synthetic
-    title: 1 kHz tone, fully amplitude-modulated at 70 Hz, 60 dB SPL
-    make: {signal: am, frequency: 1000, modulation: 70, depth: 1, level: 60, duration: 2}
+    title: Critical-band noise at 1 kHz (920 to 1080 Hz), 80 dB SPL
+    make: {signal: noise, shape: white, low: 920, high: 1080, level: 80, duration: 2, seed: 11}
+  - id: white-20-3k-60
+    group: synthetic
+    title: White noise, 20 Hz to 3 kHz, 60 dB SPL
+    make: {signal: noise, shape: white, low: 20, high: 3000, level: 60, duration: 2, seed: 12}
+  - id: white-3k-20k-60
+    group: synthetic
+    title: White noise, 3 to 20 kHz, 60 dB SPL
+    make: {signal: noise, shape: white, low: 3000, high: 20000, level: 60, duration: 2, seed: 13}
+  # --- synthetic: sounds that change over time ----------------------------------------------------------------
   - id: bursts-2k-65
     group: synthetic
     title: 2 kHz tone bursts, 200 ms on and 300 ms off, 65 dB SPL during the bursts
     make: {signal: bursts, frequency: 2000, burst: 0.2, gap: 0.3, level: 65, duration: 3}
+  - id: burst-2k-5ms-65
+    group: synthetic
+    title: One 2 kHz tone burst of 5 ms, 65 dB SPL during the burst
+    make: {signal: burst, frequency: 2000, length: 0.005, ramp: 0.002, start: 0.5, level: 65, duration: 1.5}
+  - id: burst-2k-20ms-65
+    group: synthetic
+    title: One 2 kHz tone burst of 20 ms, 65 dB SPL during the burst
+    make: {signal: burst, frequency: 2000, length: 0.02, ramp: 0.002, start: 0.5, level: 65, duration: 1.5}
+  - id: burst-2k-100ms-65
+    group: synthetic
+    title: One 2 kHz tone burst of 100 ms, 65 dB SPL during the burst
+    make: {signal: burst, frequency: 2000, length: 0.1, ramp: 0.002, start: 0.5, level: 65, duration: 1.5}
   - id: step-pink-50-70
     group: synthetic
     title: Pink noise stepping from 50 to 70 dB SPL after 1.5 s
     make: {signal: step, shape: pink, low: 20, high: 20000, levels: [50, 70], duration: 3, seed: 7}
+  - id: step-pink-70-50
+    group: synthetic
+    title: Pink noise stepping from 70 to 50 dB SPL after 1.5 s
+    make: {signal: step, shape: pink, low: 20, high: 20000, levels: [70, 50], duration: 3, seed: 7}
+  # --- synthetic: modulated tones and noises (roughness) ------------------------------------------------------
+  - id: am-1k-30hz-60
+    group: synthetic
+    title: 1 kHz tone, fully amplitude-modulated at 30 Hz, 60 dB SPL
+    make: {signal: am, frequency: 1000, modulation: 30, depth: 1, level: 60, duration: 5}
+  - id: am-1k-150hz-60
+    group: synthetic
+    title: 1 kHz tone, fully amplitude-modulated at 150 Hz, 60 dB SPL
+    make: {signal: am, frequency: 1000, modulation: 150, depth: 1, level: 60, duration: 5}
+  - id: am-250-70hz-60
+    group: synthetic
+    title: 250 Hz tone, fully amplitude-modulated at 70 Hz, 60 dB SPL
+    make: {signal: am, frequency: 250, modulation: 70, depth: 1, level: 60, duration: 5}
+  - id: am-4k-70hz-60
+    group: synthetic
+    title: 4 kHz tone, fully amplitude-modulated at 70 Hz, 60 dB SPL
+    make: {signal: am, frequency: 4000, modulation: 70, depth: 1, level: 60, duration: 5}
+  - id: am-1k-70hz-60-m05
+    group: synthetic
+    title: 1 kHz tone, amplitude-modulated at 70 Hz with depth 0.5, 60 dB SPL
+    make: {signal: am, frequency: 1000, modulation: 70, depth: 0.5, level: 60, duration: 5}
+  - id: fm-1600-70hz-60
+    group: synthetic
+    title: 1.6 kHz tone, frequency-modulated at 70 Hz with a deviation of 800 Hz, 60 dB SPL
+    make: {signal: fm, frequency: 1600, deviation: 800, modulation: 70, level: 60, duration: 5}
+  - id: am-white-70hz-60
+    group: synthetic
+    title: White noise, fully amplitude-modulated at 70 Hz, 60 dB SPL
+    make: {signal: am, shape: white, low: 20, high: 20000, modulation: 70, depth: 1, level: 60, duration: 5, seed: 14}
+  # --- synthetic: slow modulations (fluctuation strength) -----------------------------------------------------
+  - id: am-1k-1hz-70
+    group: synthetic
+    title: 1 kHz tone, fully amplitude-modulated at 1 Hz, 70 dB SPL
+    make: {signal: am, frequency: 1000, modulation: 1, depth: 1, level: 70, duration: 10}
+  - id: am-1k-4hz-70
+    group: synthetic
+    title: 1 kHz tone, fully amplitude-modulated at 4 Hz, 70 dB SPL
+    make: {signal: am, frequency: 1000, modulation: 4, depth: 1, level: 70, duration: 10}
+  - id: am-1k-16hz-70
+    group: synthetic
+    title: 1 kHz tone, fully amplitude-modulated at 16 Hz, 70 dB SPL
+    make: {signal: am, frequency: 1000, modulation: 16, depth: 1, level: 70, duration: 10}
+  - id: fm-1500-4hz-70
+    group: synthetic
+    title: 1.5 kHz tone, frequency-modulated at 4 Hz with a deviation of 700 Hz, 70 dB SPL
+    make: {signal: fm, frequency: 1500, deviation: 700, modulation: 4, level: 70, duration: 10}
+  - id: am-white-4hz-60
+    group: synthetic
+    title: White noise (20 Hz to 16 kHz), fully amplitude-modulated at 4 Hz, 60 dB SPL
+    make: {signal: am, shape: white, low: 20, high: 16000, modulation: 4, depth: 1, level: 60, duration: 10, seed: 15}
+  # --- synthetic: tones in noise (tonality) -------------------------------------------------------------------
+  - id: tone-1k-40-in-white-60
+    group: synthetic
+    title: 1 kHz tone at 40 dB SPL in white noise at 60 dB SPL
+    make: {signal: mix, duration: 5, parts: [{signal: noise, shape: white, low: 20, high: 20000, level: 60, seed: 2}, {signal: sine, frequency: 1000, level: 40}]}
+  - id: tone-1k-50-in-white-60
+    group: synthetic
+    title: 1 kHz tone at 50 dB SPL in white noise at 60 dB SPL
+    make: {signal: mix, duration: 5, parts: [{signal: noise, shape: white, low: 20, high: 20000, level: 60, seed: 2}, {signal: sine, frequency: 1000, level: 50}]}
+  - id: tone-1k-70-in-white-60
+    group: synthetic
+    title: 1 kHz tone at 70 dB SPL in white noise at 60 dB SPL
+    make: {signal: mix, duration: 5, parts: [{signal: noise, shape: white, low: 20, high: 20000, level: 60, seed: 2}, {signal: sine, frequency: 1000, level: 70}]}
+  - id: tone-125-60-in-white-60
+    group: synthetic
+    title: 125 Hz tone at 60 dB SPL in white noise at 60 dB SPL
+    make: {signal: mix, duration: 5, parts: [{signal: noise, shape: white, low: 20, high: 20000, level: 60, seed: 2}, {signal: sine, frequency: 125, level: 60}]}
+  - id: tones-1000-1060-in-white-60
+    group: synthetic
+    title: Tones at 1000 and 1060 Hz, 55 dB SPL each, in white noise at 60 dB SPL
+    make: {signal: mix, duration: 5, parts: [{signal: noise, shape: white, low: 20, high: 20000, level: 60, seed: 2}, {signal: sine, frequency: 1000, level: 55}, {signal: sine, frequency: 1060, level: 55}]}
+  # --- synthetic: events and impulses -------------------------------------------------------------------------
+  - id: events-pink-fast
+    group: synthetic
+    title: Pink noise at 40 dB SPL with three events 30 dB louder, rising in 40 ms
+    make: {signal: events, shape: pink, low: 20, high: 20000, level: 40, rise_db: 30, times: [1, 4, 7], rise: 0.04, hold: 0.5, fall: 0.5, duration: 10, seed: 16}
+  - id: events-pink-slow
+    group: synthetic
+    title: Pink noise at 40 dB SPL with three events 30 dB louder, rising in 1 s
+    make: {signal: events, shape: pink, low: 20, high: 20000, level: 40, rise_db: 30, times: [1, 4, 7], rise: 1, hold: 0.5, fall: 0.5, duration: 10, seed: 16}
+  - id: clicks-4hz
+    group: synthetic
+    title: Rectangular clicks of 1 Pa, 5 samples long, 4 per second
+    make: {signal: clicks, rate: 4, width: 5, peak: 1, start: 0.125, duration: 5}
+  # --- synthetic: edges ---------------------------------------------------------------------------------------
+  - id: sine-20-90
+    group: synthetic
+    title: Sine, 20 Hz, 90 dB SPL
+    make: {signal: sine, frequency: 20, level: 90, duration: 2}
+  - id: sine-16k-60
+    group: synthetic
+    title: Sine, 16 kHz, 60 dB SPL
+    make: {signal: sine, frequency: 16000, level: 60, duration: 2}
+  - id: pink-100
+    group: synthetic
+    title: Pink noise, 20 Hz to 20 kHz, 100 dB SPL
+    make: {signal: noise, shape: pink, low: 20, high: 20000, level: 100, duration: 2, seed: 1}
+  - id: sine-1k-60-short
+    group: synthetic
+    title: Sine, 1 kHz, 60 dB SPL, 250 ms long
+    make: {signal: sine, frequency: 1000, level: 60, duration: 0.25}
+
+  # --- ISO 532-1:2017, Annex B: the standard's own test signals, downloaded from ISO at every run -------------
+  - &iso
+    id: iso-532-1-ts02
+    group: iso-532-1
+    title: "Test signal 2: 250 Hz tone, 80 dB SPL"
+    licence: LicenseRef-ISO-electronic-insert
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.3
+    file: &isozip
+      archive: https://standards.iso.org/iso/532/-1/ed-1/en/ISO%20532-1%20-%20Program%20etc.zip
+      archive_sha256: d17b2c6d66a28550ed145c3e1ae5af6ee5917b90e584358285686b1fc61edca7
+      page: https://standards.iso.org/iso/532/-1/ed-1/en/
+      member: "Annex B.3/Test signal 2 (250 Hz 80 dB).wav"
+      sha256: a1173d0a5334276340302d6944672c9a26feb4437f5e09c2afa7a60656b2602d
+    calibration:
+      pa_per_full_scale: 2.8284271
+  - <<: *iso
+    id: iso-532-1-ts03
+    title: "Test signal 3: 1 kHz tone, 60 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.3
+    file: {<<: *isozip, member: "Annex B.3/Test signal 3 (1 kHz 60 dB).wav", sha256: 4a1fd96e5235294a73471a8fb18f75b1ac67c2c3a3c5f7f31da96b04d815f69a}
+  - <<: *iso
+    id: iso-532-1-ts04
+    title: "Test signal 4: 4 kHz tone, 40 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.3
+    file: {<<: *isozip, member: "Annex B.3/Test signal 4 (4 kHz 40 dB).wav", sha256: f66dc745cfd899307731134afafa8b536dc8cb79a28b2d301013529d7c9dbeb9}
+  - <<: *iso
+    id: iso-532-1-ts05
+    title: "Test signal 5: pink noise, 60 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.3
+    file: {<<: *isozip, member: "Annex B.3/Test signal 5 (pinknoise 60 dB).wav", sha256: 438be1d14ad9e9c150aa6d91ba449039b4e3bf361c9faee311e4f9b5bd9dd24e}
+  - <<: *iso
+    id: iso-532-1-ts06
+    title: "Test signal 6: 250 Hz tone stepping from 30 to 80 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.4
+    file: {<<: *isozip, member: "Annex B.4/Test signal 6 (tone 250 Hz 30 dB - 80 dB).wav", sha256: 160061507221a59dab0e5ccca64fa6d09ca1796bd3eece6d3f77d710eb16d3e5}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts07
+    title: "Test signal 7: 1 kHz tone stepping from 30 to 80 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.4
+    file: {<<: *isozip, member: "Annex B.4/Test signal 7 (tone 1 kHz 30 dB - 80 dB).wav", sha256: fc6a727dc55cc518224a6495ee88d3c52606988b2be5fb5ac7f0670b8c0c9ec2}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts08
+    title: "Test signal 8: 4 kHz tone stepping from 30 to 80 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.4
+    file: {<<: *isozip, member: "Annex B.4/Test signal 8 (tone 4 kHz 30 dB - 80 dB).wav", sha256: 3bf8f362c5a40a5413758e2d32d4f9b0b6cae21f9d030e59ddeb1b735ed4eea0}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts09
+    title: "Test signal 9: pink noise stepping from 0 to 50 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.4
+    file: {<<: *isozip, member: "Annex B.4/Test signal 9 (pink noise 0 dB - 50 dB).wav", sha256: 0397a8463ee89b9620bb0dcbf490489384df10aa6e2820bb230b9cadd14fd1d9}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts10
+    title: "Test signal 10: 1 kHz tone pulse of 10 ms, 70 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.4
+    file: {<<: *isozip, member: "Annex B.4/Test signal 10 (tone pulse 1 kHz 10 ms 70 dB).wav", sha256: 06c92f24a6991785a75a53153f39f8271f3265c29d411921e3309243a9c4f907}
+  - <<: *iso
+    id: iso-532-1-ts11
+    title: "Test signal 11: 1 kHz tone pulse of 50 ms, 70 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.4
+    file: {<<: *isozip, member: "Annex B.4/Test signal 11 (tone pulse 1 kHz 50 ms 70 dB).wav", sha256: 2093bf1ca4b4f40cd9b3bc1ca37cb7e73292c4c8c660c6a3afebf9106abd5d6b}
+  - <<: *iso
+    id: iso-532-1-ts12
+    title: "Test signal 12: 1 kHz tone pulse of 500 ms, 70 dB SPL"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.4
+    file: {<<: *isozip, member: "Annex B.4/Test signal 12 (tone pulse 1 kHz 500 ms 70 dB).wav", sha256: 718bfe5246023c2b4ea6978183e638d2f76ac0d30d1bd402bf0d769dd400e571}
+  - <<: *iso
+    id: iso-532-1-ts13
+    title: "Test signal 13: combined 1 kHz tone pulses"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.4
+    file: {<<: *isozip, member: "Annex B.4/Test signal 13 (combined tone pulses 1 kHz).wav", sha256: 37f33a68080c4c66baa7a15476432b537761ca70ee49a739d722ca6da054d2f6}
+  - <<: *iso
+    id: iso-532-1-ts14
+    title: "Test signal 14: propeller-driven airplane"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 14 (propeller-driven airplane).wav", sha256: 03ef3d50d608d74d1f7d0ffdf31a863d410d7871849c5abd920eaa30e5e09e5f}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts15
+    title: "Test signal 15: vehicle interior at 40 km/h (diffuse field)"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 15 (vehicle interior 40 kmh).wav", sha256: 5fdc83c79d961b7405c1f568b62f911f227daee248eaa8848fb3630891ce7eab}
+    field: diffuse
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts16
+    title: "Test signal 16: hairdryer"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 16 (hairdryer).wav", sha256: fc934315b9654ba9dd4fce053ffca06fe773ed286c4fa627267346287504c2ea}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts17
+    title: "Test signal 17: machine gun"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 17 (machine gun).wav", sha256: 6ed3b58faf76b28a94c1c4205f1154913aeadac589ac777ba645a56c7fb23e8d}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts18
+    title: "Test signal 18: hammer"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 18 (hammer).wav", sha256: 7cfca7001bff2a0746cdc7d39e0ebfaa631b60d3d99726847db2d6914da13904}
+    skip: [0.1, 0]
+  - <<: *iso
+    id: iso-532-1-ts19
+    title: "Test signal 19: door creak"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 19 (door creak).wav", sha256: 56fffe81fd0bcebc8db7cee42ecf89b3c22e37154914058ceaa3da1e47bf8c24}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts20
+    title: "Test signal 20: shaking coins"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 20 (shaking coins).wav", sha256: 07bd62f41934bcfdc6a18667c3bb0bb46f57d2a63975562d3a88d239bd70c066}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts21
+    title: "Test signal 21: jackhammer"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 21 (jackhammer).wav", sha256: ecd777b7aa0d4b6b4eae1d7ca957357c45f3f5afccf4da811a28cfe8bb54310c}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts22
+    title: "Test signal 22: ratchet wheel (large)"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 22 (ratchet wheel (large)).wav", sha256: 82ce49e18d0eedff3a7cade98bc75fde41faa772aeb676a0f3d4051166f577d8}
+    skip: [0.1, 0]
+  - <<: *iso
+    id: iso-532-1-ts23
+    title: "Test signal 23: typewriter"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 23 (typewriter).wav", sha256: 51d9daea3810c4e32efbe43abcfec74960be74e58f5403bdf20ff9c9a7d26f26}
+    skip: [0.1, 0.5]
+  - <<: *iso
+    id: iso-532-1-ts24
+    title: "Test signal 24: woodpecker"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 24 (woodpecker).wav", sha256: 85e566d2ba104b1b5f8b380720b37083448abca8d8913d159710e94a7c184fd4}
+    skip: [0.1, 0]
+  - <<: *iso
+    id: iso-532-1-ts25
+    title: "Test signal 25: full can rattle"
+    credit: ISO 532-1:2017, electronic insert (ISO 532-1 - Program etc.zip), Annex B.5
+    file: {<<: *isozip, member: "Annex B.5/Test signal 25 (full can rattle).wav", sha256: 972e87bbecb4531ab5b53255dbb9c13c11f59a769a726e37002875bc424c75a8}
+    skip: [0.1, 0.5]
+
+  # --- CCSM, Oldenburg (CC BY 4.0) -------------------------------------------------------------------------------
+  - &ccsm
+    id: ccsm-001
+    group: ccsm
+    title: "Experiment 1, 01_02BarkCenter63.30dB"
+    licence: CC-BY-4.0
+    credit: Schell-Majoor, Kollmeier, Ewert and Rennies (2024), CCSM, Zenodo, doi:10.5281/zenodo.13683339
+    file: &ccsmzip
+      archive: https://zenodo.org/records/13683339/files/Signals.zip
+      archive_sha256: 830e1408d25dc3da1f9cfcf66579c2ccafb16f28ee7c36b742263b7c196a6be0
+      page: https://doi.org/10.5281/zenodo.13683339
+      member: "Signals/Experiment 1/01_02BarkCenter63.30dB.wav"
+      sha256: 44e28362438b50e0e37c27d514975ee5c19549f642db2c9fbf4bfa5331834c6d
+    calibration:
+      pa_per_full_scale: 1.0
+      note: >-
+        the values are pascals: the RMS level of each file is the level in its name (for example 0.0200, 60.0 dB
+        SPL, for 23_1000Hz_60dB); the dataset does not say so in words
+  - <<: *ccsm
+    id: ccsm-002
+    title: "Experiment 1, 02_02BarkLower62.80dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/02_02BarkLower62.80dB.wav", sha256: dfa0af2a366df233f6f46a9eaf22264c8b85a9e1077636468427e3e6c224b2ac}
+  - <<: *ccsm
+    id: ccsm-003
+    title: "Experiment 1, 03_02BarkUpper43.70dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/03_02BarkUpper43.70dB.wav", sha256: d79d90455bb0add8190dcd26724827fd287b9688f060a82e64e535f4da2ce807}
+  - <<: *ccsm
+    id: ccsm-004
+    title: "Experiment 1, 04_05BarkCenter59.30dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/04_05BarkCenter59.30dB.wav", sha256: 409f640306e25a5ea21d59110d686fbc3a8c4a3b3a9148fd6ac42534625a20a1}
+  - <<: *ccsm
+    id: ccsm-005
+    title: "Experiment 1, 05_05BarkLower57.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/05_05BarkLower57.20dB.wav", sha256: 723cf6c18b5853a8cd777236ee6cc235f46a5942f9c284cf3afbf7f12c57d0c5}
+  - <<: *ccsm
+    id: ccsm-006
+    title: "Experiment 1, 06_05BarkUpper44.00dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/06_05BarkUpper44.00dB.wav", sha256: f755ee8ba4460d7fed835a8be89aebb972fefb4574f91b2d419261ac27562158}
+  - <<: *ccsm
+    id: ccsm-007
+    title: "Experiment 1, 07_08BarkCenter57.60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/07_08BarkCenter57.60dB.wav", sha256: 8a46b65c971bc1c09d4d898f9bc4d2533ae770ad908a5eedc06ee318a4758e0b}
+  - <<: *ccsm
+    id: ccsm-008
+    title: "Experiment 1, 08_08BarkLower52.30dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/08_08BarkLower52.30dB.wav", sha256: ba3146c013930fe03a94b300db70975a2a8504e969f92a15a80c51edd40cfee0}
+  - <<: *ccsm
+    id: ccsm-009
+    title: "Experiment 1, 09_08BarkUpper44.80dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/09_08BarkUpper44.80dB.wav", sha256: f57cf71564ddf5f1e591d6dc056c4fe6ad82cd102ebda405beae63caf5d18230}
+  - <<: *ccsm
+    id: ccsm-010
+    title: "Experiment 1, 10_10BarkCenter55.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/10_10BarkCenter55.20dB.wav", sha256: 2466be14f5a5da9b4baee5ee5a8902011030087acdda27ca5f47f0f86b54b7f0}
+  - <<: *ccsm
+    id: ccsm-011
+    title: "Experiment 1, 11_10BarkUpper45.30dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/11_10BarkUpper45.30dB.wav", sha256: c247790d2f197fbda57a931af80941c2c2b286de24fae289d238646c587b1524}
+  - <<: *ccsm
+    id: ccsm-012
+    title: "Experiment 1, 12_10BarkLower50.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/12_10BarkLower50.20dB.wav", sha256: d0a889ca2110e4e9ea5ef319ebcac1a910e1f437875c3205fd6117d619db888c}
+  - <<: *ccsm
+    id: ccsm-013
+    title: "Experiment 1, 13_15BarkCenter54.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/13_15BarkCenter54.90dB.wav", sha256: 2415c0c4c33ed3369598fd4a7bd37487d0c1766f5728ad2f8da1f457e7912273}
+  - <<: *ccsm
+    id: ccsm-014
+    title: "Experiment 1, 14_15BarkLower46.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/14_15BarkLower46.20dB.wav", sha256: 5068148edf374df97212cf636d03afad262079d8623cfe438ad82d81532a514f}
+  - <<: *ccsm
+    id: ccsm-015
+    title: "Experiment 1, 15_15BarkUpper47.50dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/15_15BarkUpper47.50dB.wav", sha256: 68c5694ae901ea6f0004cc6d539cbf8e42bb0eeee68bd1ef1cbbf8b47ac912d0}
+  - <<: *ccsm
+    id: ccsm-016
+    title: "Experiment 1, 16_18BarkCenter50.10dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/16_18BarkCenter50.10dB.wav", sha256: 1f8f0c0f0ce0e49f6d6a6d9d397d9ec45d401633a7972001ead54b9035e004b9}
+  - <<: *ccsm
+    id: ccsm-017
+    title: "Experiment 1, 17_18BarkLower43.50dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/17_18BarkLower43.50dB.wav", sha256: 04431fa7724d84a2f25048668e3b1f47e938616d9f0786ede0c9b22ed5d5b3a9}
+  - <<: *ccsm
+    id: ccsm-018
+    title: "Experiment 1, 18_18BarkUpper49.40dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/18_18BarkUpper49.40dB.wav", sha256: d64cf869a57f011b0dd7ea73dc6a3a108b73f2bb62cfa98764438fec67dceb80}
+  - <<: *ccsm
+    id: ccsm-019
+    title: "Experiment 1, 19_20BarkCenter54.70dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/19_20BarkCenter54.70dB.wav", sha256: 05907fd823175f0664b06251bbe455b0294e96f6bd067b1d3a395200ed451fbb}
+  - <<: *ccsm
+    id: ccsm-020
+    title: "Experiment 1, 20_20BarkLower43.00dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/20_20BarkLower43.00dB.wav", sha256: ae97f00ae5b1c3ecb8619011d3f5d8cd96206a2549da278ad2b9f1ee72149845}
+  - <<: *ccsm
+    id: ccsm-021
+    title: "Experiment 1, 21_20BarkUpper51.60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/21_20BarkUpper51.60dB.wav", sha256: 0b13b415320a0458e0c01d63776c5c223ca772aeec90197992e150e41da9a42b}
+  - <<: *ccsm
+    id: ccsm-022
+    title: "Experiment 1, 22_24BarkLower45.40dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/22_24BarkLower45.40dB.wav", sha256: 2c8d3e9721803d7e7f87424ea8d69c9f3c915b886636ffb9c7c7eed559871137}
+  - <<: *ccsm
+    id: ccsm-023
+    title: "Experiment 1, 23_1000Hz_60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/23_1000Hz_60dB.wav", sha256: 4c2a84f34603b7964afd05dd256cb01e5e8ec14124e878b6b50320a032d7a54d}
+    note: "The dataset holds the same file again as Experiment 2/93_1000Hz_60dB.wav."
+  - <<: *ccsm
+    id: ccsm-024
+    title: "Experiment 1, 24_f_mod_010_0250_1_61.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/24_f_mod_010_0250_1_61.90dB.wav", sha256: 6dcbeb640681c7a55cd00a61068e5fa8914b05708b03c7e5790dc77a56dd34be}
+  - <<: *ccsm
+    id: ccsm-025
+    title: "Experiment 1, 25_f_mod_010_1000_1_59.30dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/25_f_mod_010_1000_1_59.30dB.wav", sha256: 49faa1e4f372b59631e9d6236f24361c944dabef994be48ad5ac1b123660e9df}
+  - <<: *ccsm
+    id: ccsm-026
+    title: "Experiment 1, 26_f_mod_020_0250_1_61.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/26_f_mod_020_0250_1_61.90dB.wav", sha256: a17a06af997938522c4112f2240299cc609644b869ec0c7f3363327bb8736b98}
+  - <<: *ccsm
+    id: ccsm-027
+    title: "Experiment 1, 27_f_mod_020_0500_001_59.50dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/27_f_mod_020_0500_001_59.50dB.wav", sha256: f13b030c1ccc2d6f6aadd683ab0eec64f11e9344beb5c45f113b5691e360dfe7}
+  - <<: *ccsm
+    id: ccsm-028
+    title: "Experiment 1, 28_f_mod_020_1000_1_59.10dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/28_f_mod_020_1000_1_59.10dB.wav", sha256: 3b80ed1de36306475227a1b0c884d4f259683d0c4152339b10eb842d42444874}
+    note: "The dataset holds the same file again as Experiment 2/99_f_mod_020_1000_1_59.10dB.wav."
+  - <<: *ccsm
+    id: ccsm-029
+    title: "Experiment 1, 29_f_mod_020_2000_001_56.80dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/29_f_mod_020_2000_001_56.80dB.wav", sha256: 65d509297e02f5fdec3775b0524d023955aa8b25246ffc32b63ec7ca096fc773}
+  - <<: *ccsm
+    id: ccsm-030
+    title: "Experiment 1, 30_f_mod_020_4000_001_53.60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/30_f_mod_020_4000_001_53.60dB.wav", sha256: 64ae7502b31d0182a2b75a7dfc5762e83a6bd8550b655a09e549f97995806305}
+  - <<: *ccsm
+    id: ccsm-031
+    title: "Experiment 1, 31_f_mod_030_0250_1_63.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/31_f_mod_030_0250_1_63.20dB.wav", sha256: 8d6511ea5e17411d112597525cb3ee2ba026ea3d27a4d921ce2856fe4c38d74d}
+  - <<: *ccsm
+    id: ccsm-032
+    title: "Experiment 1, 32_f_mod_030_1000_1_58.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/32_f_mod_030_1000_1_58.20dB.wav", sha256: 84b834ee6c1e30edb5b20c93561a0bdbe9eeadfe746dd331fd135c39ce53f614}
+  - <<: *ccsm
+    id: ccsm-033
+    title: "Experiment 1, 33_f_mod_040_0250_1_63.70dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/33_f_mod_040_0250_1_63.70dB.wav", sha256: 3232eabcd99b9f5ac0250f4f22140fda85ff22d1971afa2a61fc06bcf212386f}
+  - <<: *ccsm
+    id: ccsm-034
+    title: "Experiment 1, 34_f_mod_040_1000_1_58.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/34_f_mod_040_1000_1_58.20dB.wav", sha256: 7876f5a3f20b4d0e45df1bb3e709211720fd40ef1da47a307ef66d17259ba3a6}
+  - <<: *ccsm
+    id: ccsm-035
+    title: "Experiment 1, 35_f_mod_050_0250_1_63.40dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/35_f_mod_050_0250_1_63.40dB.wav", sha256: f1ac611f26b31a498e7419001ef2a8d47c5912e84ccc649357bf6f3d329b5cac}
+  - <<: *ccsm
+    id: ccsm-036
+    title: "Experiment 1, 36_f_mod_050_0500_001_59.30dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/36_f_mod_050_0500_001_59.30dB.wav", sha256: ebc8ccdf27e2e9550a6ce926931c655ac7c161b491f3568c77119084b2d97cd5}
+  - <<: *ccsm
+    id: ccsm-037
+    title: "Experiment 1, 37_f_mod_050_1000_1_58.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/37_f_mod_050_1000_1_58.20dB.wav", sha256: 8649844e35b468a074ce56329ec6317dbdfefbeb798e2406c49b0c90ea1ccdce}
+    note: "The dataset holds the same file again as Experiment 2/105_f_mod_050_1000_1_58.20dB.wav."
+  - <<: *ccsm
+    id: ccsm-038
+    title: "Experiment 1, 38_f_mod_050_2000_001_55.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/38_f_mod_050_2000_001_55.90dB.wav", sha256: 72985f3c4e988ceb41c1dee138d22d650574cc21f33c0497cd9ee61be62f3fba}
+  - <<: *ccsm
+    id: ccsm-039
+    title: "Experiment 1, 39_f_mod_050_4000_001_53.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/39_f_mod_050_4000_001_53.20dB.wav", sha256: 54b790ed6d78a0bd718af4d678582d1979996659ac0c40c7f9c8ba6edb51f6c9}
+  - <<: *ccsm
+    id: ccsm-040
+    title: "Experiment 1, 40_f_mod_060_0250_1_63.00dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/40_f_mod_060_0250_1_63.00dB.wav", sha256: 16dcdf2d5fd92ac59b0751af1ca12e5bae20862f370a99d151993f742c654ff4}
+  - <<: *ccsm
+    id: ccsm-041
+    title: "Experiment 1, 41_f_mod_060_1000_1_58.10dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/41_f_mod_060_1000_1_58.10dB.wav", sha256: 39b75b0ca1c81d76230ef2e247176715c70641bc493b8f9543de26cc4dc40aa4}
+  - <<: *ccsm
+    id: ccsm-042
+    title: "Experiment 1, 42_f_mod_070_0250_1_61.60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/42_f_mod_070_0250_1_61.60dB.wav", sha256: 5d2fd0f0662c28ce4852967762c0453ea76c2178a63e0bfc47c2e3f396364ea6}
+  - <<: *ccsm
+    id: ccsm-043
+    title: "Experiment 1, 43_f_mod_070_0500_001_59.10dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/43_f_mod_070_0500_001_59.10dB.wav", sha256: c768beae74c4be7188c528347adb6cb5af653e31f9687d938497a4788bb93ab7}
+    note: "The dataset holds the same file again as Experiment 1/44_f_mod_070_0500_1_59.10dB.wav."
+  - <<: *ccsm
+    id: ccsm-045
+    title: "Experiment 1, 45_f_mod_070_1000_1_57.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/45_f_mod_070_1000_1_57.90dB.wav", sha256: c6c3ab7e6428e66cc01211054416c77a6f3805b182c205700bff7272bb8db881}
+    note: "The dataset holds the same file again as Experiment 2/106_f_mod_070_1000_1_57.90dB.wav."
+  - <<: *ccsm
+    id: ccsm-046
+    title: "Experiment 1, 46_f_mod_070_2000_001_55.40dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/46_f_mod_070_2000_001_55.40dB.wav", sha256: 9cdd75bf4be6231dc2f3ba81cda64ada47e49292e689b54ec9351264c6a22f32}
+    note: "The dataset holds the same file again as Experiment 1/47_f_mod_070_2000_1_55.40dB.wav."
+  - <<: *ccsm
+    id: ccsm-048
+    title: "Experiment 1, 48_f_mod_070_4000_001_53.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/48_f_mod_070_4000_001_53.20dB.wav", sha256: da0a96c1f78744645d00eeef342b0ba50fd0811860bd22a99320aa270db08b25}
+    note: "The dataset holds the same file again as Experiment 1/49_f_mod_070_4000_1_53.20dB.wav."
+  - <<: *ccsm
+    id: ccsm-050
+    title: "Experiment 1, 50_f_mod_080_0250_1_60.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/50_f_mod_080_0250_1_60.90dB.wav", sha256: 500941045c7990859f93b22db8f2a5f3a65b3d26f0afde93cec65261a72ff39c}
+  - <<: *ccsm
+    id: ccsm-051
+    title: "Experiment 1, 51_f_mod_080_1000_1_57.60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/51_f_mod_080_1000_1_57.60dB.wav", sha256: ef8d8535de53305628cae45f4bb94e2ed3c424f4f19a8e5c8474dcc7cea492b0}
+  - <<: *ccsm
+    id: ccsm-052
+    title: "Experiment 1, 52_f_mod_090_0250_1_60.70dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/52_f_mod_090_0250_1_60.70dB.wav", sha256: 50437501ba558d3053b89ed3db2016bc69ded652547361e11ae8be6479165a5c}
+  - <<: *ccsm
+    id: ccsm-053
+    title: "Experiment 1, 53_f_mod_090_1000_1_57.40dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/53_f_mod_090_1000_1_57.40dB.wav", sha256: aff484b18de9ca76620af52fd8572ce8c1495b34ca24adb9e7987b6737bdf17f}
+  - <<: *ccsm
+    id: ccsm-054
+    title: "Experiment 1, 54_f_mod_100_0250_1_60.00dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/54_f_mod_100_0250_1_60.00dB.wav", sha256: 2da911acb998aeac9e4ed7551979c8adc132d439101fc6cf6ee78e6821277cb7}
+  - <<: *ccsm
+    id: ccsm-055
+    title: "Experiment 1, 55_f_mod_100_0500_001_58.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/55_f_mod_100_0500_001_58.90dB.wav", sha256: 27437cdc8c685ae459d4f0b07883b6d208dea305b24ce96420eeca433be671e2}
+  - <<: *ccsm
+    id: ccsm-056
+    title: "Experiment 1, 56_f_mod_100_1000_1_57.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/56_f_mod_100_1000_1_57.20dB.wav", sha256: f8c6e37dadfbc1c7dc4b157db54ad910b63d3ece426eeb1f4699e714e5872abf}
+    note: "The dataset holds the same file again as Experiment 2/107_f_mod_100_1000_1_57.20dB.wav."
+  - <<: *ccsm
+    id: ccsm-057
+    title: "Experiment 1, 57_f_mod_100_2000_001_55.00dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/57_f_mod_100_2000_001_55.00dB.wav", sha256: 464107b9a41945966fe6cf1c1711759322a98f0357db11296043f6b6a62d4563}
+  - <<: *ccsm
+    id: ccsm-058
+    title: "Experiment 1, 58_f_mod_100_4000_001_52.30dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/58_f_mod_100_4000_001_52.30dB.wav", sha256: 2aa194ead9bab8c5141e61cc0244deaf5a8db7f38d439b271d3b2a48a17b8e64}
+  - <<: *ccsm
+    id: ccsm-059
+    title: "Experiment 1, 59_f_mod_150_1000_1_56.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/59_f_mod_150_1000_1_56.20dB.wav", sha256: af5d474eeb4e75710104a2ed1c45b1e234a7eb9e8384d11a7a9cc69e93895088}
+  - <<: *ccsm
+    id: ccsm-060
+    title: "Experiment 1, 60_f_mod_200_0500_001_56.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/60_f_mod_200_0500_001_56.20dB.wav", sha256: 0c4d11e6295dcddcf89d77b4811b7c43ce337d8df1c34c404dd79e8146c4f90d}
+  - <<: *ccsm
+    id: ccsm-061
+    title: "Experiment 1, 61_f_mod_200_1000_1_56.60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/61_f_mod_200_1000_1_56.60dB.wav", sha256: 25233f781deabfc45948e9534c993fb7368dbacd0d49fca2a5e2e2c47cb2d57e}
+    note: "The dataset holds the same file again as Experiment 2/108_f_mod_200_1000_1_56.60dB.wav."
+  - <<: *ccsm
+    id: ccsm-062
+    title: "Experiment 1, 62_f_mod_200_2000_001_54.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/62_f_mod_200_2000_001_54.20dB.wav", sha256: 51591aa73907b76bb5e7b0e4ec0e49cc745497d50d25c8cead7d98ce5f4462ca}
+  - <<: *ccsm
+    id: ccsm-063
+    title: "Experiment 1, 63_f_mod_200_4000_001_51.80dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/63_f_mod_200_4000_001_51.80dB.wav", sha256: 8a92fbee64d5e7e74e9205c28bca17075ddab2bdb5d03913bd0ce408f986c2cf}
+  - <<: *ccsm
+    id: ccsm-064
+    title: "Experiment 1, 64_f_mod_250_1000_1_56.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/64_f_mod_250_1000_1_56.20dB.wav", sha256: 08724256f7c266400b008b0f8efdd4739867064a5bc57623a3d7536180558d2a}
+  - <<: *ccsm
+    id: ccsm-065
+    title: "Experiment 1, 65_f_mod_300_1000_1_55.30dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/65_f_mod_300_1000_1_55.30dB.wav", sha256: e8ad40763c71833f5d7e0360400faa30a26b7aeb6f73303d00a072091620737f}
+    note: "The dataset holds the same file again as Experiment 2/109_f_mod_300_1000_1_55.30dB.wav."
+  - <<: *ccsm
+    id: ccsm-066
+    title: "Experiment 1, 66_f_mod_350_1000_1_54.80dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/66_f_mod_350_1000_1_54.80dB.wav", sha256: 613cd52317cbe1663329c76e36f045fdf5c7601f8c89062f5dfb113258548417}
+  - <<: *ccsm
+    id: ccsm-067
+    title: "Experiment 1, 67_f_mod_400_1000_1_53.10dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/67_f_mod_400_1000_1_53.10dB.wav", sha256: b272339264c1cbf6c451bcef986a4ac62e4797dfd362dd085c20d7381dcd3a7f}
+    note: "The dataset holds the same file again as Experiment 2/110_f_mod_400_1000_1_53.10dB.wav."
+  - <<: *ccsm
+    id: ccsm-068
+    title: "Experiment 1, 68_WN_60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/68_WN_60dB.wav", sha256: 054f65a5cdbd9d2f9e2354cd9c6b8cd425737d76ec2dfc8b0a86fa35a2bbac98}
+    note: "The dataset holds the same file again as Experiment 2/111_68_WN_60dB.wav."
+  - <<: *ccsm
+    id: ccsm-069
+    title: "Experiment 1, 69_500Hz_60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/69_500Hz_60dB.wav", sha256: 63b24a829353e0c68d6c9b70c0f7fdac84f6a6edf65023d701a7b8b1f35bb980}
+  - <<: *ccsm
+    id: ccsm-070
+    title: "Experiment 1, 70_2000Hz_60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/70_2000Hz_60dB.wav", sha256: 5ad671a63cf6cc002ef7a8a55b7a167a5ed68216920238ca3d529745e35ac4c2}
+  - <<: *ccsm
+    id: ccsm-071
+    title: "Experiment 1, 71_Spray_01_45dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/71_Spray_01_45dB.wav", sha256: 4a546b79de6842272f8ef5b13ad30b1c263a7b66bd14b03704e9566724f6dee8}
+  - <<: *ccsm
+    id: ccsm-072
+    title: "Experiment 1, 72_Spray_03_49dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/72_Spray_03_49dB.wav", sha256: 0ae24b28d3b917630429bdbcb5b1e57d25477fcf3cfbd6ce35c2125436525927}
+  - <<: *ccsm
+    id: ccsm-073
+    title: "Experiment 1, 73_Staubsauger_01_47db"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/73_Staubsauger_01_47db.wav", sha256: aef35757e8d7a989ec1f7687aa4f50a2e6fb62af88692c1710c48ce2ba008adc}
+  - <<: *ccsm
+    id: ccsm-074
+    title: "Experiment 1, 74_Staubsauger_07_43_5dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/74_Staubsauger_07_43_5dB.wav", sha256: 1fad43d3a7bd200d4445b010d81b263cc7aa6f17323c4390d6fdd065afbf4888}
+  - <<: *ccsm
+    id: ccsm-075
+    title: "Experiment 1, 75_fmod70_1000_m0_2_59_5dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/75_fmod70_1000_m0_2_59_5dB.wav", sha256: 7e99696a6a432767a17016cbb6500cfbbe6106d7fbd5c82a76e6fadb7afef822}
+  - <<: *ccsm
+    id: ccsm-076
+    title: "Experiment 1, 76_fmod70_1000_m0_5_59dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/76_fmod70_1000_m0_5_59dB.wav", sha256: 7e457e3ed8fce6b29ac7b76f9226c1b308f77cd38d56c4353271b3024e08c57f}
+  - <<: *ccsm
+    id: ccsm-077
+    title: "Experiment 1, 77_fmod70_1000_m0_8_58dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 1/77_fmod70_1000_m0_8_58dB.wav", sha256: dca6a5470cb9f21c8cb6b5a5612aee5f40bd89efe6a5cc80f92ff3c8cc6d83f2}
+  - <<: *ccsm
+    id: ccsm-100
+    title: "Experiment 2, 100_spray03_63.67dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/100_spray03_63.67dB_scal.wav", sha256: 83af64cc565b9b9b19b688ddb8b1cf11a9868d72201316840602313de24beb71}
+  - <<: *ccsm
+    id: ccsm-101
+    title: "Experiment 2, 101_spray04_63.94dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/101_spray04_63.94dB_scal.wav", sha256: 97d6b43f1ca173906dfad7a9b55a402038f58585415faf4abf42b38d6358548e}
+  - <<: *ccsm
+    id: ccsm-102
+    title: "Experiment 2, 102_spray05_63.38dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/102_spray05_63.38dB_scal.wav", sha256: e0c6007935acac2492b11457c2c9f5d6323be156f97a664e370042ec4d9a44a7}
+  - <<: *ccsm
+    id: ccsm-103
+    title: "Experiment 2, 103_spray06_62.80dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/103_spray06_62.80dB_scal.wav", sha256: 9fa9db1a37e659afccfaa431c823cd53d455ff18e587be4544bc4a177d676262}
+  - <<: *ccsm
+    id: ccsm-104
+    title: "Experiment 2, 104_spray07_60.94dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/104_spray07_60.94dB_scal.wav", sha256: d14b7a56e909cd55719a5b6802d6e03006937a1051a976d6c8f8f6950e462607}
+  - <<: *ccsm
+    id: ccsm-115
+    title: "Experiment 2, 115_f_mod_010_0500_001_60.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/115_f_mod_010_0500_001_60.20dB.wav", sha256: 3e4503a25653dbd4e9efcf61138f73742be5d769f871121aedbc1aacd84b19d1}
+  - <<: *ccsm
+    id: ccsm-116
+    title: "Experiment 2, 116_f_mod_010_2000_001_57.00dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/116_f_mod_010_2000_001_57.00dB.wav", sha256: 6e19d0d431ffe4e7262befac4e65d7c30fe2ee214b26219c0f7e471b8ae37945}
+  - <<: *ccsm
+    id: ccsm-117
+    title: "Experiment 2, 117_f_mod_020_0500_001_59.50dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/117_f_mod_020_0500_001_59.50dB.wav", sha256: b34fcbba1c3049f64de479d3b2783535838a444952cd8e2d41a9787d0c89ffcc}
+  - <<: *ccsm
+    id: ccsm-118
+    title: "Experiment 2, 118_f_mod_020_2000_001_56.80dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/118_f_mod_020_2000_001_56.80dB.wav", sha256: 4070f4433fd1933bcdbbbc375b22cfc901a2057d4ae7da8346761081fc4b4d36}
+  - <<: *ccsm
+    id: ccsm-119
+    title: "Experiment 2, 119_f_mod_050_0500_001_59.30dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/119_f_mod_050_0500_001_59.30dB.wav", sha256: 56cdd5895b9537c10890f237971b586211282f7baad0b9a4eb20892d1ad536bd}
+  - <<: *ccsm
+    id: ccsm-120
+    title: "Experiment 2, 120_f_mod_050_2000_001_55.80dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/120_f_mod_050_2000_001_55.80dB.wav", sha256: 182736d7266b9c21c5a9eb4606e28ae6dc056afb77abbb6ca9cc64991ee5896d}
+  - <<: *ccsm
+    id: ccsm-121
+    title: "Experiment 2, 121_f_mod_070_0500_001_59.10dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/121_f_mod_070_0500_001_59.10dB.wav", sha256: 49537d8a1cc342ec7cb90f5b5943d87a3aa1ca1ef0f1ba76ac39825aa965620a}
+  - <<: *ccsm
+    id: ccsm-122
+    title: "Experiment 2, 122_f_mod_070_2000_001_55.40dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/122_f_mod_070_2000_001_55.40dB.wav", sha256: 442f6edf7cf0a3d7df76acc3a62e999614d6d71b2885cf8a4b55766bd7c8ce09}
+  - <<: *ccsm
+    id: ccsm-123
+    title: "Experiment 2, 123_f_mod_100_0500_001_58.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/123_f_mod_100_0500_001_58.90dB.wav", sha256: 9c0f48ae6ad910457a81736195de158dae06e7bb79b1e18d2b2353a0007fc7fe}
+  - <<: *ccsm
+    id: ccsm-124
+    title: "Experiment 2, 124_f_mod_100_2000_001_55.00dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/124_f_mod_100_2000_001_55.00dB.wav", sha256: d4a3403447d2d13114cd8120ccadb4e197716a40a8d05eaac76044e350d435ae}
+  - <<: *ccsm
+    id: ccsm-125
+    title: "Experiment 2, 125_f_mod_200_0500_001_56.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/125_f_mod_200_0500_001_56.20dB.wav", sha256: 1f2133d4ee81494884594bda5c7c2eb599c1c580e55beeb054812c18b15e0f00}
+  - <<: *ccsm
+    id: ccsm-126
+    title: "Experiment 2, 126_f_mod_200_2000_001_54.20dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/126_f_mod_200_2000_001_54.20dB.wav", sha256: 1083c8aad88be9faf6345977779869b2f47fcfe2ea3323b3cfc6c9055da4cb5f}
+  - <<: *ccsm
+    id: ccsm-127
+    title: "Experiment 2, 127_f_mod_300_0500_001_54.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/127_f_mod_300_0500_001_54.90dB.wav", sha256: 0c502782d02aaea8358aa341b84e7ea4b4a77568e20d201a3e0cda81c670bbb8}
+  - <<: *ccsm
+    id: ccsm-128
+    title: "Experiment 2, 128_f_mod_300_2000_001_52.60dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/128_f_mod_300_2000_001_52.60dB.wav", sha256: 95b259c891202afebab4c4428618422b08a640d367182f7adf8db9543b5dc23a}
+  - <<: *ccsm
+    id: ccsm-129
+    title: "Experiment 2, 129_f_mod_400_0500_001_54.80dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/129_f_mod_400_0500_001_54.80dB.wav", sha256: 77a6bf3e7c956f7155fc07396e4211fde34cfce9bd2eb2e96f8cc20f3becdc3f}
+  - <<: *ccsm
+    id: ccsm-130
+    title: "Experiment 2, 130_f_mod_400_2000_001_52.90dB"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/130_f_mod_400_2000_001_52.90dB.wav", sha256: 5eaf2509fbcd763dd90c364b76a9196e3e276825ce1128365396f200f783e5e9}
+  - <<: *ccsm
+    id: ccsm-131
+    title: "Experiment 2, 131_air_cleaner01_68.80dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/131_air_cleaner01_68.80dB_scal.wav", sha256: 12f21064db307e48c8026cfd5e023d9ecfe2e3f73b188fe35f642f002b73beec}
+  - <<: *ccsm
+    id: ccsm-132
+    title: "Experiment 2, 132_air_cleaner02_61.26dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/132_air_cleaner02_61.26dB_scal.wav", sha256: 97ba9c1beb1bc9944231505f99641137e5facc98ddd7d631379642a9270d9e7a}
+  - <<: *ccsm
+    id: ccsm-133
+    title: "Experiment 2, 133_heat_pump01_66.85dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/133_heat_pump01_66.85dB_scal.wav", sha256: 9f4d552ef9a9d1ace0e75df3426d8069e63dadacf3537c8ae837707a2b2c3b95}
+  - <<: *ccsm
+    id: ccsm-134
+    title: "Experiment 2, 134_heat_pump02_64.55dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/134_heat_pump02_64.55dB_scal.wav", sha256: f19e3144d740594e40e44557da21265be4af95b188adbc30a5ebf2c0426e0504}
+  - <<: *ccsm
+    id: ccsm-135
+    title: "Experiment 2, 135_heat_pump03_61.00dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/135_heat_pump03_61.00dB_scal.wav", sha256: 4964047e645f4f3b6c6dc23cd5c0f3dcfbe4fbe75742c5e25e2fee5e980e9c60}
+  - <<: *ccsm
+    id: ccsm-136
+    title: "Experiment 2, 136_heat_pump04_64.73dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/136_heat_pump04_64.73dB_scal.wav", sha256: 7c32ade6158c3be4e2962c7482cbc68936ef29c475f5b431cb03b5906ac7a6e3}
+  - <<: *ccsm
+    id: ccsm-137
+    title: "Experiment 2, 137_exhaust_hood_64.77dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/137_exhaust_hood_64.77dB_scal.wav", sha256: 020ae86977b614453a11da1bffc16b88e82ec9143c6b9353e9135ec8e822a0e7}
+  - <<: *ccsm
+    id: ccsm-140
+    title: "Experiment 2, 140_shaver10_59.21dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/140_shaver10_59.21dB_scal.wav", sha256: 61df45cebfdc735b3d0543d05eda43c4ef2a8070a9f80677b3797e8c8bfe82ae}
+  - <<: *ccsm
+    id: ccsm-141
+    title: "Experiment 2, 141_stick_blender_62.83dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/141_stick_blender_62.83dB_scal.wav", sha256: 28292bc36bdd839556d9ed9c8a1a56d875b2c0af6daa289c05301bf90a75ce8d}
+  - <<: *ccsm
+    id: ccsm-142
+    title: "Experiment 2, 142_electric_mixer_58.37dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/142_electric_mixer_58.37dB_scal.wav", sha256: b2b1e0c00e8e8a6388183a0c15459949096934ae88c38eadaf366bead60f4846}
+  - <<: *ccsm
+    id: ccsm-143
+    title: "Experiment 2, 143_vacuum_cleaner10_59.01dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/143_vacuum_cleaner10_59.01dB_scal.wav", sha256: 8b6426fa291f2062423a8cb8abbf65f117d52012eb6cd46405da59593d8c53f3}
+  - <<: *ccsm
+    id: ccsm-144
+    title: "Experiment 2, 144_hair_dryer_59.22dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/144_hair_dryer_59.22dB_scal.wav", sha256: ffe2b287c5403df9fef72778e7be79bee2319f93c50b692643014a6630233659}
+  - <<: *ccsm
+    id: ccsm-145
+    title: "Experiment 2, 145_electric_toothbrush01_64.57dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/145_electric_toothbrush01_64.57dB_scal.wav", sha256: fe9b7e41a733984d29c4a0b225af5e08c5fdd9a82083692288f95039802acf84}
+  - <<: *ccsm
+    id: ccsm-146
+    title: "Experiment 2, 146_shaver11_59.13dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/146_shaver11_59.13dB_scal.wav", sha256: c43e8d8854fc46c571f751a74393eb9de1e38d3752e47c24b733b9165f66bb41}
+  - <<: *ccsm
+    id: ccsm-147
+    title: "Experiment 2, 147_shaver12_59.22dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/147_shaver12_59.22dB_scal.wav", sha256: 70f8708a9f8ae25c0446fafe33b5646a2d2b8021e4a3370939a547a17cb11318}
+  - <<: *ccsm
+    id: ccsm-148
+    title: "Experiment 2, 148_shaver13_59.41dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/148_shaver13_59.41dB_scal.wav", sha256: 5f23d2d5136c142a365cd2a09f11e9b97105f44f77bd54c8debdea3a99a7536b}
+  - <<: *ccsm
+    id: ccsm-149
+    title: "Experiment 2, 149_shaver14_58.82dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/149_shaver14_58.82dB_scal.wav", sha256: b1809aa8d5ccc3ff012dccc759ac5f55c04bcd6ae640d0f1da2b011965b23949}
+  - <<: *ccsm
+    id: ccsm-150
+    title: "Experiment 2, 150_shaver15_59.63dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/150_shaver15_59.63dB_scal.wav", sha256: b1edd13ff74d8579c9ea2440e5133afaa37f4a25d96fdf17a3399324094fd0bd}
+  - <<: *ccsm
+    id: ccsm-151
+    title: "Experiment 2, 151_shaver16_60.02dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/151_shaver16_60.02dB_scal.wav", sha256: a9c267d4c6270939e1fc83596b1fc906f73835fce1c81ff8bf6fde7a88af4634}
+  - <<: *ccsm
+    id: ccsm-152
+    title: "Experiment 2, 152_shaver17_59.24dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/152_shaver17_59.24dB_scal.wav", sha256: 1d720cf6b65f0a95ca748fbe99181df261aae8854c466ceb06b514c2f9776611}
+  - <<: *ccsm
+    id: ccsm-153
+    title: "Experiment 2, 153_electric_toothbrush02_61.29dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/153_electric_toothbrush02_61.29dB_scal.wav", sha256: 25b4282a6f0b48e73c60e82b3f7bbb538603e7daa0cddd5b3cdd7928dbfea5d5}
+  - <<: *ccsm
+    id: ccsm-078
+    title: "Experiment 2, 78_vacuum_cleaner01_61_78dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/78_vacuum_cleaner01_61_78dB_scal.wav", sha256: 761f31233fa8e983c4c453b072adb247215050ad7216bf21ec7e136e25e2e9cb}
+  - <<: *ccsm
+    id: ccsm-079
+    title: "Experiment 2, 79_vacuum_cleaner02_61.28dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/79_vacuum_cleaner02_61.28dB_scal.wav", sha256: e35b36a73d427099cc7e1e5989d63eea792aa4c1c357e1ed767d5c7d8adab23b}
+  - <<: *ccsm
+    id: ccsm-080
+    title: "Experiment 2, 80_vacuum_cleaner03_61.02dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/80_vacuum_cleaner03_61.02dB_scal.wav", sha256: 2dcc24bf16aa750201e64b41150e4cb3fe264ab93272fc5adae4bc05cee59672}
+  - <<: *ccsm
+    id: ccsm-081
+    title: "Experiment 2, 81_vacuum_cleaner04_58.67dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/81_vacuum_cleaner04_58.67dB_scal.wav", sha256: 84fe33c5c073a5080036c76447c28e1cbbb303fb10d079b9df510f00b7eecdd9}
+  - <<: *ccsm
+    id: ccsm-082
+    title: "Experiment 2, 82_vacuum_cleaner05_58.50dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/82_vacuum_cleaner05_58.50dB_scal.wav", sha256: 728a72ca22045cc0ca53369bb89101754b477f682d894972751b8226bb0d1824}
+  - <<: *ccsm
+    id: ccsm-083
+    title: "Experiment 2, 83_vacuum_cleaner06_59.90dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/83_vacuum_cleaner06_59.90dB_scal.wav", sha256: 40110c5645334c7d944335bdf5e6165e79e60dd3577a3178a972721c48533a72}
+  - <<: *ccsm
+    id: ccsm-084
+    title: "Experiment 2, 84_vacuum_cleaner07_58.79dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/84_vacuum_cleaner07_58.79dB_scal.wav", sha256: 260bae63aa09da4f5a611933f3013a93f4a3bf36e8bc7fe37b6df3fb0ebae8f6}
+  - <<: *ccsm
+    id: ccsm-085
+    title: "Experiment 2, 85_vacuum_cleaner08_59.70dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/85_vacuum_cleaner08_59.70dB_scal.wav", sha256: b207c16cb7d90f568076a132750a6ba907a976060600d0641bc4cd10d5956eed}
+  - <<: *ccsm
+    id: ccsm-086
+    title: "Experiment 2, 86_vacuum_cleaner09_59.43dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/86_vacuum_cleaner09_59.43dB_scal.wav", sha256: 624df263b7aebad13949e54fdd125ffc5074184007bfe1e2e94a3f232a5be47e}
+  - <<: *ccsm
+    id: ccsm-087
+    title: "Experiment 2, 87_shaver01_59.59dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/87_shaver01_59.59dB_scal.wav", sha256: 67663915cc3abf989a652f8665e358d7ca4a6948890544cf8a25c4eea68fdd14}
+  - <<: *ccsm
+    id: ccsm-088
+    title: "Experiment 2, 88_shaver02_60.19dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/88_shaver02_60.19dB_scal.wav", sha256: a55b0e46a9e4ed51a38ef45816ed2f635bca79ef8f26deddfe209cdaaa0d2d00}
+  - <<: *ccsm
+    id: ccsm-089
+    title: "Experiment 2, 89_shaver03_58.94dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/89_shaver03_58.94dB_scal.wav", sha256: 923136488da087188bcc94cb98d25c946a78db6b3b748721e6d7b43852c8e568}
+  - <<: *ccsm
+    id: ccsm-090
+    title: "Experiment 2, 90_shaver04_60.89dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/90_shaver04_60.89dB_scal.wav", sha256: f96638cde3f8eecbf7c8fd53872f9e1b7afa1c3ce65684580e6ccea27ea61998}
+  - <<: *ccsm
+    id: ccsm-091
+    title: "Experiment 2, 91_shaver05_60.33dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/91_shaver05_60.33dB_scal.wav", sha256: 425bae9251f15a991e5f1c545900b41f4ef2cd6296b67d42d498cc0d585fa634}
+  - <<: *ccsm
+    id: ccsm-092
+    title: "Experiment 2, 92_shaver06_60.15dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/92_shaver06_60.15dB_scal.wav", sha256: c05ff1415803dbf93893e6cfad536c7afc71773dd2d617ea693555f93104aead}
+  - <<: *ccsm
+    id: ccsm-094
+    title: "Experiment 2, 94_shaver07_61.33dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/94_shaver07_61.33dB_scal.wav", sha256: 6759da1bc3503c58bc843237c9efd69657da88f0078fd4475f5803aadf999e0e}
+  - <<: *ccsm
+    id: ccsm-095
+    title: "Experiment 2, 95_shaver08_61.63dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/95_shaver08_61.63dB_scal.wav", sha256: 2d3b04588826286132c1025c54d7211f42739ba82167df5e5f65ad910fd80a1a}
+  - <<: *ccsm
+    id: ccsm-096
+    title: "Experiment 2, 96_shaver07_60.67dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/96_shaver07_60.67dB_scal.wav", sha256: be8390f9987a7dad6da5410f305390b7ff5349f7d09476e3fcbb185b6d734cfc}
+  - <<: *ccsm
+    id: ccsm-097
+    title: "Experiment 2, 97_spray01_60.16dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/97_spray01_60.16dB_scal.wav", sha256: 49471dfec5edc06077969992636f4e3ad026e5fe14893856b3cd382e8796b32e}
+  - <<: *ccsm
+    id: ccsm-098
+    title: "Experiment 2, 98_spray02_61.85dB_scal"
+    file: {<<: *ccsmzip, member: "Signals/Experiment 2/98_spray02_61.85dB_scal.wav", sha256: 6633f2169e6fb1d86113a650b2f24b2a713da1410d2e3fe79947a2ce54e755cd}
+
+  # --- Chalmers, stationary electric vehicles (CC BY 4.0) ------------------------------------------------------
+  - &chalmers
+    id: chalmers-combustion-1
+    group: chalmers
+    title: "Combustion engine 1"
+    licence: CC-BY-4.0
+    credit: Müller, Forssén and Kropp (2024), Auditory Localization of Multiple Stationary Electric Vehicles, Zenodo, doi:10.5281/zenodo.14261300
+    file: &chalmerszip
+      archive: https://zenodo.org/records/14261300/files/stimuli.zip
+      archive_sha256: 78a1e8ea0ad9330e3e502dfbbdcf44dc1df615cbaf27dd04b662be805a861c91
+      page: https://doi.org/10.5281/zenodo.14261300
+      member: "combustion1.wav"
+      sha256: 9e000156f370afe001c9eedc6626977e277910233c0bef1b2460be98d27450aa
+    calibration:
+      pa_per_full_scale: 1.0
+      source: https://doi.org/10.5281/zenodo.14261300
+      note: the record describes the stimuli as sound pressure in calibrated 32-bit float WAV files
+  - <<: *chalmers
+    id: chalmers-combustion-2
+    title: "Combustion engine 2"
+    file: {<<: *chalmerszip, member: "combustion2.wav", sha256: 849fb82edbe1f0215fbfe4cd08a36064de469e3bbfc421503eea679bedef53a5}
+  - <<: *chalmers
+    id: chalmers-combustion-3
+    title: "Combustion engine 3"
+    file: {<<: *chalmerszip, member: "combustion3.wav", sha256: b55238247a28db4e277c158ca1fa71749b2f8b220f61528806b6042f74fb9c23}
+  - <<: *chalmers
+    id: chalmers-combustion-4
+    title: "Combustion engine 4"
+    file: {<<: *chalmerszip, member: "combustion4.wav", sha256: ddbc872ec926174e3886e08596239d6572f6c8c630f447252cdb8b5ae08f6155}
+  - <<: *chalmers
+    id: chalmers-multi-tone-1
+    title: "Multi-tone AVAS 1"
+    file: {<<: *chalmerszip, member: "multi-tone1.wav", sha256: c8af537a0ee179a64ce4d872eceb5eb8b65eaf3c4ea0445faa0acc11b9cb53ca}
+  - <<: *chalmers
+    id: chalmers-multi-tone-2
+    title: "Multi-tone AVAS 2"
+    file: {<<: *chalmerszip, member: "multi-tone2.wav", sha256: 7f5c078bd25ef53d3252d62109a15e329a134a57da4362e1e4eb205a397fc99e}
+  - <<: *chalmers
+    id: chalmers-multi-tone-3
+    title: "Multi-tone AVAS 3"
+    file: {<<: *chalmerszip, member: "multi-tone3.wav", sha256: 4343dce78ff504ccfcaa71f62bfc4df9421bdc382d8de7ce4c36f5741f15b7c7}
+  - <<: *chalmers
+    id: chalmers-multi-tone-4
+    title: "Multi-tone AVAS 4"
+    file: {<<: *chalmerszip, member: "multi-tone4.wav", sha256: 2ed25c7c63abd6f523b2515945341b40cdf974461a2f50f461cdc726fa64f612}
+  - <<: *chalmers
+    id: chalmers-noise-1
+    title: "Noise AVAS 1"
+    file: {<<: *chalmerszip, member: "noise1.wav", sha256: e02c11a371075b14dbc01146c254bb613bdf43aaff8ce0d10c5572a9562acb00}
+  - <<: *chalmers
+    id: chalmers-noise-2
+    title: "Noise AVAS 2"
+    file: {<<: *chalmerszip, member: "noise2.wav", sha256: f89cbdd5cb4df1e438d41518e251fe61ed820f3ca96e737b063ddc5a2c5944c5}
+  - <<: *chalmers
+    id: chalmers-noise-3
+    title: "Noise AVAS 3"
+    file: {<<: *chalmerszip, member: "noise3.wav", sha256: f02598d7c2238f6c035bbb9f0be1c2db9107707453c993a0317093ecf0c196ee}
+  - <<: *chalmers
+    id: chalmers-noise-4
+    title: "Noise AVAS 4"
+    file: {<<: *chalmerszip, member: "noise4.wav", sha256: d8ace9e3a12c176886c2e4e711b900dbab242e8c9198a1c1e344bb23a81156f5}
+  - <<: *chalmers
+    id: chalmers-two-tone-1
+    title: "Two-tone AVAS 1"
+    file: {<<: *chalmerszip, member: "two-tone1.wav", sha256: 5a2698dcba903d4881150cffc2c861971a3f4818791e075b9813fca3af7ac8eb}
+  - <<: *chalmers
+    id: chalmers-two-tone-2
+    title: "Two-tone AVAS 2"
+    file: {<<: *chalmerszip, member: "two-tone2.wav", sha256: ca0ba30b1d0aa587dffe9e8a5e62ebf30db05b240d08f83d1be1d946c0669c90}
+  - <<: *chalmers
+    id: chalmers-two-tone-3
+    title: "Two-tone AVAS 3"
+    file: {<<: *chalmerszip, member: "two-tone3.wav", sha256: 0727085d36281eaf7dce05ccc6bcc1bdf122764d15648e79624ba136bf730f25}
+  - <<: *chalmers
+    id: chalmers-two-tone-4
+    title: "Two-tone AVAS 4"
+    file: {<<: *chalmerszip, member: "two-tone4.wav", sha256: 4fd4560f82c420d0a474d598a4fbf4e0dd4283c1fdc399360d1fddbcc1696af7}
+
+  # --- RWTH Aachen, vehicle pass-by in roadside wall configurations (CC BY 4.0) ----------------------------------
+  - &rwth
+    id: rwth-a-10-p1-r1
+    group: rwth
+    title: "Diesel car (A), 10 km/h, position 1, run 1"
+    licence: CC-BY-4.0
+    credit: Möhlmann, Aspöck and Fels (2026), Vehicle Pass-by Measurements in Simplified Roadside Wall Configurations, Zenodo, doi:10.5281/zenodo.21469910
+    file: &rwthzip
+      archive: https://zenodo.org/records/21469910/files/vehicle_passby_measurements_wall_configurations_wav.zip
+      archive_sha256: 6110b07db8a58c75100955032df18dc7bc9c4afd2cf34b1bd325de4d7947782f
+      page: https://doi.org/10.5281/zenodo.21469910
+      member: "A_10kmh_p1_r1.wav"
+      sha256: 6cd6dd2b6d7dab3ad02029b7bcbc5873e90182a8ba05f4143e0ff65c3d4e29fe
+    calibration:
+      pa_per_full_scale: 1.0
+      source: https://doi.org/10.5281/zenodo.21469910
+      note: the README says the signals are scaled to absolute sound pressure levels (ref. 20 µPa)
+  - <<: *rwth
+    id: rwth-a-10-p1-r2
+    title: "Diesel car (A), 10 km/h, position 1, run 2"
+    file: {<<: *rwthzip, member: "A_10kmh_p1_r2.wav", sha256: 5f3e14f4315be501c4038d4c45d91a186ff1d1e877d255ec2efd93ee0c52c453}
+  - <<: *rwth
+    id: rwth-a-10-p1-r3
+    title: "Diesel car (A), 10 km/h, position 1, run 3"
+    file: {<<: *rwthzip, member: "A_10kmh_p1_r3.wav", sha256: bc77f927cc6bb1bd39ae9278af422edc12b5f21d37046a448bf7024dadf3ce41}
+  - <<: *rwth
+    id: rwth-a-10-p2-r1
+    title: "Diesel car (A), 10 km/h, position 2, run 1"
+    file: {<<: *rwthzip, member: "A_10kmh_p2_r1.wav", sha256: dc1fe664121a0752390782dce18add0368ce54bca86e77f5d9007b54f319e9bc}
+  - <<: *rwth
+    id: rwth-a-10-p2-r2
+    title: "Diesel car (A), 10 km/h, position 2, run 2"
+    file: {<<: *rwthzip, member: "A_10kmh_p2_r2.wav", sha256: f68e6040689244855cd24ee96419d6d1b21caa185d06b87de1a517c3deafff35}
+  - <<: *rwth
+    id: rwth-a-10-p2-r3
+    title: "Diesel car (A), 10 km/h, position 2, run 3"
+    file: {<<: *rwthzip, member: "A_10kmh_p2_r3.wav", sha256: 31bfa12440fb4a6479a8612fe9b2d06ced2b83e7b5ec9029084f9820b19d48bc}
+  - <<: *rwth
+    id: rwth-a-30-p1-r1
+    title: "Diesel car (A), 30 km/h, position 1, run 1"
+    file: {<<: *rwthzip, member: "A_30kmh_p1_r1.wav", sha256: eede8678a41237138c9f006a2b90dd9f731c7e37aa2d390a30c392a145d06b28}
+  - <<: *rwth
+    id: rwth-a-30-p1-r2
+    title: "Diesel car (A), 30 km/h, position 1, run 2"
+    file: {<<: *rwthzip, member: "A_30kmh_p1_r2.wav", sha256: eab89e8e1ad717d6569015764aed3e0310e64e0163825698a8a27e8fea29a310}
+  - <<: *rwth
+    id: rwth-a-30-p1-r3
+    title: "Diesel car (A), 30 km/h, position 1, run 3"
+    file: {<<: *rwthzip, member: "A_30kmh_p1_r3.wav", sha256: 41ec67a35dac7469206ec48a366fd84441e74659e45e4b9968d62418f26a60d6}
+  - <<: *rwth
+    id: rwth-a-30-p2-r1
+    title: "Diesel car (A), 30 km/h, position 2, run 1"
+    file: {<<: *rwthzip, member: "A_30kmh_p2_r1.wav", sha256: e83836bf2ffb76497085c5690083d4ac86dc1a9addc6c1fada8c9741a0529c9f}
+  - <<: *rwth
+    id: rwth-a-30-p2-r2
+    title: "Diesel car (A), 30 km/h, position 2, run 2"
+    file: {<<: *rwthzip, member: "A_30kmh_p2_r2.wav", sha256: 7180d735415a3ab5acc080c80ef0a5b052c6c8dd2f27b62aedc7775e7b1ee129}
+  - <<: *rwth
+    id: rwth-a-30-p2-r3
+    title: "Diesel car (A), 30 km/h, position 2, run 3"
+    file: {<<: *rwthzip, member: "A_30kmh_p2_r3.wav", sha256: b66a32b26df5251ba108d41cabade8918e06813aed36b85304a51fcd52cfa136}
+  - <<: *rwth
+    id: rwth-a-30-p3-r1
+    title: "Diesel car (A), 30 km/h, position 3, run 1"
+    file: {<<: *rwthzip, member: "A_30kmh_p3_r1.wav", sha256: 8585dc28ab3a5b504ee5e7c94d0827edac51372c34c23ee7c738be9afb72fb5b}
+  - <<: *rwth
+    id: rwth-a-30-p3-r2
+    title: "Diesel car (A), 30 km/h, position 3, run 2"
+    file: {<<: *rwthzip, member: "A_30kmh_p3_r2.wav", sha256: eccd2912dcaa54fb47de2997c791535511b03ce516624ec5ab61560f01390064}
+  - <<: *rwth
+    id: rwth-a-30-p3-r3
+    title: "Diesel car (A), 30 km/h, position 3, run 3"
+    file: {<<: *rwthzip, member: "A_30kmh_p3_r3.wav", sha256: bd812e2e8e88bed195e1d70472d15bd238e4534bdbd48c8c0787e42aaff57738}
+  - <<: *rwth
+    id: rwth-a-30-p4-r1
+    title: "Diesel car (A), 30 km/h, position 4, run 1"
+    file: {<<: *rwthzip, member: "A_30kmh_p4_r1.wav", sha256: 81cc166ed20e091f48497894bf5b74af3481c01b33587a82c92f6931b978831c}
+  - <<: *rwth
+    id: rwth-a-30-p4-r2
+    title: "Diesel car (A), 30 km/h, position 4, run 2"
+    file: {<<: *rwthzip, member: "A_30kmh_p4_r2.wav", sha256: 1814a5195dd863f4edc3d62802bbd7ad27899885e9268f3578341a7be11c5c9f}
+  - <<: *rwth
+    id: rwth-a-30-p4-r3
+    title: "Diesel car (A), 30 km/h, position 4, run 3"
+    file: {<<: *rwthzip, member: "A_30kmh_p4_r3.wav", sha256: 2c1a8a412f7b28d56a3290595d14230be06a4ea2dffa9d663ba882d6099f46db}
+  - <<: *rwth
+    id: rwth-a-50-p1-r1
+    title: "Diesel car (A), 50 km/h, position 1, run 1"
+    file: {<<: *rwthzip, member: "A_50kmh_p1_r1.wav", sha256: 30001a0d18a29b3275640d56725a392868d60157d482f9dec9856a8b7df1ebf0}
+  - <<: *rwth
+    id: rwth-a-50-p1-r2
+    title: "Diesel car (A), 50 km/h, position 1, run 2"
+    file: {<<: *rwthzip, member: "A_50kmh_p1_r2.wav", sha256: ca8fe766c9bf8d248233d33a5e4e21e6bc8218859f0695f73906d99d39a84b60}
+  - <<: *rwth
+    id: rwth-a-50-p1-r3
+    title: "Diesel car (A), 50 km/h, position 1, run 3"
+    file: {<<: *rwthzip, member: "A_50kmh_p1_r3.wav", sha256: 2ebf6f49b502e0a41d7aa33e538380e764f8ea7b41a87227e18d7cb4f7c38958}
+  - <<: *rwth
+    id: rwth-a-50-p2-r1
+    title: "Diesel car (A), 50 km/h, position 2, run 1"
+    file: {<<: *rwthzip, member: "A_50kmh_p2_r1.wav", sha256: e2875f69b6eeed2c9542fe1b754aa64141ad2094008bcada1dfd182336ae3dde}
+  - <<: *rwth
+    id: rwth-a-50-p2-r2
+    title: "Diesel car (A), 50 km/h, position 2, run 2"
+    file: {<<: *rwthzip, member: "A_50kmh_p2_r2.wav", sha256: 3f6182ea55e53b187071b7661a537dd1eb1340969ae7ccbc5c40bfc100e92f64}
+  - <<: *rwth
+    id: rwth-a-50-p2-r3
+    title: "Diesel car (A), 50 km/h, position 2, run 3"
+    file: {<<: *rwthzip, member: "A_50kmh_p2_r3.wav", sha256: 3d2731225c2722d19b15c49054248a5c5eee1e3c23ca5911363565c57c917420}
+  - <<: *rwth
+    id: rwth-a-50-p3-r1
+    title: "Diesel car (A), 50 km/h, position 3, run 1"
+    file: {<<: *rwthzip, member: "A_50kmh_p3_r1.wav", sha256: de39bc1c36beb2d9efc6762f2312d88890d610af2bda9b646c7f9e1054dca923}
+  - <<: *rwth
+    id: rwth-a-50-p3-r2
+    title: "Diesel car (A), 50 km/h, position 3, run 2"
+    file: {<<: *rwthzip, member: "A_50kmh_p3_r2.wav", sha256: 9c99a1a5933b8c90585ad98dce31a8cbc70e0b618bb869b5a8c3acfc25c1f7a0}
+  - <<: *rwth
+    id: rwth-a-50-p3-r3
+    title: "Diesel car (A), 50 km/h, position 3, run 3"
+    file: {<<: *rwthzip, member: "A_50kmh_p3_r3.wav", sha256: 15b6cb30a79f33d39dafbcc060784339526a268e6da3fa8cbaf794ae7f82a83d}
+  - <<: *rwth
+    id: rwth-a-50-p4-r1
+    title: "Diesel car (A), 50 km/h, position 4, run 1"
+    file: {<<: *rwthzip, member: "A_50kmh_p4_r1.wav", sha256: 2463b3be4ed422d2d9ae6141c5489befc735b22666b5a9880fe5d9839228a134}
+  - <<: *rwth
+    id: rwth-a-50-p4-r2
+    title: "Diesel car (A), 50 km/h, position 4, run 2"
+    file: {<<: *rwthzip, member: "A_50kmh_p4_r2.wav", sha256: ccf4f4f7f558faa6f972dc1fac419d67e9adc6321bc2ad0c2b25d736ad4e2f37}
+  - <<: *rwth
+    id: rwth-a-50-p4-r3
+    title: "Diesel car (A), 50 km/h, position 4, run 3"
+    file: {<<: *rwthzip, member: "A_50kmh_p4_r3.wav", sha256: f4f89796c847829076006ea2dfe43a3c78d83e256c0c987000c6fd9996420be5}
+  - <<: *rwth
+    id: rwth-b-10-p1-r1
+    title: "Electric car (B), 10 km/h, position 1, run 1"
+    file: {<<: *rwthzip, member: "B_10kmh_p1_r1.wav", sha256: 1bd8e1b2db13549b766c2a892a2ff2b182ed142c0bde4ab8638dfa45e28ab9af}
+  - <<: *rwth
+    id: rwth-b-10-p1-r2
+    title: "Electric car (B), 10 km/h, position 1, run 2"
+    file: {<<: *rwthzip, member: "B_10kmh_p1_r2.wav", sha256: 0a2cade7f0293da7e9432645cc8a7b00cf128bd3027317c27cd2d3a5b0c4927d}
+  - <<: *rwth
+    id: rwth-b-10-p1-r3
+    title: "Electric car (B), 10 km/h, position 1, run 3"
+    file: {<<: *rwthzip, member: "B_10kmh_p1_r3.wav", sha256: addefae09ead2a4f38a425382a4d2ba55d90aaf6d508f6e9674bd06fbd9fcfe0}
+  - <<: *rwth
+    id: rwth-b-10-p2-r1
+    title: "Electric car (B), 10 km/h, position 2, run 1"
+    file: {<<: *rwthzip, member: "B_10kmh_p2_r1.wav", sha256: 35bda0153afedc66901fad066e51508fcb5acc9a4a35d7c6aafdd0cc3f988a8d}
+  - <<: *rwth
+    id: rwth-b-10-p2-r2
+    title: "Electric car (B), 10 km/h, position 2, run 2"
+    file: {<<: *rwthzip, member: "B_10kmh_p2_r2.wav", sha256: 443bbd5ad1b96b787a5f650d385cb1e2a1d73f83b1c000df29c76d258248be59}
+  - <<: *rwth
+    id: rwth-b-10-p2-r3
+    title: "Electric car (B), 10 km/h, position 2, run 3"
+    file: {<<: *rwthzip, member: "B_10kmh_p2_r3.wav", sha256: e62b5574f57bc305ccdb7da74592d9b460b3b50a6e38b15897e8ee12b7c457f2}
+  - <<: *rwth
+    id: rwth-b-10-p3-r3
+    title: "Electric car (B), 10 km/h, position 3, run 3"
+    file: {<<: *rwthzip, member: "B_10kmh_p3_r3.wav", sha256: 7ad53eb868dfa706828f648f2d8f4f7e26d6f2db3955384b420d0d64ef056f5d}
+  - <<: *rwth
+    id: rwth-b-10-p4-r1
+    title: "Electric car (B), 10 km/h, position 4, run 1"
+    file: {<<: *rwthzip, member: "B_10kmh_p4_r1.wav", sha256: 065067e4a5e2fb1e0be2ee887a1dc585573a80082326f2596c39db44e6e0d3d0}
+  - <<: *rwth
+    id: rwth-b-10-p4-r2
+    title: "Electric car (B), 10 km/h, position 4, run 2"
+    file: {<<: *rwthzip, member: "B_10kmh_p4_r2.wav", sha256: 2602875a065038929735d5b49b1bc8546a6365c1c16cc9758a54d7580ad208bc}
+  - <<: *rwth
+    id: rwth-b-10-p4-r3
+    title: "Electric car (B), 10 km/h, position 4, run 3"
+    file: {<<: *rwthzip, member: "B_10kmh_p4_r3.wav", sha256: d214a012e1e2d081c9dea2c7ebc7ac9f04377a61fa7ed26e0f5e0b1beb43ccc1}
+  - <<: *rwth
+    id: rwth-b-30-p1-r1
+    title: "Electric car (B), 30 km/h, position 1, run 1"
+    file: {<<: *rwthzip, member: "B_30kmh_p1_r1.wav", sha256: 4fb982a3f736c891bf2b2e283e3b1e6dce8d9e8ac00b4db69e568263e2c5e4e6}
+  - <<: *rwth
+    id: rwth-b-30-p1-r2
+    title: "Electric car (B), 30 km/h, position 1, run 2"
+    file: {<<: *rwthzip, member: "B_30kmh_p1_r2.wav", sha256: d45dac0e0cc5854132e94379223fcf4213672f28a602fd6f9c9d38098f02150a}
+  - <<: *rwth
+    id: rwth-b-30-p1-r3
+    title: "Electric car (B), 30 km/h, position 1, run 3"
+    file: {<<: *rwthzip, member: "B_30kmh_p1_r3.wav", sha256: ea38a5d2e44eef1c450875373a0a6727d352ed68042dd133b8261e54d3d4a900}
+  - <<: *rwth
+    id: rwth-b-30-p2-r1
+    title: "Electric car (B), 30 km/h, position 2, run 1"
+    file: {<<: *rwthzip, member: "B_30kmh_p2_r1.wav", sha256: 18b24bca26d15ce6e01b6af11b1dc63e4a63dad4a7b33916b98586c2480206c4}
+  - <<: *rwth
+    id: rwth-b-30-p2-r2
+    title: "Electric car (B), 30 km/h, position 2, run 2"
+    file: {<<: *rwthzip, member: "B_30kmh_p2_r2.wav", sha256: 8b3439493b305beeb31b1a4d6e869eccf2d339b0db306f2af581e4abce08822b}
+  - <<: *rwth
+    id: rwth-b-30-p2-r3
+    title: "Electric car (B), 30 km/h, position 2, run 3"
+    file: {<<: *rwthzip, member: "B_30kmh_p2_r3.wav", sha256: 6f92a74afdc87566ba52090624b064386060336e1e235f3cd0dde31dee785ead}
+  - <<: *rwth
+    id: rwth-b-30-p3-r1
+    title: "Electric car (B), 30 km/h, position 3, run 1"
+    file: {<<: *rwthzip, member: "B_30kmh_p3_r1.wav", sha256: d1bc39d20fbd985603df703eaeab30969ccad56d0908d5f7ce455bac44b57683}
+  - <<: *rwth
+    id: rwth-b-30-p3-r2
+    title: "Electric car (B), 30 km/h, position 3, run 2"
+    file: {<<: *rwthzip, member: "B_30kmh_p3_r2.wav", sha256: 8ae84523e26af4952089f36d2771c627e55179bdb21a79d012fab8c91514669b}
+  - <<: *rwth
+    id: rwth-b-30-p3-r3
+    title: "Electric car (B), 30 km/h, position 3, run 3"
+    file: {<<: *rwthzip, member: "B_30kmh_p3_r3.wav", sha256: beab8ad77895ed3474138264d3a368e1de7ee0b06c0656585d7ea9fcf04fb8f5}
+  - <<: *rwth
+    id: rwth-b-30-p4-r1
+    title: "Electric car (B), 30 km/h, position 4, run 1"
+    file: {<<: *rwthzip, member: "B_30kmh_p4_r1.wav", sha256: 7335f5367d772ac1a1d1aeec6fbbbde56621d01ba3a04c4c190a568f47630791}
+  - <<: *rwth
+    id: rwth-b-30-p4-r2
+    title: "Electric car (B), 30 km/h, position 4, run 2"
+    file: {<<: *rwthzip, member: "B_30kmh_p4_r2.wav", sha256: c8dc72074979cd6f5a4264d6778c818fd533a2016d072a501969c307a0b90318}
+  - <<: *rwth
+    id: rwth-b-30-p4-r3
+    title: "Electric car (B), 30 km/h, position 4, run 3"
+    file: {<<: *rwthzip, member: "B_30kmh_p4_r3.wav", sha256: c63290adae1a9ffd2f5107f0229c908ea252106a3efc735c4af5626f0cedbe44}
+  - <<: *rwth
+    id: rwth-b-50-p1-r1
+    title: "Electric car (B), 50 km/h, position 1, run 1"
+    file: {<<: *rwthzip, member: "B_50kmh_p1_r1.wav", sha256: 0dcac807c99e8979db7c0efa4dbdbe0de468854349953c293136a58db49de636}
+  - <<: *rwth
+    id: rwth-b-50-p1-r2
+    title: "Electric car (B), 50 km/h, position 1, run 2"
+    file: {<<: *rwthzip, member: "B_50kmh_p1_r2.wav", sha256: 1dc4e5c2af863dd7ffe5d8aaf0b41f6d20672f57014e47aea6a00360ba6fe58a}
+  - <<: *rwth
+    id: rwth-b-50-p1-r3
+    title: "Electric car (B), 50 km/h, position 1, run 3"
+    file: {<<: *rwthzip, member: "B_50kmh_p1_r3.wav", sha256: dc23185e29e2975fb9f43e4993d918458b67d9dea6bdde8c7b9b0ab3a867ba9b}
+  - <<: *rwth
+    id: rwth-b-50-p2-r1
+    title: "Electric car (B), 50 km/h, position 2, run 1"
+    file: {<<: *rwthzip, member: "B_50kmh_p2_r1.wav", sha256: ab8ad64a3b6df5c8cf73c94eaf26f480dfe162c9e28334c0c56d78714d45ee3b}
+  - <<: *rwth
+    id: rwth-b-50-p2-r2
+    title: "Electric car (B), 50 km/h, position 2, run 2"
+    file: {<<: *rwthzip, member: "B_50kmh_p2_r2.wav", sha256: fecaa7155ffdee7377b2550415d6b3d814951df2acb19e8740093d645b0b9ea3}
+  - <<: *rwth
+    id: rwth-b-50-p2-r3
+    title: "Electric car (B), 50 km/h, position 2, run 3"
+    file: {<<: *rwthzip, member: "B_50kmh_p2_r3.wav", sha256: 3f9dec88de0e20c60bde9684ba018d60d857b8f6178f1036391c3691a5729e7c}
+  - <<: *rwth
+    id: rwth-b-50-p3-r1
+    title: "Electric car (B), 50 km/h, position 3, run 1"
+    file: {<<: *rwthzip, member: "B_50kmh_p3_r1.wav", sha256: 6351a4bca761fc1c073aa5d617338c00c2291bf23ff5065b537d0245cd8b01c1}
+  - <<: *rwth
+    id: rwth-b-50-p3-r2
+    title: "Electric car (B), 50 km/h, position 3, run 2"
+    file: {<<: *rwthzip, member: "B_50kmh_p3_r2.wav", sha256: b02f9e55ddb9167b409343df792aa93c9453138e8f7d7d65425a577ee3539eb8}
+  - <<: *rwth
+    id: rwth-b-50-p3-r3
+    title: "Electric car (B), 50 km/h, position 3, run 3"
+    file: {<<: *rwthzip, member: "B_50kmh_p3_r3.wav", sha256: 8bb004437b4cce9aa0f49b78bcae9827b3009fdf134fe8b549398c4c6d1a00d8}
+  - <<: *rwth
+    id: rwth-b-50-p4-r1
+    title: "Electric car (B), 50 km/h, position 4, run 1"
+    file: {<<: *rwthzip, member: "B_50kmh_p4_r1.wav", sha256: 1034fbe577777f4f96a70046af2c2d01fb47022afd8562e049b07e1ab62d611a}
+  - <<: *rwth
+    id: rwth-b-50-p4-r2
+    title: "Electric car (B), 50 km/h, position 4, run 2"
+    file: {<<: *rwthzip, member: "B_50kmh_p4_r2.wav", sha256: 742afb571f20fabbee3a422f39947084ac2380309a8b46f2184835f8f1281fdb}
+  - <<: *rwth
+    id: rwth-b-50-p4-r3
+    title: "Electric car (B), 50 km/h, position 4, run 3"
+    file: {<<: *rwthzip, member: "B_50kmh_p4_r3.wav", sha256: 758351f118329ec16d7f53362e12e98180757bd6eb971d0932902aa901b95cd7}
+
+  # --- University of Antwerp, statistical pass-by: phonometry's 4 s extracts (CC BY 4.0) -------------------------
+  - &antwerp
+    id: antwerp-0566
+    group: antwerp
+    title: "Pass-by 566: Van, 60 km/h"
+    licence: CC-BY-4.0
+    credit: >-
+      Pass-by excerpts from A. Grangeiro de Barros and C. Vuye, 'Psychoacoustic indicators of pass-by road traffic
+      noise', Zenodo, 2023, DOI 10.5281/zenodo.7904680, licensed CC BY 4.0, recorded with an NTi Audio XL2.
+      Changes: 4-second extracts cut bit-exactly and recontainered (by phonometry).
+    file:
+      url: https://raw.githubusercontent.com/jmrplens/phonometry/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/xl2/passby_0566_van_60kmh.wav
+      page: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/README.md
+      sha256: 361125a4c2a461a961ea679239f755f3d759d5d038679a0a9e198ed714678f2a
+    calibration:
+      pa_per_full_scale: 59.0242
+      source: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/signals/test_xl2_passby_oracle.py
+      note: the meter's declaration 0 dBFS = 129.4 dB SPL for the session of this pass-by
+  - <<: *antwerp
+    id: antwerp-0571
+    title: "Pass-by 571: Van, 90 km/h"
+    file: {url: https://raw.githubusercontent.com/jmrplens/phonometry/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/xl2/passby_0571_van_90kmh.wav, page: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/README.md, sha256: 803ba61e862218191211f47bc6efb6e4ceb8874fd177b87d968d914568a87187}
+    calibration:
+      pa_per_full_scale: 59.0242
+      source: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/signals/test_xl2_passby_oracle.py
+      note: the meter's declaration 0 dBFS = 129.4 dB SPL for the session of this pass-by
+  - <<: *antwerp
+    id: antwerp-0668
+    title: "Pass-by 668: Passenger car, 74 km/h"
+    file: {url: https://raw.githubusercontent.com/jmrplens/phonometry/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/xl2/passby_0668_passenger_car_74kmh.wav, page: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/README.md, sha256: b9024d70dad14a5f63fc36dba0f546c9a9d0fa8e2080bb718be8de5583a8e11d}
+    calibration:
+      pa_per_full_scale: 59.0242
+      source: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/signals/test_xl2_passby_oracle.py
+      note: the meter's declaration 0 dBFS = 129.4 dB SPL for the session of this pass-by
+  - <<: *antwerp
+    id: antwerp-0960
+    title: "Pass-by 960: Dual-axle heavy vehicle, 66 km/h"
+    file: {url: https://raw.githubusercontent.com/jmrplens/phonometry/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/xl2/passby_0960_heavy_dual_axle_66kmh.wav, page: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/README.md, sha256: d74c91af39bb6265ae720de75cecdb11dbb8b28ef02f1087496059c2d713a5be}
+    calibration:
+      pa_per_full_scale: 59.0242
+      source: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/signals/test_xl2_passby_oracle.py
+      note: the meter's declaration 0 dBFS = 129.4 dB SPL for the session of this pass-by
+  - <<: *antwerp
+    id: antwerp-1558
+    title: "Pass-by 1558: Multi-axle heavy vehicle, 62 km/h"
+    file: {url: https://raw.githubusercontent.com/jmrplens/phonometry/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/xl2/passby_1558_heavy_multi_axle_62kmh.wav, page: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/data/audio/README.md, sha256: bccb0898ff4a53ff1f224e189c7189c36b3807ae446cfc1cbb3dc270389217b9}
+    calibration:
+      pa_per_full_scale: 59.7077
+      source: https://github.com/jmrplens/phonometry/blob/9e037f8e756f502f8ad37223d1682e65d8669d78/tests/signals/test_xl2_passby_oracle.py
+      note: the meter's declaration 0 dBFS = 129.5 dB SPL for the session of this pass-by
+
+  # --- Osses, Greco and Merino-Martínez (2023): aircraft, trains and hummer (CC BY 4.0) ---------------------------
+  - &osses
+    id: flyover-2-a319
+    group: osses2023
+    title: "Aircraft fly-over 2, Airbus A319"
+    licence: CC-BY-4.0
+    credit: Osses, Greco and Merino-Martínez (2023), Sound stimuli, Zenodo, doi:10.5281/zenodo.7933489
+    file: &osseszip
+      archive: https://zenodo.org/records/7933489/files/pub_Osses2023c_Forum_Acusticum_SQAT.zip
+      archive_sha256: ad091dfd9552015edb7c826f6f47d020f14ef23628960a80cb5dfd8bc4ea241a
+      page: https://doi.org/10.5281/zenodo.7933489
+      member: "pub_Osses2023c_Forum_Acusticum_SQAT/1-Aircraft-fly-by/Flyover2_Airbus319-114-dBFS.wav"
+      sha256: 54dff829fe124edcfd5b1ad6395760a60583a00e24deabe406a5fa9ccc99d62d
+    calibration:
+      pa_per_full_scale: 10
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the aircraft fly by files with dBFS = 114 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((114 − 94)/20) Pa"
+  - <<: *osses
+    id: flyover-3-b737
+    title: "Aircraft fly-over 3, Boeing 737"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/1-Aircraft-fly-by/Flyover3_Boeing737-114-dBFS.wav", sha256: 6af0ce841e99271e893b816006a0054bfe37f77cd45d750e8ad6dfd960540d40}
+    calibration:
+      pa_per_full_scale: 10
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the aircraft fly by files with dBFS = 114 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((114 − 94)/20) Pa"
+  - <<: *osses
+    id: flyover-4-b737
+    title: "Aircraft fly-over 4, Boeing 737"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/1-Aircraft-fly-by/Flyover4_Boeing737-114-dBFS.wav", sha256: ee0e96fdc4008e04b261f7507dca7ae80eedc4c7793637b3fd7f9f138716c9b0}
+    calibration:
+      pa_per_full_scale: 10
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the aircraft fly by files with dBFS = 114 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((114 − 94)/20) Pa"
+  - <<: *osses
+    id: flyover-6-f70
+    title: "Aircraft fly-over 6, Fokker 70"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/1-Aircraft-fly-by/Flyover6_Fokker70-114-dBFS.wav", sha256: 9bfe6940d6a990e50911dec17d778ac7677f478a7f2a9d36b3bd2dee49ee9bd1}
+    calibration:
+      pa_per_full_scale: 10
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the aircraft fly by files with dBFS = 114 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((114 − 94)/20) Pa"
+  - <<: *osses
+    id: train-01
+    title: "Train pass-by 01"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/2-Train-pass-by/train_01.wav", sha256: 00040b556ec712c971432a14d15424cff1bef1a6b417960cf218521158bab6ef}
+    calibration:
+      pa_per_full_scale: 212.569
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the train pass by files with dBFS = 140.55 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((140.55 − 94)/20) Pa"
+  - <<: *osses
+    id: train-11
+    title: "Train pass-by 11"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/2-Train-pass-by/train_11.wav", sha256: 10055044abefd293121746e2c244a377bc73ba811b64219379d805ffc817cd8c}
+    calibration:
+      pa_per_full_scale: 212.569
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the train pass by files with dBFS = 140.55 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((140.55 − 94)/20) Pa"
+  - <<: *osses
+    id: train-13
+    title: "Train pass-by 13"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/2-Train-pass-by/train_13.wav", sha256: 88e6be541d8033384f967287564b2a881ee17873af6428b24b44b33fd918793d}
+    calibration:
+      pa_per_full_scale: 212.569
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the train pass by files with dBFS = 140.55 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((140.55 − 94)/20) Pa"
+  - <<: *osses
+    id: train-15
+    title: "Train pass-by 15"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/2-Train-pass-by/train_15.wav", sha256: 226d26a37736474db01e38b68ab27a67205ac49619bad51cbeb574ad10f00b81}
+    calibration:
+      pa_per_full_scale: 212.569
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the train pass by files with dBFS = 140.55 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((140.55 − 94)/20) Pa"
+  - <<: *osses
+    id: train-20
+    title: "Train pass-by 20"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/2-Train-pass-by/train_20.wav", sha256: d900c47f99d9768718e80a1b90d1d0e16abe469841004862af8ec35a489c6626}
+    calibration:
+      pa_per_full_scale: 212.569
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the train pass by files with dBFS = 140.55 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((140.55 − 94)/20) Pa"
+  - <<: *osses
+    id: hummer-measured
+    title: "Hummer (a whirled corrugated tube), measured in an anechoic room"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/3-Hummer-resonances/meas-ac-2-dist-ane.wav", sha256: bf0fea3dce6bf69a4751c5af944862fb14c6cb4ab8a183d9dc029c1ecf8c942a}
+    calibration:
+      pa_per_full_scale: 1.99526
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the hummer resonances files with dBFS = 100 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((100 − 94)/20) Pa"
+  - <<: *osses
+    id: hummer-model
+    title: "Hummer (a whirled corrugated tube), physical model"
+    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/3-Hummer-resonances/model-ac-2-dist-ane.wav", sha256: 260d4b9dd8a0ab59fbbc2ea4c4572d96a1e068897b4dd1ecdf7aea9dc88d36ab}
+    calibration:
+      pa_per_full_scale: 1.99526
+      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
+      note: "the authors' script reads the hummer resonances files with dBFS = 100 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((100 − 94)/20) Pa"
+
+  # --- ECMA-418-2:2025 verification audio, Lotinga (2026): three scenes (CC BY 4.0) -----------------------------
+  - &ecma
+    id: ecma-busy-street
+    group: ecma-418-2-audio
+    title: "Busy street (EigenScape), left channel"
+    licence: CC-BY-4.0
+    credit: >-
+      Lotinga (2026), Verification audio and processing results files for ECMA-418-2:2025, Zenodo,
+      doi:10.5281/zenodo.19090750; scenes from EigenScape, Green and Murphy (2017), doi:10.5281/zenodo.1012808
+    file: &ecmazip
+      archive: https://zenodo.org/records/19090750/files/ECMA-418-2_2025_verification_audio.zip
+      archive_sha256: 03a4955ab3ddce2ffe521a11e140103cc579b663ec31353df6d1bf9bf1ef2783
+      page: https://doi.org/10.5281/zenodo.19090750
+      member: "BusyStreet1_0530-0600.wav"
+      sha256: 33279db8cbaba5569696e598f7f098d29d5a2fbed0fbb27792702fcda59cbd73
+    channel: 1
+    calibration:
+      pa_per_full_scale: 1.0
+      note: no calibration is stated; 1 Pa per full scale, as other implementations read these files
+  - <<: *ecma
+    id: ecma-train-station
+    title: "Train station (EigenScape), left channel"
+    file: {<<: *ecmazip, member: "TrainStation7-0100-0130.wav", sha256: b75dc61c083a37d8105b45cf135c45a90159d89fe72f008880bc95e1fb3739ff}
+  - <<: *ecma
+    id: ecma-park-drone
+    title: "Park with a drone flying over (EigenScape and a drone recording), left channel"
+    file: {<<: *ecmazip, member: "ExStereo_Park3-0002-0027_UAS.wav", sha256: ea83060d9efc79a39c1d89bf8540d8827a70789dfb9b314545030b8f1a953291}
 
   # --- MoSQITo's test files ------------------------------------------------------------------------------------
   - id: mosqito-tones-noise-st

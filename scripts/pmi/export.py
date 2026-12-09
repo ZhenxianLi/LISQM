@@ -350,6 +350,13 @@ def run_json(index: Index, mid: str) -> str:
         "difference_percent": {q: {s: {k: round(d, 4) for k, d in ds.items()} for s, ds in by.items()}
                                for q, by in r["diff"].items()},
         "errors": {run["result"]["runner"]: run["errors"] for run in r["runs"] if run["errors"]},
+        # Values published with some samples (not part of the median), each with its source.
+        "published": [{**{k: x[k] for k in ("sample", "quantity", "value", "low", "high", "note") if k in x},
+                       "source": x["_source"].get("name", x["source"]), "kind": x["_source"].get("kind", ""),
+                       "url": x["_source"].get("url", ""),
+                       "difference_percent": {k: round(d, 4) for k, d in x["_diff"].items()},
+                       **({"within": x["_within"]} if x["_within"] else {})}
+                      for q in r["quantities"] for x in r["published"].get(q["id"], [])],
     }
     return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
 

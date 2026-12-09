@@ -16,9 +16,9 @@ metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
     calls:
-      N: stationary_loudness(signal, fs, sound_field="free").loudness_sone
-      N_t: time_varying_loudness(signal, fs, sound_field="free").loudness_sone
+      N: stationary_loudness(signal, fs, sound_field=field).loudness_sone
+      N_t: time_varying_loudness(signal, fs, sound_field=field).loudness_sone
   sharpness:
     reference: din-45692-2009
     calls:
-      S: sharpness_din45692(stationary_loudness(signal, fs, sound_field="free").specific_loudness_sone_per_bark).sharpness_acum
+      S: sharpness_din45692(stationary_loudness(signal, fs, sound_field=field).specific_loudness_sone_per_bark).sharpness_acum

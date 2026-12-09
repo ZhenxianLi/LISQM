@@ -351,7 +351,7 @@ planned:
 ## Validation: LISQM's own runs
 
 LISQM runs the listed implementations itself on a shared set of sound samples, and shows the numbers apart from
-what the projects report ([validation/README.md](../validation/README.md) says how). The website reads the four
+what the projects report ([validation/README.md](../validation/README.md) says how). The website reads the five
 kinds of files below; `inputs.json` and `results/` are written by `validation/run.py collect` and are not edited
 by hand.
 
@@ -360,6 +360,7 @@ by hand.
 ```yaml
 groups:
   - id: synthetic                             # kebab-case
+    kind: synthetic                           # synthetic, standard (a standard's own test signals) or recording
     name: Synthetic signals
     text: markdown                            # where the samples come from, their licence and calibration
 samples:
@@ -367,6 +368,11 @@ samples:
     group: synthetic
     title: Sine, 1 kHz, 40 dB SPL
     note: markdown                            # optional: why it is in the set
+    same_as:                                  # optional: a standard's signal or unit it has the parameters of
+      - reference: iso-532-1-2017             #   an id of references.yaml
+        text: test signal 3 of Annex B.3      #   what, in that reference
+        sample: iso-532-1-ts03                #   optional: the standard's own file in the set
+        close: true                           #   optional: close to it, not the same
     make: {signal: sine, frequency: 1000, level: 40, duration: 2}   # a synthetic signal: its parameters
   - id: ev-40
     group: vehicle
@@ -385,13 +391,44 @@ samples:
       pa_per_full_scale: 1.0                  # the sound pressure in Pa of a digital full scale of 1
       source: https://…                       # optional: where the calibration is stated
       note: plain text                        # optional: how it was chosen
+    field: diffuse                            # optional: the sound field it is evaluated for (default free)
+    skip: [0.1, 0.5]                          # optional: seconds left out of N5 and N50 at the start and the end
 ```
 
-Synthetic signals (`make.signal`): `sine` (`frequency`, `level`), `noise` (`shape` white or pink, `low`, `high`,
-`level`, `seed`), `am` (`frequency`, `modulation`, `depth`, `level`), `bursts` (`frequency`, `burst`, `gap`,
-`level`), `step` (`shape`, `low`, `high`, `levels` [before, after], `seed`), each with `duration` in seconds and
-levels in dB SPL; they are made by `validation/lisqm_validation/signals.py`. Never add the test signals or
-reference values of a standard, or a recording in which a private person can be recognised.
+Synthetic signals (`make.signal`): `silence`; `sine` (`frequency`, `level`); `noise` (`shape` white or pink, `low`,
+`high`, `level`, `seed`); `am` (`frequency`, or a noise carrier with `shape`, `low`, `high`, `seed`; `modulation`,
+`depth`, `level`); `fm` (`frequency`, `deviation`, `modulation`, `level`); `harmonics` (`fundamental`, `high`,
+`level` of each); `mix` (`parts`, each a signal with its own level); `burst` (`frequency`, `length`, `ramp`,
+`start`, `level`); `bursts` (`frequency`, `burst`, `gap`, `level`); `step` (`shape`, `low`, `high`, `levels`
+[before, after], `seed`); `events` (`shape`, `low`, `high`, `level`, `seed`, `rise_db`, `times`, `rise`, `hold`,
+`fall`); `clicks` (`rate`, `width` in samples, `peak` in Pa, `start`). Each has a `duration` in seconds; levels are
+RMS levels in dB SPL. They are made by `validation/lisqm_validation/signals.py` and kept as WAV files in
+`validation/sounds/` (`validation/run.py sounds`). Files are downloaded from where their authors publish them,
+never hosted by LISQM; the test signals of a standard come from the standard's own site, under its licence. Never
+add a recording in which a private person can be recognised.
+
+### `validation/published.yaml`
+
+Values that come with some samples, shown apart from the implementations' values and not part of the median.
+
+```yaml
+sources:
+  - id: iso-532-1-annex-b
+    kind: standard                            # standard, definition or dataset
+    reference: iso-532-1-2017                 # optional: an id of references.yaml
+    name: ISO 532-1:2017, Annex B
+    url: https://…                            # optional: where the values are published
+    text: markdown                            # what the values are and how they were computed
+values:
+  - sample: iso-532-1-ts03                    # an id of samples.yaml
+    metric: loudness-zwicker                  # a metric and quantity of settings.yaml
+    quantity: N
+    value: 4.0192
+    low: 3.81824                              # optional, with high: the tolerance the source gives
+    high: 4.22016
+    source: iso-532-1-annex-b
+    note: plain text                          # optional
+```
 
 ### `validation/settings.yaml`
 
@@ -428,7 +465,8 @@ are not compared, and `validation/run.py status` reports them.
 
 ### `validation/inputs.json` (machine-written)
 
-`set_sha256` (the checksum of the whole set of prepared inputs), `fs`, `format`, `made_with` (the versions of NumPy
-and SciPy that made them), and per sample its `id`, `sha256`, `duration` (s) and `level` (dB SPL, over the whole
-input).
+`set_sha256` (the checksum of the whole set of prepared inputs, with the sound field and skipped edges of the
+samples that have them), `fs`, `format`, `made_with` (the versions of NumPy and SciPy that made them), and per
+sample its `id`, `sha256`, `duration` (s), `level` (dB SPL, over the whole input), and `field` and `skip` where
+they are not the default.
 

@@ -2007,6 +2007,31 @@ table.run-values td.empty {
   color: var(--faint);
 }
 
+/* Values published with the samples: a cross marks a value outside the source's tolerance. */
+table.run-published td .outside {
+  color: var(--new);
+  font-weight: 700;
+}
+
+table.run-published th[scope="row"] .small,
+table.run-published td .small {
+  white-space: normal;
+}
+
+table.run-published td .small.range {
+  white-space: nowrap;
+}
+
+ol.published-sources {
+  list-style: none;
+  padding-left: 0;
+  max-width: var(--measure);
+}
+
+ol.published-sources li + li {
+  margin-top: .35rem;
+}
+
 /* Every pair of implementations: the row against the column. */
 table.pairs {
   width: auto;
@@ -2068,6 +2093,7 @@ ul.run-notes {
   display: none;
 }
 
+table.samples td:nth-child(2),
 table.samples td:nth-child(3),
 table.samples td:nth-child(4) {
   white-space: nowrap;

@@ -1,9 +1,14 @@
 """Turn the samples of data/validation/samples.yaml into the inputs that every runner receives.
 
-For each sample: make the synthetic signal, or download the file (checked against its SHA-256), take the named
-channel, scale it to pascals with its calibration, resample it to 48 kHz, and write it as a 32-bit float WAV file.
-A manifest (manifest.json) lists the files with their SHA-256, so that every result names the exact inputs it was
-computed from. Downloaded files are only read as audio, never executed.
+For each sample: read LISQM's own signal from validation/sounds/, or download the file (checked against its
+SHA-256), take the named channel, scale it to pascals with its calibration, resample it to 48 kHz, and write it as a
+32-bit float WAV file. A manifest (manifest.json) lists the files with their SHA-256, the sound field of each sample
+and the seconds left out of its percentiles at its edges, so that every result names the exact inputs it was computed from. Downloaded
+files are only read as audio, never executed.
+
+`write_sounds` makes LISQM's own signals from their parameters (signals.py) and writes them to validation/sounds/,
+where they are kept in the repository; `check_sounds` tells whether the kept files are still what the parameters
+make.
 """
 
 from __future__ import annotations
@@ -24,10 +29,12 @@ import yaml
 from scipy.io import wavfile
 from scipy.signal import resample_poly
 
-from . import CACHE, DATA, FS
+from . import CACHE, DATA, FS, ROOT
 from .signals import P_REF, make
 
 USER_AGENT = "LISQM-validation (+https://github.com/ZhenxianLi/LISQM)"
+SOUNDS = ROOT / "validation" / "sounds"
+TOLERANCE = 1e-6  # Pa: how far a kept signal may be from what its parameters make (float32 rounding)
 
 
 def load_samples() -> dict:
@@ -60,13 +67,16 @@ def _cached(url: str, digest: str, cache: Path) -> bytes:
     return data
 
 
+_ARCHIVES: dict[str, zipfile.ZipFile] = {}
+
+
 def fetch(sample: dict, cache: Path) -> bytes:
     """The original file of a sample that is not synthetic, checked against its SHA-256."""
     f = sample["file"]
     if "archive" in f:
-        archive = _cached(f["archive"], f["archive_sha256"], cache)
-        with zipfile.ZipFile(io.BytesIO(archive)) as z:
-            data = z.read(f["member"])
+        if f["archive_sha256"] not in _ARCHIVES:  # read once, however many samples it holds
+            _ARCHIVES[f["archive_sha256"]] = zipfile.ZipFile(io.BytesIO(_cached(f["archive"], f["archive_sha256"], cache)))
+        data = _ARCHIVES[f["archive_sha256"]].read(f["member"])
     else:
         data = _cached(f["url"], f["sha256"], cache)
     if sha256(data) != f["sha256"]:
@@ -97,6 +107,47 @@ def to_48k(x: np.ndarray, fs: int) -> np.ndarray:
     return resample_poly(x, FS // g, fs // g)
 
 
+def sound_path(sample: dict) -> Path:
+    return SOUNDS / f"{sample['id']}.wav"
+
+
+def write_sounds() -> list[Path]:
+    """Make LISQM's own signals from their parameters and write them to validation/sounds/ (32-bit float, Pa)."""
+    SOUNDS.mkdir(parents=True, exist_ok=True)
+    written = []
+    wanted = set()
+    for sample in load_samples()["samples"]:
+        if "make" in sample:
+            path = sound_path(sample)
+            wanted.add(path.name)
+            wavfile.write(path, FS, make(sample["make"], FS).astype(np.float32))
+            written.append(path)
+    for path in SOUNDS.glob("*.wav"):
+        if path.name not in wanted:
+            path.unlink()
+    return written
+
+
+def check_sounds() -> list[str]:
+    """The problems of the kept signals: missing, or no longer what their parameters make."""
+    problems = []
+    wanted = set()
+    for sample in load_samples()["samples"]:
+        if "make" not in sample:
+            continue
+        path = sound_path(sample)
+        wanted.add(path.name)
+        if not path.exists():
+            problems.append(f"{path.name} is missing: run `python validation/run.py sounds`")
+            continue
+        fs, kept = wavfile.read(path)
+        x = make(sample["make"], FS)
+        if fs != FS or kept.dtype != np.float32 or kept.shape != x.shape or np.max(np.abs(kept - x), initial=0) > TOLERANCE:
+            problems.append(f"{path.name} is not what its parameters make: run `python validation/run.py sounds`")
+    problems += [f"{p.name} belongs to no sample" for p in SOUNDS.glob("*.wav") if p.name not in wanted]
+    return problems
+
+
 def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> dict:
     """Write every input and the manifest into out; return the manifest."""
     spec = load_samples()
@@ -108,7 +159,8 @@ def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> di
         if only and sample["id"] not in only:
             continue
         if "make" in sample:
-            x = make(sample["make"], FS)
+            fs, x = wavfile.read(sound_path(sample))
+            x = x.astype(np.float64)
         else:
             x, fs = to_pascal(sample, fetch(sample, cache))
             x = to_48k(x, fs)
@@ -122,6 +174,8 @@ def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> di
             "fs": FS,
             "duration": round(len(x) / FS, 6),
             "level": round(20 * math.log10(rms / P_REF), 2) if rms > 0 else None,
+            "field": sample.get("field", "free"),
+            "skip": sample.get("skip", [0, 0]),
         })
     manifest = {
         "prepared": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -131,6 +185,9 @@ def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> di
         "scipy": scipy.__version__,
         "samples": entries,
     }
-    manifest["set_sha256"] = sha256("".join(e["sha256"] for e in entries).encode())
+    # The set is named by its files, and by what else a runner is told about them.
+    manifest["set_sha256"] = sha256("".join(
+        e["sha256"] + ("" if e["field"] == "free" else ":" + e["field"]) + ("" if e["skip"] == [0, 0] else f":{e['skip']}")
+        for e in entries).encode())
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     return manifest

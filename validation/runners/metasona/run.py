@@ -15,12 +15,12 @@ from metasona import sharpness_din45692, stationary_loudness, time_varying_loudn
 
 CALLS = {
     "loudness-zwicker": {
-        "N": lambda x, fs: stationary_loudness(x, fs, sound_field="free").loudness_sone,
-        "N_t": lambda x, fs: time_varying_loudness(x, fs, sound_field="free").loudness_sone,
+        "N": lambda x, fs, field: stationary_loudness(x, fs, sound_field=field).loudness_sone,
+        "N_t": lambda x, fs, field: time_varying_loudness(x, fs, sound_field=field).loudness_sone,
     },
     "sharpness": {
-        "S": lambda x, fs: sharpness_din45692(
-            stationary_loudness(x, fs, sound_field="free").specific_loudness_sone_per_bark).sharpness_acum,
+        "S": lambda x, fs, field: sharpness_din45692(
+            stationary_loudness(x, fs, sound_field=field).specific_loudness_sone_per_bark).sharpness_acum,
     },
 }
 
@@ -62,7 +62,7 @@ def main(inputs, output):
         for metric, calls in CALLS.items():
             for quantity, call in calls.items():
                 try:
-                    values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs))
+                    values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs, sample.get("field", "free")))
                 except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
                     errors[metric].setdefault(sample["id"], {})[quantity] = f"{type(e).__name__}: {e}"
     packages = {d.metadata["Name"]: d.version for d in metadata.distributions()}

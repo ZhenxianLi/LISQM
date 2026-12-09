@@ -1,0 +1,99 @@
+# Values published with some of the samples of LISQM's runs (data/validation/samples.yaml), shown on the results
+# pages apart from the implementations' values, each with its source. They are not part of the median. Fields are
+# described in data/SCHEMA.md.
+#
+# kind: standard (a reference value that a standard gives for its own test signal), definition (the value that
+# the definition of a unit gives), or dataset (a value that the authors of a dataset computed and published).
+
+sources:
+  - id: iso-532-1-annex-b
+    kind: standard
+    reference: iso-532-1-2017
+    name: ISO 532-1:2017, Annex B
+    url: https://standards.iso.org/iso/532/-1/ed-1/en/
+    text: >-
+      The reference values in the result workbooks of the standard's electronic insert: total loudness N with its
+      tolerance for the stationary test signals (B.3), and Nmax and N5 for the time-varying ones (B.4, B.5). The
+      standard's tolerances for the time-varying signals apply to the loudness-time curves, not to N5 or Nmax. For
+      test signals 12 and 13 the workbook computes N5 from the lower tolerance limit instead of the reference curve,
+      so their N5 is not shown.
+  - id: unit-definitions
+    kind: definition
+    name: The sone and the acum
+    text: >-
+      1 sone is the loudness of a 1 kHz tone at 40 dB SPL, frontal, in a free field; 1 acum is the sharpness of a
+      noise one critical band wide at 1 kHz, at 60 dB SPL (DIN 45692).
+  - id: antwerp-psysound3
+    kind: dataset
+    name: Grangeiro de Barros and Vuye (2023), with PsySound3
+    url: https://doi.org/10.5281/zenodo.7904680
+    text: >-
+      N50 of each pass-by in the dataset's workbook (Psychoacoustic indicators of pass-by road traffic noise.xlsx),
+      computed by its authors with PsySound3 from the same 4 s excerpts. The dataset does not name the loudness
+      method; phonometry reads the thesis behind it as ISO 532-1, time-varying, free field.
+  - id: osses2023-flyovers
+    kind: dataset
+    name: Merino-Martínez, in Osses, Greco and Merino-Martínez (2023)
+    url: https://doi.org/10.5281/zenodo.7933489
+    text: >-
+      N5 of each fly-over in the dataset's workbook (1-Aircraft-fly-by/Doc/Selected_Flyovers.xlsx), computed by the
+      author of the recordings from the original files. The software and the loudness method are not stated. The
+      implementations run give about a third of these values, although the level of LISQM's input matches the
+      L_eq of the same workbook (87.3 dB for fly-over 2); the cause is not known.
+
+values:
+  - {sample: iso-532-1-ts02, metric: loudness-zwicker, quantity: N, value: 14.6545, low: 13.9218, high: 15.3872, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts03, metric: loudness-zwicker, quantity: N, value: 4.0192, low: 3.81824, high: 4.22016, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts04, metric: loudness-zwicker, quantity: N, value: 1.5494, low: 1.4494, high: 1.6494, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts05, metric: loudness-zwicker, quantity: N, value: 10.4978, low: 9.97291, high: 11.0227, source: iso-532-1-annex-b}
+  - {sample: sine-1k-60, metric: loudness-zwicker, quantity: N, value: 4.0192, low: 3.81824, high: 4.22016, source: iso-532-1-annex-b,
+     note: "The reference value of test signal 3, which has the same parameters."}
+  - {sample: iso-532-1-ts06, metric: loudness-zwicker, quantity: Nmax, value: 14.3592, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts06, metric: loudness-zwicker, quantity: N5, value: 11.8576, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts07, metric: loudness-zwicker, quantity: Nmax, value: 15.9534, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts07, metric: loudness-zwicker, quantity: N5, value: 13.3789, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts08, metric: loudness-zwicker, quantity: Nmax, value: 23.9501, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts08, metric: loudness-zwicker, quantity: N5, value: 20.2619, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts09, metric: loudness-zwicker, quantity: Nmax, value: 29.3141, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts09, metric: loudness-zwicker, quantity: N5, value: 24.2216, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts10, metric: loudness-zwicker, quantity: Nmax, value: 4.2998, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts10, metric: loudness-zwicker, quantity: N5, value: 0.744875, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts11, metric: loudness-zwicker, quantity: Nmax, value: 5.9746, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts11, metric: loudness-zwicker, quantity: N5, value: 4.16026, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts12, metric: loudness-zwicker, quantity: Nmax, value: 8.0772, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts13, metric: loudness-zwicker, quantity: Nmax, value: 9.9756, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts14, metric: loudness-zwicker, quantity: Nmax, value: 22.6399, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts14, metric: loudness-zwicker, quantity: N5, value: 18.0815, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts15, metric: loudness-zwicker, quantity: Nmax, value: 9.6059, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts15, metric: loudness-zwicker, quantity: N5, value: 8.75501, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts16, metric: loudness-zwicker, quantity: Nmax, value: 38.5363, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts16, metric: loudness-zwicker, quantity: N5, value: 36.8876, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts17, metric: loudness-zwicker, quantity: Nmax, value: 11.2105, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts17, metric: loudness-zwicker, quantity: N5, value: 9.72202, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts18, metric: loudness-zwicker, quantity: Nmax, value: 12.6468, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts18, metric: loudness-zwicker, quantity: N5, value: 10.3915, source: iso-532-1-annex-b, note: "The workbook's N5 runs to the end of the signal, its last 500 ms of silence included."}
+  - {sample: iso-532-1-ts19, metric: loudness-zwicker, quantity: Nmax, value: 10.8817, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts19, metric: loudness-zwicker, quantity: N5, value: 10.0093, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts20, metric: loudness-zwicker, quantity: Nmax, value: 14.8802, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts20, metric: loudness-zwicker, quantity: N5, value: 13.0926, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts21, metric: loudness-zwicker, quantity: Nmax, value: 9.7188, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts21, metric: loudness-zwicker, quantity: N5, value: 8.9998, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts22, metric: loudness-zwicker, quantity: Nmax, value: 8.9063, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts22, metric: loudness-zwicker, quantity: N5, value: 8.15808, source: iso-532-1-annex-b, note: "The workbook's N5 runs to the end of the signal, its last 500 ms of silence included."}
+  - {sample: iso-532-1-ts23, metric: loudness-zwicker, quantity: Nmax, value: 11.1858, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts23, metric: loudness-zwicker, quantity: N5, value: 10.4214, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts24, metric: loudness-zwicker, quantity: Nmax, value: 9.2751, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts24, metric: loudness-zwicker, quantity: N5, value: 8.51889, source: iso-532-1-annex-b, note: "The workbook's N5 runs to the end of the signal, its last 500 ms of silence included."}
+  - {sample: iso-532-1-ts25, metric: loudness-zwicker, quantity: Nmax, value: 7.2593, source: iso-532-1-annex-b}
+  - {sample: iso-532-1-ts25, metric: loudness-zwicker, quantity: N5, value: 5.76142, source: iso-532-1-annex-b}
+  - {sample: sine-1k-40, metric: loudness-zwicker, quantity: N, value: 1, source: unit-definitions}
+  - {sample: band-1k-60, metric: sharpness, quantity: S, value: 1, source: unit-definitions}
+  - {sample: antwerp-0566, metric: loudness-zwicker, quantity: N50, value: 27.4449, source: antwerp-psysound3}
+  - {sample: antwerp-0571, metric: loudness-zwicker, quantity: N50, value: 25.8209, source: antwerp-psysound3}
+  - {sample: antwerp-0668, metric: loudness-zwicker, quantity: N50, value: 25.9989, source: antwerp-psysound3}
+  - {sample: antwerp-0960, metric: loudness-zwicker, quantity: N50, value: 38.2709, source: antwerp-psysound3}
+  - {sample: antwerp-1558, metric: loudness-zwicker, quantity: N50, value: 33.0021, source: antwerp-psysound3}
+  - {sample: flyover-2-a319, metric: loudness-zwicker, quantity: N5, value: 319.158, source: osses2023-flyovers}
+  - {sample: flyover-3-b737, metric: loudness-zwicker, quantity: N5, value: 326.388, source: osses2023-flyovers}
+  - {sample: flyover-4-b737, metric: loudness-zwicker, quantity: N5, value: 260.958, source: osses2023-flyovers}
+  - {sample: flyover-6-f70, metric: loudness-zwicker, quantity: N5, value: 190.023, source: osses2023-flyovers}

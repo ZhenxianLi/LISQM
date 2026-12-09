@@ -12,3 +12,4 @@ CHANGELOG.md linguist-generated=true
 
 *.png binary
 *.ico binary
+*.wav binary

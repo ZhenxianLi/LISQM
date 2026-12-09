@@ -16,11 +16,11 @@ metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
     calls:
-      N: loudness_zwst(signal, fs, field_type="free")
-      N_t: loudness_zwtv(signal, fs, field_type="free")
+      N: loudness_zwst(signal, fs, field_type=field)
+      N_t: loudness_zwtv(signal, fs, field_type=field)
   sharpness:
     reference: din-45692-2009
     calls:
-      S: sharpness_din_st(signal, fs, weighting="din", field_type="free")
+      S: sharpness_din_st(signal, fs, weighting="din", field_type=field)
 notes:
   - MoSQITo 1.2.1 imports matplotlib without listing it among its dependencies, so the environment adds it.

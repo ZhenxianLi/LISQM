@@ -19,17 +19,19 @@ for k = 1:numel(samples)
     s = samples{k};
     [x, fs] = audioread(fullfile(inputs, s.file));
     x = double(x(:));
+    field = 0;  % SQAT's free field; 1 is its diffuse field
+    if isfield(s, 'field') && strcmp(s.field, 'diffuse'), field = 1; end
     for q = 1:size(quantities, 1)
         try
             switch quantities{q, 2}
                 case 'N'
-                    out = Loudness_ISO532_1(x, fs, 0, 1, 0, false);
+                    out = Loudness_ISO532_1(x, fs, field, 1, 0, false);
                     values{q, k} = out.Loudness;
                 case 'N_t'
-                    out = Loudness_ISO532_1(x, fs, 0, 2, 0, false);
+                    out = Loudness_ISO532_1(x, fs, field, 2, 0, false);
                     values{q, k} = out.InstantaneousLoudness(:)';
                 case 'S'
-                    out = Sharpness_DIN45692(x, fs, 'DIN45692', 0, 1, 0, false, false);
+                    out = Sharpness_DIN45692(x, fs, 'DIN45692', field, 1, 0, false, false);
                     values{q, k} = out.Sharpness;
             end
         catch err
@@ -82,12 +84,25 @@ if n > 1, s = ', '; else, s = ''; end
 end
 
 function s = num(x)
+% A value that is not finite is written as Python's json module writes it (NaN, Infinity, -Infinity), as the Python
+% runners do: the collector then records the sample as one without a value.
 x = double(x(:)');
-if any(~isfinite(x)), error('lisqm:notfinite', 'a value is not finite'); end
+c = arrayfun(@one, x, 'UniformOutput', false);
 if isscalar(x)
-    s = sprintf('%.17g', x);
+    s = c{1};
 else
-    s = ['[' strjoin(arrayfun(@(v) sprintf('%.17g', v), x, 'UniformOutput', false), ', ') ']'];
+    s = ['[' strjoin(c, ', ') ']'];
+end
+end
+
+function s = one(v)
+if isnan(v)
+    s = 'NaN';
+elseif isinf(v)
+    s = 'Infinity';
+    if v < 0, s = ['-' s]; end
+else
+    s = sprintf('%.17g', v);
 end
 end
 

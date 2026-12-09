@@ -4,7 +4,9 @@ comparison of the values that the website shows. Pure Python: the build never ne
 The results are written by validation/run.py (collect); see validation/README.md. Here they are read, checked
 against the list data, and compared: every two implementations sample by sample (the largest difference of one
 from the other over all the samples), and for each sample every value against the median of all the
-implementations that returned one.
+implementations that returned one. Values published with some samples (data/validation/published.yaml: a
+standard's reference values, the definitions of units, values computed by a dataset's authors) are compared apart:
+they are not part of the median.
 """
 
 from __future__ import annotations
@@ -19,6 +21,10 @@ import yaml
 
 # Differences (in per cent) that the tables mark: from the first, and more strongly from the second.
 MARKS = (1.0, 5.0)
+
+# The kinds of sample groups (samples.yaml), as the charts mark them, in this order.
+KINDS = {"synthetic": "LISQM's synthetic signals", "standard": "Test signals of a standard",
+         "recording": "Recordings and other sound files"}
 
 
 def _yaml(path: Path) -> Any:
@@ -37,8 +43,10 @@ def load(root: Path) -> dict:
         r["_file"] = path.name
         results.append(r)
     inputs = folder / "inputs.json"
+    published = folder / "published.yaml"
     return {"samples": _yaml(folder / "samples.yaml") or {}, "settings": _yaml(folder / "settings.yaml") or {},
             "inputs": json.loads(inputs.read_text(encoding="utf-8")) if inputs.exists() else {},
+            "published": (_yaml(published) or {}) if published.exists() else {},
             "results": results}
 
 
@@ -51,6 +59,9 @@ def check(index) -> list[str]:
     problems: list[str] = []
     add = problems.append
     groups = {g.get("id") for g in v["samples"].get("groups") or []}
+    for g in v["samples"].get("groups") or []:
+        if g.get("kind", "recording") not in KINDS:
+            add(f"data/validation/samples.yaml: group {g.get('id')}: kind must be one of {', '.join(KINDS)}")
     samples = {}
     for s in v["samples"].get("samples") or []:
         where = f"data/validation/samples.yaml: {s.get('id')}"
@@ -71,6 +82,16 @@ def check(index) -> list[str]:
                 add(f"{where}: calibration needs pa_per_full_scale")
             if not (s.get("file") or {}).get("sha256"):
                 add(f"{where}: file needs its sha256")
+        if s.get("field", "free") not in ("free", "diffuse"):
+            add(f"{where}: field must be free or diffuse")
+        skip = s.get("skip", [0, 0])
+        if not (isinstance(skip, list) and len(skip) == 2 and all(isinstance(x, (int, float)) and x >= 0 for x in skip)):
+            add(f"{where}: skip must be [seconds at the start, seconds at the end]")
+        for same in s.get("same_as") or []:
+            if same.get("reference") not in index.ref:
+                add(f"{where}: same_as names an unknown reference {same.get('reference')!r}")
+            if not same.get("text"):
+                add(f"{where}: same_as needs a text")
     quantities: dict[str, set[str]] = {}
     for m in v["settings"].get("metrics") or []:
         where = f"data/validation/settings.yaml: {m.get('metric')}"
@@ -80,6 +101,39 @@ def check(index) -> list[str]:
         if m.get("reference") not in (index.metric[m["metric"]].get("references") or []):
             add(f"{where}: reference {m.get('reference')!r} is not listed under the metric")
         quantities[m["metric"]] = {q.get("id") for q in m.get("quantities") or []}
+    for same in (s.get("same_as") or [] for s in samples.values()):
+        for x in same:
+            if x.get("sample") and x["sample"] not in samples:
+                add(f"data/validation/samples.yaml: same_as names an unknown sample {x['sample']!r}")
+    published = v.get("published") or {}
+    sources = {}
+    for src in published.get("sources") or []:
+        where = f"data/validation/published.yaml: {src.get('id')}"
+        sources[src.get("id")] = src
+        if src.get("kind") not in ("standard", "definition", "dataset"):
+            add(f"{where}: kind must be standard, definition or dataset")
+        if src.get("reference") and src["reference"] not in index.ref:
+            add(f"{where}: unknown reference {src['reference']!r}")
+        if not src.get("name") or not src.get("text"):
+            add(f"{where}: a source needs a name and a text")
+    seen_values = set()
+    for x in published.get("values") or []:
+        where = f"data/validation/published.yaml: {x.get('sample')} {x.get('quantity')}"
+        if x.get("sample") not in samples:
+            add(f"{where}: unknown sample")
+        if x.get("source") not in sources:
+            add(f"{where}: unknown source {x.get('source')!r}")
+        if x.get("quantity") not in quantities.get(x.get("metric"), set()):
+            add(f"{where}: {x.get('metric')} {x.get('quantity')} is not in settings.yaml")
+        key = (x.get("sample"), x.get("metric"), x.get("quantity"))
+        if key in seen_values:
+            add(f"{where}: given twice")
+        seen_values.add(key)
+        numbers = [x.get(k) for k in ("value", "low", "high") if k in x]
+        if any(isinstance(n, bool) or not isinstance(n, (int, float)) or not math.isfinite(n) for n in numbers):
+            add(f"{where}: value, low and high must be numbers")
+        elif ("low" in x) != ("high" in x) or ("low" in x and not x["low"] <= x["value"] <= x["high"]):
+            add(f"{where}: give low and high together, around the value")
     runners = set()
     for r in v["results"]:
         where = f"data/validation/results/{r['_file']}"
@@ -151,9 +205,12 @@ def enrich(index) -> None:
         return
     samples = v["samples"].get("samples") or []
     group_names = {g["id"]: g["name"] for g in v["samples"].get("groups") or []}
+    group_kinds = {g["id"]: g.get("kind", "recording") for g in v["samples"].get("groups") or []}
+    sources = {src["id"]: src for src in (v.get("published") or {}).get("sources") or []}
     inputs = {s["id"]: s for s in (v["inputs"] or {}).get("samples") or []}
     for s in samples:
         s["_group_name"] = group_names.get(s["group"], s["group"])
+        s["_kind"] = group_kinds.get(s["group"], "recording")
         s["_input"] = inputs.get(s["id"], {})
     # Results computed from another set of inputs than the current one are not compared (they are listed apart).
     current = (v["inputs"] or {}).get("set_sha256")
@@ -239,9 +296,22 @@ def enrich(index) -> None:
             if run["row"]:
                 run["row"]["_run"] = run
             run["project"]["_runs"].append({"metric": m, **run})
+        # Values published with the samples, and each implementation's difference from them (and whether it lies
+        # within the published tolerance, where there is one).
+        published: dict[str, list[dict]] = {}
+        used_ids = {s["id"]: s for s in used}
+        for x in (v.get("published") or {}).get("values") or []:
+            if x["metric"] != m["id"] or x["sample"] not in used_ids:
+                continue
+            values = table.get(x["quantity"], {}).get(x["sample"], {})
+            entry = {**x, "_sample": used_ids[x["sample"]], "_source": sources.get(x["source"], {}),
+                     "_diff": {k: d for k, y in values.items() if (d := percent(y, x["value"])) is not None},
+                     "_within": ({k: x["low"] <= y <= x["high"] for k, y in values.items()} if "low" in x else {})}
+            published.setdefault(x["quantity"], []).append(entry)
         index.runs[m["id"]] = {"metric": m, "spec": spec, "reference": index.ref.get(spec["reference"]),
                                "runs": runs, "ids": ids, "samples": used, "quantities": quantities,
                                "table": table, "median": median, "diff": diff, "pairs": pairs,
+                               "published": published,
                                "by_id": {run["result"]["runner"]: run for run in runs},
                                "date": max(run["result"]["date"] for run in runs)}
 
@@ -252,7 +322,8 @@ def chart_data(index, mid: str) -> dict:
     return {
         "runners": [{"id": run["result"]["runner"], "name": run["project"]["name"],
                      "version": run["result"]["version"]} for run in r["runs"]],
-        "samples": [{"id": s["id"], "title": s["title"], "group": s["group"], "groupName": s["_group_name"]}
+        # Samples are marked in the charts by their kind (KINDS), not by the dataset they come from.
+        "samples": [{"id": s["id"], "title": s["title"], "group": s["_kind"], "groupName": s["_group_name"]}
                     for s in r["samples"]],
         "quantities": [{"id": q["id"], "name": q["name"], "unit": q["unit"]} for q in r["quantities"]],
         "values": r["table"],

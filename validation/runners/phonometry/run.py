@@ -15,11 +15,11 @@ from phonometry.psychoacoustics import loudness_zwicker, sharpness_din
 
 CALLS = {
     "loudness-zwicker": {
-        "N": lambda x, fs: loudness_zwicker(x, fs, field="free", stationary=True).loudness,
-        "N_t": lambda x, fs: loudness_zwicker(x, fs, field="free").loudness_vs_time,
+        "N": lambda x, fs, field: loudness_zwicker(x, fs, field=field, stationary=True).loudness,
+        "N_t": lambda x, fs, field: loudness_zwicker(x, fs, field=field).loudness_vs_time,
     },
     "sharpness": {
-        "S": lambda x, fs: sharpness_din(x, fs, field="free", method="din"),
+        "S": lambda x, fs, field: sharpness_din(x, fs, field=field, method="din"),
     },
 }
 
@@ -61,7 +61,7 @@ def main(inputs, output):
         for metric, calls in CALLS.items():
             for quantity, call in calls.items():
                 try:
-                    values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs))
+                    values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs, sample.get("field", "free")))
                 except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
                     errors[metric].setdefault(sample["id"], {})[quantity] = f"{type(e).__name__}: {e}"
     packages = {d.metadata["Name"]: d.version for d in metadata.distributions()}

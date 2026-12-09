@@ -700,9 +700,13 @@ def _runs_hub(index: Index) -> list[str]:
         rows = []
         for s in mine:
             inp = s.get("_input") or {}
-            rows.append([s["title"] + (f" ({s['note']})" if s.get("note") else ""), f"`{s['id']}`",
+            notes = [s["note"]] if s.get("note") else []
+            notes += [f"{'Close to' if x.get('close') else 'Same parameters as'} {x['text']}, in "
+                      f"{index.ref.get(x['reference'], {}).get('label', x['reference'])}." for x in s.get("same_as") or []]
+            rows.append([s["title"] + (f" ({' '.join(notes)})" if notes else ""), f"`{s['id']}`",
                          f"{inp['duration']:g} s" if inp.get("duration") else "",
-                         f"{inp['level']:.1f} dB" if inp.get("level") is not None else "", sample_source(s)])
+                         f"{inp['level']:.1f} dB" if inp.get("level") is not None else "",
+                         sample_source(s, repo)])
         lines += _table(["Sample", "Id", "Length", "Level", "Source"], rows) + [""]
 
     settings = v["settings"]
@@ -743,6 +747,40 @@ def run_page(index: Index, mid: str) -> str:
               for run in r["runs"] if run["errors"]]
     if notes:
         lines += notes + [""]
+
+    if r["published"]:
+        kinds = {"standard": "Reference value of the standard", "definition": "By definition",
+                 "dataset": "Computed by the dataset's authors"}
+        lines += ["## Published values", "", "Values that come with some of the samples, from outside LISQM: the "
+                  "reference values that a standard gives for its own test signals, the values that the definition "
+                  "of a unit gives, and values that the authors of a dataset computed. Each implementation's value is "
+                  "given as its difference from the published one; \"outside\" marks a value outside the tolerance "
+                  "that the source gives. The published values are not part of the median.", ""]
+        used = {}
+        for q in r["quantities"]:
+            entries = r["published"].get(q["id"])
+            if not entries:
+                continue
+            lines += [f"### {q['name']} ({q['unit']})", ""]
+            rows = []
+            for x in entries:
+                n = used.setdefault(x["source"], len(used) + 1)
+                value = f"{x['value']:.6g} [{n}]" + (f" ({x['low']:.6g} to {x['high']:.6g})" if "low" in x else "")
+                row = [x["_sample"]["title"] + (f" ({x['note']})" if x.get("note") else ""), value]
+                for run in r["runs"]:
+                    rid = run["result"]["runner"]
+                    if rid in x["_diff"]:
+                        row.append(fmt_diff(x["_diff"][rid]) + (", outside" if x["_within"].get(rid) is False else ""))
+                    else:
+                        row.append("—")
+                rows.append(row)
+            lines += _table(["Sample", "Published"] + [run_name(run) for run in r["runs"]], rows) + [""]
+        by_id = {src["id"]: src for src in (index.validation.get("published") or {}).get("sources") or []}
+        for sid, n in used.items():
+            src = by_id.get(sid, {})
+            title = f"[{src.get('name', sid)}]({src['url']})" if src.get("url") else src.get("name", sid)
+            lines.append(f"{n}. {kinds.get(src.get('kind'), '')}: {title}. {oneline(src.get('text', ''))}")
+        lines.append("")
 
     lines += ["## Values", "", "For each sample: the median of all the implementations, then each value with its "
               "difference from the median.", ""]
