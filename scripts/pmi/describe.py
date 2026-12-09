@@ -1003,9 +1003,10 @@ def _signal(mk: dict) -> str:
     return kind
 
 
-def sample_source(s: dict, repo: str = "") -> str:
+def sample_source(s: dict, repo: str = "", source: str = "") -> str:
     """Where a sample comes from (inline Markdown): the parameters of a synthetic signal and its file, or the
-    file, its licence, its credit and its calibration; then what it is evaluated with, when not the default."""
+    file, its licence, its credit and its calibration; then what it is evaluated with, when not the default.
+    `source`, when given, names the sample's source first (inline Markdown, such as a link to its description)."""
     mk = s.get("make")
     extra = ""
     if s.get("field", "free") != "free":
@@ -1016,7 +1017,7 @@ def sample_source(s: dict, repo: str = "") -> str:
                   + (f" and the last {skip[1]:g} s" if skip[1] else "") + ".")
     if mk:
         wav = f"[WAV]({repo}/blob/main/validation/sounds/{s['id']}.wav)" if repo else "WAV"
-        return f"Made by LISQM: {_signal(mk)}, {mk['duration']:g} s. CC0, {wav}.{extra}"
+        return f"{source or 'Made by LISQM'}: {_signal(mk)}, {mk['duration']:g} s. CC0, {wav}.{extra}"
     f = s.get("file") or {}
     link = f.get("page") or f.get("url") or f.get("archive")
     name = f.get("member") or (f.get("url") or "").rsplit("/", 1)[-1]
@@ -1026,7 +1027,8 @@ def sample_source(s: dict, repo: str = "") -> str:
         calibration = f"[{calibration}]({cal['source']})"
     channel = f", channel {s['channel']}" if s.get("channel") else ""
     licence = LICENCE_WORDS.get(s["licence"], s["licence"])
-    return (f"[`{name}`]({link}){channel}. {licence}, {s['credit']}. Calibration: {calibration}"
+    return ((f"{source}: " if source else "") + f"[`{name}`]({link}){channel}. {licence}, {s['credit']}. "
+            f"Calibration: {calibration}"
             + (f" ({cal['note']})" if cal.get("note") else "") + "." + extra)
 
 

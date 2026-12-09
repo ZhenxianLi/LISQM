@@ -22,9 +22,18 @@ import yaml
 # Differences (in per cent) that the tables mark: from the first, and more strongly from the second.
 MARKS = (1.0, 5.0)
 
-# The kinds of sample groups (samples.yaml), as the charts mark them, in this order.
+# The kinds of sources of the samples (samples.yaml): what licence and download checks apply to their files.
 KINDS = {"synthetic": "LISQM's synthetic signals", "standard": "Test signals of a standard",
          "recording": "Recordings and other sound files"}
+
+
+def categories(samples_file: dict) -> dict[str, dict]:
+    """The categories of samples.yaml by id, in order, each with its class (`_class`) and its place (`_order`)."""
+    out = {}
+    for k in samples_file.get("classes") or []:
+        for c in k.get("categories") or []:
+            out[c.get("id")] = {**c, "_class": k, "_order": len(out)}
+    return out
 
 
 def _yaml(path: Path) -> Any:
@@ -58,18 +67,34 @@ def check(index) -> list[str]:
         return []
     problems: list[str] = []
     add = problems.append
-    groups = {g.get("id") for g in v["samples"].get("groups") or []}
-    for g in v["samples"].get("groups") or []:
+    sources = {g.get("id") for g in v["samples"].get("sources") or []}
+    for g in v["samples"].get("sources") or []:
         if g.get("kind", "recording") not in KINDS:
-            add(f"data/validation/samples.yaml: group {g.get('id')}: kind must be one of {', '.join(KINDS)}")
+            add(f"data/validation/samples.yaml: source {g.get('id')}: kind must be one of {', '.join(KINDS)}")
+        if not (g.get("name") and g.get("short") and g.get("text")):
+            add(f"data/validation/samples.yaml: source {g.get('id')}: give name, short and text")
+    cats = categories(v["samples"])
+    ids = [c.get("id") for k in v["samples"].get("classes") or [] for c in k.get("categories") or []]
+    for k in v["samples"].get("classes") or []:
+        if not (k.get("id") and k.get("name") and k.get("categories")):
+            add(f"data/validation/samples.yaml: class {k.get('id')}: give id, name and categories")
+        for c in k.get("categories") or []:
+            if not (c.get("id") and c.get("name")):
+                add(f"data/validation/samples.yaml: class {k.get('id')}: a category needs an id and a name")
+    for c in {c for c in ids if ids.count(c) > 1}:
+        add(f"data/validation/samples.yaml: category {c} is given twice")
+    if len(v["samples"].get("classes") or []) > 4:
+        add("data/validation/samples.yaml: the charts mark at most 4 classes")
     samples = {}
     for s in v["samples"].get("samples") or []:
         where = f"data/validation/samples.yaml: {s.get('id')}"
         if s.get("id") in samples:
             add(f"{where}: duplicate id")
         samples[s.get("id")] = s
-        if s.get("group") not in groups:
-            add(f"{where}: unknown group {s.get('group')!r}")
+        if s.get("source") not in sources:
+            add(f"{where}: unknown source {s.get('source')!r}")
+        if s.get("category") not in cats:
+            add(f"{where}: unknown category {s.get('category')!r}")
         if not s.get("title"):
             add(f"{where}: missing title")
         if ("make" in s) == ("file" in s):
@@ -203,14 +228,16 @@ def enrich(index) -> None:
     v = index.validation
     if not v:
         return
-    samples = v["samples"].get("samples") or []
-    group_names = {g["id"]: g["name"] for g in v["samples"].get("groups") or []}
-    group_kinds = {g["id"]: g.get("kind", "recording") for g in v["samples"].get("groups") or []}
+    # The samples by what they are: in the order of their categories, within a category as samples.yaml gives them.
+    cats = categories(v["samples"])
+    unknown = {"id": "", "name": "", "_class": {"id": "", "name": ""}, "_order": len(cats)}
+    samples = sorted(v["samples"].get("samples") or [], key=lambda s: cats.get(s.get("category"), unknown)["_order"])
+    origins = {g["id"]: g for g in v["samples"].get("sources") or []}
     sources = {src["id"]: src for src in (v.get("published") or {}).get("sources") or []}
     inputs = {s["id"]: s for s in (v["inputs"] or {}).get("samples") or []}
     for s in samples:
-        s["_group_name"] = group_names.get(s["group"], s["group"])
-        s["_kind"] = group_kinds.get(s["group"], "recording")
+        s["_source"] = origins.get(s.get("source"), {"id": "", "name": "", "short": "", "text": ""})
+        s["_category"] = cats.get(s.get("category"), unknown)
         s["_input"] = inputs.get(s["id"], {})
     # Results computed from another set of inputs than the current one are not compared (they are listed apart).
     current = (v["inputs"] or {}).get("set_sha256")
@@ -322,9 +349,9 @@ def chart_data(index, mid: str) -> dict:
     return {
         "runners": [{"id": run["result"]["runner"], "name": run["project"]["name"],
                      "version": run["result"]["version"]} for run in r["runs"]],
-        # Samples are marked in the charts by their kind (KINDS), not by the dataset they come from.
-        "samples": [{"id": s["id"], "title": s["title"], "group": s["_kind"], "groupName": s["_group_name"]}
-                    for s in r["samples"]],
+        # Samples are marked in the charts by the class of what they are, not by where they come from.
+        "samples": [{"id": s["id"], "title": s["title"], "group": s["_category"]["_class"]["id"],
+                     "category": s["_category"]["name"]} for s in r["samples"]],
         "quantities": [{"id": q["id"], "name": q["name"], "unit": q["unit"]} for q in r["quantities"]],
         "values": r["table"],
     }

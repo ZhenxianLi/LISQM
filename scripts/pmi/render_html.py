@@ -1854,27 +1854,45 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
 
     parts.append('<h2 id="sound-samples">Sound samples</h2>')
     parts.append("<p>Every implementation is given the same inputs, made once from these samples: calibrated sound "
-                 "pressure in pascals, one channel, 48 kHz. The level is that of the whole input, unweighted.</p>")
+                 "pressure in pascals, one channel, 48 kHz. The level is that of the whole input, unweighted. The "
+                 "samples are listed by what they are; where each one comes from, with its licence, is under "
+                 '<a href="#sources">Sources</a>.</p>')
     samples = v["samples"].get("samples") or []
-    for g in v["samples"].get("groups") or []:
-        mine = [s for s in samples if s["group"] == g["id"]]
+    for k in v["samples"].get("classes") or []:
+        mine = [s for s in samples if s["_category"]["_class"] is k]
         if not mine:
             continue
-        parts.append(f'<h3 id="g-{esc(g["id"])}">{esc(g["name"])}</h3>')
+        parts.append(f'<h3 id="c-{esc(k["id"])}">{esc(k["name"])}</h3>')
+        for c in k["categories"]:
+            these = [s for s in mine if s["category"] == c["id"]]
+            if not these:
+                continue
+            parts.append(f'<h4 id="k-{esc(c["id"])}">{esc(c["name"])} '
+                         f'<span class="muted">({len(these)})</span></h4>')
+            rows = []
+            for s in these:
+                inp = s.get("_input") or {}
+                notes = " ".join(x for x in (inline(s["note"]) if s.get("note") else "",
+                                             same_as(s, index.ref,
+                                                     lambda sid, text: f'<a href="#s-{esc(sid)}">{text}</a>'))
+                                 if x)
+                title = esc(s["title"]) + (f'<br><span class="small muted">{notes}</span>' if notes else "")
+                source = f'[{s["_source"]["short"]}](#src-{s["source"]})'
+                rows.append([title, f'<code>{esc(s["id"])}</code>',
+                             f'{inp["duration"]:g} s' if inp.get("duration") else "",
+                             f'{inp["level"]:.1f} dB' if inp.get("level") is not None else "",
+                             inline(sample_source(s, index.site["repository"], source))])
+            parts.append(_table("samples", ["Sample", "Id", "Length", "Level", "Source"], rows,
+                                ids=[f's-{s["id"]}' for s in these]))
+    parts.append('<h3 id="sources">Sources</h3>')
+    parts.append("<p>Where the samples come from, who made or recorded them, and how their files are read.</p>")
+    for g in v["samples"].get("sources") or []:
+        n = sum(s["source"] == g["id"] for s in samples)
+        if not n:
+            continue
+        parts.append(f'<h4 id="src-{esc(g["id"])}">{esc(g["name"])} '
+                     f'<span class="muted">({plural(n, "sample")})</span></h4>')
         parts.append(f'<p>{inline(g["text"])}</p>')
-        rows = []
-        for s in mine:
-            inp = s.get("_input") or {}
-            notes = " ".join(x for x in (inline(s["note"]) if s.get("note") else "",
-                                         same_as(s, index.ref, lambda sid, text: f'<a href="#s-{esc(sid)}">{text}</a>'))
-                             if x)
-            title = esc(s["title"]) + (f'<br><span class="small muted">{notes}</span>' if notes else "")
-            rows.append([title, f'<code>{esc(s["id"])}</code>',
-                         f'{inp["duration"]:g} s' if inp.get("duration") else "",
-                         f'{inp["level"]:.1f} dB' if inp.get("level") is not None else "",
-                         inline(sample_source(s, index.site["repository"]))])
-        parts.append(_table("samples", ["Sample", "Id", "Length", "Level", "Source"], rows,
-                            ids=[f's-{s["id"]}' for s in mine]))
 
     settings = v["settings"]
     parts.append('<h2 id="settings">Settings</h2>')
@@ -1951,7 +1969,7 @@ def _published_section(index: Index, path: str, r: dict) -> list[str]:
     return parts
 
 
-# The marks of the sample groups in the charts and their legend (site-src/validation.js draws the same shapes).
+# The marks of the classes of samples in the charts and their legend (site-src/validation.js draws the same shapes).
 GROUP_SHAPES = ['<circle cx="7" cy="7" r="4.6"/>', '<path d="M7 1l6 6l-6 6l-6-6z"/>',
                 '<path d="M7 1.5l5.6 10H1.4z"/>', '<rect x="2.5" y="2.5" width="9" height="9"/>']
 
@@ -1994,8 +2012,8 @@ def run_page(index: Index, mid: str) -> str:
 
     # Comparison charts (site-src/validation.js); the tables below hold the same numbers.
     data = V.chart_data(index, mid)
-    data["groups"] = [{"id": k, "name": name} for k, name in V.KINDS.items()
-                      if any(s["_kind"] == k for s in r["samples"])]
+    data["groups"] = [{"id": k["id"], "name": k["name"]} for k in index.validation["samples"].get("classes") or []
+                      if any(s["_category"]["_class"] is k for s in r["samples"])]
     options = '<option value="">the median of all</option>' + "".join(
         f'<option value="{esc(x["id"])}">{esc(x["name"])} {esc(x["version"])}</option>' for x in data["runners"])
     quantities = "".join(f'<option value="{esc(q["id"])}">{esc(q["name"])} ({esc(q["unit"])})</option>'
@@ -2028,7 +2046,6 @@ def run_page(index: Index, mid: str) -> str:
     parts.append('<h2 id="values">Values</h2>')
     parts.append("<p>For each sample: the median of all the implementations, then each value with its difference "
                  "from the median.</p>")
-    groups = {g["id"]: g["name"] for g in index.validation["samples"].get("groups") or []}
     for q in r["quantities"]:
         parts.append(f'<h3 id="values-{esc(q["id"])}">{esc(q["name"])} ({esc(q["unit"])})</h3>')
         if q.get("text"):
@@ -2037,10 +2054,10 @@ def run_page(index: Index, mid: str) -> str:
                                         f'{esc(run["result"]["version"])}</span>' for run in r["runs"]]
         body, last = [], None
         for s in r["samples"]:
-            if s["group"] != last:
-                last = s["group"]
+            if s["category"] != last:
+                last = s["category"]
                 body.append(f'<tr class="group-row"><th colspan="{len(head)}" scope="rowgroup">'
-                            f"{esc(groups.get(s['group'], s['group']))}</th></tr>")
+                            f'{esc(s["_category"]["name"])}</th></tr>')
             values = r["table"][q["id"]].get(s["id"], {})
             cells = [f'<th scope="row"><a href="{relative(path, VALIDATION_PAGE)}#s-{esc(s["id"])}">'
                      f'{esc(s["title"])}</a></th>',

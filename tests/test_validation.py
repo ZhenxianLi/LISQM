@@ -79,7 +79,7 @@ class RunsTest(unittest.TestCase):
         calibration; the test signals of a standard come only from the standard's own site; LISQM's own signals are
         kept as WAV files."""
         samples = yaml.safe_load((ROOT / "data" / "validation" / "samples.yaml").read_text(encoding="utf-8"))
-        kinds = {g["id"]: g["kind"] for g in samples["groups"]}
+        kinds = {g["id"]: g["kind"] for g in samples["sources"]}
         for s in samples["samples"]:
             if "file" in s:
                 self.assertIn(s["licence"], ("CC0-1.0", "CC-BY-4.0", "Apache-2.0", "MIT", "BSD-3-Clause",
@@ -88,11 +88,11 @@ class RunsTest(unittest.TestCase):
                 self.assertRegex(s["file"]["sha256"], r"^[0-9a-f]{64}$", s["id"])
                 where = s["file"].get("archive") or s["file"]["url"]
                 self.assertTrue(where.startswith("https://"), s["id"])
-                if kinds[s["group"]] == "standard":
+                if kinds[s["source"]] == "standard":
                     self.assertTrue(where.startswith("https://standards.iso.org/"), s["id"])
                     self.assertEqual(s["licence"], "LicenseRef-ISO-electronic-insert", s["id"])
             else:
-                self.assertEqual(kinds[s["group"]], "synthetic", s["id"])
+                self.assertEqual(kinds[s["source"]], "synthetic", s["id"])
                 self.assertTrue((ROOT / "validation" / "sounds" / f"{s['id']}.wav").exists(), s["id"])
         self.assertFalse([p for p in (ROOT / "validation").rglob("*") if p.suffix.lower() in (".zip", ".xlsx")])
 
@@ -129,6 +129,43 @@ class RunsTest(unittest.TestCase):
         for expected in ("no-such-sample N: unknown sample", "unknown source 'nowhere'", "given twice",
                          "give low and high together, around the value"):
             self.assertIn(expected, problems)
+
+    def test_samples_are_listed_by_what_they_are(self) -> None:
+        """The hub lists every sample once, under its category; the sources are described apart; the charts mark
+        the samples by class."""
+        page = (self.site / "validation.html").read_text(encoding="utf-8")
+        samples = self.index.validation["samples"]
+        for k in samples["classes"]:
+            self.assertIn(f'<h3 id="c-{k["id"]}">', page)
+        for g in samples["sources"]:
+            self.assertIn(f'<h4 id="src-{g["id"]}">', page)
+        for s in samples["samples"]:
+            self.assertEqual(page.count(f'<tr id="s-{s["id"]}">'), 1, s["id"])
+            row = page.split(f'<tr id="s-{s["id"]}">', 1)[1].split("</tr>", 1)[0]
+            self.assertIn(f'href="#src-{s["source"]}"', row)
+        # The rows of a category come together, in the order of the categories.
+        order = [c["id"] for k in samples["classes"] for c in k["categories"]]
+        ids = re.findall(r'<tr id="s-([^"]+)">', page)
+        category = {s["id"]: s["category"] for s in samples["samples"]}
+        seen = [category[i] for n, i in enumerate(ids) if n == 0 or category[ids[n - 1]] != category[i]]
+        self.assertEqual(seen, [c for c in order if c in seen])
+        data = json.loads(re.search(r'<script type="application/json" id="run-data">(.*?)</script>',
+                                    (self.site / "validation" / "loudness-zwicker.html").read_text(encoding="utf-8"),
+                                    re.S).group(1))
+        self.assertEqual({g["id"] for g in data["groups"]}, {k["id"] for k in samples["classes"]})
+        self.assertTrue(all(s["category"] for s in data["samples"]))
+
+    def test_check_finds_bad_categories(self) -> None:
+        tmp, root = copy_data()
+        with tmp:
+            path = root / "data" / "validation" / "samples.yaml"
+            text = path.read_text(encoding="utf-8")
+            text = text.replace("    category: pure-tones\n", "    category: no-such-category\n", 1)
+            text = text.replace("    source: synthetic\n", "    source: nowhere\n", 1)
+            path.write_text(text, encoding="utf-8")
+            problems = "\n".join(Index(root).validate())
+        self.assertIn("unknown category 'no-such-category'", problems)
+        self.assertIn("unknown source 'nowhere'", problems)
 
     def test_no_personal_email_in_validation_data(self) -> None:
         for path in (ROOT / "data" / "validation").rglob("*"):

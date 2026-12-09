@@ -344,7 +344,8 @@ def run_json(index: Index, mid: str) -> str:
             "runtime": (run["result"].get("environment") or {}).get("runtime", ""),
             "calls": run["calls"], "run": run["result"].get("run", ""),
         } for run in r["runs"]],
-        "samples": [{"id": s["id"], "title": s["title"], "group": s["group"]} for s in r["samples"]],
+        "samples": [{"id": s["id"], "title": s["title"], "class": s["_category"]["_class"]["id"],
+                     "category": s["category"], "source": s["source"]} for s in r["samples"]],
         "values": r["table"],
         "median": r["median"],
         "difference_percent": {q: {s: {k: round(d, 4) for k, d in ds.items()} for s, ds in by.items()}
@@ -364,7 +365,7 @@ def run_json(index: Index, mid: str) -> str:
 def run_csv(index: Index, mid: str) -> str:
     """The same values as one table: a row per sample, quantity and implementation."""
     r = index.runs[mid]
-    lines = ["sample,group,quantity,unit,implementation,version,value,median,difference_percent"]
+    lines = ["sample,category,source,quantity,unit,implementation,version,value,median,difference_percent"]
     for q in r["quantities"]:
         for s in r["samples"]:
             values = r["table"][q["id"]].get(s["id"], {})
@@ -373,7 +374,7 @@ def run_csv(index: Index, mid: str) -> str:
                 if rid not in values:
                     continue
                 d = r["diff"][q["id"]][s["id"]].get(rid)
-                lines.append(",".join([s["id"], s["group"], q["id"], q["unit"], rid,
+                lines.append(",".join([s["id"], s["category"], s["source"], q["id"], q["unit"], rid,
                                        '"' + str(run["result"]["version"]).replace('"', '""') + '"',
                                        repr(values[rid]), repr(r["median"][q["id"]][s["id"]]),
                                        "" if d is None else f"{d:.4f}"]))

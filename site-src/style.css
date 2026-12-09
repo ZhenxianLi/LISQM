@@ -2221,7 +2221,8 @@ dl.quantities dd {
   stroke-dasharray: 5 4;
 }
 
-/* Sample groups: colour and shape, and a ring of the page colour so that overlapping marks stay apart. */
+/* Classes of samples (what they are): colour and shape, and a ring of the page colour so that overlapping marks
+   stay apart. The first four slots of the categorical palette, in their order. */
 .run-chart .pt {
   stroke: var(--bg);
   stroke-width: 2;
@@ -2231,7 +2232,7 @@ dl.quantities dd {
 .g1 { fill: #257de0; }
 .g2 { fill: #f47230; }
 .g3 { fill: #00b894; }
-.g4 { fill: #8b949e; }
+.g4 { fill: #f2a600; }
 
 .run-chart .pt-ring {
   fill: none;

@@ -690,24 +690,37 @@ def _runs_hub(index: Index) -> list[str]:
 
     lines += ["## Sound samples", "", "Every implementation is given the same inputs, made once from these samples: "
               "calibrated sound pressure in pascals, one channel, 48 kHz. The level is that of the whole input, "
-              "unweighted.", ""]
+              "unweighted. The samples are listed by what they are; where each one comes from, with its licence, is "
+              "under Sources.", ""]
     samples = v["samples"].get("samples") or []
-    for g in v["samples"].get("groups") or []:
-        mine = [s for s in samples if s["group"] == g["id"]]
+    for k in v["samples"].get("classes") or []:
+        mine = [s for s in samples if s["_category"]["_class"] is k]
         if not mine:
             continue
-        lines += [f"### {g['name']}", "", oneline(g["text"]), ""]
-        rows = []
-        for s in mine:
-            inp = s.get("_input") or {}
-            notes = [s["note"]] if s.get("note") else []
-            notes += [f"{'Close to' if x.get('close') else 'Same parameters as'} {x['text']}, in "
-                      f"{index.ref.get(x['reference'], {}).get('label', x['reference'])}." for x in s.get("same_as") or []]
-            rows.append([s["title"] + (f" ({' '.join(notes)})" if notes else ""), f"`{s['id']}`",
-                         f"{inp['duration']:g} s" if inp.get("duration") else "",
-                         f"{inp['level']:.1f} dB" if inp.get("level") is not None else "",
-                         sample_source(s, repo)])
-        lines += _table(["Sample", "Id", "Length", "Level", "Source"], rows) + [""]
+        lines += [f"### {k['name']}", ""]
+        for c in k["categories"]:
+            these = [s for s in mine if s["category"] == c["id"]]
+            if not these:
+                continue
+            lines += [f"#### {c['name']} ({len(these)})", ""]
+            rows = []
+            for s in these:
+                inp = s.get("_input") or {}
+                notes = [s["note"]] if s.get("note") else []
+                notes += [f"{'Close to' if x.get('close') else 'Same parameters as'} {x['text']}, in "
+                          f"{index.ref.get(x['reference'], {}).get('label', x['reference'])}."
+                          for x in s.get("same_as") or []]
+                rows.append([s["title"] + (f" ({' '.join(notes)})" if notes else ""), f"`{s['id']}`",
+                             f"{inp['duration']:g} s" if inp.get("duration") else "",
+                             f"{inp['level']:.1f} dB" if inp.get("level") is not None else "",
+                             sample_source(s, repo, s["_source"]["short"])])
+            lines += _table(["Sample", "Id", "Length", "Level", "Source"], rows) + [""]
+    lines += ["### Sources", "", "Where the samples come from, who made or recorded them, and how their files are "
+              "read.", ""]
+    for g in v["samples"].get("sources") or []:
+        n = sum(s["source"] == g["id"] for s in samples)
+        if n:
+            lines += [f"#### {g['name']} ({plural(n, 'sample')})", "", oneline(g["text"]), ""]
 
     settings = v["settings"]
     lines += ["## Settings", "", "Every implementation receives:", ""]

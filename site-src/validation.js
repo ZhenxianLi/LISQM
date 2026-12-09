@@ -7,7 +7,7 @@
      per sound sample at its difference in per cent;
    - one implementation against another: their values plotted against each other (the line is y = x), and the
      difference of the second from the first, sample by sample.
-   Dots are coloured and shaped by the group of the sample. Text is set with textContent only. */
+   Dots are coloured and shaped by the class of the sample: what it is, not where it comes from. Text is set with textContent only. */
 (function () {
   'use strict';
   var source = document.getElementById('run-data');
@@ -18,7 +18,7 @@
   var data = JSON.parse(source.textContent);
   var NS = 'http://www.w3.org/2000/svg';
   var MEDIAN = '';
-  var SHAPES = ['circle', 'diamond', 'triangle'];
+  var SHAPES = ['circle', 'diamond', 'triangle', 'square'];
   var groupIndex = {};
   data.groups.forEach(function (g, n) { groupIndex[g.id] = n; });
   var runner = {};
@@ -241,7 +241,7 @@
       });
       rows.push({ k: k, dots: dots });
     });
-    var W = Math.max(280, box.clientWidth), rowH = 50, top = 8, left = 8, right = 14;
+    var W = Math.max(280, box.clientWidth), rowH = 56, top = 8, left = 8, right = 14;
     var scale = diffScale(maxAbs, W < 560 ? 2 : 4);
     var H = top + rows.length * rowH + 48;
     var s = svg(W, H, 'Differences of ' + quantity[q].name + ' from ' + name(x) + ', by implementation');
@@ -256,18 +256,19 @@
                    'class': Math.abs(t) < scale.step / 1000 ? 'zero' : 'gridline' }, gGrid);
     });
     var points = [];
-    var offsets = [-7, 0, 7];
+    var offsets = [-10, -3.5, 3.5, 10];
     rows.forEach(function (row, n) {
       var y0 = top + n * rowH;
       if (n) el('line', { x1: left, x2: W - right, y1: y0, y2: y0, 'class': 'row-rule' }, s);
       text(s, left, y0 + 15, name(row.k), 'row-label');
-      if (!row.dots.length) text(s, left, y0 + 34, 'no value', 'row-none');
+      if (!row.dots.length) text(s, left, y0 + 38, 'no value', 'row-none');
       row.dots.forEach(function (p) {
         var gi = groupIndex.hasOwnProperty(p.s.group) ? groupIndex[p.s.group] : 1;
-        var px = map(p.d), py = y0 + 33 + (offsets[gi] || 0);
+        var px = map(p.d), py = y0 + 36 + (offsets[gi] || 0);
         mark(s, px, py, p.s.group);
         points.push({ x: px, y: py, lines: [
           p.s.title,
+          p.s.category,
           name(row.k) + ': ' + fmtValue(p.b) + ' ' + unit,
           (x === MEDIAN ? 'Median of all' : name(x)) + ': ' + fmtValue(p.a) + ' ' + unit,
           'Difference: ' + fmtDiff(p.d)
@@ -312,7 +313,7 @@
     var vs = valueScale(pts.map(function (p) { return p.a; }).concat(pts.map(function (p) { return p.b; })));
     var fmtV = function (t) { return vs.log ? String(+t.toPrecision(2)) : fmtValue(t); };
     var lines = function (p) {
-      return [p.s.title, name(x) + ': ' + fmtValue(p.a) + ' ' + unit, name(y) + ': ' + fmtValue(p.b) + ' ' + unit,
+      return [p.s.title, p.s.category, name(x) + ': ' + fmtValue(p.a) + ' ' + unit, name(y) + ': ' + fmtValue(p.b) + ' ' + unit,
               'Difference: ' + fmtDiff(p.d)];
     };
 

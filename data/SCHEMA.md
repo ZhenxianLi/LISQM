@@ -358,14 +358,21 @@ by hand.
 ### `validation/samples.yaml`
 
 ```yaml
-groups:
+classes:                                      # what the sounds are: at most 4 classes, marked apart in the charts
+  - id: steady                                # kebab-case
+    name: Steady tones and noises
+    categories:                               # the samples are listed by category, in this order
+      - {id: pure-tones, name: Pure tones}
+sources:                                      # where the samples come from
   - id: synthetic                             # kebab-case
     kind: synthetic                           # synthetic, standard (a standard's own test signals) or recording
-    name: Synthetic signals
-    text: markdown                            # where the samples come from, their licence and calibration
+    name: LISQM's synthetic signals
+    short: Made by LISQM                      # how a sample's source line names it
+    text: markdown                            # who made or recorded them, their licence and calibration
 samples:
   - id: sine-1k-40                            # kebab-case, never changes once published
-    group: synthetic
+    source: synthetic
+    category: pure-tones                      # what it is: a category of one of the classes
     title: Sine, 1 kHz, 40 dB SPL
     note: markdown                            # optional: why it is in the set
     same_as:                                  # optional: a standard's signal or unit it has the parameters of
@@ -375,7 +382,8 @@ samples:
         close: true                           #   optional: close to it, not the same
     make: {signal: sine, frequency: 1000, level: 40, duration: 2}   # a synthetic signal: its parameters
   - id: ev-40
-    group: vehicle
+    source: vehicle
+    category: vehicle-interiors
     title: Electric vehicle, 40 km/h, left ear
     licence: CC-BY-4.0                        # SPDX; needed for a file: it must allow sharing
     credit: Author (year), title, where       # who made it
