@@ -36,6 +36,8 @@
   --warn: #8a5a00;         --warn-bg: #fff1c2;
   --neutral: #57606a;      --neutral-bg: #edf0f3;
   --new: #c2410c;          --new-bg: #ffe8d6;
+  --diff: #9f1239;         --diff-bg: #ffe4e6;      /* marked differences of LISQM's runs */
+  --band: #eef1f4;         --band-line: #c9d1d9;    /* the ±1 % band of their charts */
 
   --note-bg: #f1f6fd;      --note-line: #cddff5;
   --alert-bg: #fff3ea;     --alert-line: #f4c6a3;
@@ -89,6 +91,8 @@
     --warn: #f2c35b;         --warn-bg: #3a2d0f;
     --neutral: #b1bac4;      --neutral-bg: #2a3038;
     --new: #ffa76b;          --new-bg: #44240f;
+    --diff: #fda4af;         --diff-bg: #4c0519;
+    --band: #1f252c;         --band-line: #3a434e;
     --note-bg: #18222f;      --note-line: #2b4260;
     --alert-bg: #2e1d12;     --alert-line: #6b3f21;
     --lang-py: #85b6f2;
@@ -131,6 +135,8 @@
   --warn: #f2c35b;         --warn-bg: #3a2d0f;
   --neutral: #b1bac4;      --neutral-bg: #2a3038;
   --new: #ffa76b;          --new-bg: #44240f;
+  --diff: #fda4af;         --diff-bg: #4c0519;
+  --band: #1f252c;         --band-line: #3a434e;
   --note-bg: #18222f;      --note-line: #2b4260;
   --alert-bg: #2e1d12;     --alert-line: #6b3f21;
   --lang-py: #85b6f2;
@@ -1937,13 +1943,81 @@ table.langs td:nth-child(2) { width: 50%; }
    apart from the project's statements and from the maintainer's green note. */
 .lisqm-run {
   margin: .5rem 0;
-  padding: .4rem .7rem;
+  padding: .45rem .8rem .55rem;
   border-left: 3px solid var(--info);
   background: var(--note-bg);
+  max-width: var(--measure);
 }
 
 dl.validation dd .lisqm-run {
   margin-top: .45rem;
+}
+
+.lisqm-run p {
+  margin: .3rem 0;
+}
+
+.lisqm-run .run-head {
+  font-family: var(--sans);
+  font-size: .85rem;
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.lisqm-run .run-head strong {
+  color: var(--text);
+}
+
+/* Its numbers in a small table: a column per quantity. */
+table.run-box {
+  width: auto;
+  margin: .25rem 0 .4rem;
+  font-size: .88rem;
+  background: transparent;
+}
+
+table.run-box th,
+table.run-box td {
+  padding: .15rem 1rem .15rem 0;
+  border: 0;
+}
+
+table.run-box thead th {
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  color: var(--text);
+  text-align: right;
+  border-bottom: 1px solid var(--note-line);
+}
+
+table.run-box thead th:first-child {
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+table.run-box tbody th {
+  font-weight: 400;
+  white-space: normal;
+}
+
+table.run-box td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Shown before the release that brings them. */
+h2 .tag {
+  font-size: .8rem;
+  vertical-align: middle;
+}
+
+/* The sections of a long page in one line, on phones only (the sidebar comes after the page there). */
+.toc-line {
+  display: none;
+  font-family: var(--sans);
+  line-height: 1.9;
+  margin: .1rem 0 .9rem;
 }
 
 /* A second line in a column head (the version, or what the column gives). */
@@ -1955,7 +2029,13 @@ thead th .unit {
   font-size: .9em;
 }
 
-/* Differences from the median: marked from 1 %, more strongly from 5 %. */
+/* Names of projects keep their own spelling in the heads of these tables (MoSQITo, not MOSQITO). */
+:is(table.run-values, table.summary, table.calls) thead th {
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+
+/* Differences: marked from 1 %, more strongly from 5 %, in a hue that nothing else on the site uses. */
 .diff {
   white-space: nowrap;
   font-family: var(--sans);
@@ -1964,18 +2044,105 @@ thead th .unit {
 }
 
 .diff.d1 {
-  color: var(--warn);
+  color: var(--diff);
   font-weight: 700;
 }
 
 .diff.d5 {
-  color: var(--new);
-  background: var(--new-bg);
+  color: var(--diff);
+  background: var(--diff-bg);
   font-weight: 700;
-  padding: 0 .2em;
+  padding: 0 .25em;
 }
 
-/* Every value: a column per implementation, the numbers aligned on the right. */
+.key {
+  color: var(--muted);
+  font-family: var(--sans);
+}
+
+/* The summary tables: a column per quantity, typical · largest, the samples marked under them. */
+table.summary {
+  width: auto;
+  min-width: 0;
+}
+
+table.summary thead th {
+  text-align: right;
+  white-space: normal;
+}
+
+table.summary th,
+table.summary td {
+  padding: .4rem .5rem .4rem 1.1rem;
+}
+
+table.summary tbody th {
+  font-weight: 400;
+  text-align: left;
+  padding-left: 0;
+  min-width: 8rem;
+}
+
+table.summary td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.summary .sep {
+  color: var(--faint);
+}
+
+table.summary td a {
+  text-decoration: none;
+}
+
+table.summary td a:hover .diff,
+table.summary td a:focus-visible .diff {
+  text-decoration: underline;
+}
+
+table.summary td .outside,
+table.run-published td .outside {
+  color: var(--diff);
+  font-weight: 700;
+}
+
+/* The title of a table, outside the box that scrolls sideways so that it wraps on a phone. */
+.table-caption {
+  margin: 1.2rem 0 .4rem;
+  color: var(--muted);
+}
+
+.table-caption .q {
+  font-weight: 700;
+  color: var(--text);
+}
+
+ul.run-notes,
+ul.run-spread {
+  max-width: var(--measure);
+}
+
+/* Every value: one quantity at a time, one line per sample, the median set apart. */
+details.values {
+  margin: .6rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+details.values > summary {
+  cursor: pointer;
+  padding: .55rem 0 .35rem;
+  font-size: 1.1rem;
+}
+
+details.values > summary .q {
+  font-weight: 700;
+}
+
+details.values > summary .muted {
+  font-size: .85rem;
+}
+
 table.run-values td {
   text-align: right;
   white-space: nowrap;
@@ -1992,8 +2159,35 @@ table.run-values tbody th[scope="row"] {
   min-width: 12rem;
 }
 
-table.run-values tr.group-row th {
-  padding: .9rem 0 .3rem;
+table.run-values :is(td, th).med {
+  color: var(--muted);
+  border-right: 1px solid var(--rule);
+  padding-right: .9rem;
+}
+
+table.run-values .val {
+  display: inline-block;
+  min-width: 3.6em;
+}
+
+table.run-values td .diff {
+  display: inline-block;
+  min-width: 4.4em;
+  text-align: right;
+}
+
+table.run-values tr.class-row th {
+  padding: 1rem 0 .3rem;
+  font-family: var(--sans);
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--text);
+  border-bottom: 1px solid var(--rule);
+}
+
+table.run-values tr.group-row th,
+table.sample-list tr.group-row th {
+  padding: .7rem 0 .25rem;
   font-family: var(--sans);
   font-size: .72rem;
   font-weight: 700;
@@ -2004,15 +2198,50 @@ table.run-values tr.group-row th {
 }
 
 table.run-values td.empty {
-  color: var(--faint);
+  color: var(--muted);
+}
+
+.class-mark {
+  display: inline-block;
+  vertical-align: -1px;
+  margin-right: .4rem;
+}
+
+/* The filter of the values (JavaScript only; without it every row shows). */
+.values-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.2rem;
+  align-items: center;
+  margin: .4rem 0 .5rem;
+  font-family: var(--sans);
+}
+
+.values-filter label {
+  display: inline-flex;
+  gap: .4rem;
+  align-items: center;
+}
+
+.values-filter label > span {
+  color: var(--muted);
+}
+
+.values-filter input[type="search"] {
+  font: inherit;
+  min-width: 14rem;
+  padding: .25rem .5rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+
+tr.filtered-out {
+  display: none;
 }
 
 /* Values published with the samples: a cross marks a value outside the source's tolerance. */
-table.run-published td .outside {
-  color: var(--new);
-  font-weight: 700;
-}
-
 table.run-published th[scope="row"] .small,
 table.run-published td .small {
   white-space: normal;
@@ -2022,81 +2251,64 @@ table.run-published td .small.range {
   white-space: nowrap;
 }
 
-ol.published-sources {
-  list-style: none;
-  padding-left: 0;
-  max-width: var(--measure);
-}
-
-ol.published-sources li + li {
-  margin-top: .35rem;
-}
-
-/* Every pair of implementations: the row against the column. */
-table.pairs {
-  width: auto;
-  min-width: 0;
-}
-
-/* The title of a table, outside the box that scrolls sideways so that it wraps on a phone. */
-.table-caption {
-  margin: 1.4rem 0 .4rem;
+/* How each implementation was called: a label before each call. */
+.call-label {
+  font-family: var(--sans);
+  font-size: .8rem;
   color: var(--muted);
 }
 
-.table-caption .q {
-  font-weight: 700;
-  color: var(--text);
-}
-
-table.pairs thead th {
-  font-variant-caps: normal;
-  letter-spacing: 0;
-  text-align: right;
-  white-space: normal;
-}
-
-table.pairs th,
-table.pairs td {
-  padding: .4rem .5rem .4rem .9rem;
-}
-
-table.pairs tbody th {
-  font-weight: 400;
-  text-align: left;
-  padding-left: 0;
-}
-
-table.pairs td {
-  text-align: right;
-  white-space: nowrap;
-}
-
-table.pairs td.self {
-  color: var(--faint);
-}
-
-table.pairs td a {
-  text-decoration: none;
-}
-
-table.pairs td a:hover .diff,
-table.pairs td a:focus-visible .diff {
-  text-decoration: underline;
-}
-
-ul.run-notes {
+/* The columns of the CSV file, and how to cite the results. */
+dl.fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .2rem 1rem;
   max-width: var(--measure);
 }
 
-.chart-legend .key[hidden] {
-  display: none;
+dl.fields dd {
+  margin: 0;
 }
 
-table.samples td:nth-child(2),
-table.samples td:nth-child(3),
-table.samples td:nth-child(4) {
+p.cite {
+  max-width: var(--measure);
+  padding: .5rem .8rem;
+  background: var(--code-bg, var(--note-bg));
+  border-left: 3px solid var(--rule-strong);
+  font-size: .92rem;
+}
+
+/* The sound samples: one table, its columns the same from class to class. */
+table.sample-list {
+  table-layout: fixed;
+}
+
+table.sample-list col.c-sample { width: 34%; }
+table.sample-list col.c-id { width: 16%; }
+table.sample-list col.c-length { width: 8%; }
+table.sample-list col.c-level { width: 9%; }
+table.sample-list col.c-source { width: 33%; }
+
+table.sample-list td {
+  overflow-wrap: anywhere;
+}
+
+table.sample-list td:nth-child(3),
+table.sample-list td:nth-child(4),
+table.sample-list thead th:nth-child(3),
+table.sample-list thead th:nth-child(4) {
+  text-align: right;
+  padding-right: 1.2rem;
   white-space: nowrap;
+}
+
+table.sample-list tr.class-row th {
+  padding: 1.1rem 0 .3rem;
+  font-family: var(--sans);
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--text);
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 dl.quantities dt {
@@ -2123,6 +2335,14 @@ dl.quantities dd {
   font-size: .9rem;
 }
 
+/* Without JavaScript the controls stay hidden (display: flex would show them). */
+.compare-controls[hidden],
+.values-filter[hidden],
+.chart-legend[hidden],
+.chart-legend .key[hidden] {
+  display: none;
+}
+
 .compare-controls label {
   display: inline-flex;
   gap: .45rem;
@@ -2144,7 +2364,8 @@ dl.quantities dd {
   max-width: 100%;
 }
 
-.compare-controls select:focus-visible {
+.compare-controls select:focus-visible,
+.values-filter input:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 1px;
 }
@@ -2184,9 +2405,20 @@ dl.quantities dd {
   font-weight: 600;
 }
 
+.run-chart .row-count {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
 .run-chart .row-none {
   fill: var(--faint);
   font-style: italic;
+}
+
+.run-chart .chart-title {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .run-chart .axis-title {
@@ -2209,10 +2441,19 @@ dl.quantities dd {
   stroke-width: 1.5;
 }
 
-.run-chart .band,
-.band-swatch {
-  fill: var(--ok-bg);
-  background: var(--ok-bg);
+/* The band within 1 % of the median: grey, not green, as it is no tolerance. */
+.run-chart .band {
+  fill: var(--band);
+}
+
+.run-chart .band-edge {
+  stroke: var(--band-line);
+  stroke-width: 1;
+}
+
+.run-chart .band-label {
+  fill: var(--muted);
+  font-size: 11px;
 }
 
 .run-chart .diagonal {
@@ -2221,13 +2462,40 @@ dl.quantities dd {
   stroke-dasharray: 5 4;
 }
 
-/* Classes of samples (what they are): colour and shape, and a ring of the page colour so that overlapping marks
-   stay apart. The first four slots of the categorical palette, in their order. */
-.run-chart .pt {
-  stroke: var(--bg);
-  stroke-width: 2;
-  paint-order: stroke;
+.run-chart .extreme-line {
+  stroke: var(--muted);
+  stroke-width: 1;
 }
+
+.run-chart .extreme {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+/* Classes of samples (what they are): colour and shape, half transparent, so that marks that overlap show through
+   one another and many equal values look darker than one; the legend shows them the same way. The first four slots
+   of the categorical palette, in their order. Sounds that are not stationary are drawn hollow for a stationary
+   quantity, their outline as transparent, so that they stand out no more than the others. */
+.run-chart .pt,
+.chart-legend .g1,
+.chart-legend .g2,
+.chart-legend .g3,
+.chart-legend .g4 {
+  fill-opacity: .5;
+}
+
+.run-chart .pt.flagged,
+.chart-legend svg.flagged {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-opacity: .7;
+}
+
+.run-chart .pt.flagged.g1 { stroke: #257de0; }
+.run-chart .pt.flagged.g2 { stroke: #f47230; }
+.run-chart .pt.flagged.g3 { stroke: #00b894; }
+.run-chart .pt.flagged.g4 { stroke: #f2a600; }
+.chart-legend svg.flagged { stroke: var(--muted); }
 
 .g1 { fill: #257de0; }
 .g2 { fill: #f47230; }
@@ -2284,7 +2552,9 @@ dl.quantities dd {
   display: inline-block;
   width: 1.1rem;
   height: .8rem;
-  border: 1px solid var(--ok);
+  background: var(--band);
+  border-left: 1px solid var(--band-line);
+  border-right: 1px solid var(--band-line);
 }
 
 @media (max-width: 64rem) {
@@ -2531,6 +2801,52 @@ dl.quantities dd {
   /* The name that opens each block. */
   :is(table.projects, table.impls, table.metrics, table.langs) td:first-child {
     font-size: 1rem;
+  }
+
+  /* LISQM's runs: the sections in one line under the title. */
+  .toc-line {
+    display: block;
+  }
+
+  /* The sound samples as blocks: a heading for each class and category, then each sample. */
+  table.sample-list,
+  table.sample-list :is(tbody, tr, td, th) {
+    display: block;
+    width: auto !important;
+  }
+
+  table.sample-list colgroup,
+  table.sample-list thead {
+    display: none;
+  }
+
+  table.sample-list tr {
+    padding: .5rem 0 .6rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  table.sample-list tr:is(.class-row, .group-row) {
+    padding: 0;
+    border-top: 0;
+  }
+
+  table.sample-list td {
+    padding: .1rem 0;
+    border: 0 !important;
+    text-align: left !important;
+  }
+
+  table.sample-list td:nth-child(n+2)::before {
+    content: attr(data-label) ": ";
+    font-family: var(--sans);
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  table.sample-list td:is(:nth-child(2), :nth-child(3), :nth-child(4)) {
+    display: inline-block;
+    margin-right: 1rem;
   }
 
   /* LISQM's runs: summaries, samples and calls as blocks; every value scrolls sideways with the samples in view. */

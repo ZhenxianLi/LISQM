@@ -805,12 +805,13 @@ def fmt_value(x: float | None) -> str:
 
 
 def fmt_diff(d: float | None, sign: bool = True) -> str:
-    """A difference in per cent, with a true minus sign: "+0.27 %", "−1.64 %", "0.00 %"."""
+    """A difference in per cent, with a true minus sign and a no-break space before the sign of per cent, so that
+    the number and the sign stay on one line: "+0.27 %", "−1.64 %", "0.00 %" (below 0.005 %)."""
     if d is None:
         return "—"
     if abs(d) < 0.005:
-        return "0.00 %"
-    text = f"{abs(d):.2f} %"
+        return "0.00\u00a0%"
+    text = f"{abs(d):.2f}\u00a0%"
     return (("+" if d > 0 else "−") + text) if sign else text
 
 
@@ -819,22 +820,25 @@ def run_name(run: dict) -> str:
     return f"{run['project']['name']} {run['result']['version']}"
 
 
+# Packages that install the others: not counted among the pinned packages of an environment.
+INSTALL_TOOLS = {"pip", "setuptools", "wheel"}
+
+
 def run_environment(run: dict) -> str:
-    """Where the code ran: "Python 3.13.18, 15 packages pinned", "GNU Octave 8.4.0"."""
+    """Where the code ran: "Python 3.13.18, 14 packages pinned", "GNU Octave 8.4.0"."""
     env = run["result"].get("environment") or {}
     text = env.get("runtime") or run["result"].get("environment_kind", "")
-    n = len(env.get("packages") or {})
+    n = len([k for k in env.get("packages") or {} if k.lower() not in INSTALL_TOOLS])
     return text + (f", {plural(n, 'package')} pinned" if n else "")
 
 
-def run_largest(r: dict, run: dict) -> list[str]:
-    """For each quantity, the largest difference of one implementation from the median: ["N 1.64 %", …]."""
-    out = []
-    for q in r["quantities"]:
-        s = run["summary"].get(q["id"])
-        if s and s["compared"]:
-            out.append(f"{q['name']} {fmt_diff(s['max'], sign=False)}")
-    return out
+def run_octave(run: dict) -> str:
+    """For MATLAB code that was run in GNU Octave rather than in MATLAB: "Run in GNU Octave 8.4.0, not in
+    MATLAB." (empty otherwise)."""
+    runtime = str((run["result"].get("environment") or {}).get("runtime", ""))
+    if run["result"].get("environment_kind") == "matlab" and runtime.startswith("GNU Octave"):
+        return f"Run in {runtime}, not in MATLAB."
+    return ""
 
 
 def run_related(run: dict, name: Callable[[dict], str]) -> str:
@@ -852,83 +856,248 @@ def run_related(run: dict, name: Callable[[dict], str]) -> str:
     return "; ".join(bits) + ", so agreement between them is not an independent check" if bits else ""
 
 
-def within(x: float) -> str:
-    """A largest difference, without sign: "1.67 %", or "less than 0.01 %"."""
-    return "less than 0.01 %" if x < 0.01 else fmt_diff(x, sign=False)
+def call_label(key: str) -> str:
+    """The name of a call of results.json: "N", "N(t)" for the loudness-time series (key N_t)."""
+    return key[:-2] + "(t)" if key.endswith("_t") else key
 
 
-def run_sentence(index: Index, r: dict, run: dict, name: Callable[[dict], str] = lambda p: p["name"]) -> str:
-    """LISQM's run of one implementation, in a few sentences (inline Markdown): when, which version, on how many
-    samples, how far its values were from those of the other implementations run, which of them are closest, and
-    what to keep in mind."""
-    res = run["result"]
-    version = str(res["version"])
-    version = version[1:] if re.match(r"v\d", version) else version  # "version 2.0", not "version v2.0"
-    head = (f"{long_date(res['date'])}, version {version}, "
-            f"{plural(len(run['values']) + len(run['errors']), 'sound sample')}")
-    others = len(r["runs"]) - 1
-    if others == 0:
-        text = f"{head}. No other implementation has been run yet, so there is nothing to compare with."
+# The time series that runners return, and the quantities that LISQM computes from them (collect.derive).
+SERIES = {
+    "loudness-zwicker": ("N(t) is the loudness-time series", "N5, N50 and Nmax"),
+    "tonality-aures": ("K(t) is the series of the frame-wise tonality", "K and K5"),
+}
+
+
+def series_note(mid: str, site: str) -> str:
+    """The sentence under the calls of a metric that returns a time series (empty for the others), with a leading
+    space: " N(t) is the loudness-time series, from which N5, N50 and Nmax are computed by LISQM the same way for
+    every implementation."."""
+    if mid not in SERIES:
+        return ""
+    what, derived = SERIES[mid]
+    return f" {what}, from which {derived} are computed by {site} the same way for every implementation."
+
+
+def fmt_seconds(d: float) -> str:
+    """A length in seconds, rounded: "1.9 s", "2 s", "30 s"."""
+    if d < 1:
+        text = f"{d:.2g}"
     else:
-        far = [f"{within(run['farthest'][q['id']])} for {q['name']}" for q in r["quantities"]
-               if run["farthest"].get(q["id"]) is not None]
-        text = (f"{head}. Compared with the {plural(others, 'other implementation')} run, its values differ by up to "
-                f"{join_words(far)}")
-        if others > 1 and run["closest"]:
-            best = run["closest"][0][1]
-            # Implementations as close as the closest one (to the hundredth of a per cent) are named with it.
-            near = [r["by_id"][cid] for cid, x in run["closest"] if round(x, 2) == round(best, 2)]
-            if len(near) < others:
-                text += (f"; they are closest to those of "
-                         f"{join_words([name(o['project']) + ' ' + str(o['result']['version']) for o in near])}"
-                         + (" (differences below 0.01 %)" if best < 0.01 else f" (within {within(best)})"))
-        text += "."
-    if run["errors"]:
-        text += f" It returned no value for {plural(len(run['errors']), 'sample')}."
-    related = run_related(run, name)
-    return text + (f" {related[:1].upper()}{related[1:]}." if related else "")
+        text = f"{d:.1f}".rstrip("0").rstrip(".") if d < 10 else f"{d:.0f}"
+    return f"{text} s"
 
 
-def largest_pair(r: dict, q: dict) -> tuple[float, str, str] | None:
-    """The largest difference between two implementations for one quantity: (per cent, runner, runner)."""
-    found = [(x["max"], a, b) for (a, b), x in r["pairs"][q["id"]].items()]
-    return max(found) if found else None
+def sample_flag(s: dict, q: dict | None = None) -> str:
+    """Why the values of a sample need care (empty when they need none): it lies outside the range of the method,
+    or, for a quantity of a stationary method, it is not a stationary sound."""
+    if s.get("_outside"):
+        return "outside the range of the method"
+    if q is not None and q.get("stationary") and not s.get("_stationary", True):
+        return "not a stationary sound"
+    return ""
+
+
+def worst_sample(r: dict, x: dict, q: dict) -> str:
+    """The sample of a largest difference, with why its values need care: "Sine, 16 kHz, 60 dB SPL: outside the
+    range of the method"."""
+    s = next((s for s in r["samples"] if s["id"] == x["worst"]), {"title": x["worst"]})
+    flag = sample_flag(s, q)
+    return s["title"] + (f": {flag}" if flag else "")
+
+
+def marked_count(x: dict, of: bool = False) -> str:
+    """How many samples a comparison marks: "15 marked" ("15 of 324 marked"), "1 strongly"."""
+    text = f"{x['marked']} of {x['n']}" if of else str(x["marked"])
+    return text + (f", {x['strong']} strongly" if x["strong"] else "")
+
+
+def spread_line(r: dict, q: dict) -> str:
+    """How far apart the implementations are for one quantity: "N: typically 0.66 %, at most 6.65 % (Sine, 16 kHz,
+    60 dB SPL: outside the range of the method); marked on 15 of 324 samples"."""
+    x = r["spread"].get(q["id"])
+    if not x:
+        return ""
+    marked = (f"marked on {x['marked']} of {plural(x['n'], 'sample')}"
+              + (f", {x['strong']} strongly" if x["strong"] else "")) if x["marked"] else "none marked"
+    return (f"{q['name']}: typically {fmt_diff(x['typical'], sign=False)}, at most "
+            f"{fmt_diff(x['max'], sign=False)} ({worst_sample(r, x, q)}); {marked}")
+
+
+def spread_short(r: dict) -> str:
+    """How far apart the values of the implementations are, in one sentence: "The values of N lie typically 0.67 %
+    apart, at most 6.62 %; those of N5, N50 and Nmax at most 0.48 %." (empty with one implementation)."""
+    marked, calm = [], []
+    for q in r["quantities"]:
+        x = r["spread"].get(q["id"])
+        if x:
+            (marked if x["marked"] else calm).append((q["name"], x))
+    bits = [f"{n} typically {fmt_diff(x['typical'], sign=False)} apart, at most {fmt_diff(x['max'], sign=False)}"
+            for n, x in marked]
+    if calm:
+        top = max(abs(x["max"]) for _, x in calm)
+        bits.append(f"{join_words([n for n, _ in calm])} at most {fmt_diff(top, sign=False)}"
+                    + ("" if marked else " apart"))
+    if not bits:
+        return ""
+    return "The values of " + bits[0].replace(" ", " lie ", 1) + "".join(f"; those of {b}" for b in bits[1:]) + "."
+
+
+def check_short(r: dict) -> str:
+    """The tolerance check against a standard's reference values, in one sentence (empty when there is none):
+    "On the 5 samples of ISO 532-1:2017, Annex B that have a tolerance, every value of N lies within it: one check
+    of the annex, not a test of conformance."."""
+    out = []
+    names = {q["id"]: q["name"] for q in r["quantities"]}
+    for sid, by_q in r["checks"].items():
+        src = r["sources"].get(sid, {})
+        if src.get("kind") != "standard":
+            continue
+        for qid, by_run in by_q.items():
+            tol = max((c["tolerance"] for c in by_run.values()), default=0)
+            if not tol:
+                continue
+            outside = sum(c["tolerance"] - c["within"] for c in by_run.values())
+            every = (f"every value of {names[qid]} lies within it" if not outside else
+                     f"{plural(outside, 'value')} of {names[qid]} {'lies' if outside == 1 else 'lie'} outside it")
+            out.append(f"On the {plural(tol, 'sample')} that have a tolerance in {src.get('name', sid)}, {every}; "
+                       "this is one check of the standard, not a test of conformance.")
+    return " ".join(out)
+
+
+def check_lines(r: dict, run: dict | None = None) -> list[str]:
+    """The comparison with the values of a standard and of the definitions of units, for one implementation or,
+    when run is None, for all (plain text sentences)."""
+    out = []
+    names = {q["id"]: q["name"] for q in r["quantities"]}
+    for sid, by_q in r["checks"].items():
+        src = r["sources"].get(sid, {})
+        test = "test signal" if src.get("kind") == "standard" else "sample"
+        parts, free = [], []
+        for qid, by_run in sorted(by_q.items(), key=lambda kv: list(names).index(kv[0])):
+            found = [c for rid, c in by_run.items() if run is None or rid == run["result"]["runner"]]
+            if not found:
+                continue
+            worst = max(found, key=lambda c: abs(c["max"]))
+            n = max(c["n"] for c in found)
+            tol = max(c["tolerance"] for c in found)
+            if tol:
+                outside = sum(c["tolerance"] - c["within"] for c in found)
+                every = "within the tolerance" if not outside else f"{outside} values outside the tolerance"
+                parts.append(f"{names[qid]} {every} on the {plural(tol, 'sample')} that have one (at most "
+                             f"{fmt_diff(worst['max'])})")
+            else:
+                free.append((names[qid], worst["max"], n))
+        if free:
+            if len(free) == 1 and free[0][2] == 1 and src.get("kind") == "definition":
+                parts.append(f"{free[0][0]} {fmt_diff(free[0][1])}")
+            else:
+                parts.append(join_words([f"{nm} at most {fmt_diff(d)} ({plural(n, test)})" for nm, d, n in free])
+                             + (", for which no tolerance is given" if src.get("kind") == "standard" else ""))
+        if parts:
+            who = "" if run is not None else ("every implementation: " if len(r["runs"]) > 1 else "")
+            out.append(f"{src.get('name', sid)}: {who}{'; '.join(parts)}.")
+    return out
+
+
+def origins_line(r: dict, name: Fmt, t: Esc = str) -> str:
+    """Where the code of the implementations run comes from, as the projects state (inline Markdown through
+    `name` and `t`; empty when none says)."""
+    bits = [f"{name(run['project'])} from {join_words(derived_names(run['row'], name, t))}" for run in r["runs"]
+            if run["row"] and run["row"].get("_derived")]
+    if not bits:
+        return ""
+    return ("Where the code comes from, as the projects state: " + "; ".join(bits) + ". Implementations that share "
+            "code tend to agree, and the median leans towards them.")
+
+
+def run_errors(r: dict, run: dict) -> str:
+    """The samples for which an implementation returned no value: "Silence (digital zero)"."""
+    titles = {s["id"]: s["title"] for s in r["samples"]}
+    ids = list(run["errors"])
+    if len(ids) > 3:
+        return plural(len(ids), "sample")
+    return join_words([titles.get(sid, sid) for sid in ids])
 
 
 def runs_intro(index: Index) -> str:
     """What LISQM's own runs are, in one paragraph (inline Markdown, no links)."""
-    return (f"{index.site['name']} runs the listed implementations itself: each one on the same sound samples, with "
-            "the same settings, and the numbers side by side, so that the projects can be compared directly. This "
-            "is apart from the validation that each project reports about itself, which the metric and project "
-            "pages give as reported, with the result of LISQM's run added below it.")
+    return (f"{index.site['name']} runs the listed implementations itself, each on the same sound samples with the "
+            "same settings, and publishes the numbers side by side, so that the projects can be compared directly. "
+            f"Validation here means that {index.site['name']}, not the projects, runs the code on shared inputs and "
+            "compares the numbers with one another and with values that a standard publishes; it is not a test of "
+            "conformance. It is apart from the validation that each project reports about itself, which the metric "
+            "and project pages give as reported, with the result of LISQM's run added below it.")
 
 
-def runs_byline(index: Index) -> str:
+def runs_byline(index: Index, preview: bool = True) -> str:
+    """When the runs were made, of what and on how many samples; with `preview`, first that they are a preview of
+    the version that brings them."""
     runs = index.runs
     n_impl = len({run["result"]["runner"] for r in runs.values() for run in r["runs"]})
     n_samples = len({s["id"] for r in runs.values() for s in r["samples"]})
     date = max(r["date"] for r in runs.values())
     text = (f"run on {long_date(date)}: {plural(n_impl, 'implementation')} of {plural(len(runs), 'metric')} on "
             f"{plural(n_samples, 'sound sample')}")
-    if (index.validation.get("settings") or {}).get("status") == "preview":  # first runs, before the release
-        planned = next((p for p in index.site.get("planned") or [] if p.get("page") == "validation.html"), {})
-        return f"Preview of version {planned.get('version', '0.6')}, {text}"
+    if preview and is_preview(index):
+        return f"Preview of version {preview_version(index)}, {text}"
     return text[:1].upper() + text[1:]
+
+
+def is_preview(index: Index) -> bool:
+    """Whether the runs are the first ones, shown before the release that brings them (settings.yaml `status`)."""
+    return ((index.validation or {}).get("settings") or {}).get("status") == "preview"
+
+
+def preview_version(index: Index) -> str:
+    planned = next((p for p in index.site.get("planned") or [] if p.get("page") == "validation.html"), {})
+    return str(planned.get("version", "0.6"))
+
+
+def follows_what(*runs: dict) -> str:
+    """What the implementations of these runs are meant to follow: "the standard", "the model" (a published,
+    not standardised model), or "the standard or the model"."""
+    standard = {(x.get("reference") or {}).get("kind") == "standard" for x in runs}
+    return {frozenset({True}): "the standard", frozenset({False}): "the model"}.get(frozenset(standard),
+                                                                                  "the standard or the model")
+
+
+def published_intro(r: dict) -> str:
+    """The first sentences of a results page's published values, naming the kinds that the page shows: "Values that
+    come with some of the samples, from outside LISQM: the reference values that a standard gives for its own test
+    signals, the values that the definition of a unit gives, … They are not part of the median."."""
+    kinds = {x["_source"].get("kind") for rows in r["published"].values() for x in rows}
+    words = [text for kind, text in (
+        ("standard", "the reference values that a standard gives for its own test signals"),
+        ("definition", "the values that the definition of a unit gives"),
+        ("dataset", "values that the authors of a dataset computed")) if kind in kinds]
+    return (f"Values that come with some of the samples, from outside LISQM: {join_words(words)}. They are not part "
+            "of the median.")
 
 
 def run_reading(index: Index, r: dict | None = None) -> str:
     """How to read the comparison of one metric, or of every metric run when r is None (inline Markdown)."""
-    low, high = 1, 5
-    of = f"the {len(r['runs'])} implementations" if r else "all the implementations"
-    return ("Differences are in per cent: (value − other value) / other value. For each pair of implementations, "
-            "the summary gives their largest difference over all the samples; the tables give every value with its "
-            f"difference from the median of {of} for the same sample. Differences "
-            f"of {low} % or more are marked, those of {high} % or more more strongly. Neither the median nor any "
-            "implementation is a reference value: agreement shows that implementations compute the same numbers, "
-            "not that any of them follows the standard."
-            + (" The values published with some samples, among them the reference values of a standard for its own "
-               "test signals, are compared apart." if ((index.validation or {}).get("published") or {}).get("values")
-               else ""))
+    runs = [r] if r else list((index.runs or {}).values())
+    if r:
+        unit = f" {r['quantities'][0]['unit']}" if r["quantities"] else ""
+    else:
+        units = list(dict.fromkeys(q["unit"] for x in runs for q in x["quantities"]))
+        unit = f" in the unit of the quantity ({', '.join(units)})" if units else ""
+    follows = follows_what(*runs)
+    # The kinds of the values published with the samples of these runs (a standard's, a unit's definition ...).
+    kinds = {x["_source"].get("kind") for run in runs for rows in run.get("published", {}).values() for x in rows}
+    if r is None and not runs:
+        kinds = {s.get("kind") for s in ((index.validation or {}).get("published") or {}).get("sources") or []}
+    published = ("" if not kinds else
+                 " The values published with some samples, among them the reference values of a standard for its "
+                 "own test signals, are compared apart." if "standard" in kinds else
+                 " The values published with some samples are compared apart.")
+    return ("Each value is compared with the median of the implementations for the same sample, in per cent of the "
+            "median, and every two implementations with each other, in per cent of the mean of their two values. "
+            "Typical is the median over the samples, and the largest difference names its sample. Differences are "
+            "marked from 1\u00a0%, and more strongly from 5\u00a0%, when the values also differ by at least 0.01 or 0.1"
+            f"{unit}{'' if unit.endswith('.') else '.'} Neither the median nor any implementation is a reference "
+            "value: agreement shows that implementations compute the same numbers, not that any of them follows "
+            f"{follows}, and where implementations share code the median leans towards them.{published}")
 
 
 def run_method(index: Index) -> list[str]:
@@ -957,9 +1126,11 @@ def run_method(index: Index) -> list[str]:
         "last step, which runs no project code, checks their output (numbers only) and publishes it."
         + (" The results shown were made with the same steps outside the workflow, before its first run."
            if any(not r.get("run") for r in index.validation.get("results") or []) else ""),
-        f"Anyone can repeat a run in a copy of the [repository]({repo}): `python validation/run.py prepare`, then "
-        "`python validation/run.py run <runner> --container` "
-        f"(see [`validation/README.md`]({repo}/blob/main/validation/README.md)).",
+        f"Anyone can repeat a run in a copy of the [repository]({repo}): `python validation/run.py prepare`, "
+        "`python validation/run.py run <runner> --container`, then `python validation/run.py compare <runner>`, "
+        "which compares the new numbers with the published ones. "
+        f"[`validation/README.md`]({repo}/blob/main/validation/README.md) says what a run needs and how long it "
+        "takes.",
     ]
 
 
@@ -1030,6 +1201,29 @@ def sample_source(s: dict, repo: str = "", source: str = "") -> str:
     return ((f"{source}: " if source else "") + f"[`{name}`]({link}){channel}. {licence}, {s['credit']}. "
             f"Calibration: {calibration}"
             + (f" ({cal['note']})" if cal.get("note") else "") + "." + extra)
+
+
+def sample_source_short(s: dict, repo: str = "", varies: set[str] = frozenset()) -> str:
+    """Where a sample comes from, in short (inline Markdown): its source's short name, linked to its entry under
+    Sources, and its file; the licence, credit and calibration only where they are not the same for every sample of
+    the source (`varies`), as the entry says them once."""
+    src = f"[{s['_source']['short'] or s['source']}](#src-{s['source']})"
+    if s.get("make"):
+        wav = f"[WAV]({repo}/blob/main/validation/sounds/{s['id']}.wav)" if repo else "WAV"
+        return f"{src} · {wav}"
+    f = s.get("file") or {}
+    link = f.get("page") or f.get("url") or f.get("archive")
+    name = f.get("member") or (f.get("url") or "").rsplit("/", 1)[-1]
+    bits = [src, f"[`{name}`]({link})" + (f", channel {s['channel']}" if s.get("channel") else "")]
+    if "licence" in varies:
+        bits.append(LICENCE_WORDS.get(s["licence"], s["licence"]))
+    if "credit" in varies and s.get("credit"):
+        bits.append(s["credit"])
+    cal = s.get("calibration") or {}
+    if "calibration" in varies and cal.get("pa_per_full_scale"):
+        text = f"{cal['pa_per_full_scale']:g} Pa per full scale"
+        bits.append(f"[{text}]({cal['source']})" if cal.get("source") else text)
+    return " · ".join(bits)
 
 
 # Licences of sound files that are no SPDX licence, in words.

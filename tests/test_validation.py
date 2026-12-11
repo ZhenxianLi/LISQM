@@ -24,8 +24,8 @@ sys.path.insert(0, str(ROOT / "validation"))
 
 import build  # noqa: E402
 from pmi import describe  # noqa: E402
+from pmi import validation as V  # noqa: E402
 from pmi.data import Index, load  # noqa: E402
-from pmi.text import plural  # noqa: E402
 
 try:
     import numpy as np
@@ -66,8 +66,15 @@ class RunsTest(unittest.TestCase):
                 self.assertIn(mid, [x["metric"]["id"] for x in run["project"]["_runs"]])
             for q in r["quantities"]:
                 for (a, b), x in r["pairs"][q["id"]].items():
-                    self.assertIn((b, a), r["pairs"][q["id"]], f"{mid} {q['id']}: both directions")
-                    self.assertGreaterEqual(x["max"], 0)
+                    # Both directions: the same differences with the other sign, the same counts.
+                    y = r["pairs"][q["id"]][(b, a)]
+                    self.assertAlmostEqual(y["typical"], -x["typical"])
+                    self.assertAlmostEqual(y["max"], -x["max"])
+                    self.assertEqual((y["n"], y["marked"], y["strong"], y["worst"]),
+                                     (x["n"], x["marked"], x["strong"], x["worst"]))
+                    self.assertGreaterEqual(abs(x["max"]), abs(x["typical"]))
+                    self.assertLessEqual(x["strong"], x["marked"])
+                    self.assertLessEqual(x["marked"], x["n"])
                     self.assertLessEqual(x["n"], len(r["samples"]))
                 for sid, values in r["table"][q["id"]].items():
                     med = r["median"][q["id"]][sid]
@@ -104,9 +111,11 @@ class RunsTest(unittest.TestCase):
             entries = [x for q in r["published"].values() for x in q]
             self.assertEqual(len(exported["published"]), len(entries), mid)
             if entries:
-                self.assertIn('<h2 id="published">Published values</h2>', page)
+                self.assertIn('<h2 id="published">Reference and published values</h2>', page)
             for x in entries:
-                self.assertIn(f'id="source-{x["source"]}"', page)
+                self.assertIn(f'id="published-{x["source"]}"', page)
+                if r["sources"][x["source"]].get("kind") == "dataset":  # against the median only
+                    self.assertIn("Published ÷ median", page)
                 for rid, y in r["table"][x["quantity"]][x["sample"]].items():
                     self.assertAlmostEqual(x["_diff"][rid], 100 * (y - x["value"]) / x["value"])
                     if "low" in x:
@@ -121,7 +130,7 @@ class RunsTest(unittest.TestCase):
             path = root / "data" / "validation" / "published.yaml"
             pub = yaml.safe_load(path.read_text(encoding="utf-8"))
             pub["values"] += [{"sample": "no-such-sample", "metric": "loudness-zwicker", "quantity": "N", "value": 1,
-                               "source": "unit-definitions"},
+                               "source": "sone"},
                               {"sample": "sine-1k-40", "metric": "loudness-zwicker", "quantity": "N", "value": 1,
                                "low": 1.1, "high": 1.2, "source": "nowhere"}]
             path.write_text(yaml.safe_dump(pub), encoding="utf-8")
@@ -131,14 +140,20 @@ class RunsTest(unittest.TestCase):
             self.assertIn(expected, problems)
 
     def test_samples_are_listed_by_what_they_are(self) -> None:
-        """The hub lists every sample once, under its category; the sources are described apart; the charts mark
-        the samples by class."""
-        page = (self.site / "validation.html").read_text(encoding="utf-8")
+        """The samples page lists every sample once, under its class and category; the sources are described apart;
+        the hub links to the classes and categories; the charts mark the samples by class."""
+        page = (self.site / "validation" / "samples.html").read_text(encoding="utf-8")
+        hub = (self.site / "validation.html").read_text(encoding="utf-8")
         samples = self.index.validation["samples"]
         for k in samples["classes"]:
-            self.assertIn(f'<h3 id="c-{k["id"]}">', page)
+            self.assertIn(f'<tr class="class-row" id="c-{k["id"]}">', page)
+            self.assertIn(f'href="validation/samples.html#c-{k["id"]}"', hub)
+            for c in k["categories"]:
+                self.assertIn(f'<tr class="group-row" id="k-{c["id"]}">', page)
+                self.assertIn(f'href="validation/samples.html#k-{c["id"]}"', hub)
         for g in samples["sources"]:
-            self.assertIn(f'<h4 id="src-{g["id"]}">', page)
+            self.assertIn(f'<h3 id="src-{g["id"]}">', page)
+        self.assertNotIn("..</p>", page)  # a credit that ends with a full stop is not given a second one
         for s in samples["samples"]:
             self.assertEqual(page.count(f'<tr id="s-{s["id"]}">'), 1, s["id"])
             row = page.split(f'<tr id="s-{s["id"]}">', 1)[1].split("</tr>", 1)[0]
@@ -149,11 +164,37 @@ class RunsTest(unittest.TestCase):
         category = {s["id"]: s["category"] for s in samples["samples"]}
         seen = [category[i] for n, i in enumerate(ids) if n == 0 or category[ids[n - 1]] != category[i]]
         self.assertEqual(seen, [c for c in order if c in seen])
+        # The same samples as data.
+        listed = json.loads((self.site / "validation" / "samples.json").read_text(encoding="utf-8"))
+        self.assertEqual([x["id"] for x in listed["samples"]], ids)
+        rows = list(csv.DictReader(io.StringIO((self.site / "validation" / "samples.csv").read_text(encoding="utf-8"))))
+        self.assertEqual([x["id"] for x in rows], ids)
+        self.assertIn("validation/samples.html", (self.site / "sitemap.xml").read_text(encoding="utf-8"))
         data = json.loads(re.search(r'<script type="application/json" id="run-data">(.*?)</script>',
                                     (self.site / "validation" / "loudness-zwicker.html").read_text(encoding="utf-8"),
                                     re.S).group(1))
         self.assertEqual({g["id"] for g in data["groups"]}, {k["id"] for k in samples["classes"]})
         self.assertTrue(all(s["category"] for s in data["samples"]))
+
+    def test_samples_outside_a_method_are_flagged(self) -> None:
+        """Samples outside the range of a method, and sounds that are not stationary, are compared all the same and
+        flagged; the test signals of ISO 532-1 are run for loudness only, as their licence allows."""
+        r = self.index.runs["loudness-zwicker"]
+        outside = [s for s in r["samples"] if s["_outside"]]
+        moving = [s for s in r["samples"] if not s["_stationary"]]
+        self.assertTrue(outside and moving)
+        for s in outside + moving:
+            self.assertIn(s["id"], r["table"]["N"])
+        page = (self.site / "validation" / "loudness-zwicker.html").read_text(encoding="utf-8")
+        row = page.split(f'id="v-N-{outside[0]["id"]}"', 1)[1].split("</tr>", 1)[0]
+        self.assertIn("outside the range of the method", row)
+        # In the charts only sounds that are not stationary are drawn hollow (for a stationary quantity).
+        self.assertIn("</svg>not a stationary sound</span>", page)
+        iso = [s["id"] for s in self.index.validation["samples"]["samples"] if s["source"] == "iso-532-1"]
+        self.assertTrue(iso)
+        for mid, other in self.index.runs.items():
+            listed = {s["id"] for s in other["samples"]}
+            self.assertEqual(bool(listed & set(iso)), mid == "loudness-zwicker", mid)
 
     def test_check_finds_bad_categories(self) -> None:
         tmp, root = copy_data()
@@ -166,6 +207,23 @@ class RunsTest(unittest.TestCase):
             problems = "\n".join(Index(root).validate())
         self.assertIn("unknown category 'no-such-category'", problems)
         self.assertIn("unknown source 'nowhere'", problems)
+
+    def test_check_finds_bad_limits(self) -> None:
+        tmp, root = copy_data()
+        with tmp:
+            path = root / "data" / "validation" / "samples.yaml"
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("    metrics: [loudness-zwicker]\n", text)
+            text = text.replace("    metrics: [loudness-zwicker]\n", "    metrics: []\n", 1)
+            text = text.replace("    category: pure-tones\n", "    category: pure-tones\n    metrics: [no-such-metric]\n"
+                                "    outside: ''\n", 1)
+            text = text.replace("stationary: false}", "stationary: no-thanks}", 1)
+            path.write_text(text, encoding="utf-8")
+            problems = "\n".join(Index(root).validate())
+        for expected in ("source iso-532-1: metrics must be a list of metric ids",
+                         "metrics names 'no-such-metric', which settings.yaml does not run",
+                         "outside must say which range", "stationary must be true or false"):
+            self.assertIn(expected, problems)
 
     def test_no_personal_email_in_validation_data(self) -> None:
         for path in (ROOT / "data" / "validation").rglob("*"):
@@ -204,18 +262,40 @@ class RunsTest(unittest.TestCase):
         self.assertEqual(index.runs, {})
         self.assertEqual(len(index.validation["stale"]), len(index.validation["results"]))
 
+    def test_differences_and_marks(self) -> None:
+        """A difference between two implementations is in per cent of their mean, the same size either way round;
+        it is marked from 1 % (and 0.01 in the unit) and strongly from 5 % (and 0.1 in the unit)."""
+        self.assertAlmostEqual(V.pair_percent(1.0, 1.1), -V.pair_percent(1.1, 1.0))
+        self.assertAlmostEqual(V.pair_percent(1.0, 1.1), 100 * 0.1 / 1.05)
+        self.assertIsNone(V.pair_percent(0.0, 0.0))
+        self.assertEqual(V.level(0.9), 0)
+        self.assertEqual(V.level(-1.2), 1)
+        self.assertEqual(V.level(6.0), 2)
+        self.assertEqual(V.level(6.0, 0.05), 1)    # 6 % of a small value: marked, not strongly
+        self.assertEqual(V.level(6.4, 0.0094), 0)  # below 0.01 in the unit: not marked
+        self.assertEqual(V.level(None), 0)
+        x = V.summed([(0.5, 0.01, "a"), (-2.0, -0.05, "b"), (1.5, 0.2, "c")])
+        self.assertEqual((x["n"], x["typical"], x["max"], x["worst"], x["marked"], x["strong"]),
+                         (3, 0.5, -2.0, "b", 2, 0))
+
     def test_texts(self) -> None:
-        self.assertEqual(describe.fmt_diff(-1.6449), "−1.64 %")
-        self.assertEqual(describe.fmt_diff(0.004), "0.00 %")
+        self.assertEqual(describe.fmt_diff(-1.6449), "−1.64\u00a0%")
+        self.assertEqual(describe.fmt_diff(0.004), "0.00\u00a0%")
         self.assertEqual(describe.fmt_value(0.99816), "0.9982")
         self.assertEqual(describe.fmt_value(16.2292), "16.23")
-        self.assertEqual(describe.within(0.004), "less than 0.01 %")
+        self.assertEqual(describe.fmt_seconds(0.25), "0.25 s")
+        self.assertEqual(describe.fmt_seconds(1.94), "1.9 s")
+        self.assertEqual(describe.fmt_seconds(30), "30 s")
+        self.assertEqual(describe.call_label("N_t"), "N(t)")
         r = self.index.runs["loudness-zwicker"]
+        self.assertRegex(describe.spread_short(r), r"^The values of N lie typically [0-9.]+\s% apart, at most ")
+        self.assertIn("one check of the standard, not a test of conformance", describe.check_short(r))
         for run in r["runs"]:
-            text = describe.run_sentence(self.index, r, run)
-            self.assertIn(f"Compared with the {plural(len(r['runs']) - 1, 'other implementation')} run", text)
-            self.assertNotIn("version v", text)
+            self.assertNotIn("version v", describe.run_name(run))
         self.assertNotIn("automated", json.dumps(self.index.validation["settings"]).lower())
+        for page in ["validation.html", "validation/samples.html"] + [f"validation/{mid}.html" for mid in self.index.runs]:
+            text = (self.site / page).read_text(encoding="utf-8").lower()
+            self.assertNotIn("automated", text, page)
 
     def test_results_pages(self) -> None:
         for mid, r in self.index.runs.items():
@@ -226,14 +306,30 @@ class RunsTest(unittest.TestCase):
             self.assertEqual([x["id"] for x in data["runners"]], r["ids"])
             self.assertEqual(data["values"], r["table"])
             self.assertIn("validation.js?v=", page)
-            for run in r["runs"]:  # every implementation in every pairwise table
-                self.assertGreaterEqual(page.count(f'data-x="{run["result"]["runner"]}"'), len(r["runs"]) - 1)
+            for run in r["runs"]:  # every implementation in the table of pairs, once against each other
+                rid = run["result"]["runner"]
+                self.assertEqual(page.count(f'data-x="{rid}"') + page.count(f'data-y="{rid}"'),
+                                 (len(r["runs"]) - 1) * len(r["quantities"]), f"{mid} {rid}")
             exported = json.loads((self.site / "validation" / f"{mid}.json").read_text(encoding="utf-8"))
             self.assertEqual(exported["values"], r["table"])
+            self.assertEqual(exported["status"].startswith("preview"), describe.is_preview(self.index))
             rows = list(csv.DictReader(io.StringIO((self.site / "validation" / f"{mid}.csv").read_text())))
-            self.assertEqual(len(rows), sum(len(vals) for q in r["table"].values() for vals in q.values()))
-            for row in rows:
-                self.assertTrue(math.isfinite(float(row["value"])))
+            errors = sum(1 for q in r["quantities"] for s in r["samples"] for run in r["runs"]
+                         if run["result"]["runner"] not in r["table"][q["id"]].get(s["id"], {})
+                         and s["id"] in run["errors"])
+            self.assertEqual(len(rows), sum(len(vals) for q in r["table"].values() for vals in q.values()) + errors)
+            for row in rows:  # a value, or the error that the implementation gave instead
+                if row["error"]:
+                    self.assertEqual(row["value"], "")
+                else:
+                    self.assertTrue(math.isfinite(float(row["value"])))
+            # Corrections go through an issue form that knows the page.
+            self.assertIn("issues/new?template=validation-correction.yml", page)
+            self.assertIn(f"page=https%3A%2F%2F", page)
+        form = yaml.safe_load((ROOT / ".github" / "ISSUE_TEMPLATE" / "validation-correction.yml").read_text(
+            encoding="utf-8"))
+        self.assertEqual(form["labels"], ["validation"])
+        self.assertIn("page", [x.get("id") for x in form["body"]])
         sitemap = (self.site / "sitemap.xml").read_text(encoding="utf-8")
         for mid in self.index.runs:
             self.assertIn(f"validation/{mid}.html", sitemap)
@@ -244,17 +340,18 @@ class RunsTest(unittest.TestCase):
         for mid, r in self.index.runs.items():
             page = (self.site / "metrics" / f"{mid}.html").read_text(encoding="utf-8")
             self.assertNotIn("has not run the code", page)
-            self.assertEqual(page.count('<p class="lisqm-run">'), len(r["runs"]), mid)
+            self.assertEqual(page.count('<div class="lisqm-run">'), len(r["runs"]), mid)
             self.assertIn('<h2 id="runs">', page)
+            preview = " (preview)" if describe.is_preview(self.index) else ""
             for run in r["runs"]:
                 project = (self.site / "projects" / f"{run['project']['id']}.html").read_text(encoding="utf-8")
-                self.assertIn('<p class="lisqm-run">', project)
+                self.assertIn('<div class="lisqm-run">', project)
                 md = (self.site / "metrics" / f"{mid}.md").read_text(encoding="utf-8")
-                self.assertIn(f"**Run by {self.index.site['name']}:**", md)
+                self.assertIn(f"**Run by {self.index.site['name']}{preview}:**", md)
         others = [m for m in self.index.metrics if m["id"] not in self.index.runs and m["_all_impls"]]
         page = (self.site / "metrics" / f"{others[0]['id']}.html").read_text(encoding="utf-8")
         self.assertIn("has not run the code", page)
-        self.assertNotIn('<p class="lisqm-run">', page)
+        self.assertNotIn('<div class="lisqm-run">', page)
 
 
 @unittest.skipIf(np is None, "the harness needs NumPy and SciPy (pip install -r validation/requirements.txt)")
@@ -299,6 +396,11 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(collect._round(16.229213), 16.2292)
         with self.assertRaises(ValueError):
             collect.derive("loudness-zwicker", {"N_t": [1.0, 2.0]}, {"duration": 1, "skip": [0.5, 0.5]})
+        # Aures tonality: the mean of the frame-wise values (K) and the value exceeded 5 % of the time (K5).
+        out = collect.derive("tonality-aures", {"K_t": [float(x) for x in range(101)]})
+        self.assertEqual(out, {"K": 50.0, "K5": 95.0})
+        with self.assertRaises(ValueError):
+            collect.derive("tonality-aures", {"K_t": []})
         self.assertNotIn("\x00", collect._text("a\x00b\nc"))
         self.assertLessEqual(len(collect._text("x" * 1000)), collect.MAX_TEXT)
 
@@ -367,6 +469,8 @@ class RunnersTest(unittest.TestCase):
         self.assertEqual(status.latest(sqat, {"projects": {"sqat": {"github": {"latest_release": {
             "tag": "v2.1", "url": "u"}}}}}), ("v2.1", "u"))
         self.assertIsNone(status.latest(spec, {}))
+        # A runner of a pull request is not compared with the project's releases, but named for a check.
+        self.assertIn("runs the pull request [PR #97](https://github.com/Eomys/MoSQITo/pull/97)", status.report())
         report = status.report()
         self.assertTrue(report.endswith("\n"))
         self.assertTrue(report.count("\n") == 1 or report.startswith("Runners and results to update:"))

@@ -1,0 +1,79 @@
+name: Validation correction
+description: Report a wrong call, version or setting in the results of the independent validation.
+title: "Validation correction: "
+labels: ["validation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for checking how a project was run. Every results page of the
+        [independent validation](https://zhenxianli.github.io/LISQM/validation.html) lists the calls, the versions
+        and the settings that were used. If one of them does not match how the project should be called, please
+        say so here, with a source that the maintainer can check. Everything you write here is public.
+
+  - type: input
+    id: page
+    attributes:
+      label: Results page
+      description: The page with the result; it is filled in when you come from the page.
+      placeholder: e.g. https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html
+    validations:
+      required: true
+
+  - type: input
+    id: project
+    attributes:
+      label: Project
+      placeholder: e.g. MoSQITo
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - The call (the function, its arguments or the output that is used)
+        - The version
+        - A setting (sound field, sampling rate, level or time step)
+        - A value for a sound sample
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Details
+      description: Quote the call, version, setting or value from the page, and say what is wrong with it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: correct
+    attributes:
+      label: How it should be
+      description: The call, version or setting that should be used instead.
+    validations:
+      required: true
+
+  - type: input
+    id: source
+    attributes:
+      label: Source URL
+      description: Where this can be checked, such as the project's documentation, an example, a test or release notes.
+      placeholder: https://
+    validations:
+      required: true
+
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Your relation to the project
+      description: Corrections from authors and maintainers are welcome; this only helps the review.
+      options:
+        - I am an author or maintainer
+        - I use it
+        - No connection
+    validations:
+      required: false

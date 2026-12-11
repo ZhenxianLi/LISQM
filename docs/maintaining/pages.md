@@ -97,13 +97,15 @@ Built by `metric_page()` from the metric in `data/metrics.yaml`, its editions in
   licence tag, `unreleased`, `PR` or `partial`, the project it is computed by or uses, the row's `note`).
 - **How they were validated**: as reported by each project. The owner's own check (`maintainer_check`) appears
   apart, under the project's first entry. Under each implementation that LISQM ran, a box *Run by LISQM*, set
-  apart from what the project reports: the date, the version and the number of samples, the largest difference
-  from the others for each quantity, the closest implementations, and whether its code is related to one of them;
-  with a link to the results page. Where no implementation was run, the section says that LISQM has not run the
-  code.
-- **Run by LISQM**, when the metric was run: the largest difference between every two implementations for its first
-  quantity (the row against the column), the largest for the other quantities, and links to the results page and
-  the Validation page.
+  apart from what the project reports (with the tag "preview" until 0.6): the date, the version and the number of
+  samples, then a small table of its differences from the median of all, per quantity: typical and largest (signed),
+  and on how many samples they are marked; the sample of the largest, its check against a standard's reference
+  values, whether its code is related to another one run, and a note when MATLAB code was run in GNU Octave; with a
+  link to the results page. Where no implementation was run, the section says that LISQM has not run the code.
+- **Run by LISQM**, when the metric was run: in two sentences how far apart the values lie and the check against the
+  standard's reference values ("one check, not a test of conformance"); a table of each implementation against the
+  median (typical, largest, how many marked); that neither the median nor any implementation is a reference value;
+  links to the results page and the Validation page.
 - **Before you compare numbers**: the metric's `conventions`, then the projects' (their rows' conventions, and the
   project conventions that hold for this metric; a project convention with `metrics` appears only on those pages).
 - **References**.
@@ -217,42 +219,71 @@ Built by `validation_page()` from `data/validation/` and `validation_guide()` in
 been run, it announces the independent validation planned for version 0.6 and asks for ideas and sound samples.
 Once there are results ([validation.md](validation.md)):
 
-- A status line under the title: a preview of version 0.6 and the date of the latest run, while
-  `data/validation/settings.yaml` has `status: preview`; then a lead that says what LISQM runs and that agreement is
-  not proof of following the standard.
-- **Results by metric**: per metric, the edition, the implementations run with their versions, the largest
-  difference between two of them for each quantity, and a link to its results page; a line on how to read them.
+- A byline with the tag "preview of 0.6" and the date of the latest run, while `data/validation/settings.yaml` has
+  `status: preview`; then a lead that says what LISQM runs and that agreement is not proof of following the
+  standard. Below 64rem, a line of contents under the lead takes the place of the side panel.
+- **Results by metric**: per metric, the edition, the implementations run with their versions, in short how far
+  apart the values lie and the check against the standard, and links to its results page, CSV and JSON; a paragraph
+  on how to read them.
 - **Not run yet**: released implementations of the same editions without a runner, results of an earlier set of
   samples (not compared), and the metrics not run, with a link to `validation/README.md`.
-- **Sound samples**: by group, with the group's text (source, licence, calibration), each sample's title, id,
-  length, level and source; every sample has an anchor (`#s-<id>`) that the results pages link to.
+- **Sound samples**: a short table of the classes and categories with their numbers of samples, each linked to the
+  samples page.
 - **Settings** (what every implementation receives, per metric its settings and quantities, how the values are
   compared) and **How the runs are made** (environments, isolation, what the collect step keeps, the code).
 - Then the two boxes that ask for ideas and sound samples, each with a button that opens a GitHub issue form
   (`.github/ISSUE_TEMPLATE/validation-idea.yml`, `sound-sample.yml`, label `validation`).
 - *Check* after every run, and after a change of the samples or the settings.
 
+## Sound samples (`validation/samples.html`)
+
+Built by `samples_page()`, with the same samples as `validation/samples.json` and `.csv` (in the same order).
+
+- One table: a row per class (`#c-<id>`) and per category (`#k-<id>`, "not stationary" where it says so), then
+  each sample (`#s-<id>`, which the results pages link to) with its title, its note, what it has the parameters of,
+  why it lies outside the range of a method, its length, level and a short source link (to the file or WAV, and
+  the licence, credit and calibration where they vary within the source). On a phone the rows become blocks.
+- **Sources**: per source (`#src-<id>`) what it is, and its licence, credit and calibration when all its samples
+  share them; then the links to the data.
+- *Check* after a change of `samples.yaml`, at desktop width and at about 390 px.
+
 ## Results pages (`validation/<metric>.html`)
 
 Built by `run_page()`, one per metric that was run, with the same numbers as `validation/<metric>.json` and
 `.csv`.
 
-- Breadcrumb back to the Validation page; title "<metric>: results of LISQM's runs"; a byline with the edition, the
-  date, the number of implementations and of samples; a lead on how to read the numbers, and a link to what the
-  projects report on the metric page.
-- **Summary**: for each quantity, the largest difference between every two implementations (the row against the
-  column); a cell opens that pair in the charts. Under it, code relations between the implementations run, and
-  implementations that returned no value for some samples.
+- Breadcrumb back to the Validation page; title "<metric>: results of LISQM's runs"; a byline with the tag
+  "preview of 0.6", the edition, the date, the number of implementations and of samples; a lead with how far apart
+  the values lie and the check against the standard, and a link to *How to read the numbers*. Below 64rem, a line
+  of contents.
+- **Summary**: how to read the numbers; how far apart the values lie per quantity (typical, largest with its
+  sample, how many marked); the check against each published source with a tolerance; each implementation against
+  the median, and every two implementations against each other ("B against A", in per cent of their mean, the same
+  size either way round): typical and largest, signed, and how many marked. A cell of the pairs opens that pair in
+  the charts. Differences are marked from 1 % and at least 0.01 in the unit, strongly from 5 % and at least 0.1,
+  in rose (`--diff`); the grey band of ±1 % in the charts is not a tolerance.
+- **Before you compare the numbers**: the `differences` of the metric in `settings.yaml` (sourced facts, no
+  causes that LISQM has not tested) and where the code of each implementation comes from.
 - **Compare** (`site-src/validation.js`, JavaScript only; the tables hold the same numbers): a quantity, one
-  implementation or the median, and either every implementation (one row of dots per implementation: the
-  difference for each sample, the samples shaped by group, a band of ±1 %) or one other implementation (its values
-  against the first on log axes with the line of equality, and their difference sample by sample). Every dot has a
-  tooltip with the sample, the values and the difference.
-- **Values**: per quantity, a table of the samples (grouped, each linked to its row on the Validation page), the
-  median, and each implementation's value with its difference from the median; differences from 1 % are marked,
-  and more strongly from 5 %.
-- **No value returned** (the messages), **How each implementation was called** (version, source, environment,
-  the calls, the run), the settings of the metric, and the downloads.
+  implementation or the median, and either every implementation (a row of marks per implementation on an axis
+  fitted to the data: the difference for each sample in four lanes by class, hollow where the sound is not
+  stationary and the quantity is for stationary sounds (a sample outside the range of the method is named in its
+  tooltip and the tables), the grey band, the largest difference named, and on wide screens how many are marked)
+  or one other implementation (first their difference sample by sample, then their values
+  against each other on log axes with the line of equality). Every mark has a tooltip; on touch screens a tap
+  shows it.
+- **Reference and published values**: per source, a standard's reference values and the values that the definition
+  of a unit gives, each implementation's difference from them (a cross outside a tolerance; "the standard gives no
+  tolerance" where it gives none); then the values computed by the authors of a dataset, in a neutral table of the
+  published value, the median of the implementations and their ratio.
+- **Values**: per quantity, folded (the first open), with a filter by sample and "only marked": the samples under
+  their classes and categories (each linked to the samples page; flagged when outside the range of the method or,
+  for a stationary quantity, not stationary), the median, and each implementation's value with its difference from
+  the median.
+- **No value returned** (the messages), **How each implementation was called** (version, source, environment, the
+  calls, the code; a link that opens the form `validation-correction.yml` with the page filled in), the settings of
+  the metric, and **Data**: the CSV and JSON files, what their columns mean, how to cite the results, and the commit
+  of the harness and the inputs.
 - *Check* at desktop width and at about 390 px: the tables scroll sideways with the first column fixed, and the
   charts fit.
 

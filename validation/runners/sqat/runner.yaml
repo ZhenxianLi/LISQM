@@ -8,7 +8,8 @@ source:
 environment:
   # MATLAB, as SQAT is written for it (in the Validation workflow: MathWorks' setup-matlab and run-command
   # actions, which public repositories may use without a licence of their own). GNU Octave runs the same adapter
-  # for local checks (python validation/run.py run sqat --interpreter octave).
+  # locally (python validation/run.py run sqat --interpreter octave): the SQAT results published now come from
+  # GNU Octave 8.4.0, until the workflow runs SQAT in MATLAB.
   kind: matlab
   release: R2025b
   octave: "8.4"

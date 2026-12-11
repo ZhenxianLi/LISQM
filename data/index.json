@@ -393,6 +393,9 @@
           "scope": "stationary, time-varying and streaming; free and diffuse field",
           "status": "available",
           "since": "0.1.0",
+          "derived_from": [
+            "mosqito"
+          ],
           "validation": "cross-implementation",
           "compared_with": [
             "mosqito"
@@ -402,7 +405,10 @@
             "With its default zero initial state, time-varying loudness of a 3 s test signal differs from MoSQITo by 5.8e-3 sone: MoSQITo starts the nonlinear decay from the last frame of the signal.",
             "The README says the test suite checks Annex B of ISO 532-1, but the results are not published."
           ],
-          "note": "Python has the same names (`soneflow.loudness_zwst`, `soneflow.loudness_zwtv`, `soneflow.ZwtvStream`, `soneflow.sone2phon`); the C API has `snf_loudness_zwst`, `snf_loudness_zwtv` and `snf_stream_*`."
+          "note": "Python has the same names (`soneflow.loudness_zwst`, `soneflow.loudness_zwtv`, `soneflow.ZwtvStream`, `soneflow.sone2phon`); the C API has `snf_loudness_zwst`, `snf_loudness_zwtv` and `snf_stream_*`.",
+          "comparison_relations": {
+            "mosqito": "source"
+          }
         },
         {
           "project": "soundpalette",
@@ -7987,6 +7993,9 @@
           "scope": "stationary, time-varying and streaming; free and diffuse field",
           "status": "available",
           "since": "0.1.0",
+          "derived_from": [
+            "mosqito"
+          ],
           "validation": "cross-implementation",
           "compared_with": [
             "mosqito"

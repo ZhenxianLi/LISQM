@@ -48,6 +48,9 @@ implements:
     scope: stationary, time-varying and streaming; free and diffuse field
     status: available
     since: 0.1.0
+    # A Rust reimplementation that takes MoSQITo 1.2.1 as its reference for "the ISO 532-1 processing flow,
+    # constants, boundary behavior" (THIRD_PARTY_NOTICES.md).
+    derived_from: [mosqito]
     validation: cross-implementation
     compared_with: [mosqito]
     validation_details:

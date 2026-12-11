@@ -16,8 +16,8 @@ metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
     calls:
-      N: loudness_zwst(signal, fs, field_type=field)
-      N_t: loudness_zwtv(signal, fs, field_type=field)
+      N: loudness_zwst(signal, fs, field_type=field)[0]
+      N_t: loudness_zwtv(signal, fs, field_type=field)[0]
   sharpness:
     reference: din-45692-2009
     calls:

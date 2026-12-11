@@ -1,0 +1,34 @@
+# MoSQITo's pull request #97 (Aures tonality, not merged), run by LISQM (validation/README.md). MoSQITo has no
+# Aures tonality in a release: the package is built from the pull request at the commit below, and run.py calls the
+# functions below on every input.
+project: mosqito
+version: "PR #97"
+source:
+  git: https://github.com/Eomys/MoSQITo
+  ref: refs/pull/97/head
+  commit: 9a68ccfddc15e655652d2447dfbbfd7bbb448e79
+  url: https://github.com/Eomys/MoSQITo/pull/97
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [numpy, scipy, pyuff, matplotlib]
+  requirements: requirements.txt
+  build:
+    # A pure-Python package, built into a wheel by pip from a copy of the checkout, in a container of the same image
+    # as the run; the wheel it writes to {out} is installed without dependencies. Outside a container, pip is taken
+    # from `tools`.
+    image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+    tools: [pip==26.2.2]
+    command: [pip, wheel, --no-deps, --disable-pip-version-check, -q, -w, "{out}", "."]
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  tonality-aures:
+    reference: aures-1985-euphony
+    calls:
+      K_t: tonality_aures_tv(signal, fs, field_type=field)[0]
+notes:
+  - The dependencies are those of MoSQITo's requirements.txt (NumPy, SciPy, pyuff), with matplotlib, which MoSQITo
+    imports without listing it.
+  - The pull request keeps the version number of setup.py at 1.2.1, so the package installed reports 1.2.1.

@@ -11,7 +11,7 @@ from importlib import metadata
 
 import numpy as np
 
-from metasona import sharpness_din45692, stationary_loudness, time_varying_loudness
+from metasona import sharpness_din45692, stationary_loudness, time_varying_loudness, tonality_aures
 
 CALLS = {
     "loudness-zwicker": {
@@ -21,6 +21,9 @@ CALLS = {
     "sharpness": {
         "S": lambda x, fs, field: sharpness_din45692(
             stationary_loudness(x, fs, sound_field=field).specific_loudness_sone_per_bark).sharpness_acum,
+    },
+    "tonality-aures": {
+        "K_t": lambda x, fs, field: tonality_aures(x, fs, sound_field=field).tonality,
     },
 }
 
@@ -60,6 +63,8 @@ def main(inputs, output):
     for sample in manifest["samples"]:
         fs, x = read(f"{inputs}/{sample['file']}")
         for metric, calls in CALLS.items():
+            if "metrics" in sample and metric not in sample["metrics"]:
+                continue  # the manifest limits the metrics that this sample is run for
             for quantity, call in calls.items():
                 try:
                     values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs, sample.get("field", "free")))

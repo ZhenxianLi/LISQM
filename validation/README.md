@@ -30,7 +30,7 @@ which allows their use in their original form for the purposes of the standard.
 | `validation/run.py` | The command line of the harness (below). |
 | `validation/lisqm_validation/` | The harness: `signals.py` makes the synthetic signals, `prepare.py` the inputs, `runners.py` the environments and the runs, `collect.py` checks the outputs and writes the results, `status.py` reports runners behind their project's latest release. It never imports a project's code. |
 | `validation/runners/<id>/` | One folder per runner: `runner.yaml`, the locked environment (`requirements.txt`) and the adapter (`run.py`, or `lisqm_run.m` for MATLAB) that calls the project. |
-| `.github/workflows/validation.yml` | The Validation workflow, which makes the published runs. |
+| `.github/workflows/validation.yml` | The Validation workflow: each runner in its own job, then `collect`, which commits the results. The same steps can be run by hand (*Reproduce a run*, below). |
 
 The fields of the files in `data/validation/` are described in [data/SCHEMA.md](../data/SCHEMA.md#validation-lisqms-own-runs).
 
@@ -40,17 +40,26 @@ The fields of the files in `data/validation/` are described in [data/SCHEMA.md](
    sound pressure in pascals (the sample's calibration applied), one channel (the one named for a binaural
    recording), 48 kHz (other rates resampled once with SciPy's `resample_poly`), as a 32-bit float WAV file, listed
    in `manifest.json` with its SHA-256, the sound field it is evaluated for (free unless the sample names a diffuse
-   field) and the seconds left out of its percentiles. LISQM's own signals are read from `validation/sounds/`, so
-   the same files are used everywhere; `prepare` stops if they are no longer what their parameters make. The
-   checksum of the whole set (`set_sha256`) names it.
+   field), the seconds left out of its percentiles and, where they are limited, the metrics it is run for
+   (`metrics`: the test signals of ISO 532-1 are run for loudness only, as their licence allows them only for the
+   purposes of that standard). LISQM's own signals are read from `validation/sounds/`, so the same files are used
+   everywhere; `prepare` stops if they are no longer what their parameters make. The checksum of the whole set
+   (`set_sha256`) names it; `metrics` is not part of it, as it changes no value.
 2. **Run** (`runners.py`): each runner's adapter reads the inputs, calls the project as `runner.yaml` lists, and
    writes the raw values as JSON (below). It runs in the runner's own environment, with a clean set of
    environment variables.
 3. **Collect** (`collect.py`, no project code): the raw output is read as JSON and only what the settings ask for is
-   kept: known metrics, samples and quantities, finite numbers, short plain texts for errors and versions. LISQM
-   derives the statistics it computes the same way for all (N5, N50 and Nmax from the loudness-time series,
-   leaving out the skipped edges of a sample from the percentiles) and rounds to six significant digits. The result is written to `data/validation/results/<runner>.json`, and
-   `data/validation/inputs.json` records the inputs it was computed from.
+   kept: known metrics, samples and quantities, finite numbers, short plain texts for errors and versions. The
+   values and errors of a metric are left out for the samples that are not run for it (`metrics` of the sample, or
+   else of its source, in `samples.yaml`), and those of samples that are not in the inputs: when samples are
+   removed from `samples.yaml`, `prepare` and `collect` again from the same raw output, as the files that remain
+   are the same. LISQM derives the statistics it computes the same way for all (N5, N50 and Nmax from the
+   loudness-time series, leaving out the skipped edges of a sample from the percentiles; K and K5 from the
+   tonality-time series) and rounds to six significant digits. The result is written to `data/validation/results/<runner>.json`, and
+   `data/validation/inputs.json` records the inputs it was computed from. Its `date` is the day of the run: the
+   `date` that the raw output gives, else the day (UTC) on which the raw file was last modified. Its `harness` is
+   the commit of the harness that made it, so `collect` refuses to run while `validation/` or `data/validation/`
+   has changes that are not committed, apart from the two files it writes.
 4. **Compare** (`scripts/pmi/validation.py`, when the site is built): for each sample, the values of all
    implementations, their median and each value's difference from it; for each pair of implementations, the
    largest difference over the samples (in per cent of the first one's value). Results computed from other inputs
@@ -73,8 +82,9 @@ The projects' code is untrusted, and it runs only as described here.
   user, with the inputs and the runner's folder read-only and an empty folder for its output.
 - **MATLAB runners** run in MATLAB on the job's machine in the workflow (MathWorks' `setup-matlab` and
   `run-command` actions, free for public repositories), as MATLAB cannot run in a container there. The project's
-  source is fetched at the pinned commit. Locally the same adapter runs in GNU Octave
-  (`--interpreter octave`), for checks only.
+  source is fetched at the pinned commit. Locally the same adapter runs in GNU Octave (`--interpreter octave`),
+  outside a container. The SQAT results published now were computed so, in GNU Octave 8.4.0; they stay until the
+  Validation workflow runs SQAT in MATLAB.
 - **The workflow** gives a run job no secret and a token that can only read the repository, and does not keep it
   in the checkout. Its only output is the JSON file, which the collect job checks before anything is written to
   the repository; the collect job runs no project code.
@@ -102,7 +112,9 @@ It writes one JSON object:
 
 `values` holds, per metric and sample, the quantities that the settings list, and for loudness the series `N_t`
 from which LISQM derives N5, N50 and Nmax. The adapter calls each sample with the sound field that the manifest
-names for it (`field`, free or diffuse). A call that fails is recorded under `errors`, and the others go on.
+names for it (`field`, free or diffuse), and only for the metrics that it lists, where it lists them (`metrics`).
+A call that fails is recorded under `errors`, and the others go on. An adapter may also write `date`, the day of
+the run (UTC, `YYYY-MM-DD`); without it, `collect` takes the day on which the file was last modified.
 
 ## Commands
 
@@ -113,12 +125,100 @@ python validation/run.py prepare                         # inputs in .cache/vali
 python validation/run.py run mosqito --container         # one runner, in locked containers (needs Docker)
 python validation/run.py run mosqito                     # the same in a local virtual environment
 python validation/run.py run sqat --interpreter octave   # a MATLAB runner, in GNU Octave
+python validation/run.py compare mosqito                 # its values against the published ones; writes nothing
 python validation/run.py collect mosqito                 # check the output, write the results
 python validation/run.py status                          # runners behind their project's latest release
 python validation/run.py lock mosqito                    # lock a Python runner's environment again
 ```
 
 Everything downloaded or made locally stays in `.cache/validation/` (ignored by git).
+
+## Reproduce a run
+
+Anyone can run the implementations on the same inputs and compare their numbers with the published ones, in a
+clone of this repository (the commands are run at its root).
+
+**What it needs.** Python 3.13 with the packages of `validation/requirements.txt`, Git, and Docker for the locked
+containers (`--container`) in which the Python runners are run. For SQAT, GNU Octave 8.4 (no Octave packages are
+needed) or MATLAB. Without Docker, `run` installs the same locked packages in local virtual environments, and
+soneflow is then built with the machine's own Rust toolchain.
+
+**Where it downloads from.** Each sample file is checked against its SHA-256; the packages, images and sources are
+pinned as described under *Running the code of others safely*.
+
+| Host | What |
+|---|---|
+| `zenodo.org` | The recordings of six datasets (CCSM, Chalmers, Driving-Speed-JND, ECMA-418-2, Osses et al., RWTH Aachen) |
+| `standards.iso.org` | The test signals of ISO 532-1 |
+| `raw.githubusercontent.com` | The sound files taken from the repositories of MoSQITo and phonometry |
+| `pypi.org`, `files.pythonhosted.org` | The packages of the harness and of the Python runners, and maturin, which builds soneflow |
+| `github.com` | The source of SQAT, of soneflow and of MoSQITo's pull request #97, at the commits that their `runner.yaml` names |
+| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.13-slim-bookworm` and, to build soneflow, `rust:1.97.0-slim-bookworm`; when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
+| `index.crates.io`, `static.crates.io` | The Rust crates that soneflow's `Cargo.lock` lists |
+
+In their containers, the Python adapters themselves run without network.
+
+**Disk space**, measured after runs of the five runners:
+
+| Folder | What it holds | Size |
+|---|---|---|
+| `.cache/validation/downloads/` | The downloaded archives and files | 374 MB |
+| `.cache/validation/inputs/` | The prepared inputs | 299 MB |
+| `.cache/validation/containers/` | The environments of the Python runners for the containers, with soneflow's build | 900 MB |
+| `.cache/validation/envs/` | The same as local virtual environments, when run without `--container` | 801 MB |
+| `.cache/validation/src/` | The source of SQAT (157 MB) and of soneflow (89 MB) | 246 MB |
+| `.cache/validation/raw/` | The raw outputs, about 15 MB per runner | 76 MB |
+
+Docker keeps the two images in its own folder, about 1.4 GB. A run of every runner, with containers, thus needs
+about 3.3 GB.
+
+**Time**, measured on a Linux machine with four cores (Intel Xeon, 2.1 GHz), the Python runners in containers:
+
+| Runner | Time |
+|---|---|
+| MetaSona | about a minute; about 4 minutes with Aures tonality (measured in a local virtual environment) |
+| soneflow | about a minute, once its Rust code is built |
+| phonometry | 7 to 9 minutes |
+| MoSQITo | about 36 minutes |
+| MoSQITo, pull request #97 (Aures tonality only) | about 23 minutes (measured in a local virtual environment) |
+| SQAT, in GNU Octave 8.4 | about 80 minutes per 540 s of sound: about 4 hours for the 1,628 s of the inputs |
+
+MATLAB is expected to run SQAT much faster than GNU Octave, but this has not been measured.
+
+**Steps.**
+
+```bash
+pip install -r validation/requirements.txt
+python validation/run.py prepare                         # download the samples, make the inputs
+python validation/run.py run mosqito --container         # one Python runner, in locked containers
+python validation/run.py compare mosqito                 # its values against the published ones
+python validation/run.py run sqat --interpreter octave   # SQAT, in GNU Octave
+python validation/run.py compare sqat
+```
+
+1. `prepare` downloads the samples, checks them and writes the inputs to `.cache/validation/inputs/`. It ends with
+   the checksum of the set (`set …`); the published results were computed from the set that
+   `data/validation/inputs.json` names (`set_sha256`).
+2. `run <runner> --container` makes the runner's locked environment (the first time) and runs its adapter on the
+   inputs in a container without network. The raw output is written to `.cache/validation/raw/<runner>.json`.
+   SQAT runs outside a container: `run sqat --interpreter octave` fetches SQAT at the pinned commit and runs the
+   adapter in GNU Octave on the machine itself; with `--interpreter matlab`, in MATLAB.
+3. `compare <runner>` derives the values from the raw output as `collect` does, and compares them with
+   `data/validation/results/<runner>.json`. For each metric and quantity it prints how many samples were compared,
+   the largest relative difference (the difference divided by the larger of the two values) with its sample, and
+   the samples that have values on one side only. It writes nothing. It exits with 0 when every value agrees
+   within the tolerance (`--tolerance`, a relative difference, 1e-6 unless given) and no sample has values on one
+   side only, and with 1 otherwise. The values are compared as they are published, rounded to six significant
+   digits: a run on another machine may differ in the last digit, which `--tolerance 1e-5` allows. `--raw` names
+   another raw output (a file, or the folder of `<runner>.json`), `--inputs` other prepared inputs.
+
+Then, for the maintainers only:
+
+4. `collect <runner>` writes `data/validation/results/<runner>.json` and `data/validation/inputs.json` (step 3 of
+   *How a run is made*). It runs only while `validation/` and `data/validation/` have no changes that are not
+   committed, apart from these two files, as the results name the commit of the harness that made them.
+5. Build the site, read the numbers ([docs/maintaining/validation.md](../docs/maintaining/validation.md)), and
+   commit the results.
 
 ## Adding or updating a runner
 
@@ -135,3 +235,8 @@ Everything downloaded or made locally stays in `.cache/validation/` (ignored by 
 4. A new release of a project: `run.py status` (or the review issue, once the Validation workflow runs every
    month) names the runner. Read the release notes, change `version` and the source, lock again, check that the
    adapter still calls the same functions, and run the Validation workflow.
+5. Code that is not in a release (a pull request that is not merged) is run only when the owner asks, in a runner
+   of its own: `version` "PR #<number>", and a `source` with `ref: refs/pull/<number>/head`, the full `commit` and
+   the `url` of the pull request; it is built like a project that is not published as a package. `run.py status`
+   names such a runner every month, to check whether the pull request was merged, closed or changed; once its code
+   is in a release, that release is run instead. The results page says that the code run is a pull request.

@@ -126,6 +126,8 @@ Projects whose code could not be opened, for example because the repository need
 - [Standards timeline](https://zhenxianli.github.io/LISQM/standards.md)
 - [Updates](https://zhenxianli.github.io/LISQM/updates.md)
 - [Independent validation](https://zhenxianli.github.io/LISQM/validation.md): LISQM's own runs of the implementations on the same sound samples (a preview of version 0.6); ideas and sound samples are welcome
-- [Zwicker loudness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.md): 5 implementations, every value
-- [Sharpness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/sharpness.md): 4 implementations, every value
+- [Zwicker loudness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.md): 5 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.json)
+- [Sharpness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/sharpness.md): 4 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/sharpness.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/sharpness.json)
+- [Tonality (Aures): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonality-aures.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonality-aures.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonality-aures.json)
+- [Sound samples of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/samples.md): what each sample is, where it comes from, its licence and its calibration; also as [CSV](https://zhenxianli.github.io/LISQM/validation/samples.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/samples.json)
 - [Source repository](https://github.com/ZhenxianLi/LISQM)

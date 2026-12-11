@@ -1,5 +1,5 @@
-"""Machine-readable output: index.json, references.bib, the Atom feed, sitemap.xml, robots.txt and the values of
-LISQM's own runs (validation/<metric>.json and .csv)."""
+"""Machine-readable output: index.json, references.bib, the Atom feed, sitemap.xml, robots.txt, the values of
+LISQM's own runs (validation/<metric>.json and .csv) and their sound samples (validation/samples.json and .csv)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ from xml.sax.saxutils import escape as xml_escape
 
 from .data import ACCESS, GROUPS, IMPL_STATUS_LONG, KINDS, STANDING, VALIDATION_LONG, Index, update_anchor
 from .describe import coverage
-from .paths import (ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS, UPDATES, VALIDATION_PAGE,
+from .paths import (ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS, UPDATES,
+                    VALIDATION_PAGE,
                     absolute, metric_path, project_path, run_path)
 from .text import blocks, date_str, plain
 
@@ -308,6 +309,8 @@ def sitemap(index: Index) -> str:
                                                  ABOUT, FAQ, AI, VALIDATION_PAGE)]
     urls += [(absolute(index, metric_path(m)), as_of) for m in index.metrics]
     urls += [(absolute(index, run_path(mid)), r["date"]) for mid, r in index.runs.items()]
+    if index.runs:
+        urls.append((absolute(index, SAMPLES_PAGE), as_of))
     urls += [(absolute(index, project_path(p)), max(date_str(p["checked"]), (p["_last_commit"] or "")[:10]))
              for p in index.projects]
     body = "\n".join(f"  <url><loc>{xml_escape(u)}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)
@@ -324,58 +327,182 @@ def robots(index: Index) -> str:
 
 # ---------------------------------------------------------------------------------------------- LISQM's own runs
 
+# The columns of the CSV file of a metric's results (validation/<metric>.csv), as the results pages describe them.
+CSV_FIELDS = [
+    ("sample", "The sample's id; validation/samples.csv describes each sample."),
+    ("class, category", "What the sample is."),
+    ("sample_source", "Where the sample comes from: the id of its source in validation/samples.csv."),
+    ("quantity, unit", "The quantity computed, and its unit."),
+    ("implementation, version", "The implementation that was run (the id of its runner) and the version run."),
+    ("value", "The number the implementation returned, as it returned it; empty when it returned none."),
+    ("error", "Why there is no value: the error the code raised, or what LISQM's check of the output found."),
+    ("median", "The median of the values of all the implementations for the sample (to 10 significant digits)."),
+    ("difference_percent", "The value's difference from the median, in per cent of the median (to 6 significant "
+                           "digits)."),
+]
+
+
+def _sig(x: float | None, digits: int) -> float | None:
+    """A number to so many significant digits, without the noise of binary fractions."""
+    return None if x is None else float(f"{x:.{digits}g}")
+
+
+def _status(index: Index) -> dict:
+    """The status of the runs (a preview before the release that brings them) and how to cite them."""
+    settings = (index.validation or {}).get("settings") or {}
+    planned = next((p for p in index.site.get("planned") or [] if p.get("page") == "validation.html"), {})
+    return {"lisqm_version": str(index.site.get("version", "")),
+            **({"status": f"preview of version {planned.get('version', '0.6')}"}
+               if settings.get("status") == "preview" else {})}
+
+
 def run_json(index: Index, mid: str) -> str:
     """Every value of LISQM's runs of one metric, with what is needed to read it: the implementations (version,
-    source, environment, calls), the samples, the quantities, the medians and the differences from them."""
+    source, environment, calls, date, harness), the samples, the quantities, the medians and the differences from
+    them."""
     r = index.runs[mid]
     inputs = index.validation.get("inputs") or {}
     out = {
         "metric": mid,
         "reference": r["spec"]["reference"],
         "date": r["date"],
+        **_status(index),
         "page": absolute(index, run_path(mid)),
+        "cite": (f"{index.site['name']} {index.site.get('version', '')}. {r['metric']['name']} "
+                 f"({r['reference']['label']}): results of {index.site['name']}'s runs, run on {r['date']}. "
+                 + absolute(index, run_path(mid))),
         "inputs": inputs.get("set_sha256", ""),
         "settings": r["spec"].get("settings") or [],
         "comparison": (index.validation["settings"].get("comparison") or []),
-        "quantities": [{k: q[k] for k in ("id", "name", "unit", "text") if k in q} for q in r["quantities"]],
+        "quantities": [{k: q[k] for k in ("id", "name", "unit", "text", "stationary") if k in q}
+                       for q in r["quantities"]],
         "implementations": [{
             "runner": run["result"]["runner"], "project": run["project"]["id"], "name": run["project"]["name"],
             "version": run["result"]["version"], "source": run["result"].get("source") or {},
             "runtime": (run["result"].get("environment") or {}).get("runtime", ""),
-            "calls": run["calls"], "run": run["result"].get("run", ""),
+            "calls": run["calls"], "date": run["result"].get("date", ""),
+            "harness": run["result"].get("harness", ""), "run": run["result"].get("run", ""),
         } for run in r["runs"]],
         "samples": [{"id": s["id"], "title": s["title"], "class": s["_category"]["_class"]["id"],
-                     "category": s["category"], "source": s["source"]} for s in r["samples"]],
+                     "category": s["category"], "sample_source": s["source"],
+                     **({"outside": s["_outside"]} if s["_outside"] else {}),
+                     **({} if s["_stationary"] else {"stationary": False})} for s in r["samples"]],
         "values": r["table"],
-        "median": r["median"],
-        "difference_percent": {q: {s: {k: round(d, 4) for k, d in ds.items()} for s, ds in by.items()}
+        "median": {q: {s: _sig(x, 10) for s, x in by.items()} for q, by in r["median"].items()},
+        "difference_percent": {q: {s: {k: _sig(d, 6) for k, d in ds.items()} for s, ds in by.items()}
                                for q, by in r["diff"].items()},
         "errors": {run["result"]["runner"]: run["errors"] for run in r["runs"] if run["errors"]},
         # Values published with some samples (not part of the median), each with its source.
         "published": [{**{k: x[k] for k in ("sample", "quantity", "value", "low", "high", "note") if k in x},
                        "source": x["_source"].get("name", x["source"]), "kind": x["_source"].get("kind", ""),
                        "url": x["_source"].get("url", ""),
-                       "difference_percent": {k: round(d, 4) for k, d in x["_diff"].items()},
+                       "difference_percent": {k: _sig(d, 6) for k, d in x["_diff"].items()},
                        **({"within": x["_within"]} if x["_within"] else {})}
                       for q in r["quantities"] for x in r["published"].get(q["id"], [])],
     }
     return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
 
 
+def _csv(cells: list) -> str:
+    """One line of CSV: text quoted where it needs to be, numbers as they are, None empty."""
+    out = []
+    for c in cells:
+        if c is None:
+            out.append("")
+        elif isinstance(c, bool):
+            out.append("true" if c else "false")
+        elif isinstance(c, (int, float)):
+            out.append(repr(c))
+        else:
+            text = str(c)
+            out.append('"' + text.replace('"', '""') + '"' if re.search(r'[",\n\r]', text) else text)
+    return ",".join(out)
+
+
 def run_csv(index: Index, mid: str) -> str:
-    """The same values as one table: a row per sample, quantity and implementation."""
+    """The same values as one table: a row per sample, quantity and implementation, with a row also where an
+    implementation returned no value (its error in the column error)."""
     r = index.runs[mid]
-    lines = ["sample,category,source,quantity,unit,implementation,version,value,median,difference_percent"]
+    lines = ["sample,class,category,sample_source,quantity,unit,implementation,version,value,error,median,"
+             "difference_percent"]
     for q in r["quantities"]:
         for s in r["samples"]:
             values = r["table"][q["id"]].get(s["id"], {})
             for run in r["runs"]:
                 rid = run["result"]["runner"]
-                if rid not in values:
+                if rid in values:
+                    value, error = float(values[rid]), None
+                elif s["id"] in run["errors"]:
+                    value, error = None, run["errors"][s["id"]]
+                else:
                     continue
-                d = r["diff"][q["id"]][s["id"]].get(rid)
-                lines.append(",".join([s["id"], s["category"], s["source"], q["id"], q["unit"], rid,
-                                       '"' + str(run["result"]["version"]).replace('"', '""') + '"',
-                                       repr(values[rid]), repr(r["median"][q["id"]][s["id"]]),
-                                       "" if d is None else f"{d:.4f}"]))
+                med = r["median"][q["id"]].get(s["id"])
+                d = r["diff"][q["id"]].get(s["id"], {}).get(rid)
+                lines.append(_csv([s["id"], s["_category"]["_class"]["id"], s["category"], s["source"], q["id"],
+                                   q["unit"], rid, str(run["result"]["version"]), value, error, _sig(med, 10),
+                                   _sig(d, 6)]))
+    return "\n".join(lines) + "\n"
+
+
+def _sample_row(index: Index, s: dict) -> dict:
+    """One sound sample of LISQM's runs, for samples.json and samples.csv."""
+    from .describe import _signal  # the parameters of a synthetic signal, in words
+    f = s.get("file") or {}
+    cal = s.get("calibration") or {}
+    inp = s.get("_input") or {}
+    src = s.get("_source") or {}
+    return {
+        "id": s["id"], "title": s["title"], "class": s["_category"]["_class"]["id"], "category": s["category"],
+        "stationary": s["_stationary"], "outside": s.get("outside", ""),
+        "sample_source": s["source"], "source_name": src.get("name", ""), "source_kind": src.get("kind", ""),
+        "licence": s.get("licence") or ("CC0-1.0" if s.get("make") else ""), "credit": s.get("credit", ""),
+        "file": (f"{index.site['repository']}/blob/main/validation/sounds/{s['id']}.wav" if s.get("make") else
+                 f.get("url") or f.get("archive") or ""),
+        "member": f.get("member", ""), "page": f.get("page", ""), "sha256": f.get("sha256", ""),
+        "channel": s.get("channel"),
+        "pa_per_full_scale": cal.get("pa_per_full_scale"),
+        "parameters": _signal(s["make"]) + f", {s['make']['duration']:g} s" if s.get("make") else "",
+        "make": s.get("make"),
+        "field": s.get("field", "free"), "skip": s.get("skip") or [0, 0],
+        "metrics": s.get("metrics") or src.get("metrics") or [],
+        "duration": inp.get("duration"), "level": inp.get("level"), "input_sha256": inp.get("sha256", ""),
+        "note": plain(s.get("note", "")),
+    }
+
+
+def _samples_in_order(index: Index) -> list[dict]:
+    """The samples as the samples page lists them: in the order of their categories, within a category as
+    samples.yaml gives them."""
+    return sorted(index.validation["samples"].get("samples") or [], key=lambda s: s["_category"]["_order"])
+
+
+def samples_json(index: Index) -> str:
+    """Every sound sample of LISQM's runs: what it is, where it comes from, its licence, its calibration, the
+    parameters of a synthetic signal, and the length, level and checksum of the input made from it."""
+    v = index.validation
+    out = {**_status(index), "page": absolute(index, SAMPLES_PAGE),
+           "inputs": (v.get("inputs") or {}).get("set_sha256", ""),
+           "classes": [{"id": k["id"], "name": k["name"],
+                        "categories": [{k2: c[k2] for k2 in ("id", "name", "stationary") if k2 in c}
+                                       for c in k.get("categories") or []]}
+                       for k in v["samples"].get("classes") or []],
+           "sources": [{k: g[k] for k in ("id", "kind", "name", "short", "metrics") if k in g}
+                       for g in v["samples"].get("sources") or []],
+           "samples": [_sample_row(index, s) for s in _samples_in_order(index)]}
+    return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
+
+
+SAMPLE_COLUMNS = ["id", "title", "class", "category", "stationary", "outside", "sample_source", "source_kind",
+                  "licence", "credit", "file", "member", "sha256", "channel", "pa_per_full_scale", "parameters",
+                  "field", "skip_start", "skip_end", "metrics", "duration", "level", "input_sha256", "note"]
+
+
+def samples_csv(index: Index) -> str:
+    """The same as samples.json, as one table: a row per sample."""
+    lines = [",".join(SAMPLE_COLUMNS)]
+    for s in _samples_in_order(index):
+        row = _sample_row(index, s)
+        row["skip_start"], row["skip_end"] = row["skip"]
+        row["metrics"] = " ".join(row["metrics"])
+        lines.append(_csv([row[k] for k in SAMPLE_COLUMNS]))
     return "\n".join(lines) + "\n"

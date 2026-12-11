@@ -15,6 +15,7 @@ UPDATES = "updates.html"
 ABOUT = "about.html"
 FAQ = "faq.html"
 VALIDATION_PAGE = "validation.html"  # independent validation: LISQM's own runs of the implementations
+SAMPLES_PAGE = "validation/samples.html"  # the sound samples of those runs
 BIBTEX = "references.bib"  # every standard, model paper and software paper, as BibTeX
 
 

@@ -27,6 +27,7 @@ metrics:
       - id: N
         name: N
         unit: sone
+        stationary: true
         text: Total loudness, stationary method.
       - id: N5
         name: N5
@@ -45,29 +46,115 @@ metrics:
         name: Nmax
         unit: sone
         text: Maximum of the time-varying loudness series.
+    # What the code of the implementations run does differently, as their code and documentation show. The results
+    # page gives these facts with the differences; LISQM has not tested whether they explain them.
+    differences:
+      - >-
+        MoSQITo 1.2.1 takes the third-octave levels of its stationary method from its own Butterworth band filters
+        ([`noct_spectrum`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwst/loudness_zwst.py#L105)),
+        and those of its time-varying method from the filters of ISO 532-1, Tables A.1 and A.2
+        ([`_third_octave_levels`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwtv/_third_octave_levels.py#L38-L46)).
+      - >-
+        MoSQITo 1.2.1 rounds the total loudness to 0.001 sone up to 16 sone and to 0.01 sone above
+        ([`_calc_slopes`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwst/_calc_slopes.py#L351-L352)),
+        so that its values of small loudness differ from the others by up to half of that step.
+      - >-
+        soneflow is a reimplementation that takes MoSQITo 1.2.1 as its reference for "the ISO 532-1 processing
+        flow, constants, boundary behavior"
+        ([THIRD_PARTY_NOTICES.md](https://github.com/cclin99/soneflow-rs/blob/main/THIRD_PARTY_NOTICES.md)).
+      - >-
+        N5, N50 and Nmax are computed by LISQM from the loudness-time series of each implementation, the same way
+        for all; the percentile functions of the projects themselves can give other values (they differ in how they
+        interpolate and in what they leave out at the start).
+      - >-
+        SQAT v2.0 was run in GNU Octave 8.4.0, not in MATLAB.
   - metric: sharpness
     reference: din-45692-2009
     settings:
       - Free sound field, except for the samples that name a diffuse field.
-      - The weighting function of DIN 45692 (not Aures or von Bismarck).
+      - The weighting function of DIN 45692 (not that of Aures, von Bismarck, or Zwicker and Fastl).
       - Sharpness of the whole signal, from its stationary specific loudness.
     quantities:
       - id: S
         name: S
         unit: acum
+        stationary: true
         text: Sharpness from the stationary specific loudness.
+  - metric: tonality-aures
+    reference: aures-1985-euphony
+    settings:
+      - Free sound field, except for the samples that name a diffuse field.
+      - >-
+        Each implementation's frame-wise tonality, with its defaults: frames of 250 ms every 125 ms in both, every
+        complete frame from the start of the signal.
+      - >-
+        K and K5 are computed by LISQM from the tonality-time series of each implementation, the same way for all.
+      - >-
+        SQAT v2.0 also implements the model (`Tonality_Aures1985`). It is not run yet: GNU Octave does not accept
+        the option 'symmetric' of `ifft` that its code uses, and it will be run in MATLAB by the Validation
+        workflow.
+    quantities:
+      - id: K
+        name: K
+        unit: t.u.
+        stationary: true
+        text: >-
+          Tonality: the mean of the frame-wise values over the whole signal. Aures (1985) defines the model for
+          stationary sounds.
+      - id: K5
+        name: K5
+        unit: t.u.
+        text: >-
+          The value exceeded 5 % of the time (the 95th percentile of the frame-wise values, NumPy's linear
+          interpolation).
+    differences:
+      - >-
+        MoSQITo has no Aures tonality in a release. The code run is pull request
+        [#97](https://github.com/Eomys/MoSQITo/pull/97), which has not been merged, at commit `9a68ccf`. It states
+        that its frames are those of SQAT, "so the two implementations can be compared frame by frame; the
+        implementation itself is independent of SQAT"
+        ([`tonality_aures_tv`](https://github.com/Eomys/MoSQITo/blob/9a68ccfddc15e655652d2447dfbbfd7bbb448e79/mosqito/sq_metrics/tonality/tonality_aures/tonality_aures_tv.py#L43-L47)).
+      - >-
+        MetaSona 0.2.2 calls its function "experimental Aures-1985-targeted tonality" and follows SQAT's revision of
+        September 2026 (`e6228b78`), with 250 ms Hann windows and a hop of 125 ms.
+      - >-
+        The pull request to MoSQITo takes the spectrum of a frame as the Welch average of 80 ms segments (Hamming
+        window, 50 % overlap, 12.5 Hz lines) and the loudness of a frame as the stationary loudness of ISO 532-1
+        from that spectrum
+        ([`tonality_aures_tv`](https://github.com/Eomys/MoSQITo/blob/9a68ccfddc15e655652d2447dfbbfd7bbb448e79/mosqito/sq_metrics/tonality/tonality_aures/tonality_aures_tv.py#L60-L68)).
+      - >-
+        K and K5 are computed by LISQM from the tonality-time series of each implementation, the same way for all.
+        The pull request to MoSQITo also gives a value of the whole signal (`tonality_aures_st`), which is not the
+        mean of its frames and is not compared.
 
 # How the values of different implementations are compared on the website.
 comparison:
-  - Every two implementations are compared sample by sample, as the difference of one from the other in per cent
-    of the other's value. The summaries give the largest such difference over all the samples.
-  - For each sample, the tables also give the median of all the implementations that returned a value, and each
-    value's difference from it. The median is only a common point of comparison, not a reference value.
-  - Differences of 1 % and more are marked, and more strongly from 5 %.
-  - Agreement shows that implementations compute the same numbers, not that any of them follows the standard. Code
-    ported from another implementation that was run is marked, as their agreement is not an independent check.
   - >-
-    Values published with a sample are shown apart, each with its source (the reference values of a standard for
+    For each sample, each value is compared with the median of all the implementations that returned a value, in
+    per cent of the median. The median is only a common point of comparison, not a reference value; where
+    implementations share code or were adapted from one another, it leans towards them.
+  - >-
+    Every two implementations are compared sample by sample, as the difference of one from the other in per cent
+    of the mean of the two values, so that a pair has one difference, whichever way round.
+  - >-
+    Each comparison is summed up by its typical difference (the median over the samples), its largest difference,
+    with the sample, and the number of samples on which the difference is marked.
+  - >-
+    A difference is marked from 1 %, and more strongly from 5 %, when the two values also differ by at least 0.01
+    (from 1 %) or 0.1 (from 5 %) in the unit of the quantity (sone, acum, t.u.): differences between very small values,
+    or those that rounding of the output makes, are not marked.
+  - >-
+    Agreement shows that implementations compute the same numbers, not that any of them follows the standard. Code
+    ported or adapted from another implementation that was run is marked, as their agreement is not an independent
+    check.
+  - >-
+    Some samples lie outside the range of a method (a tone beyond its third-octave bands), and some sounds are not
+    stationary, which the stationary methods (N, S, K) are not meant for. Their values are compared all the same, and
+    marked as such.
+  - >-
+    Values published with a sample are shown apart, each with its source: the reference values of a standard for
     its own test signals, the values that a unit's definition gives, and the values that a dataset's authors
-    computed). They are not part of the median. Where a published value comes with a tolerance, the tables say
-    whether each implementation lies within it.
+    computed. They are not part of the median. Where a published value comes with a tolerance, the tables say
+    whether each implementation lies within it. Lying within the tolerance of N is one check of Annex B of ISO
+    532-1, not a demonstration of conformance: the standard also checks the specific loudness and the
+    loudness-time function, which LISQM does not compare. A unit's definition is not a tolerance either.

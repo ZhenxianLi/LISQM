@@ -48,6 +48,12 @@ def report() -> str:
         project = ROOT / "data" / "projects" / f"{spec['project']}.yaml"
         name = yaml.safe_load(project.read_text(encoding="utf-8")).get("name", spec["project"])
         head = f"- **{name}** (`{rid}`): "
+        if str(spec["source"].get("ref", "")).startswith("refs/pull/"):
+            # A pull request that is not merged: no release to compare with, but it can be merged or change.
+            items.append(f"{head}runs the pull request [{spec['version']}]({spec['source'].get('url', '')}) at "
+                         f"`{spec['source']['commit'][:7]}`. Check whether it was merged, closed or changed; once it "
+                         f"is in a release, run that release instead.")
+            continue
         new = latest(spec, snapshot)
         if new and _plain(new[0]) != _plain(spec["version"]):
             if spec["source"].get("package"):

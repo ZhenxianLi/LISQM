@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 from .data import (ACCESS, ACCESS_WORDS,
                    GROUP_NAMES, GROUPS, IMPL_STATUS, IMPL_STATUS_LONG, KINDS, PROJECT_KINDS, REGISTRIES,
@@ -25,12 +26,16 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
                        licence_names, licence_terms, name_note,
                        only_related, ref_status, release_text, silent_line, standing_sentence, stated_conventions,
                        time_bins, timeline, validation_also, validation_groups, validation_label,
-                       fmt_diff, fmt_value, largest_pair, run_environment, run_method, run_name, run_reading,
-                       run_related, run_sentence, same_as, sample_source, within)
+                       LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff, fmt_seconds, fmt_value,
+                       follows_what, published_intro, series_note,
+                       is_preview, marked_count, origins_line, preview_version, run_environment, run_errors,
+                       run_method, run_name, run_octave, run_reading, run_related, runs_byline, same_as,
+                       sample_flag, sample_source_short, spread_line, spread_short, worst_sample)
 from . import relations as RL
 from . import validation as V
-from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS, UPDATES,
-                    VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, relative, run_path)
+from .export import CSV_FIELDS
+from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS,
+                    UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, relative, run_path)
 from .text import blocks, esc, first_sentence, inline, join_words, long_date, month, plain, plural
 
 NAV = [("Home", HOME), ("Metrics", METRICS), ("Projects", PROJECTS), ("Languages", LANGUAGES), ("Standards", STANDARDS),
@@ -109,11 +114,16 @@ SEARCH_DIALOG = ('<dialog class="search-dialog" aria-label="Search the list">'
                  '</dialog>')
 
 
+# The footer's sentence on where the facts come from.
+FACTS = "Facts come from each project's own documentation and package metadata and are checked by hand."
+
+
 def layout(index: Index, path: str, *, title: str, description: str, body: str, section: str,
            jsonld: list[dict] | None = None, og_type: str = "website", markdown: bool = True,
-           side: str | None = None, search: bool = True) -> str:
+           side: str | None = None, search: bool = True, facts: str | None = None) -> str:
     """The page frame. The sidebar follows the tab: each tab lists its own contents (`side` overrides it).
-    `search` adds the search, which needs pages at known depths (not the error page, served from any path)."""
+    `search` adds the search, which needs pages at known depths (not the error page, served from any path).
+    `facts` replaces the footer's sentence on where the facts come from."""
     site = index.site
     rel = lambda target: relative(path, target)  # noqa: E731
     canonical = absolute(index, path)
@@ -183,7 +193,7 @@ def layout(index: Index, path: str, *, title: str, description: str, body: str, 
 <footer class="site-footer">
 <div class="container">
 <p class="credit">{credit(index)}</p>
-<p>Facts come from each project's own documentation and package metadata and are checked by hand. Corrections
+<p>{facts or FACTS} Corrections
 are welcome on <a href="{esc(site['repository'])}">GitHub</a>. Version {esc(str(site.get('version', '')))}, data as of {as_of}. {licences(site)}.</p>
 <p><a href="{rel('index.json')}">JSON</a> · <a href="{rel('llms.txt')}">llms.txt</a> · {md_foot}<a href="{rel('feed.xml')}">Atom feed</a></p>
 </div>
@@ -367,6 +377,8 @@ def _validation_section(index: Index, path: str, impls: list[dict], ids: dict[in
     # A row that LISQM has run gets an entry even when its project states nothing, so that its run can follow.
     groups += [[i] for i in silent if i.get("_run")]
     silent = [i for i in silent if not i.get("_run")]
+    place = {id(i): n for n, i in enumerate(impls)}
+    groups.sort(key=lambda g: min(place[id(j)] for j in g))  # in the order of the rows, as before
     entries = []
     checked_by_maintainer: set[str] = set()
     for group in groups:
@@ -1670,13 +1682,24 @@ def _issue_form(index: Index, form: str) -> str:
             "on GitHub. You need a GitHub account.</span></p></form>")
 
 
+def _preview_tag(index: Index, short: bool = False) -> str:
+    """The mark of the first runs, shown before the release that brings them (settings.yaml `status`)."""
+    if not is_preview(index):
+        return ""
+    version = preview_version(index)
+    return _tag("preview" if short else f"preview of {version}", "warn",
+                f"Shown before version {version} is released: the runs, the samples and the numbers can still "
+                "change.") + " "
+
+
 def validation_page(index: Index) -> str:
-    """The Validation tab: LISQM's own runs (results by metric, what is not run yet, the sound samples, the
+    """The Validation tab: LISQM's own runs (results by metric, what is not run yet, the sound samples in short, the
     settings and the method), then the boxes that ask for ideas and sound samples."""
     path = VALIDATION_PAGE
     status, intro, sections = validation_guide(index)
+    byline = (_preview_tag(index) + esc(runs_byline(index, preview=False))) if index.runs else esc(status)
     parts = ["<h1>Independent validation</h1>",
-             f'<p class="byline">{esc(status)}</p>',
+             f'<p class="byline">{byline}</p>',
              f'<p class="lead">{inline(intro)}</p>']
     on_page: list[tuple[str, str]] = []
     if index.runs:
@@ -1694,6 +1717,8 @@ def validation_page(index: Index) -> str:
         if box:
             parts.append(_issue_form(index, anchor) + "</section>")
     on_page += [(a, h) for a, h, *_ in sections]
+    if index.runs:
+        parts.insert(2, _contents_line(on_page))
     ld = [{"@type": "WebPage", "name": "Independent validation", "url": absolute(index, path), "description": intro}]
     if index.runs:
         title = "Independent validation: implementations of psychoacoustic metrics run side by side"
@@ -1705,16 +1730,29 @@ def validation_page(index: Index) -> str:
         description = ("Planned for LISQM: every listed implementation of a psychoacoustic metric run on the same "
                        "sound samples, with the numerical results side by side. Ideas and sound samples are welcome.")
     return layout(index, path, title=title, description=description, body="\n".join(parts), section="Validation",
-                  jsonld=ld, side=_validation_side(index, path, on_page))
+                  jsonld=ld, side=_validation_side(index, path, on_page), facts=_RUN_FACTS if index.runs else None)
+
+
+# The footer's first sentence on the pages of LISQM's runs, whose numbers come from running the code.
+_RUN_FACTS = ("The numbers on this page come from LISQM's own runs of each project's code; the facts about the "
+              "projects come from their own documentation and package metadata and are checked by hand.")
+
+
+def _contents_line(on_page: list[tuple[str, str]]) -> str:
+    """The sections of a long page in one line, for phones (the sidebar comes after the page there)."""
+    return ('<nav class="toc-line small" aria-label="On this page">'
+            + " · ".join(f'<a href="#{a}">{esc(h)}</a>' for a, h in on_page) + "</nav>")
 
 
 def _validation_side(index: Index, path: str, on_page: list[tuple[str, str]]) -> str:
-    """The sidebar of the Validation tab: the sections of the page, then the results page of each metric run."""
+    """The sidebar of the Validation tab: the sections of the page, then the results page of each metric run and
+    the list of sound samples."""
     blocks_ = [_side("On this page", [(f"#{a}", esc(h), False) for a, h in on_page])]
     if index.runs:
         blocks_.append(_side("Results", [(relative(path, run_path(mid)), esc(r["metric"]["name"]),
                                           run_path(mid) == path) for mid, r in index.runs.items()],
                              href=relative(path, VALIDATION_PAGE) + "#results"))
+        blocks_.append(_side("Inputs", [(relative(path, SAMPLES_PAGE), "Sound samples", SAMPLES_PAGE == path)]))
     else:
         blocks_.append(_side("Updates", [(relative(path, UPDATES) + "#planned", "In the future", False)]))
     return '<aside class="sidebar" aria-label="Validation contents">' + "\n".join(blocks_) + "</aside>"
@@ -1727,81 +1765,172 @@ def _linked(index: Index, path: str, make) -> str:
     return re.sub("\x01([a-z0-9-]+)\x01", lambda m: _project_link(path, index.project[m.group(1)]), html)
 
 
+def _mark(d: float | None, gap: float | None = None) -> str:
+    """The class of a difference: none, d1 (from 1 % and 0.01 in the unit) or d5 (from 5 % and 0.1); see
+    validation.level."""
+    return ["", " d1", " d5"][V.level(d, gap)]
+
+
+def _diff_cell(d: float | None, gap: float | None = None, sign: bool = True, empty: str = "—") -> str:
+    """A difference in per cent, marked as validation.level says (`empty` when there is none)."""
+    if d is None:
+        return empty
+    return f'<span class="diff{_mark(d, gap)}">{esc(fmt_diff(d, sign))}</span>'
+
+
+def _class_mark(n: int) -> str:
+    """The mark of the n-th class of samples, as in the charts."""
+    return (f'<svg class="class-mark g{min(n, 3) + 1}" viewBox="0 0 14 14" width="12" height="12" '
+            f'aria-hidden="true">{GROUP_SHAPES[min(n, 3)]}</svg>')
+
+
+def _summary_cell(x: dict | None, sign: bool = True, link: str = "") -> str:
+    """A comparison over the samples: typical and largest difference, then how many samples are marked. `link`
+    gives the attributes of a link around the two numbers."""
+    if not x:
+        return '<td class="empty">—</td>'
+    text = (f'<span class="diff">{esc(fmt_diff(x["typical"], sign))}</span> <span class="sep">·</span> '
+            f'{_diff_cell(x["max"], x["gap"], sign)}')
+    if link:
+        text = f"<a {link}>{text}</a>"
+    if x["marked"]:
+        text += f'<br><span class="small muted">{esc(marked_count(x))} marked</span>'
+    return f"<td>{text}</td>"
+
+
+def _against_median(path: str, r: dict, cls: str = "summary") -> str:
+    """Each implementation against the median of all, a column per quantity: typical · largest difference, and how
+    many samples are marked."""
+    qs = r["quantities"]
+    head = "".join(f'<th scope="col">{esc(q["name"])}<span class="unit">typical · largest</span></th>' for q in qs)
+    rows = []
+    for run in r["runs"]:
+        cells = "".join(_summary_cell(run["summary"].get(q["id"])) for q in qs)
+        rows.append(f'<tr><th scope="row">{_project_link(path, run["project"])} <span class="unit">'
+                    f'{esc(run["result"]["version"])}</span></th>{cells}</tr>')
+    return (f'<div class="table-wrap"><table class="grid {cls}"><thead><tr><td></td>{head}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def _pairs_table(path: str, r: dict, links: bool = False) -> str:
+    """Every two implementations, a column per quantity: typical · largest difference of the second from the first,
+    in per cent of their mean. On the results page (`links`) a cell opens that pair in the charts."""
+    qs = r["quantities"]
+    head = "".join(f'<th scope="col">{esc(q["name"])}<span class="unit">typical · largest</span></th>' for q in qs)
+    rows = []
+    for n, a in enumerate(r["runs"]):
+        for b in r["runs"][n + 1:]:
+            ia, ib = a["result"]["runner"], b["result"]["runner"]
+            cells = []
+            for q in qs:
+                x = r["pairs"][q["id"]].get((ia, ib))
+                link = (f'href="#compare" data-x="{esc(ia)}" data-y="{esc(ib)}" data-q="{esc(q["id"])}" '
+                        f'title="{esc(q["name"])}: {esc(run_name(b))} against {esc(run_name(a))}, in the charts"'
+                        if links and x else "")
+                cells.append(_summary_cell(x, link=link))
+            rows.append(f'<tr><th scope="row" title="{esc(run_name(b))} against {esc(run_name(a))}">'
+                        f'{esc(b["project"]["name"])} <span class="muted">against</span> '
+                        f'{esc(a["project"]["name"])}</th>{"".join(cells)}</tr>')
+    return (f'<div class="table-wrap"><table class="grid summary pairs"><thead><tr><td></td>{head}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def _checks_table(path: str, r: dict, sid: str) -> str:
+    """Each implementation against the values of one source (a standard, or the definitions of units): the largest
+    difference for each quantity, and whether the values lie within the tolerance where there is one."""
+    by_q = r["checks"][sid]
+    src = r["sources"].get(sid, {})
+    qs = [q for q in r["quantities"] if q["id"] in by_q]
+    test = "test signal" if src.get("kind") == "standard" else "sample"
+    head = []
+    for q in qs:
+        n = max(c["n"] for c in by_q[q["id"]].values())
+        tol = max(c["tolerance"] for c in by_q[q["id"]].values())
+        what = (f"{plural(tol, 'sample')} with a tolerance" if tol else
+                plural(n, test) + (", no tolerance" if src.get("kind") == "standard" else ""))
+        head.append(f'<th scope="col">{esc(q["name"])}<span class="unit">{esc(what)}</span></th>')
+    rows = []
+    for run in r["runs"]:
+        rid = run["result"]["runner"]
+        cells = []
+        for q in qs:
+            c = by_q[q["id"]].get(rid)
+            if not c:
+                cells.append('<td class="empty">—</td>')
+                continue
+            text = _diff_cell(c["max"], c["gap"])
+            if c["tolerance"]:
+                outside = c["tolerance"] - c["within"]
+                text += ('<br><span class="small">all within the tolerance</span>' if not outside else
+                         f'<br><span class="small"><span class="outside">✗</span> {outside} outside the '
+                         "tolerance</span>")
+            cells.append(f"<td>{text}</td>")
+        rows.append(f'<tr><th scope="row">{_project_link(path, run["project"])} <span class="unit">'
+                    f'{esc(run["result"]["version"])}</span></th>{"".join(cells)}</tr>')
+    return (f'<div class="table-wrap"><table class="grid summary checks"><thead><tr><td></td>{"".join(head)}</tr>'
+            f'</thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def _run_box(index: Index, path: str, i: dict, named: bool = False) -> str:
-    """LISQM's run of the code of one row, set apart from what its project states (under its validation entry).
-    `named` adds the metric, for an entry that covers several."""
+    """LISQM's run of the code of one row, set apart from what its project states (under its validation entry): its
+    differences from the median of all in a small table, its check against a standard's reference values, and
+    what to keep in mind. `named` adds the metric, for an entry that covers several."""
     run = i["_run"]
     r = index.runs[i["metric"]]
+    site = esc(index.site["name"])
     what = f" ({esc(i['_metric']['name'])})" if named else ""
-    return (f'<p class="lisqm-run"><strong>Run by {esc(index.site["name"])}{what}:</strong> '
-            f"{_linked(index, path, lambda name: run_sentence(index, r, run, name))} "
-            f'<a href="{relative(path, run_path(i["metric"]))}">Results and charts</a>.</p>')
-
-
-def _mark(d: float) -> str:
-    """The class of a difference: none below 1 %, d1 from 1 %, d5 from 5 % (validation.MARKS)."""
-    return "" if abs(d) < V.MARKS[0] else " d1" if abs(d) < V.MARKS[1] else " d5"
-
-
-def _diff_cell(d: float | None, sign: bool = True) -> str:
-    """A difference from the median, marked from 1 % and more strongly from 5 %."""
-    if d is None:
-        return "—"
-    return f'<span class="diff{_mark(d)}">{esc(fmt_diff(d, sign))}</span>'
-
-
-def _pair_matrix(path: str, r: dict, q: dict, links: bool = False) -> str:
-    """For one quantity, the largest difference between every two implementations over all the samples: the
-    implementation of the row against that of the column. On the results page (`links`) a cell opens that pair in
-    the comparison charts."""
-    runs = r["runs"]
-    head = "".join(f'<th scope="col">{esc(run["project"]["name"])}<span class="unit">{esc(run["result"]["version"])}'
-                   "</span></th>" for run in runs)
-    rows = []
-    for a in runs:
-        cells = []
-        for b in runs:
-            ia, ib = a["result"]["runner"], b["result"]["runner"]
-            x = r["pairs"][q["id"]].get((ib, ia)) if ia != ib else None
-            if ia == ib:
-                cells.append('<td class="self">—</td>')
-            elif not x:
-                cells.append('<td class="empty">—</td>')
-            else:
-                text = f'<span class="diff{_mark(x["max"])}">{esc(within(x["max"]).replace("less than ", "< "))}</span>'
-                if links:
-                    text = f'<a href="#compare" data-x="{esc(ib)}" data-y="{esc(ia)}" data-q="{esc(q["id"])}">{text}</a>'
-                cells.append(f"<td>{text}</td>")
-        rows.append(f'<tr><th scope="row">{_project_link(path, a["project"])} <span class="unit">'
-                    f'{esc(a["result"]["version"])}</span></th>{"".join(cells)}</tr>')
-    # The title stays outside the box that scrolls sideways, so that it wraps on a phone.
-    title = f'pairs-{esc(q["id"])}'
-    caption = (f'<span class="q">{esc(q["name"])}</span> ({esc(q["unit"])}): largest difference over '
-               f'{plural(len(r["samples"]), "sample")}, the row against the column')
-    return (f'<p class="table-caption small" id="{title}">{caption}</p>'
-            f'<div class="table-wrap"><table class="grid pairs" aria-labelledby="{title}">'
-            f'<thead><tr><td></td>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+    n = len(run["values"]) + len(run["errors"])
+    head = (f'<p class="run-head"><strong>Run by {site}{what}</strong> {_preview_tag(index, short=True)}'
+            f'<span class="sep">·</span> {esc(long_date(run["result"]["date"]))} <span class="sep">·</span> '
+            f'{esc(run_name(run))} <span class="sep">·</span> {plural(n, "sound sample")}</p>')
+    body = []
+    qs = [q for q in r["quantities"] if run["summary"].get(q["id"])]
+    if len(r["runs"]) < 2 or not qs:
+        body.append("<p>No other implementation has been run yet, so there is nothing to compare with.</p>")
+    else:
+        unit = qs[0]["unit"]
+        lines = [("Typical difference", lambda x: _diff_cell(x["typical"])),
+                 ("Largest difference", lambda x: _diff_cell(x["max"], x["gap"])),
+                 (f"Samples from {V.MARKS[0]:g} % and {V.FLOORS[0]:g} {unit}", lambda x: str(x["marked"])),
+                 (f"Samples from {V.MARKS[1]:g} % and {V.FLOORS[1]:g} {unit}", lambda x: str(x["strong"]))]
+        thead = "".join(f'<th scope="col">{esc(q["name"])}</th>' for q in qs)
+        rows = "".join(f'<tr><th scope="row">{esc(label)}</th>'
+                       + "".join(f'<td>{cell(run["summary"][q["id"]])}</td>' for q in qs) + "</tr>"
+                       for label, cell in lines)
+        others = len(r["runs"]) - 1
+        body.append(f'<table class="run-box"><thead><tr><th scope="col">From the median of '
+                    f'{plural(others + 1, "implementation")}</th>{thead}</tr></thead><tbody>{rows}</tbody></table>')
+        worst = [f'{esc(q["name"])}: {esc(worst_sample(r, run["summary"][q["id"]], q))}' for q in qs
+                 if run["summary"][q["id"]]["marked"]]
+        if worst:
+            body.append(f"<p>Largest difference of {'; of '.join(worst)}.</p>")
+    notes = [esc(x) for x in check_lines(r, run)]
+    related = _linked(index, path, lambda name: run_related(run, name))
+    if related:
+        notes.append(related[:1].upper() + related[1:] + ".")
+    if run_octave(run):
+        notes.append(esc(run_octave(run)))
+    if run["errors"]:
+        notes.append(f"No value for {esc(run_errors(r, run))}.")
+    body += [f"<p>{x}</p>" for x in notes]
+    body.append(f'<p><a href="{relative(path, run_path(i["metric"]))}">Results and charts</a></p>')
+    return f'<div class="lisqm-run">{head}{"".join(body)}</div>'
 
 
 def _runs_section(index: Index, path: str, r: dict) -> str:
-    """On a metric page: which of the implementations that LISQM ran agree, for its first quantity, with a link to
-    the results page for the others."""
+    """On a metric page: LISQM's run of the implementations in short, and each one against the median of all."""
     site = esc(index.site["name"])
-    first, *rest = r["quantities"]
-    others = []
-    for q in rest:
-        lp = largest_pair(r, q)
-        if lp:
-            others.append(f'{esc(q["name"])} {_diff_cell(lp[0], sign=False)}')
-    more = (" For the other quantities, the largest difference between two of them is " + join_words(others) + "."
-            if others else "")
+    text = (f"{site} ran {plural(len(r['runs']), 'implementation')} of {esc(r['reference']['label'])} on the same "
+            f"{plural(len(r['samples']), 'sound sample')}, on {esc(long_date(r['date']))}, with the same settings. "
+            f"{esc(spread_short(r))} {esc(check_short(r))}").strip()
     return "\n".join([
-        f'<h2 id="runs">Run by {site}</h2>',
-        f'<p>{site} ran {plural(len(r["runs"]), "implementation")} of {esc(r["reference"]["label"])} on the same '
-        f"{plural(len(r['samples']), 'sound sample')}, on {esc(long_date(r['date']))}, with the same settings. The "
-        f"table gives the largest difference between every two of them.{more} No value is a reference: agreement "
-        "shows that implementations compute the same numbers, not that they follow the standard.</p>",
-        _pair_matrix(path, r, first),
+        f'<h2 id="runs">Run by {site} {_preview_tag(index, short=True).strip()}</h2>',
+        f"<p>{text}</p>",
+        f'<p class="table-caption small"><span class="q">Each implementation against the median of all</span>, over '
+        f'{plural(len(r["samples"]), "sample")}</p>',
+        _against_median(path, r),
+        '<p class="small muted">Neither the median nor any implementation is a reference value: agreement shows that '
+        f"implementations compute the same numbers, not that any of them follows {follows_what(r)}.</p>",
         f'<p><a href="{relative(path, run_path(r["metric"]["id"]))}">Every value, the charts and the settings</a> · '
         f'<a href="{relative(path, VALIDATION_PAGE)}">Independent validation</a></p>',
     ])
@@ -1814,20 +1943,16 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
     parts = ['<h2 id="results">Results by metric</h2>']
     rows = []
     for mid, r in index.runs.items():
-        largest = []
-        for q in r["quantities"]:
-            lp = largest_pair(r, q)
-            if lp:
-                largest.append(f'{esc(q["name"])} {_diff_cell(lp[0], sign=False)}')
+        here = relative(path, run_path(mid))
         rows.append([
             _metric_link(path, r["metric"]),
             esc(r["reference"]["label"]),
             ", ".join(f'{_project_link(path, run["project"])} {esc(run["result"]["version"])}' for run in r["runs"]),
-            "<br>".join(largest),
-            f'<a href="{relative(path, run_path(mid))}">{plural(len(r["samples"]), "sample")}: values and charts</a>',
+            " ".join(esc(x) for x in (spread_short(r), check_short(r)) if x),
+            f'<a href="{here}">Values and charts</a><br><span class="small"><a href="{here[:-len(".html")]}.csv">'
+            f'CSV</a> · <a href="{here[:-len(".html")]}.json">JSON</a></span>',
         ])
-    parts.append(_table("run-hub", ["Metric", "Edition", "Implementations run",
-                                    "Largest difference between two", "Results"], rows))
+    parts.append(_table("run-hub", ["Metric", "Edition", "Implementations run", "In short", "Results"], rows))
     parts.append(f'<p class="small muted">{inline(run_reading(index))}</p>')
 
     parts.append('<h2 id="not-run">Not run yet</h2>')
@@ -1852,47 +1977,23 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
                  f'A runner for a listed project is welcome: see <a href="{repo}/blob/main/validation/README.md">'
                  "validation/README.md</a>.</p>")
 
-    parts.append('<h2 id="sound-samples">Sound samples</h2>')
-    parts.append("<p>Every implementation is given the same inputs, made once from these samples: calibrated sound "
-                 "pressure in pascals, one channel, 48 kHz. The level is that of the whole input, unweighted. The "
-                 "samples are listed by what they are; where each one comes from, with its licence, is under "
-                 '<a href="#sources">Sources</a>.</p>')
     samples = v["samples"].get("samples") or []
-    for k in v["samples"].get("classes") or []:
+    page = relative(path, SAMPLES_PAGE)
+    parts.append('<h2 id="sound-samples">Sound samples</h2>')
+    parts.append(f"<p>Every implementation is given the same inputs, made once from {plural(len(samples), 'sound sample')}"
+                 ": calibrated sound pressure in pascals, one channel, 48 kHz. They are grouped by what they are. "
+                 f'<a href="{page}">Every sample</a>, with where it comes from and its licence, is on a page of its '
+                 "own.</p>")
+    rows = []
+    for n, k in enumerate(v["samples"].get("classes") or []):
         mine = [s for s in samples if s["_category"]["_class"] is k]
         if not mine:
             continue
-        parts.append(f'<h3 id="c-{esc(k["id"])}">{esc(k["name"])}</h3>')
-        for c in k["categories"]:
-            these = [s for s in mine if s["category"] == c["id"]]
-            if not these:
-                continue
-            parts.append(f'<h4 id="k-{esc(c["id"])}">{esc(c["name"])} '
-                         f'<span class="muted">({len(these)})</span></h4>')
-            rows = []
-            for s in these:
-                inp = s.get("_input") or {}
-                notes = " ".join(x for x in (inline(s["note"]) if s.get("note") else "",
-                                             same_as(s, index.ref,
-                                                     lambda sid, text: f'<a href="#s-{esc(sid)}">{text}</a>'))
-                                 if x)
-                title = esc(s["title"]) + (f'<br><span class="small muted">{notes}</span>' if notes else "")
-                source = f'[{s["_source"]["short"]}](#src-{s["source"]})'
-                rows.append([title, f'<code>{esc(s["id"])}</code>',
-                             f'{inp["duration"]:g} s' if inp.get("duration") else "",
-                             f'{inp["level"]:.1f} dB' if inp.get("level") is not None else "",
-                             inline(sample_source(s, index.site["repository"], source))])
-            parts.append(_table("samples", ["Sample", "Id", "Length", "Level", "Source"], rows,
-                                ids=[f's-{s["id"]}' for s in these]))
-    parts.append('<h3 id="sources">Sources</h3>')
-    parts.append("<p>Where the samples come from, who made or recorded them, and how their files are read.</p>")
-    for g in v["samples"].get("sources") or []:
-        n = sum(s["source"] == g["id"] for s in samples)
-        if not n:
-            continue
-        parts.append(f'<h4 id="src-{esc(g["id"])}">{esc(g["name"])} '
-                     f'<span class="muted">({plural(n, "sample")})</span></h4>')
-        parts.append(f'<p>{inline(g["text"])}</p>')
+        cats = [f'<a href="{page}#k-{esc(c["id"])}">{esc(c["name"])}</a> ({sum(s["category"] == c["id"] for s in mine)})'
+                for c in k["categories"] if any(s["category"] == c["id"] for s in mine)]
+        rows.append([f'{_class_mark(n)}<a href="{page}#c-{esc(k["id"])}">{esc(k["name"])}</a>', ", ".join(cats),
+                     str(len(mine))])
+    parts.append(_table("sample-classes", ["Class", "Categories", "Samples"], rows))
 
     settings = v["settings"]
     parts.append('<h2 id="settings">Settings</h2>')
@@ -1916,56 +2017,185 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
     return parts, sections
 
 
+def samples_page(index: Index) -> str:
+    """Every sound sample of LISQM's runs, by what it is (classes and categories), then where they come from."""
+    path = SAMPLES_PAGE
+    v = index.validation
+    repo = index.site["repository"]
+    samples = v["samples"].get("samples") or []
+    classes = [k for k in v["samples"].get("classes") or [] if any(s["_category"]["_class"] is k for s in samples)]
+    used = [g for g in v["samples"].get("sources") or [] if any(s["source"] == g["id"] for s in samples)]
+    # What is the same for every sample of a source is said once, under Sources; what is not, with each sample.
+    varies = {g["id"]: {f for f in ("licence", "credit", "calibration")
+                        if len({json.dumps(s.get(f), sort_keys=True) for s in samples if s["source"] == g["id"]}) > 1}
+              for g in used}
+    n_cats = sum(1 for k in classes for c in k["categories"] if any(s["category"] == c["id"] for s in samples))
+    parts = [
+        _crumbs(f'<a href="{relative(path, VALIDATION_PAGE)}">Independent validation</a>'),
+        "<h1>Sound samples</h1>",
+        f'<p class="byline">{_preview_tag(index)}{plural(len(samples), "sample")} <span class="sep">·</span> '
+        f'{plural(len(classes), "class", "classes")} <span class="sep">·</span> '
+        f'{plural(n_cats, "category", "categories")}'
+        f' <span class="sep">·</span> {plural(len(used), "source")}</p>',
+        "<p class=\"lead\">Every implementation is given the same inputs, made once from these samples: calibrated "
+        "sound pressure in pascals, one channel, 48 kHz. The level is that of the whole input, unweighted. The "
+        "samples are grouped by what they are; where each one comes from, with its licence, is under "
+        '<a href="#sources">Sources</a>.</p>',
+    ]
+    on_page = [(f"c-{k['id']}", k["name"]) for k in classes] + [("sources", "Sources"), ("data", "Data")]
+    parts.append(_contents_line(on_page))
+    body = []
+    for n, k in enumerate(classes):
+        mine = [s for s in samples if s["_category"]["_class"] is k]
+        body.append(f'<tr class="class-row" id="c-{esc(k["id"])}"><th colspan="5" scope="rowgroup">{_class_mark(n)}'
+                    f'{esc(k["name"])} <span class="muted">· {plural(len(mine), "sample")}</span></th></tr>')
+        for c in k["categories"]:
+            these = [s for s in mine if s["category"] == c["id"]]
+            if not these:
+                continue
+            moving = "" if c.get("stationary", True) else " · not stationary"
+            body.append(f'<tr class="group-row" id="k-{esc(c["id"])}"><th colspan="5" scope="rowgroup">'
+                        f'{esc(c["name"])} ({len(these)}){moving}</th></tr>')
+            for s in these:
+                inp = s.get("_input") or {}
+                length = fmt_seconds(inp["duration"]) if inp.get("duration") else "—"
+                level = f'{inp["level"]:.1f} dB' if inp.get("level") is not None else "—"
+                notes = [inline(s["note"])] if s.get("note") else []
+                same = same_as(s, index.ref, lambda sid, text: f'<a href="#s-{esc(sid)}">{text}</a>')
+                notes += [same] if same else []
+                notes += [esc(s["outside"])] if s.get("outside") else []
+                title = esc(s["title"]) + (f'<br><span class="small muted">{" ".join(notes)}</span>' if notes else "")
+                src = inline(sample_source_short(s, repo, varies.get(s["source"], set())))
+                body.append(f'<tr id="s-{esc(s["id"])}"><td data-label="Sample">{title}</td>'
+                            f'<td data-label="Id"><code>{esc(s["id"])}</code></td>'
+                            f'<td data-label="Length">{length}</td><td data-label="Level">{level}</td>'
+                            f'<td data-label="Source">{src}</td></tr>')
+    head = "".join(f'<th scope="col">{h}</th>' for h in ("Sample", "Id", "Length", "Level", "Source"))
+    parts.append('<div class="table-wrap"><table class="grid sample-list"><colgroup><col class="c-sample">'
+                 '<col class="c-id"><col class="c-length"><col class="c-level"><col class="c-source"></colgroup>'
+                 f'<thead><tr>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></div>')
+
+    parts.append('<h2 id="sources">Sources</h2>')
+    parts.append("<p>Where the samples come from, who made or recorded them, and how their files are read.</p>")
+    for g in used:
+        these = [s for s in samples if s["source"] == g["id"]]
+        parts.append(f'<h3 id="src-{esc(g["id"])}">{esc(g["name"])} '
+                     f'<span class="muted">({plural(len(these), "sample")})</span></h3>')
+        parts.append(f'<p>{inline(g["text"])}</p>')
+        first = these[0]
+        facts = []
+        if "licence" not in varies[g["id"]]:
+            facts.append("Licence: " + esc(LICENCE_WORDS.get(first.get("licence") or "CC0-1.0",
+                                                             first.get("licence") or "CC0")))
+        if first.get("credit") and "credit" not in varies[g["id"]]:
+            facts.append("Credit: " + inline(first["credit"]))
+        cal = first.get("calibration") or {}
+        if cal.get("pa_per_full_scale") and "calibration" not in varies[g["id"]]:
+            facts.append(f"Calibration: {cal['pa_per_full_scale']:g} Pa per full scale"
+                         + (f" ({inline(cal['note'])})" if cal.get("note") else ""))
+        if facts:
+            parts.append(f'<p class="small">{". ".join(f.rstrip(".") for f in facts)}.</p>')
+
+    parts.append('<h2 id="data">Data</h2>')
+    parts.append(f'<p><a href="samples.csv">Every sample (CSV)</a> · <a href="samples.json">Every sample (JSON)</a>, '
+                 "with the parameters of LISQM's synthetic signals and the checksum of every file · "
+                 f'<a href="{esc(repo)}/blob/main/data/validation/samples.yaml">samples.yaml</a> in the repository · '
+                 f'<a href="{esc(repo)}/blob/main/data/validation/inputs.json">the checksums of the inputs</a>.</p>')
+    ld = [{"@type": "Dataset", "name": f"Sound samples of {index.site['name']}'s runs", "url": absolute(index, path),
+           "description": f"{len(samples)} sound samples on which {index.site['name']} runs the listed implementations "
+                          "of psychoacoustic metrics: synthetic signals, the test signals of standards and recordings.",
+           "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv",
+                             "contentUrl": absolute(index, "validation/samples.csv")},
+                            {"@type": "DataDownload", "encodingFormat": "application/json",
+                             "contentUrl": absolute(index, "validation/samples.json")}]}]
+    return layout(index, path, title=f"Sound samples of {index.site['name']}'s runs",
+                  description=(f"The {len(samples)} sound samples of {index.site['name']}'s independent validation, by "
+                               "what they are, with where each one comes from, its licence and its calibration."),
+                  body="\n".join(parts), section="Validation", jsonld=ld,
+                  side=_validation_side(index, path, on_page), facts=_RUN_FACTS)
+
+
 def _published_section(index: Index, path: str, r: dict) -> list[str]:
-    """The values published with some samples, and each implementation's difference from them."""
-    kinds = {"standard": "Reference value of the standard", "definition": "By definition",
-             "dataset": "Computed by the dataset's authors"}
-    parts = ['<h2 id="published">Published values</h2>',
-             "<p>Values that come with some of the samples, from outside LISQM: the reference values that a standard "
-             "gives for its own test signals, the values that the definition of a unit gives, and values that the "
-             "authors of a dataset computed. Each implementation's value is given as its difference from the "
-             "published one; where the source gives a tolerance, a cross marks a value outside it. The published "
-             "values are not part of the median.</p>"]
-    sources = {}
+    """The values published with some samples: a standard's reference values and the definitions of units, each
+    implementation's difference from them; then the values of datasets, against the median only."""
+    samples = relative(path, SAMPLES_PAGE)
+    parts = ['<h2 id="published">Reference and published values</h2>',
+             f"<p>{esc(published_intro(r))}</p>"]
+    order = {"standard": 0, "definition": 1, "dataset": 2}
+    by_source: dict[str, list[dict]] = {}
     for q in r["quantities"]:
-        rows = r["published"].get(q["id"])
-        if not rows:
-            continue
-        parts.append(f'<h3 id="published-{esc(q["id"])}">{esc(q["name"])} ({esc(q["unit"])})</h3>')
-        head = ["Sample", "Published"] + [f'{esc(run["project"]["name"])} <span class="unit">'
-                                           f'{esc(run["result"]["version"])}</span>' for run in r["runs"]]
-        body = []
-        for x in rows:
-            src = x["_source"]
-            n = sources.setdefault(x["source"], len(sources) + 1)
-            tol = (f'<br><span class="small muted range">{x["low"]:.6g} to {x["high"]:.6g}</span>' if "low" in x else "")
-            note = f'<br><span class="small muted">{inline(x["note"])}</span>' if x.get("note") else ""
-            cells = [f'<th scope="row"><a href="{relative(path, VALIDATION_PAGE)}#s-{esc(x["sample"])}">'
-                     f'{esc(x["_sample"]["title"])}</a>{note}</th>',
-                     f'<td>{x["value"]:.6g}<sup><a href="#source-{esc(x["source"])}" '
-                     f'title="{esc(src.get("name", ""))}">{n}</a></sup>{tol}</td>']
-            for run in r["runs"]:
-                rid = run["result"]["runner"]
-                if rid in x["_diff"]:
-                    outside = ('<span class="outside" title="outside the tolerance">✗</span> '
-                               if x["_within"].get(rid) is False else "")
-                    cells.append(f'<td>{outside}{_diff_cell(x["_diff"][rid])}</td>')
-                else:
-                    cells.append('<td class="empty">—</td>')
-            body.append("<tr>" + "".join(cells) + "</tr>")
-        thead = "".join(f'<th scope="col">{h}</th>' for h in head)
-        parts.append(f'<div class="table-wrap"><table class="grid run-values run-published"><thead><tr>{thead}</tr>'
-                     f'</thead><tbody>{"".join(body)}</tbody></table></div>')
-    items = []
-    by_id = {src["id"]: src for src in (index.validation.get("published") or {}).get("sources") or []}
-    for sid, n in sources.items():
-        src = by_id.get(sid, {})
+        for x in r["published"].get(q["id"]) or []:
+            by_source.setdefault(x["source"], []).append({**x, "_q": q})
+    sources = sorted(by_source, key=lambda sid: (order.get(r["sources"].get(sid, {}).get("kind"), 3), sid))
+
+    def title(x: dict) -> str:
+        note = f'<br><span class="small muted">{inline(x["note"])}</span>' if x.get("note") else ""
+        flag = sample_flag(x["_sample"], x["_q"])
+        flag = f'<br><span class="small muted">{esc(flag)}</span>' if flag and not note else ""
+        return (f'<th scope="row"><a href="{samples}#s-{esc(x["sample"])}">{esc(x["_sample"]["title"])}</a>'
+                f"{note}{flag}</th>")
+
+    for sid in sources:
+        src = r["sources"].get(sid, {})
+        kind = src.get("kind")
         name = esc(src.get("name", sid))
         if src.get("url"):
             name = f'<a href="{esc(src["url"])}">{name}</a>'
-        items.append(f'<li id="source-{esc(sid)}"><strong>{n}.</strong> {kinds.get(src.get("kind"), "")}: '
-                     f'{name}. {inline(src.get("text", ""))}</li>')
-    parts.append(f'<ol class="small published-sources">{"".join(items)}</ol>')
+        heading = {"standard": "Reference values of the standard", "definition": "By definition",
+                   "dataset": "Computed by the authors of a dataset"}.get(kind, "Published")
+        named = src.get("name", sid)
+        named = named[:1].lower() + named[1:] if named.startswith("The ") else named
+        parts.append(f'<h3 id="published-{esc(sid)}">{heading}: {esc(named)}</h3>')
+        if kind == "dataset":
+            parts.append(f'<p class="small">{name}. {inline(src.get("text", ""))}</p>')
+            body = []
+            for x in by_source[sid]:
+                med = x["_median"]
+                ratio = f"{x['value'] / med:.3g}" if med else "—"
+                body.append(f'<tr>{title(x)}<td>{esc(x["_q"]["name"])}</td><td>{x["value"]:.6g}</td>'
+                            f'<td class="med">{esc(fmt_value(med))}</td><td>{esc(ratio)}</td></tr>')
+            parts.append('<div class="table-wrap"><table class="grid run-values run-published"><thead><tr>'
+                         '<th scope="col">Sample</th><th scope="col">Quantity</th><th scope="col">Published</th>'
+                         '<th scope="col">Median of the implementations</th><th scope="col">Published ÷ median</th>'
+                         f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>')
+            continue
+        lead = f"{name}. " if src.get("url") else ""
+        parts.append(f'<p class="small">{lead}{inline(src.get("text", ""))}</p>')
+        for q in r["quantities"]:
+            rows = [x for x in by_source[sid] if x["_q"] is q]
+            if not rows:
+                continue
+            tol = any("low" in x for x in rows)
+            head = (f'<th scope="col">Sample</th><th scope="col">{"Reference" if kind == "standard" else "Defined"}'
+                    f'<span class="unit">{esc(q["name"])}, {esc(q["unit"])}</span></th>'
+                    + "".join(f'<th scope="col">{esc(run["project"]["name"])} <span class="unit">'
+                              f'{esc(run["result"]["version"])}</span></th>' for run in r["runs"]))
+            body = []
+            for x in rows:
+                rng = (f'<br><span class="small muted range">{x["low"]:.6g} to {x["high"]:.6g}</span>'
+                       if "low" in x else "")
+                cells = [title(x), f'<td class="med">{x["value"]:.6g}{rng}</td>']
+                for run in r["runs"]:
+                    rid = run["result"]["runner"]
+                    if rid in x["_diff"]:
+                        outside = ('<span class="outside" title="outside the tolerance">✗</span> '
+                                   if x["_within"].get(rid) is False else "")
+                        cells.append(f'<td>{outside}{_diff_cell(x["_diff"][rid], x["_gap"][rid])}</td>')
+                    else:
+                        cells.append('<td class="empty">—</td>')
+                body.append("<tr>" + "".join(cells) + "</tr>")
+            caption = (f'<span class="q">{esc(q["name"])}</span>: each value as its difference from the '
+                       + ("reference value" if kind == "standard" else "defined value")
+                       + ("; a cross marks a value outside the tolerance" if tol else
+                          ("; the standard gives no tolerance for it" if kind == "standard" else "")))
+            parts.append(f'<p class="table-caption small">{caption}</p>')
+            parts.append(f'<div class="table-wrap"><table class="grid run-values run-published"><thead><tr>{head}'
+                         f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>')
+        if kind == "standard":
+            parts.append('<p class="small muted">Lying within a tolerance of the standard is one check of its annex, '
+                         "not a test of conformance.</p>")
+        else:
+            parts.append('<p class="small muted">The definition of a unit gives no tolerance.</p>')
     return parts
 
 
@@ -1974,31 +2204,117 @@ GROUP_SHAPES = ['<circle cx="7" cy="7" r="4.6"/>', '<path d="M7 1l6 6l-6 6l-6-6z
                 '<path d="M7 1.5l5.6 10H1.4z"/>', '<rect x="2.5" y="2.5" width="9" height="9"/>']
 
 
+def _values_table(path: str, r: dict, q: dict) -> tuple[str, int]:
+    """Every value of one quantity, one line per sample (value and difference from the median), under rows for the
+    classes and categories of the samples; and how many samples have a marked difference."""
+    samples = relative(path, SAMPLES_PAGE)
+    classes = {}
+    ncol = len(r["runs"]) + 2
+    body, last_class, last_cat, marked = [], None, None, 0
+    for s in r["samples"]:
+        k = s["_category"]["_class"]
+        if k is not last_class:
+            last_class = k
+            n = classes.setdefault(k["id"], len(classes))
+            body.append(f'<tr class="class-row"><th colspan="{ncol}" scope="rowgroup">{_class_mark(n)}'
+                        f'{esc(k["name"])}</th></tr>')
+        if s["category"] != last_cat:
+            last_cat = s["category"]
+            moving = (" · not stationary sounds" if q.get("stationary") and not s["_stationary"] else "")
+            body.append(f'<tr class="group-row"><th colspan="{ncol}" scope="rowgroup">'
+                        f'{esc(s["_category"]["name"])}{moving}</th></tr>')
+        values = r["table"][q["id"]].get(s["id"], {})
+        flag = "outside the range of the method" if s["_outside"] else ""
+        cells = [f'<th scope="row"><a href="{samples}#s-{esc(s["id"])}">{esc(s["title"])}</a>'
+                 + (f'<br><span class="small muted">{flag}</span>' if flag else "") + "</th>",
+                 f'<td class="med">{esc(fmt_value(r["median"][q["id"]].get(s["id"])))}</td>']
+        level = 0
+        for run in r["runs"]:
+            rid = run["result"]["runner"]
+            if rid in values:
+                d = r["diff"][q["id"]][s["id"]].get(rid)
+                gap = r["gap"][q["id"]][s["id"]].get(rid)
+                level = max(level, V.level(d, gap))
+                cells.append(f'<td><span class="val">{esc(fmt_value(values[rid]))}</span> '
+                             f'{_diff_cell(d, gap, empty="<span class=diff></span>")}</td>')
+            elif s["id"] in run["errors"]:
+                cells.append('<td class="empty"><a href="#errors">no value</a></td>')
+            else:
+                cells.append('<td class="empty">—</td>')
+        marked += level > 0
+        mark = ' data-marked="1"' if level else ""
+        body.append(f'<tr id="v-{esc(q["id"])}-{esc(s["id"])}"{mark}>' + "".join(cells) + "</tr>")
+    head = ('<th scope="col">Sample</th><th scope="col" class="med">Median</th>'
+            + "".join(f'<th scope="col">{esc(run["project"]["name"])} <span class="unit">'
+                      f'{esc(run["result"]["version"])}</span></th>' for run in r["runs"]))
+    return (f'<div class="table-wrap"><table class="grid run-values"><thead><tr>{head}</tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table></div>', marked)
+
+
 def run_page(index: Index, mid: str) -> str:
-    """The results of LISQM's runs of one metric: a summary, the comparison charts, every value, how each
-    implementation was called, and the settings."""
+    """The results of LISQM's runs of one metric: a summary (the spread, the check against the standard, each
+    implementation against the median, every two of them), what the code does differently, the comparison charts,
+    the reference and published values, every value, how each implementation was called, the settings and the
+    data."""
     r = index.runs[mid]
     m = r["metric"]
     path = run_path(mid)
     site = esc(index.site["name"])
     repo = esc(index.site["repository"])
     label = r["reference"]["label"]
+    errors = [(run, sid, msg) for run in r["runs"] for sid, msg in run["errors"].items()]
+    differences = r["spec"].get("differences") or []
+    on_page = ([("summary", "Summary")] + ([("before", "Before you compare the numbers")] if differences else [])
+               + [("compare", "Compare")]
+               + ([("published", "Reference and published values")] if r["published"] else [])
+               + [("values", "Values")] + ([("errors", "No value returned")] if errors else [])
+               + [("calls", "How each implementation was called"), ("settings", "Settings"), ("data", "Data")])
     parts = [
         _crumbs(f'<a href="{relative(path, VALIDATION_PAGE)}">Independent validation</a>'),
         f"<h1>{esc(m['name'])}: results of {site}'s runs</h1>",
-        f'<p class="byline">{esc(label)} · run on {esc(long_date(r["date"]))} · '
-        f'{plural(len(r["runs"]), "implementation")} · {plural(len(r["samples"]), "sound sample")}</p>',
-        f'<p class="lead">{site} ran each implementation of {esc(m["name"])} ({esc(label)}) on the same sound '
-        f"samples, with the same settings. {inline(run_reading(index, r))}</p>",
-        f'<p class="small muted">What each project reports about its own validation is on the '
-        f'<a href="{relative(path, metric_path(m))}#validation">page of the metric</a>.</p>',
+        f'<p class="byline">{_preview_tag(index)}{esc(label)} <span class="sep">·</span> run on '
+        f'{esc(long_date(r["date"]))} <span class="sep">·</span> {plural(len(r["runs"]), "implementation")} '
+        f'<span class="sep">·</span> {plural(len(r["samples"]), "sound sample")}</p>',
+        _contents_line(on_page),
+        f'<p class="lead">{site} ran {plural(len(r["runs"]), "implementation")} of {esc(m["name"])} ({esc(label)}) on '
+        f'the same {plural(len(r["samples"]), "sound sample")}, with the same settings. {esc(spread_short(r))} '
+        f'{esc(check_short(r))} <a href="#reading">How to read the numbers</a>.</p>',
     ]
 
-    # Summary: every pair, for every quantity
+    # Summary
     parts.append('<h2 id="summary">Summary</h2>')
-    parts.append("<p>The largest difference between every two implementations over all the samples. Choose a "
-                 "difference to see that pair in the charts below.</p>")
-    parts += [_pair_matrix(path, r, q, links=True) for q in r["quantities"]]
+    parts.append(f'<p id="reading"><strong>How to read the numbers.</strong> {inline(run_reading(index, r))} What '
+                 f'each project reports about its own validation is on the <a href="{relative(path, metric_path(m))}'
+                 '#validation">page of the metric</a>.</p>')
+    spread = [spread_line(r, q) for q in r["quantities"]]
+    if any(spread):
+        parts.append('<h3 id="spread">How far apart the implementations are</h3>')
+        parts.append("<p>For each sample, its largest value against its smallest, in per cent of their mean:</p>")
+        parts.append('<ul class="run-spread">' + "".join(f"<li>{esc(x)}.</li>" for x in spread if x) + "</ul>")
+    for sid in r["checks"]:
+        src = r["sources"].get(sid, {})
+        kind = src.get("kind")
+        heading = ("Against the reference values of the standard" if kind == "standard" else
+                   "Against the definitions of the units")
+        parts.append(f'<h3 id="check-{esc(sid)}">{heading}</h3>')
+        parts.append(f'<p class="table-caption small"><span class="q">{esc(src.get("name", sid))}</span>: the largest '
+                     "difference of each implementation from "
+                     + ("the reference values, on the test signals that have one"
+                        if kind == "standard" else "the value that the definition gives")
+                     + f' (<a href="#published-{esc(sid)}">every value</a>)</p>')
+        parts.append(_checks_table(path, r, sid))
+        parts.append('<p class="small muted">'
+                     + ("Lying within a tolerance of the standard is one check of its annex, not a test of conformance."
+                        if kind == "standard" else "The definition of a unit gives no tolerance.") + "</p>")
+    if len(r["runs"]) > 1:
+        parts.append('<h3 id="against-median">Each implementation against the median of all</h3>')
+        parts.append(f"<p>The typical and the largest difference of each implementation from the median, over "
+                     f"{plural(len(r['samples']), 'sample')}, and on how many samples it is marked.</p>")
+        parts.append(_against_median(path, r))
+        parts.append('<h3 id="pairs">Every two implementations</h3>')
+        parts.append("<p>The difference of the first from the second, sample by sample, in per cent of their mean: "
+                     "typical and largest. Choose a pair to see it in the charts below.</p>")
+        parts.append(_pairs_table(path, r, links=True))
     notes = []
     for run in r["runs"]:
         related = _linked(index, path, lambda name: run_related(run, name))  # noqa: B023
@@ -2006,9 +2322,20 @@ def run_page(index: Index, mid: str) -> str:
             notes.append(f"<li>{_project_link(path, run['project'])}: {related}.</li>")
         if run["errors"]:
             notes.append(f"<li>{_project_link(path, run['project'])} returned no value for "
-                         f'<a href="#errors">{plural(len(run["errors"]), "sample")}</a>.</li>')
+                         f'<a href="#errors">{esc(run_errors(r, run))}</a>.</li>')
     if notes:
         parts.append(f'<ul class="small run-notes">{"".join(notes)}</ul>')
+
+    # What the code does differently, as facts
+    if differences:
+        parts.append('<h2 id="before">Before you compare the numbers</h2>')
+        parts.append(f"<p>What the code of the implementations does differently, as their code and documentation "
+                     f"show. {site} gives these as facts; it has not tested whether they explain the differences "
+                     "above.</p>")
+        parts.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in differences) + "</ul>")
+        origins = _linked(index, path, lambda name: origins_line(r, name, esc))
+        if origins:
+            parts.append(f"<p>{origins}</p>")
 
     # Comparison charts (site-src/validation.js); the tables below hold the same numbers.
     data = V.chart_data(index, mid)
@@ -2033,7 +2360,9 @@ def run_page(index: Index, mid: str) -> str:
         '<p id="compare-summary" class="small chart-summary" aria-live="polite"></p>',
         '<div id="compare-chart" class="run-chart" hidden></div>',
         f'<p class="chart-legend small" hidden>{legend}<span class="key band-key"><span class="band-swatch"></span>'
-        "within 1 %</span></p>",
+        "±1&nbsp;% (not a tolerance)</span><span class=\"key flag-key\"><svg viewBox=\"0 0 14 14\" width=\"14\" "
+        'height="14" aria-hidden="true" class="flagged"><circle cx="7" cy="7" r="4.6"/></svg>not a stationary sound'
+        "</span></p>",
         f'<script type="application/json" id="run-data">{payload}</script>',
         f'<script src="{relative(path, "validation.js")}?v={CHARTS_VERSION}" defer></script>',
     ]
@@ -2042,45 +2371,32 @@ def run_page(index: Index, mid: str) -> str:
     if r["published"]:
         parts += _published_section(index, path, r)
 
-    # Every value
+    # Every value, one quantity at a time
     parts.append('<h2 id="values">Values</h2>')
+    unit = r["quantities"][0]["unit"] if r["quantities"] else ""
     parts.append("<p>For each sample: the median of all the implementations, then each value with its difference "
-                 "from the median.</p>")
-    for q in r["quantities"]:
-        parts.append(f'<h3 id="values-{esc(q["id"])}">{esc(q["name"])} ({esc(q["unit"])})</h3>')
-        if q.get("text"):
-            parts.append(f'<p class="small muted">{inline(q["text"])}</p>')
-        head = ["Sample", "Median"] + [f'{esc(run["project"]["name"])} <span class="unit">'
-                                        f'{esc(run["result"]["version"])}</span>' for run in r["runs"]]
-        body, last = [], None
-        for s in r["samples"]:
-            if s["category"] != last:
-                last = s["category"]
-                body.append(f'<tr class="group-row"><th colspan="{len(head)}" scope="rowgroup">'
-                            f'{esc(s["_category"]["name"])}</th></tr>')
-            values = r["table"][q["id"]].get(s["id"], {})
-            cells = [f'<th scope="row"><a href="{relative(path, VALIDATION_PAGE)}#s-{esc(s["id"])}">'
-                     f'{esc(s["title"])}</a></th>',
-                     f'<td>{esc(fmt_value(r["median"][q["id"]].get(s["id"])))}</td>']
-            for run in r["runs"]:
-                rid = run["result"]["runner"]
-                if rid in values:
-                    d = r["diff"][q["id"]][s["id"]].get(rid)
-                    cells.append(f'<td>{esc(fmt_value(values[rid]))}<br>{_diff_cell(d)}</td>')
-                elif s["id"] in run["errors"]:
-                    cells.append('<td class="empty">no value</td>')
-                else:
-                    cells.append('<td class="empty">—</td>')
-            body.append("<tr>" + "".join(cells) + "</tr>")
-        thead = "".join(f'<th scope="col">{h}</th>' for h in head)
-        parts.append(f'<div class="table-wrap"><table class="grid run-values"><thead><tr>{thead}</tr></thead>'
-                     f'<tbody>{"".join(body)}</tbody></table></div>')
+                 "from the median. Open one quantity at a time.</p>")
+    parts.append('<form class="values-filter small" hidden onsubmit="return false"><label><span>Filter samples</span> '
+                 '<input type="search" name="text" autocomplete="off"></label> <label><input type="checkbox" '
+                 'name="marked"> only samples with a marked difference</label></form>')
+    parts.append(f'<p class="key small">Differences are marked <span class="diff d1">from {V.MARKS[0]:g}&nbsp;% and '
+                 f'{V.FLOORS[0]:g}&nbsp;{esc(unit)}</span> and <span class="diff d5">from {V.MARKS[1]:g}&nbsp;% and '
+                 f'{V.FLOORS[1]:g}&nbsp;{esc(unit)}</span>. Column heads keep each project\'s spelling of its name.</p>')
+    for n, q in enumerate(r["quantities"]):
+        table, marked = _values_table(path, r, q)
+        what = f"{plural(marked, 'sample')} marked" if marked else "no marked difference"
+        text = f'<p class="small muted">{inline(q["text"])}</p>' if q.get("text") else ""
+        parts.append(f'<details class="values" id="values-{esc(q["id"])}"{" open" if n == 0 else ""}><summary>'
+                     f'<span class="q">{esc(q["name"])}</span> ({esc(q["unit"])}) <span class="muted small">· '
+                     f"{what}</span></summary>{text}{table}</details>")
 
     # Errors
-    errors = [(run, sid, msg) for run in r["runs"] for sid, msg in run["errors"].items()]
     if errors:
         titles = {s["id"]: s["title"] for s in r["samples"]}
         parts.append('<h2 id="errors">No value returned</h2>')
+        parts.append(f"<p>Where an implementation raised an error or returned something that is not a finite number, "
+                     f"{site} records no value. The message is the error, or that of {site}'s check of the "
+                     "output.</p>")
         parts.append("<ul>" + "".join(f"<li>{esc(run_name(run))}, {esc(titles.get(sid, sid))}: "
                                       f"<code>{esc(msg)}</code></li>" for run, sid, msg in errors) + "</ul>")
 
@@ -2094,15 +2410,23 @@ def run_page(index: Index, mid: str) -> str:
                                         if src.get("git") else "")
         url = src.get("url") or src.get("git") or ""
         where = f'<a href="{esc(url)}">{esc(where)}</a>' if url else esc(where)
-        calls = "<br>".join(f"<code>{esc(c)}</code>" for c in run["calls"].values())
+        calls = "<br>".join(f'<span class="call-label">{esc(call_label(k))}:</span> <code>{esc(c)}</code>'
+                            for k, c in run["calls"].items())
+        env = esc(run_environment(run)) + ('<br><span class="small muted">not in MATLAB</span>'
+                                           if run_octave(run) else "")
         rows.append([f'{_project_link(path, run["project"])} {esc(res["version"])}<br>'
-                     f'<span class="small">{where}</span>', esc(run_environment(run)), calls,
+                     f'<span class="small">{where}</span>', env, calls,
                      f'<a href="{repo}/tree/main/validation/runners/{esc(res["runner"])}">runner</a>'])
     parts.append(_table("calls", ["Implementation", "Run in", "Calls", "Code"], rows))
-    series = (" The loudness-time series (the second call) gives N5 and Nmax, computed by "
-              f"{site} the same way for every implementation." if mid == "loudness-zwicker" else "")
-    parts.append('<p class="small muted"><code>signal</code> is the input in pascals and <code>fs</code> its sampling '
-                 f"rate (48 kHz).{series}</p>")
+    series = series_note(mid, site)
+    parts.append('<p class="small muted"><code>signal</code> is the input in pascals, <code>fs</code> its sampling '
+                 f"rate (48 kHz) and <code>field</code> the sound field.{series}</p>")
+    title = f"Validation correction: {m['name']}"
+    parts.append(f'<p class="small">Maintain one of these projects? If a call, a version or a setting is wrong, '
+                 f'please say so: <a href="{repo}/issues/new?template=validation-correction.yml&amp;title='
+                 f'{esc(quote(title))}&amp;page={esc(quote(absolute(index, path), safe=""))}">suggest a correction '
+                 f'on GitHub</a> (a form; you need a GitHub account). '
+                 "Everything sent this way is public.</p>")
 
     # Settings
     parts.append('<h2 id="settings">Settings</h2>')
@@ -2110,22 +2434,37 @@ def run_page(index: Index, mid: str) -> str:
     parts.append(f'<p>What every implementation receives, the sound samples and how the runs are made: '
                  f'<a href="{relative(path, VALIDATION_PAGE)}#settings">Independent validation</a>.</p>')
 
-    # Data
+    # Data, and how to cite it
     inputs = index.validation.get("inputs") or {}
     parts.append('<h2 id="data">Data</h2>')
-    parts.append(f'<p><a href="{esc(mid)}.json">All values (JSON)</a> · <a href="{esc(mid)}.csv">All values (CSV)</a>'
-                 f' · <a href="{repo}/tree/main/data/validation/results">The results of each runner</a> in the '
+    parts.append(f'<p><a href="{esc(mid)}.csv">Every value (CSV)</a> · <a href="{esc(mid)}.json">Every value '
+                 f'(JSON)</a> · <a href="samples.csv">The sound samples (CSV)</a> · '
+                 f'<a href="{repo}/tree/main/data/validation/results">The results of each runner</a> in the '
                  "repository, with the version of every package used.</p>")
+    parts.append('<dl class="fields small">' + "".join(f"<dt><code>{esc(k)}</code></dt><dd>{esc(t)}</dd>"
+                                                       for k, t in CSV_FIELDS) + "</dl>")
+    harness = sorted({run["result"].get("harness", "") for run in r["runs"]} - {""})
+    cite = (f"{index.site['name']} {index.site.get('version', '')}"
+            + (f" (preview of {preview_version(index)})" if is_preview(index) else "")
+            + f". {m['name']} ({label}): results of {index.site['name']}'s runs, run on {long_date(r['date'])}.")
     if inputs.get("set_sha256"):
-        parts.append(f'<p class="small muted">Inputs: set <code>{esc(inputs["set_sha256"][:16])}</code> '
-                     f'(<a href="{repo}/blob/main/data/validation/inputs.json">checksums of every file</a>).</p>')
+        cite += f" Inputs: set {inputs['set_sha256'][:16]}."
+    parts.append('<h3 id="cite">Cite these results</h3>')
+    parts.append(f'<p class="cite">{esc(cite)} <a href="{esc(absolute(index, path))}">{esc(absolute(index, path))}'
+                 "</a></p>")
+    made = []
+    if harness:
+        made.append("Made with the harness at " + join_words(
+            [f'<a href="{repo}/tree/{esc(h)}/validation"><code>{esc(h[:7])}</code></a>' for h in harness]) + ".")
+    if inputs.get("set_sha256"):
+        made.append(f'Inputs: set <code>{esc(inputs["set_sha256"][:16])}</code> '
+                    f'(<a href="{repo}/blob/main/data/validation/inputs.json">checksums of every file</a>).')
+    if made:
+        parts.append(f'<p class="small muted">{" ".join(made)}</p>')
 
-    on_page = ([("summary", "Summary"), ("compare", "Compare")]
-               + ([("published", "Published values")] if r["published"] else []) + [("values", "Values")]
-               + ([("errors", "No value returned")] if errors else [])
-               + [("calls", "How each implementation was called"), ("settings", "Settings"), ("data", "Data")])
     ld = [{"@type": "Dataset", "name": f"{m['name']} ({label}): results of {index.site['name']}'s runs",
            "url": absolute(index, path), "dateModified": r["date"],
+           "version": str(index.site.get("version", "")),
            "description": f"Values of {m['name']} computed by {len(r['runs'])} open-source implementations on the "
                           f"same {len(r['samples'])} sound samples.",
            "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
@@ -2136,7 +2475,7 @@ def run_page(index: Index, mid: str) -> str:
                    f"same {len(r['samples'])} sound samples: the values side by side, with their differences.")
     return layout(index, path, title=f"{m['name']} ({label}): results of {index.site['name']}'s runs",
                   description=description[:300], body="\n".join(parts), section="Validation", jsonld=ld,
-                  side=_validation_side(index, path, on_page))
+                  side=_validation_side(index, path, on_page), facts=_RUN_FACTS)
 
 
 def _planned(index: Index, path: str) -> str:

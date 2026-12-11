@@ -5,10 +5,13 @@
 # LISQM's own signals are kept in validation/sounds/ (CC0). Every other file is downloaded from where its authors
 # publish it, at a fixed version, and checked against its SHA-256: LISQM does not host it. Recordings need a licence
 # that allows research use and sharing of results, a stated calibration, and no private person who can be
-# recognised. The test signals of ISO 532-1 Annex B are used under ISO's licence for electronic inserts, in their
-# original form and for the purpose the standard gives them.
+# recognised. The test signals of ISO 532-1 Annex B are used under ISO's licence for electronic inserts: in their
+# original format, without any modifications, for the purposes of the standard (loudness only, see `metrics`).
+# Of recordings that are nearly alike (repetitions, variants, the same kind of appliance at the same level), only a
+# few are used, so that no kind of sound outweighs the others in the summaries; each source says which.
 
 # What the sounds are. The samples are listed by these categories, and the charts mark each sample by its class.
+# `stationary: false` marks sounds that are not stationary: the stationary methods (N, S) are not meant for them.
 classes:
   - id: steady
     name: Steady tones and noises
@@ -26,18 +29,18 @@ classes:
   - id: time-varying
     name: Steps, bursts and pulses
     categories:
-      - {id: steps, name: Level steps and events}
-      - {id: bursts, name: "Tone bursts, pulses and clicks"}
+      - {id: steps, name: Level steps and events, stationary: false}
+      - {id: bursts, name: "Tone bursts, pulses and clicks", stationary: false}
   - id: everyday
     name: Everyday sounds
     categories:
       - {id: vehicle-interiors, name: Inside road vehicles}
-      - {id: vehicle-pass-bys, name: Road vehicles passing by}
+      - {id: vehicle-pass-bys, name: Road vehicles passing by, stationary: false}
       - {id: standing-vehicles, name: "Standing vehicles: engines and warning sounds"}
-      - {id: aircraft-trains, name: Aircraft and trains}
+      - {id: aircraft-trains, name: Aircraft and trains, stationary: false}
       - {id: appliances, name: Household appliances and machines}
-      - {id: impulsive, name: "Impacts, rattles and creaks"}
-      - {id: scenes, name: Outdoor scenes}
+      - {id: impulsive, name: "Impacts, rattles and creaks", stationary: false}
+      - {id: scenes, name: Outdoor scenes, stationary: false}
       - {id: other-sounds, name: Other sounds}
 
 # Where the samples come from: who made or recorded them, their licence and how they are read.
@@ -56,15 +59,23 @@ sources:
     kind: standard
     name: ISO 532-1:2017, Annex B test signals
     short: ISO 532-1
+    # ISO's licence allows the files for the purposes of the standard only: they are not run for other metrics.
+    metrics: [loudness-zwicker]
     text: >-
       The test signals of the standard itself, from its electronic insert on ISO's website
-      ([standards.iso.org/iso/532/-1/ed-1/en](https://standards.iso.org/iso/532/-1/ed-1/en/)), which ISO licenses
-      for use in their original form for the purposes of the standard. LISQM downloads them at every run and does
-      not host them. Test signals 6 to 9 and 14 to 25 begin with 100 ms and end with 500 ms of silence, which the
-      standard's reference values of N5 leave out; LISQM leaves out the same stretch of time, as each reference
-      value is computed (`skip`). Test signal 15 is evaluated for a diffuse sound field, as in the standard.
-      Every test signal is read with 2√2 Pa per full scale, so that the 1 kHz tone of test signal 3 (amplitude
-      0.01) is 60 dB SPL, as its name says; the same scale gives every other test signal the level in its name.
+      ([standards.iso.org/iso/532/-1/ed-1/en](https://standards.iso.org/iso/532/-1/ed-1/en/)). Its licence reads:
+      "You are permitted to use the electronic insert(s) available on this site, in their original format without
+      any modifications for the purposes specified in their respective ISO standard(s)." LISQM downloads the files
+      at every run and does not host them; it uses them only as the standard does, to check implementations of
+      its loudness method, and not for sharpness. The files are read as they are: the calibrated copies given to
+      the implementations exist only in the temporary inputs of a run. Test signals 6 to 9 and 14 to 25 begin with
+      100 ms of silence, and all of them except 18, 22 and 24 end with 500 ms of silence; the standard's reference
+      values of N5 leave out these stretches, and LISQM leaves out the same ones (`skip`). Test signal 15 is
+      evaluated for a diffuse sound field, as in the standard. Test signal 1 is a set of third-octave levels, not a
+      sound file, so it is not among the samples. The 16-bit files are read at 2√2 Pa per full scale (a full-scale
+      sine is 100 dB SPL), so that the 1 kHz tone of test signal 3 (amplitude 0.01) is 60 dB SPL, as its name
+      says; the same scale gives test signals 2 to 13 the levels in their names, and lies within 0.03 dB of the
+      calibration signal that comes with the files (Annex C, 1 kHz at 60 dB).
   - id: mosqito
     kind: recording
     name: Test files of MoSQITo
@@ -81,7 +92,8 @@ sources:
       NVH models for a listening test (Driving-Speed-JND, CC BY 4.0, [doi:10.5281/zenodo.20617494](https://doi.org/10.5281/zenodo.20617494)).
       The WAV files are binaural; the left-ear channel is used. They carry no absolute calibration, so one
       digital full scale is taken as 1 Pa for every file. The levels then lie between 51 and 79 dB SPL; A-weighted,
-      they are 4 to 9 dB below those played in the listening test at 40 and 100 km/h.
+      they are 4 to 9 dB below those played in the listening test at 40 and 100 km/h. The sounds at 40, 100 and
+      132 km/h are used.
   - id: ccsm
     kind: recording
     name: CCSM, sounds rated for roughness, sharpness, tonality, loudness and annoyance
@@ -91,7 +103,10 @@ sources:
       Kollmeier, Ewert and Rennies, CC BY 4.0, [doi:10.5281/zenodo.13683339](https://doi.org/10.5281/zenodo.13683339)):
       critical-band noises, amplitude-modulated tones, pure tones, white noise and household appliances, 2 s each,
       44.1 kHz, as sound pressure in pascals. The file names give the presented level. Files that occur twice in
-      the dataset are used once.
+      the dataset are used once. Of the appliances recorded several times, a few that span their sharpness (the
+      median of the implementations) are used: the shavers, vacuum cleaners and sprays with the lowest, a middle
+      and the highest sharpness, the heat pumps with the lowest and the highest, one air cleaner and one electric
+      toothbrush.
   - id: chalmers
     kind: recording
     name: Stationary electric vehicles (Chalmers)
@@ -100,6 +115,8 @@ sources:
       The mono stimuli of a localisation experiment with stationary vehicles: combustion engines and three kinds
       of acoustic vehicle alerting sound (two-tone, multi-tone, noise), 10 s each, as calibrated sound pressure
       (Müller, Forssén and Kropp, CC BY 4.0, [doi:10.5281/zenodo.14261300](https://doi.org/10.5281/zenodo.14261300)).
+      The dataset has four variants of each sound, which differ little in loudness and sharpness; the second of
+      each is used.
   - id: rwth
     kind: recording
     name: Vehicle pass-by in roadside wall configurations (RWTH Aachen)
@@ -107,7 +124,9 @@ sources:
     text: >-
       Pass-by recordings of a diesel and an electric car at 10, 30 and 50 km/h, at four receiver positions, with
       repetitions, 44.1 kHz, scaled to sound pressure in pascals (Möhlmann, Aspöck and Fels, CC BY 4.0,
-      [doi:10.5281/zenodo.21469910](https://doi.org/10.5281/zenodo.21469910)).
+      [doi:10.5281/zenodo.21469910](https://doi.org/10.5281/zenodo.21469910)). For each car and speed, the first
+      run at positions 1 and 4 is used; the diesel car at 10 km/h was not recorded at position 4, so position 2
+      takes its place.
   - id: antwerp
     kind: recording
     name: Road traffic pass-by (University of Antwerp)
@@ -125,6 +144,8 @@ sources:
       The stimuli of a study of psychoacoustic metrics for steady and time-varying sounds (CC BY 4.0,
       [doi:10.5281/zenodo.7933489](https://doi.org/10.5281/zenodo.7933489)): four aircraft fly-overs, five train
       pass-bys and two sounds of a hummer. The calibration of each set is the one the authors' own script uses.
+      Of the train pass-bys, which differ little in sharpness, those with the lowest, a middle and the highest
+      sharpness (the median of the implementations) are used.
   - id: ecma-418-2-audio
     kind: recording
     name: ECMA-418-2 verification scenes
@@ -426,11 +447,17 @@ samples:
     category: pure-tones
     source: synthetic
     title: Sine, 20 Hz, 90 dB SPL
+    outside: >-
+      20 Hz lies below the lowest third-octave band of ISO 532-1 (25 Hz), so the value depends on how much of the
+      tone each implementation's band filters let through.
     make: {signal: sine, frequency: 20, level: 90, duration: 2}
   - id: sine-16k-60
     category: pure-tones
     source: synthetic
     title: Sine, 16 kHz, 60 dB SPL
+    outside: >-
+      16 kHz lies above the highest third-octave band of ISO 532-1 (12.5 kHz), so the value depends on how much of
+      the tone each implementation's band filters let through.
     make: {signal: sine, frequency: 16000, level: 60, duration: 2}
   - id: pink-100
     category: noises
@@ -977,11 +1004,6 @@ samples:
     title: "Experiment 1, 70_2000Hz_60dB"
     file: {<<: *ccsmzip, member: "Signals/Experiment 1/70_2000Hz_60dB.wav", sha256: 5ad671a63cf6cc002ef7a8a55b7a167a5ed68216920238ca3d529745e35ac4c2}
   - <<: *ccsm
-    id: ccsm-071
-    category: appliances
-    title: "Experiment 1, 71_Spray_01_45dB"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 1/71_Spray_01_45dB.wav", sha256: 4a546b79de6842272f8ef5b13ad30b1c263a7b66bd14b03704e9566724f6dee8}
-  - <<: *ccsm
     id: ccsm-072
     category: appliances
     title: "Experiment 1, 72_Spray_03_49dB"
@@ -991,11 +1013,6 @@ samples:
     category: appliances
     title: "Experiment 1, 73_Staubsauger_01_47db"
     file: {<<: *ccsmzip, member: "Signals/Experiment 1/73_Staubsauger_01_47db.wav", sha256: aef35757e8d7a989ec1f7687aa4f50a2e6fb62af88692c1710c48ce2ba008adc}
-  - <<: *ccsm
-    id: ccsm-074
-    category: appliances
-    title: "Experiment 1, 74_Staubsauger_07_43_5dB"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 1/74_Staubsauger_07_43_5dB.wav", sha256: 1fad43d3a7bd200d4445b010d81b263cc7aa6f17323c4390d6fdd065afbf4888}
   - <<: *ccsm
     id: ccsm-075
     category: am-tones
@@ -1011,21 +1028,6 @@ samples:
     category: am-tones
     title: "Experiment 1, 77_fmod70_1000_m0_8_58dB"
     file: {<<: *ccsmzip, member: "Signals/Experiment 1/77_fmod70_1000_m0_8_58dB.wav", sha256: dca6a5470cb9f21c8cb6b5a5612aee5f40bd89efe6a5cc80f92ff3c8cc6d83f2}
-  - <<: *ccsm
-    id: ccsm-100
-    category: appliances
-    title: "Experiment 2, 100_spray03_63.67dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/100_spray03_63.67dB_scal.wav", sha256: 83af64cc565b9b9b19b688ddb8b1cf11a9868d72201316840602313de24beb71}
-  - <<: *ccsm
-    id: ccsm-101
-    category: appliances
-    title: "Experiment 2, 101_spray04_63.94dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/101_spray04_63.94dB_scal.wav", sha256: 97d6b43f1ca173906dfad7a9b55a402038f58585415faf4abf42b38d6358548e}
-  - <<: *ccsm
-    id: ccsm-102
-    category: appliances
-    title: "Experiment 2, 102_spray05_63.38dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/102_spray05_63.38dB_scal.wav", sha256: e0c6007935acac2492b11457c2c9f5d6323be156f97a664e370042ec4d9a44a7}
   - <<: *ccsm
     id: ccsm-103
     category: appliances
@@ -1122,40 +1124,20 @@ samples:
     title: "Experiment 2, 131_air_cleaner01_68.80dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/131_air_cleaner01_68.80dB_scal.wav", sha256: 12f21064db307e48c8026cfd5e023d9ecfe2e3f73b188fe35f642f002b73beec}
   - <<: *ccsm
-    id: ccsm-132
-    category: appliances
-    title: "Experiment 2, 132_air_cleaner02_61.26dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/132_air_cleaner02_61.26dB_scal.wav", sha256: 97ba9c1beb1bc9944231505f99641137e5facc98ddd7d631379642a9270d9e7a}
-  - <<: *ccsm
     id: ccsm-133
     category: appliances
     title: "Experiment 2, 133_heat_pump01_66.85dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/133_heat_pump01_66.85dB_scal.wav", sha256: 9f4d552ef9a9d1ace0e75df3426d8069e63dadacf3537c8ae837707a2b2c3b95}
-  - <<: *ccsm
-    id: ccsm-134
-    category: appliances
-    title: "Experiment 2, 134_heat_pump02_64.55dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/134_heat_pump02_64.55dB_scal.wav", sha256: f19e3144d740594e40e44557da21265be4af95b188adbc30a5ebf2c0426e0504}
   - <<: *ccsm
     id: ccsm-135
     category: appliances
     title: "Experiment 2, 135_heat_pump03_61.00dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/135_heat_pump03_61.00dB_scal.wav", sha256: 4964047e645f4f3b6c6dc23cd5c0f3dcfbe4fbe75742c5e25e2fee5e980e9c60}
   - <<: *ccsm
-    id: ccsm-136
-    category: appliances
-    title: "Experiment 2, 136_heat_pump04_64.73dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/136_heat_pump04_64.73dB_scal.wav", sha256: 7c32ade6158c3be4e2962c7482cbc68936ef29c475f5b431cb03b5906ac7a6e3}
-  - <<: *ccsm
     id: ccsm-137
     category: appliances
     title: "Experiment 2, 137_exhaust_hood_64.77dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/137_exhaust_hood_64.77dB_scal.wav", sha256: 020ae86977b614453a11da1bffc16b88e82ec9143c6b9353e9135ec8e822a0e7}
-  - <<: *ccsm
-    id: ccsm-140
-    category: appliances
-    title: "Experiment 2, 140_shaver10_59.21dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/140_shaver10_59.21dB_scal.wav", sha256: 61df45cebfdc735b3d0543d05eda43c4ef2a8070a9f80677b3797e8c8bfe82ae}
   - <<: *ccsm
     id: ccsm-141
     category: appliances
@@ -1167,50 +1149,10 @@ samples:
     title: "Experiment 2, 142_electric_mixer_58.37dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/142_electric_mixer_58.37dB_scal.wav", sha256: b2b1e0c00e8e8a6388183a0c15459949096934ae88c38eadaf366bead60f4846}
   - <<: *ccsm
-    id: ccsm-143
-    category: appliances
-    title: "Experiment 2, 143_vacuum_cleaner10_59.01dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/143_vacuum_cleaner10_59.01dB_scal.wav", sha256: 8b6426fa291f2062423a8cb8abbf65f117d52012eb6cd46405da59593d8c53f3}
-  - <<: *ccsm
     id: ccsm-144
     category: appliances
     title: "Experiment 2, 144_hair_dryer_59.22dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/144_hair_dryer_59.22dB_scal.wav", sha256: ffe2b287c5403df9fef72778e7be79bee2319f93c50b692643014a6630233659}
-  - <<: *ccsm
-    id: ccsm-145
-    category: appliances
-    title: "Experiment 2, 145_electric_toothbrush01_64.57dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/145_electric_toothbrush01_64.57dB_scal.wav", sha256: fe9b7e41a733984d29c4a0b225af5e08c5fdd9a82083692288f95039802acf84}
-  - <<: *ccsm
-    id: ccsm-146
-    category: appliances
-    title: "Experiment 2, 146_shaver11_59.13dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/146_shaver11_59.13dB_scal.wav", sha256: c43e8d8854fc46c571f751a74393eb9de1e38d3752e47c24b733b9165f66bb41}
-  - <<: *ccsm
-    id: ccsm-147
-    category: appliances
-    title: "Experiment 2, 147_shaver12_59.22dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/147_shaver12_59.22dB_scal.wav", sha256: 70f8708a9f8ae25c0446fafe33b5646a2d2b8021e4a3370939a547a17cb11318}
-  - <<: *ccsm
-    id: ccsm-148
-    category: appliances
-    title: "Experiment 2, 148_shaver13_59.41dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/148_shaver13_59.41dB_scal.wav", sha256: 5f23d2d5136c142a365cd2a09f11e9b97105f44f77bd54c8debdea3a99a7536b}
-  - <<: *ccsm
-    id: ccsm-149
-    category: appliances
-    title: "Experiment 2, 149_shaver14_58.82dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/149_shaver14_58.82dB_scal.wav", sha256: b1809aa8d5ccc3ff012dccc759ac5f55c04bcd6ae640d0f1da2b011965b23949}
-  - <<: *ccsm
-    id: ccsm-150
-    category: appliances
-    title: "Experiment 2, 150_shaver15_59.63dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/150_shaver15_59.63dB_scal.wav", sha256: b1edd13ff74d8579c9ea2440e5133afaa37f4a25d96fdf17a3399324094fd0bd}
-  - <<: *ccsm
-    id: ccsm-151
-    category: appliances
-    title: "Experiment 2, 151_shaver16_60.02dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/151_shaver16_60.02dB_scal.wav", sha256: a9c267d4c6270939e1fc83596b1fc906f73835fce1c81ff8bf6fde7a88af4634}
   - <<: *ccsm
     id: ccsm-152
     category: appliances
@@ -1222,45 +1164,10 @@ samples:
     title: "Experiment 2, 153_electric_toothbrush02_61.29dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/153_electric_toothbrush02_61.29dB_scal.wav", sha256: 25b4282a6f0b48e73c60e82b3f7bbb538603e7daa0cddd5b3cdd7928dbfea5d5}
   - <<: *ccsm
-    id: ccsm-078
-    category: appliances
-    title: "Experiment 2, 78_vacuum_cleaner01_61_78dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/78_vacuum_cleaner01_61_78dB_scal.wav", sha256: 761f31233fa8e983c4c453b072adb247215050ad7216bf21ec7e136e25e2e9cb}
-  - <<: *ccsm
-    id: ccsm-079
-    category: appliances
-    title: "Experiment 2, 79_vacuum_cleaner02_61.28dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/79_vacuum_cleaner02_61.28dB_scal.wav", sha256: e35b36a73d427099cc7e1e5989d63eea792aa4c1c357e1ed767d5c7d8adab23b}
-  - <<: *ccsm
-    id: ccsm-080
-    category: appliances
-    title: "Experiment 2, 80_vacuum_cleaner03_61.02dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/80_vacuum_cleaner03_61.02dB_scal.wav", sha256: 2dcc24bf16aa750201e64b41150e4cb3fe264ab93272fc5adae4bc05cee59672}
-  - <<: *ccsm
-    id: ccsm-081
-    category: appliances
-    title: "Experiment 2, 81_vacuum_cleaner04_58.67dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/81_vacuum_cleaner04_58.67dB_scal.wav", sha256: 84fe33c5c073a5080036c76447c28e1cbbb303fb10d079b9df510f00b7eecdd9}
-  - <<: *ccsm
-    id: ccsm-082
-    category: appliances
-    title: "Experiment 2, 82_vacuum_cleaner05_58.50dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/82_vacuum_cleaner05_58.50dB_scal.wav", sha256: 728a72ca22045cc0ca53369bb89101754b477f682d894972751b8226bb0d1824}
-  - <<: *ccsm
     id: ccsm-083
     category: appliances
     title: "Experiment 2, 83_vacuum_cleaner06_59.90dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/83_vacuum_cleaner06_59.90dB_scal.wav", sha256: 40110c5645334c7d944335bdf5e6165e79e60dd3577a3178a972721c48533a72}
-  - <<: *ccsm
-    id: ccsm-084
-    category: appliances
-    title: "Experiment 2, 84_vacuum_cleaner07_58.79dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/84_vacuum_cleaner07_58.79dB_scal.wav", sha256: 260bae63aa09da4f5a611933f3013a93f4a3bf36e8bc7fe37b6df3fb0ebae8f6}
-  - <<: *ccsm
-    id: ccsm-085
-    category: appliances
-    title: "Experiment 2, 85_vacuum_cleaner08_59.70dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/85_vacuum_cleaner08_59.70dB_scal.wav", sha256: b207c16cb7d90f568076a132750a6ba907a976060600d0641bc4cd10d5956eed}
   - <<: *ccsm
     id: ccsm-086
     category: appliances
@@ -1272,149 +1179,44 @@ samples:
     title: "Experiment 2, 87_shaver01_59.59dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/87_shaver01_59.59dB_scal.wav", sha256: 67663915cc3abf989a652f8665e358d7ca4a6948890544cf8a25c4eea68fdd14}
   - <<: *ccsm
-    id: ccsm-088
-    category: appliances
-    title: "Experiment 2, 88_shaver02_60.19dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/88_shaver02_60.19dB_scal.wav", sha256: a55b0e46a9e4ed51a38ef45816ed2f635bca79ef8f26deddfe209cdaaa0d2d00}
-  - <<: *ccsm
-    id: ccsm-089
-    category: appliances
-    title: "Experiment 2, 89_shaver03_58.94dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/89_shaver03_58.94dB_scal.wav", sha256: 923136488da087188bcc94cb98d25c946a78db6b3b748721e6d7b43852c8e568}
-  - <<: *ccsm
     id: ccsm-090
     category: appliances
     title: "Experiment 2, 90_shaver04_60.89dB_scal"
     file: {<<: *ccsmzip, member: "Signals/Experiment 2/90_shaver04_60.89dB_scal.wav", sha256: f96638cde3f8eecbf7c8fd53872f9e1b7afa1c3ce65684580e6ccea27ea61998}
-  - <<: *ccsm
-    id: ccsm-091
-    category: appliances
-    title: "Experiment 2, 91_shaver05_60.33dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/91_shaver05_60.33dB_scal.wav", sha256: 425bae9251f15a991e5f1c545900b41f4ef2cd6296b67d42d498cc0d585fa634}
-  - <<: *ccsm
-    id: ccsm-092
-    category: appliances
-    title: "Experiment 2, 92_shaver06_60.15dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/92_shaver06_60.15dB_scal.wav", sha256: c05ff1415803dbf93893e6cfad536c7afc71773dd2d617ea693555f93104aead}
-  - <<: *ccsm
-    id: ccsm-094
-    category: appliances
-    title: "Experiment 2, 94_shaver07_61.33dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/94_shaver07_61.33dB_scal.wav", sha256: 6759da1bc3503c58bc843237c9efd69657da88f0078fd4475f5803aadf999e0e}
-  - <<: *ccsm
-    id: ccsm-095
-    category: appliances
-    title: "Experiment 2, 95_shaver08_61.63dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/95_shaver08_61.63dB_scal.wav", sha256: 2d3b04588826286132c1025c54d7211f42739ba82167df5e5f65ad910fd80a1a}
-  - <<: *ccsm
-    id: ccsm-096
-    category: appliances
-    title: "Experiment 2, 96_shaver07_60.67dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/96_shaver07_60.67dB_scal.wav", sha256: be8390f9987a7dad6da5410f305390b7ff5349f7d09476e3fcbb185b6d734cfc}
-  - <<: *ccsm
-    id: ccsm-097
-    category: appliances
-    title: "Experiment 2, 97_spray01_60.16dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/97_spray01_60.16dB_scal.wav", sha256: 49471dfec5edc06077969992636f4e3ad026e5fe14893856b3cd382e8796b32e}
-  - <<: *ccsm
-    id: ccsm-098
-    category: appliances
-    title: "Experiment 2, 98_spray02_61.85dB_scal"
-    file: {<<: *ccsmzip, member: "Signals/Experiment 2/98_spray02_61.85dB_scal.wav", sha256: 6633f2169e6fb1d86113a650b2f24b2a713da1410d2e3fe79947a2ce54e755cd}
 
   # --- Chalmers, stationary electric vehicles (CC BY 4.0) ------------------------------------------------------
   - &chalmers
-    id: chalmers-combustion-1
+    id: chalmers-combustion-2
     category: standing-vehicles
     source: chalmers
-    title: "Combustion engine 1"
+    title: "Combustion engine 2"
     licence: CC-BY-4.0
     credit: Müller, Forssén and Kropp (2024), Auditory Localization of Multiple Stationary Electric Vehicles, Zenodo, doi:10.5281/zenodo.14261300
     file: &chalmerszip
       archive: https://zenodo.org/records/14261300/files/stimuli.zip
       archive_sha256: 78a1e8ea0ad9330e3e502dfbbdcf44dc1df615cbaf27dd04b662be805a861c91
       page: https://doi.org/10.5281/zenodo.14261300
-      member: "combustion1.wav"
-      sha256: 9e000156f370afe001c9eedc6626977e277910233c0bef1b2460be98d27450aa
+      member: "combustion2.wav"
+      sha256: 849fb82edbe1f0215fbfe4cd08a36064de469e3bbfc421503eea679bedef53a5
     calibration:
       pa_per_full_scale: 1.0
       source: https://doi.org/10.5281/zenodo.14261300
       note: the record describes the stimuli as sound pressure in calibrated 32-bit float WAV files
-  - <<: *chalmers
-    id: chalmers-combustion-2
-    category: standing-vehicles
-    title: "Combustion engine 2"
-    file: {<<: *chalmerszip, member: "combustion2.wav", sha256: 849fb82edbe1f0215fbfe4cd08a36064de469e3bbfc421503eea679bedef53a5}
-  - <<: *chalmers
-    id: chalmers-combustion-3
-    category: standing-vehicles
-    title: "Combustion engine 3"
-    file: {<<: *chalmerszip, member: "combustion3.wav", sha256: b55238247a28db4e277c158ca1fa71749b2f8b220f61528806b6042f74fb9c23}
-  - <<: *chalmers
-    id: chalmers-combustion-4
-    category: standing-vehicles
-    title: "Combustion engine 4"
-    file: {<<: *chalmerszip, member: "combustion4.wav", sha256: ddbc872ec926174e3886e08596239d6572f6c8c630f447252cdb8b5ae08f6155}
-  - <<: *chalmers
-    id: chalmers-multi-tone-1
-    category: standing-vehicles
-    title: "Multi-tone AVAS 1"
-    file: {<<: *chalmerszip, member: "multi-tone1.wav", sha256: c8af537a0ee179a64ce4d872eceb5eb8b65eaf3c4ea0445faa0acc11b9cb53ca}
   - <<: *chalmers
     id: chalmers-multi-tone-2
     category: standing-vehicles
     title: "Multi-tone AVAS 2"
     file: {<<: *chalmerszip, member: "multi-tone2.wav", sha256: 7f5c078bd25ef53d3252d62109a15e329a134a57da4362e1e4eb205a397fc99e}
   - <<: *chalmers
-    id: chalmers-multi-tone-3
-    category: standing-vehicles
-    title: "Multi-tone AVAS 3"
-    file: {<<: *chalmerszip, member: "multi-tone3.wav", sha256: 4343dce78ff504ccfcaa71f62bfc4df9421bdc382d8de7ce4c36f5741f15b7c7}
-  - <<: *chalmers
-    id: chalmers-multi-tone-4
-    category: standing-vehicles
-    title: "Multi-tone AVAS 4"
-    file: {<<: *chalmerszip, member: "multi-tone4.wav", sha256: 2ed25c7c63abd6f523b2515945341b40cdf974461a2f50f461cdc726fa64f612}
-  - <<: *chalmers
-    id: chalmers-noise-1
-    category: standing-vehicles
-    title: "Noise AVAS 1"
-    file: {<<: *chalmerszip, member: "noise1.wav", sha256: e02c11a371075b14dbc01146c254bb613bdf43aaff8ce0d10c5572a9562acb00}
-  - <<: *chalmers
     id: chalmers-noise-2
     category: standing-vehicles
     title: "Noise AVAS 2"
     file: {<<: *chalmerszip, member: "noise2.wav", sha256: f89cbdd5cb4df1e438d41518e251fe61ed820f3ca96e737b063ddc5a2c5944c5}
   - <<: *chalmers
-    id: chalmers-noise-3
-    category: standing-vehicles
-    title: "Noise AVAS 3"
-    file: {<<: *chalmerszip, member: "noise3.wav", sha256: f02598d7c2238f6c035bbb9f0be1c2db9107707453c993a0317093ecf0c196ee}
-  - <<: *chalmers
-    id: chalmers-noise-4
-    category: standing-vehicles
-    title: "Noise AVAS 4"
-    file: {<<: *chalmerszip, member: "noise4.wav", sha256: d8ace9e3a12c176886c2e4e711b900dbab242e8c9198a1c1e344bb23a81156f5}
-  - <<: *chalmers
-    id: chalmers-two-tone-1
-    category: standing-vehicles
-    title: "Two-tone AVAS 1"
-    file: {<<: *chalmerszip, member: "two-tone1.wav", sha256: 5a2698dcba903d4881150cffc2c861971a3f4818791e075b9813fca3af7ac8eb}
-  - <<: *chalmers
     id: chalmers-two-tone-2
     category: standing-vehicles
     title: "Two-tone AVAS 2"
     file: {<<: *chalmerszip, member: "two-tone2.wav", sha256: ca0ba30b1d0aa587dffe9e8a5e62ebf30db05b240d08f83d1be1d946c0669c90}
-  - <<: *chalmers
-    id: chalmers-two-tone-3
-    category: standing-vehicles
-    title: "Two-tone AVAS 3"
-    file: {<<: *chalmerszip, member: "two-tone3.wav", sha256: 0727085d36281eaf7dce05ccc6bcc1bdf122764d15648e79624ba136bf730f25}
-  - <<: *chalmers
-    id: chalmers-two-tone-4
-    category: standing-vehicles
-    title: "Two-tone AVAS 4"
-    file: {<<: *chalmerszip, member: "two-tone4.wav", sha256: 4fd4560f82c420d0a474d598a4fbf4e0dd4283c1fdc399360d1fddbcc1696af7}
 
   # --- RWTH Aachen, vehicle pass-by in roadside wall configurations (CC BY 4.0) ----------------------------------
   - &rwth
@@ -1435,320 +1237,60 @@ samples:
       source: https://doi.org/10.5281/zenodo.21469910
       note: the README says the signals are scaled to absolute sound pressure levels (ref. 20 µPa)
   - <<: *rwth
-    id: rwth-a-10-p1-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 10 km/h, position 1, run 2"
-    file: {<<: *rwthzip, member: "A_10kmh_p1_r2.wav", sha256: 5f3e14f4315be501c4038d4c45d91a186ff1d1e877d255ec2efd93ee0c52c453}
-  - <<: *rwth
-    id: rwth-a-10-p1-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 10 km/h, position 1, run 3"
-    file: {<<: *rwthzip, member: "A_10kmh_p1_r3.wav", sha256: bc77f927cc6bb1bd39ae9278af422edc12b5f21d37046a448bf7024dadf3ce41}
-  - <<: *rwth
     id: rwth-a-10-p2-r1
     category: vehicle-pass-bys
     title: "Diesel car (A), 10 km/h, position 2, run 1"
     file: {<<: *rwthzip, member: "A_10kmh_p2_r1.wav", sha256: dc1fe664121a0752390782dce18add0368ce54bca86e77f5d9007b54f319e9bc}
-  - <<: *rwth
-    id: rwth-a-10-p2-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 10 km/h, position 2, run 2"
-    file: {<<: *rwthzip, member: "A_10kmh_p2_r2.wav", sha256: f68e6040689244855cd24ee96419d6d1b21caa185d06b87de1a517c3deafff35}
-  - <<: *rwth
-    id: rwth-a-10-p2-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 10 km/h, position 2, run 3"
-    file: {<<: *rwthzip, member: "A_10kmh_p2_r3.wav", sha256: 31bfa12440fb4a6479a8612fe9b2d06ced2b83e7b5ec9029084f9820b19d48bc}
   - <<: *rwth
     id: rwth-a-30-p1-r1
     category: vehicle-pass-bys
     title: "Diesel car (A), 30 km/h, position 1, run 1"
     file: {<<: *rwthzip, member: "A_30kmh_p1_r1.wav", sha256: eede8678a41237138c9f006a2b90dd9f731c7e37aa2d390a30c392a145d06b28}
   - <<: *rwth
-    id: rwth-a-30-p1-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 1, run 2"
-    file: {<<: *rwthzip, member: "A_30kmh_p1_r2.wav", sha256: eab89e8e1ad717d6569015764aed3e0310e64e0163825698a8a27e8fea29a310}
-  - <<: *rwth
-    id: rwth-a-30-p1-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 1, run 3"
-    file: {<<: *rwthzip, member: "A_30kmh_p1_r3.wav", sha256: 41ec67a35dac7469206ec48a366fd84441e74659e45e4b9968d62418f26a60d6}
-  - <<: *rwth
-    id: rwth-a-30-p2-r1
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 2, run 1"
-    file: {<<: *rwthzip, member: "A_30kmh_p2_r1.wav", sha256: e83836bf2ffb76497085c5690083d4ac86dc1a9addc6c1fada8c9741a0529c9f}
-  - <<: *rwth
-    id: rwth-a-30-p2-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 2, run 2"
-    file: {<<: *rwthzip, member: "A_30kmh_p2_r2.wav", sha256: 7180d735415a3ab5acc080c80ef0a5b052c6c8dd2f27b62aedc7775e7b1ee129}
-  - <<: *rwth
-    id: rwth-a-30-p2-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 2, run 3"
-    file: {<<: *rwthzip, member: "A_30kmh_p2_r3.wav", sha256: b66a32b26df5251ba108d41cabade8918e06813aed36b85304a51fcd52cfa136}
-  - <<: *rwth
-    id: rwth-a-30-p3-r1
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 3, run 1"
-    file: {<<: *rwthzip, member: "A_30kmh_p3_r1.wav", sha256: 8585dc28ab3a5b504ee5e7c94d0827edac51372c34c23ee7c738be9afb72fb5b}
-  - <<: *rwth
-    id: rwth-a-30-p3-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 3, run 2"
-    file: {<<: *rwthzip, member: "A_30kmh_p3_r2.wav", sha256: eccd2912dcaa54fb47de2997c791535511b03ce516624ec5ab61560f01390064}
-  - <<: *rwth
-    id: rwth-a-30-p3-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 3, run 3"
-    file: {<<: *rwthzip, member: "A_30kmh_p3_r3.wav", sha256: bd812e2e8e88bed195e1d70472d15bd238e4534bdbd48c8c0787e42aaff57738}
-  - <<: *rwth
     id: rwth-a-30-p4-r1
     category: vehicle-pass-bys
     title: "Diesel car (A), 30 km/h, position 4, run 1"
     file: {<<: *rwthzip, member: "A_30kmh_p4_r1.wav", sha256: 81cc166ed20e091f48497894bf5b74af3481c01b33587a82c92f6931b978831c}
-  - <<: *rwth
-    id: rwth-a-30-p4-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 4, run 2"
-    file: {<<: *rwthzip, member: "A_30kmh_p4_r2.wav", sha256: 1814a5195dd863f4edc3d62802bbd7ad27899885e9268f3578341a7be11c5c9f}
-  - <<: *rwth
-    id: rwth-a-30-p4-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 30 km/h, position 4, run 3"
-    file: {<<: *rwthzip, member: "A_30kmh_p4_r3.wav", sha256: 2c1a8a412f7b28d56a3290595d14230be06a4ea2dffa9d663ba882d6099f46db}
   - <<: *rwth
     id: rwth-a-50-p1-r1
     category: vehicle-pass-bys
     title: "Diesel car (A), 50 km/h, position 1, run 1"
     file: {<<: *rwthzip, member: "A_50kmh_p1_r1.wav", sha256: 30001a0d18a29b3275640d56725a392868d60157d482f9dec9856a8b7df1ebf0}
   - <<: *rwth
-    id: rwth-a-50-p1-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 1, run 2"
-    file: {<<: *rwthzip, member: "A_50kmh_p1_r2.wav", sha256: ca8fe766c9bf8d248233d33a5e4e21e6bc8218859f0695f73906d99d39a84b60}
-  - <<: *rwth
-    id: rwth-a-50-p1-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 1, run 3"
-    file: {<<: *rwthzip, member: "A_50kmh_p1_r3.wav", sha256: 2ebf6f49b502e0a41d7aa33e538380e764f8ea7b41a87227e18d7cb4f7c38958}
-  - <<: *rwth
-    id: rwth-a-50-p2-r1
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 2, run 1"
-    file: {<<: *rwthzip, member: "A_50kmh_p2_r1.wav", sha256: e2875f69b6eeed2c9542fe1b754aa64141ad2094008bcada1dfd182336ae3dde}
-  - <<: *rwth
-    id: rwth-a-50-p2-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 2, run 2"
-    file: {<<: *rwthzip, member: "A_50kmh_p2_r2.wav", sha256: 3f6182ea55e53b187071b7661a537dd1eb1340969ae7ccbc5c40bfc100e92f64}
-  - <<: *rwth
-    id: rwth-a-50-p2-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 2, run 3"
-    file: {<<: *rwthzip, member: "A_50kmh_p2_r3.wav", sha256: 3d2731225c2722d19b15c49054248a5c5eee1e3c23ca5911363565c57c917420}
-  - <<: *rwth
-    id: rwth-a-50-p3-r1
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 3, run 1"
-    file: {<<: *rwthzip, member: "A_50kmh_p3_r1.wav", sha256: de39bc1c36beb2d9efc6762f2312d88890d610af2bda9b646c7f9e1054dca923}
-  - <<: *rwth
-    id: rwth-a-50-p3-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 3, run 2"
-    file: {<<: *rwthzip, member: "A_50kmh_p3_r2.wav", sha256: 9c99a1a5933b8c90585ad98dce31a8cbc70e0b618bb869b5a8c3acfc25c1f7a0}
-  - <<: *rwth
-    id: rwth-a-50-p3-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 3, run 3"
-    file: {<<: *rwthzip, member: "A_50kmh_p3_r3.wav", sha256: 15b6cb30a79f33d39dafbcc060784339526a268e6da3fa8cbaf794ae7f82a83d}
-  - <<: *rwth
     id: rwth-a-50-p4-r1
     category: vehicle-pass-bys
     title: "Diesel car (A), 50 km/h, position 4, run 1"
     file: {<<: *rwthzip, member: "A_50kmh_p4_r1.wav", sha256: 2463b3be4ed422d2d9ae6141c5489befc735b22666b5a9880fe5d9839228a134}
-  - <<: *rwth
-    id: rwth-a-50-p4-r2
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 4, run 2"
-    file: {<<: *rwthzip, member: "A_50kmh_p4_r2.wav", sha256: ccf4f4f7f558faa6f972dc1fac419d67e9adc6321bc2ad0c2b25d736ad4e2f37}
-  - <<: *rwth
-    id: rwth-a-50-p4-r3
-    category: vehicle-pass-bys
-    title: "Diesel car (A), 50 km/h, position 4, run 3"
-    file: {<<: *rwthzip, member: "A_50kmh_p4_r3.wav", sha256: f4f89796c847829076006ea2dfe43a3c78d83e256c0c987000c6fd9996420be5}
   - <<: *rwth
     id: rwth-b-10-p1-r1
     category: vehicle-pass-bys
     title: "Electric car (B), 10 km/h, position 1, run 1"
     file: {<<: *rwthzip, member: "B_10kmh_p1_r1.wav", sha256: 1bd8e1b2db13549b766c2a892a2ff2b182ed142c0bde4ab8638dfa45e28ab9af}
   - <<: *rwth
-    id: rwth-b-10-p1-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 10 km/h, position 1, run 2"
-    file: {<<: *rwthzip, member: "B_10kmh_p1_r2.wav", sha256: 0a2cade7f0293da7e9432645cc8a7b00cf128bd3027317c27cd2d3a5b0c4927d}
-  - <<: *rwth
-    id: rwth-b-10-p1-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 10 km/h, position 1, run 3"
-    file: {<<: *rwthzip, member: "B_10kmh_p1_r3.wav", sha256: addefae09ead2a4f38a425382a4d2ba55d90aaf6d508f6e9674bd06fbd9fcfe0}
-  - <<: *rwth
-    id: rwth-b-10-p2-r1
-    category: vehicle-pass-bys
-    title: "Electric car (B), 10 km/h, position 2, run 1"
-    file: {<<: *rwthzip, member: "B_10kmh_p2_r1.wav", sha256: 35bda0153afedc66901fad066e51508fcb5acc9a4a35d7c6aafdd0cc3f988a8d}
-  - <<: *rwth
-    id: rwth-b-10-p2-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 10 km/h, position 2, run 2"
-    file: {<<: *rwthzip, member: "B_10kmh_p2_r2.wav", sha256: 443bbd5ad1b96b787a5f650d385cb1e2a1d73f83b1c000df29c76d258248be59}
-  - <<: *rwth
-    id: rwth-b-10-p2-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 10 km/h, position 2, run 3"
-    file: {<<: *rwthzip, member: "B_10kmh_p2_r3.wav", sha256: e62b5574f57bc305ccdb7da74592d9b460b3b50a6e38b15897e8ee12b7c457f2}
-  - <<: *rwth
-    id: rwth-b-10-p3-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 10 km/h, position 3, run 3"
-    file: {<<: *rwthzip, member: "B_10kmh_p3_r3.wav", sha256: 7ad53eb868dfa706828f648f2d8f4f7e26d6f2db3955384b420d0d64ef056f5d}
-  - <<: *rwth
     id: rwth-b-10-p4-r1
     category: vehicle-pass-bys
     title: "Electric car (B), 10 km/h, position 4, run 1"
     file: {<<: *rwthzip, member: "B_10kmh_p4_r1.wav", sha256: 065067e4a5e2fb1e0be2ee887a1dc585573a80082326f2596c39db44e6e0d3d0}
-  - <<: *rwth
-    id: rwth-b-10-p4-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 10 km/h, position 4, run 2"
-    file: {<<: *rwthzip, member: "B_10kmh_p4_r2.wav", sha256: 2602875a065038929735d5b49b1bc8546a6365c1c16cc9758a54d7580ad208bc}
-  - <<: *rwth
-    id: rwth-b-10-p4-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 10 km/h, position 4, run 3"
-    file: {<<: *rwthzip, member: "B_10kmh_p4_r3.wav", sha256: d214a012e1e2d081c9dea2c7ebc7ac9f04377a61fa7ed26e0f5e0b1beb43ccc1}
   - <<: *rwth
     id: rwth-b-30-p1-r1
     category: vehicle-pass-bys
     title: "Electric car (B), 30 km/h, position 1, run 1"
     file: {<<: *rwthzip, member: "B_30kmh_p1_r1.wav", sha256: 4fb982a3f736c891bf2b2e283e3b1e6dce8d9e8ac00b4db69e568263e2c5e4e6}
   - <<: *rwth
-    id: rwth-b-30-p1-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 1, run 2"
-    file: {<<: *rwthzip, member: "B_30kmh_p1_r2.wav", sha256: d45dac0e0cc5854132e94379223fcf4213672f28a602fd6f9c9d38098f02150a}
-  - <<: *rwth
-    id: rwth-b-30-p1-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 1, run 3"
-    file: {<<: *rwthzip, member: "B_30kmh_p1_r3.wav", sha256: ea38a5d2e44eef1c450875373a0a6727d352ed68042dd133b8261e54d3d4a900}
-  - <<: *rwth
-    id: rwth-b-30-p2-r1
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 2, run 1"
-    file: {<<: *rwthzip, member: "B_30kmh_p2_r1.wav", sha256: 18b24bca26d15ce6e01b6af11b1dc63e4a63dad4a7b33916b98586c2480206c4}
-  - <<: *rwth
-    id: rwth-b-30-p2-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 2, run 2"
-    file: {<<: *rwthzip, member: "B_30kmh_p2_r2.wav", sha256: 8b3439493b305beeb31b1a4d6e869eccf2d339b0db306f2af581e4abce08822b}
-  - <<: *rwth
-    id: rwth-b-30-p2-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 2, run 3"
-    file: {<<: *rwthzip, member: "B_30kmh_p2_r3.wav", sha256: 6f92a74afdc87566ba52090624b064386060336e1e235f3cd0dde31dee785ead}
-  - <<: *rwth
-    id: rwth-b-30-p3-r1
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 3, run 1"
-    file: {<<: *rwthzip, member: "B_30kmh_p3_r1.wav", sha256: d1bc39d20fbd985603df703eaeab30969ccad56d0908d5f7ce455bac44b57683}
-  - <<: *rwth
-    id: rwth-b-30-p3-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 3, run 2"
-    file: {<<: *rwthzip, member: "B_30kmh_p3_r2.wav", sha256: 8ae84523e26af4952089f36d2771c627e55179bdb21a79d012fab8c91514669b}
-  - <<: *rwth
-    id: rwth-b-30-p3-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 3, run 3"
-    file: {<<: *rwthzip, member: "B_30kmh_p3_r3.wav", sha256: beab8ad77895ed3474138264d3a368e1de7ee0b06c0656585d7ea9fcf04fb8f5}
-  - <<: *rwth
     id: rwth-b-30-p4-r1
     category: vehicle-pass-bys
     title: "Electric car (B), 30 km/h, position 4, run 1"
     file: {<<: *rwthzip, member: "B_30kmh_p4_r1.wav", sha256: 7335f5367d772ac1a1d1aeec6fbbbde56621d01ba3a04c4c190a568f47630791}
-  - <<: *rwth
-    id: rwth-b-30-p4-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 4, run 2"
-    file: {<<: *rwthzip, member: "B_30kmh_p4_r2.wav", sha256: c8dc72074979cd6f5a4264d6778c818fd533a2016d072a501969c307a0b90318}
-  - <<: *rwth
-    id: rwth-b-30-p4-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 30 km/h, position 4, run 3"
-    file: {<<: *rwthzip, member: "B_30kmh_p4_r3.wav", sha256: c63290adae1a9ffd2f5107f0229c908ea252106a3efc735c4af5626f0cedbe44}
   - <<: *rwth
     id: rwth-b-50-p1-r1
     category: vehicle-pass-bys
     title: "Electric car (B), 50 km/h, position 1, run 1"
     file: {<<: *rwthzip, member: "B_50kmh_p1_r1.wav", sha256: 0dcac807c99e8979db7c0efa4dbdbe0de468854349953c293136a58db49de636}
   - <<: *rwth
-    id: rwth-b-50-p1-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 1, run 2"
-    file: {<<: *rwthzip, member: "B_50kmh_p1_r2.wav", sha256: 1dc4e5c2af863dd7ffe5d8aaf0b41f6d20672f57014e47aea6a00360ba6fe58a}
-  - <<: *rwth
-    id: rwth-b-50-p1-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 1, run 3"
-    file: {<<: *rwthzip, member: "B_50kmh_p1_r3.wav", sha256: dc23185e29e2975fb9f43e4993d918458b67d9dea6bdde8c7b9b0ab3a867ba9b}
-  - <<: *rwth
-    id: rwth-b-50-p2-r1
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 2, run 1"
-    file: {<<: *rwthzip, member: "B_50kmh_p2_r1.wav", sha256: ab8ad64a3b6df5c8cf73c94eaf26f480dfe162c9e28334c0c56d78714d45ee3b}
-  - <<: *rwth
-    id: rwth-b-50-p2-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 2, run 2"
-    file: {<<: *rwthzip, member: "B_50kmh_p2_r2.wav", sha256: fecaa7155ffdee7377b2550415d6b3d814951df2acb19e8740093d645b0b9ea3}
-  - <<: *rwth
-    id: rwth-b-50-p2-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 2, run 3"
-    file: {<<: *rwthzip, member: "B_50kmh_p2_r3.wav", sha256: 3f9dec88de0e20c60bde9684ba018d60d857b8f6178f1036391c3691a5729e7c}
-  - <<: *rwth
-    id: rwth-b-50-p3-r1
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 3, run 1"
-    file: {<<: *rwthzip, member: "B_50kmh_p3_r1.wav", sha256: 6351a4bca761fc1c073aa5d617338c00c2291bf23ff5065b537d0245cd8b01c1}
-  - <<: *rwth
-    id: rwth-b-50-p3-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 3, run 2"
-    file: {<<: *rwthzip, member: "B_50kmh_p3_r2.wav", sha256: b02f9e55ddb9167b409343df792aa93c9453138e8f7d7d65425a577ee3539eb8}
-  - <<: *rwth
-    id: rwth-b-50-p3-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 3, run 3"
-    file: {<<: *rwthzip, member: "B_50kmh_p3_r3.wav", sha256: 8bb004437b4cce9aa0f49b78bcae9827b3009fdf134fe8b549398c4c6d1a00d8}
-  - <<: *rwth
     id: rwth-b-50-p4-r1
     category: vehicle-pass-bys
     title: "Electric car (B), 50 km/h, position 4, run 1"
     file: {<<: *rwthzip, member: "B_50kmh_p4_r1.wav", sha256: 1034fbe577777f4f96a70046af2c2d01fb47022afd8562e049b07e1ab62d611a}
-  - <<: *rwth
-    id: rwth-b-50-p4-r2
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 4, run 2"
-    file: {<<: *rwthzip, member: "B_50kmh_p4_r2.wav", sha256: 742afb571f20fabbee3a422f39947084ac2380309a8b46f2184835f8f1281fdb}
-  - <<: *rwth
-    id: rwth-b-50-p4-r3
-    category: vehicle-pass-bys
-    title: "Electric car (B), 50 km/h, position 4, run 3"
-    file: {<<: *rwthzip, member: "B_50kmh_p4_r3.wav", sha256: 758351f118329ec16d7f53362e12e98180757bd6eb971d0932902aa901b95cd7}
 
   # --- University of Antwerp, statistical pass-by: phonometry's 4 s extracts (CC BY 4.0) -------------------------
   - &antwerp
@@ -1851,24 +1393,6 @@ samples:
       pa_per_full_scale: 10
       source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
       note: "the authors' script reads the aircraft fly by files with dBFS = 114 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((114 − 94)/20) Pa"
-  - <<: *osses
-    id: train-01
-    category: aircraft-trains
-    title: "Train pass-by 01"
-    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/2-Train-pass-by/train_01.wav", sha256: 00040b556ec712c971432a14d15424cff1bef1a6b417960cf218521158bab6ef}
-    calibration:
-      pa_per_full_scale: 212.569
-      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
-      note: "the authors' script reads the train pass by files with dBFS = 140.55 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((140.55 − 94)/20) Pa"
-  - <<: *osses
-    id: train-11
-    category: aircraft-trains
-    title: "Train pass-by 11"
-    file: {<<: *osseszip, member: "pub_Osses2023c_Forum_Acusticum_SQAT/2-Train-pass-by/train_11.wav", sha256: 10055044abefd293121746e2c244a377bc73ba811b64219379d805ffc817cd8c}
-    calibration:
-      pa_per_full_scale: 212.569
-      source: https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/publications/pub_Osses2023c_Forum_Acusticum_SQAT/pub_Osses2023c_Forum_Acusticum_SQAT.m
-      note: "the authors' script reads the train pass by files with dBFS = 140.55 (SQAT's convention: a full scale of 1 is 94 dB SPL), that is 10^((140.55 − 94)/20) Pa"
   - <<: *osses
     id: train-13
     category: aircraft-trains
@@ -1993,11 +1517,6 @@ samples:
       pa_per_full_scale: 1.0
       note: no absolute calibration in the file; 1 Pa per full scale for every vehicle sound
   - <<: *vehicle
-    id: ev-50
-    category: vehicle-interiors
-    title: Electric vehicle, 50 km/h, left ear
-    file: {<<: *dsjnd, member: EV/EV50_MIX.wav, sha256: 6d112c6bfeb81483118796f502948ee2e099196100c82efe41445101886b6c2b}
-  - <<: *vehicle
     id: ev-100
     category: vehicle-interiors
     title: Electric vehicle, 100 km/h, left ear
@@ -2012,11 +1531,6 @@ samples:
     category: vehicle-interiors
     title: Combustion-engine vehicle, 40 km/h, left ear
     file: {<<: *dsjnd, member: ICEV/ICEV40_MIX.wav, sha256: bb930ffd6d30c3f01dc1e3d48ce52826016af5df16cd29d09baa1deab41e237f}
-  - <<: *vehicle
-    id: icev-50
-    category: vehicle-interiors
-    title: Combustion-engine vehicle, 50 km/h, left ear
-    file: {<<: *dsjnd, member: ICEV/ICEV50_MIX.wav, sha256: 6f69b298d7a93e1518f9262914334f1b6690cc291f2d6b31025e392175b5e417}
   - <<: *vehicle
     id: icev-100
     category: vehicle-interiors

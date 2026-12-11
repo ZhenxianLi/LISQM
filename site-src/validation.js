@@ -1,15 +1,70 @@
-/* LISQM: the comparison charts of a metric's results page (validation/<metric>.html).
-   Plain SVG drawn from the numbers in <script type="application/json" id="run-data">; the tables further down the
+/* LISQM: the comparison charts of a metric's results page (validation/<metric>.html), and the filter of its tables
+   of values. Plain SVG drawn from the numbers in <script type="application/json" id="run-data">; the tables on the
    page hold the same numbers, so nothing here is needed to read them. No library, no request, no cookie.
 
    Two views, chosen above the chart:
-   - one implementation (or the median of all) against all the others: one row per other implementation, a dot
-     per sound sample at its difference in per cent;
-   - one implementation against another: their values plotted against each other (the line is y = x), and the
-     difference of the second from the first, sample by sample.
-   Dots are coloured and shaped by the class of the sample: what it is, not where it comes from. Text is set with textContent only. */
+   - the median of all (or one implementation) against every implementation: one row per implementation, a mark
+     per sound sample at its difference in per cent (of the median, or of the mean of the two values);
+   - one implementation against another: the difference of the second from the first sample by sample, in per cent
+     of their mean, and their values plotted against each other (the line is y = x).
+   Marks are coloured and shaped by the class of the sample: what it is, not where it comes from. A sound that is
+   not stationary is drawn hollow for a stationary quantity; a sample outside the range of the method is named in
+   its tooltip and in the tables. Text is set with textContent only. */
 (function () {
   'use strict';
+
+  // ------------------------------------------------------------------------------------------ the tables of values
+
+  // Every value, one quantity at a time: a link to a row or to a quantity opens its box; the filter keeps the rows
+  // whose sample matches the text (and, if asked, those with a marked difference), with the headings of their
+  // classes and categories.
+  function openTarget() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var target = id && document.getElementById(id);
+    var box = target && target.closest ? target.closest('details') : null;
+    if (box && !box.open) {
+      box.open = true;
+      target.scrollIntoView({ block: 'start' });
+    }
+  }
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
+
+  var filter = document.querySelector('.values-filter');
+  if (filter) {
+    var needle = filter.querySelector('[name=text]');
+    var only = filter.querySelector('[name=marked]');
+    var apply = function () {
+      var want = needle.value.trim().toLowerCase();
+      Array.prototype.slice.call(document.querySelectorAll('details.values tbody')).forEach(function (body) {
+        var classRow = null, catRow = null, classShown = false, catShown = false;
+        var close = function (row, shown) { if (row) row.classList.toggle('filtered-out', !shown); };
+        Array.prototype.slice.call(body.rows).forEach(function (row) {
+          if (row.classList.contains('class-row')) {
+            close(catRow, catShown); close(classRow, classShown);
+            classRow = row; catRow = null; classShown = catShown = false;
+            return;
+          }
+          if (row.classList.contains('group-row')) {
+            close(catRow, catShown);
+            catRow = row; catShown = false;
+            return;
+          }
+          var show = (!want || row.cells[0].textContent.toLowerCase().indexOf(want) >= 0)
+            && (!only.checked || row.hasAttribute('data-marked'));
+          row.classList.toggle('filtered-out', !show);
+          if (show) classShown = catShown = true;
+        });
+        close(catRow, catShown); close(classRow, classShown);
+      });
+    };
+    needle.addEventListener('input', apply);
+    only.addEventListener('change', apply);
+    filter.hidden = false;
+  }
+
+  // ------------------------------------------------------------------------------------------ the charts
+
   var source = document.getElementById('run-data');
   var box = document.getElementById('compare-chart');
   var form = document.querySelector('.compare-controls');
@@ -18,9 +73,10 @@
   var data = JSON.parse(source.textContent);
   var NS = 'http://www.w3.org/2000/svg';
   var MEDIAN = '';
-  var SHAPES = ['circle', 'diamond', 'triangle', 'square'];
+  var MARKS = data.marks || [1, 5], FLOORS = data.floors || [0.01, 0.1];
   var groupIndex = {};
   data.groups.forEach(function (g, n) { groupIndex[g.id] = n; });
+  var lanes = Math.max(1, Math.min(4, data.groups.length));
   var runner = {};
   data.runners.forEach(function (r) { runner[r.id] = r; });
   var quantity = {};
@@ -38,8 +94,8 @@
   box.hidden = false;
   var legend = document.querySelector('.chart-legend');
   if (legend) legend.hidden = false;
-  var bandKey = document.querySelector('.chart-legend .band-key');
-  var GAP = 28;  // between the two charts of a pair, as in style.css
+  var flagKey = document.querySelector('.chart-legend .flag-key');
+  var GAP = 28;  // between the two charts of a pair
 
   // ------------------------------------------------------------------------------------------ numbers
 
@@ -55,9 +111,26 @@
     if (!row) return null;
     if (who === MEDIAN) {
       var all = Object.keys(row).map(function (k) { return row[k]; });
-      return all.length ? median(all) : null;
+      return all.length > 1 ? median(all) : null;
     }
     return row.hasOwnProperty(who) ? row[who] : null;
+  }
+
+  // The difference of b from a: in per cent of the median when a is the median, else of the mean of the two (so
+  // that a pair has one difference, whichever way round), as on the rest of the page.
+  function difference(a, b, x) {
+    if (x === MEDIAN) return a ? 100 * (b - a) / a : null;
+    return a + b ? 200 * (b - a) / (a + b) : null;
+  }
+
+  // How strongly a difference is marked: 0, 1 or 2 (from MARKS and FLOORS in the unit, as the tables).
+  function level(d, gap) {
+    var g = Math.abs(gap), a = Math.abs(d);
+    return a >= MARKS[1] && g >= FLOORS[1] ? 2 : a >= MARKS[0] && g >= FLOORS[0] ? 1 : 0;
+  }
+
+  function flagged(s, q) {
+    return !!(quantity[q].stationary && s.moving);
   }
 
   function name(who) {
@@ -70,9 +143,10 @@
     return x.toFixed(digits);
   }
 
-  function fmtDiff(d) {
-    if (Math.abs(d) < 0.005) return '0.00 %';
-    return (d > 0 ? '+' : '−') + Math.abs(d).toFixed(2) + ' %';
+  function fmtDiff(d, sign) {
+    if (Math.abs(d) < 0.005) return '0.00\u00a0%';
+    var text = Math.abs(d).toFixed(2) + '\u00a0%';
+    return sign === false ? text : (d > 0 ? '+' : '−') + text;
   }
 
   function fmtTick(t, step) {
@@ -81,20 +155,30 @@
     return (t > 0 ? '+' : '−') + Math.abs(t).toFixed(digits);
   }
 
+  function why(s, q) {
+    if (s.outside) return 'Outside the range of the method';
+    if (quantity[q].stationary && s.moving) return 'Not a stationary sound';
+    return '';
+  }
+
   // ------------------------------------------------------------------------------------------ scales
 
-  // A symmetric range around 0 for differences, with round ticks (at most `perSide` on each side of 0).
-  function diffScale(maxAbs, perSide) {
-    var steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
-    var want = Math.max(maxAbs * 1.1, 0.05);
+  // A range for differences fitted to the data, never narrower than ±2 % so that the band within 1 % shows on
+  // every quantity, with round ticks (about one per `room` pixels).
+  function diffScale(lo, hi, length, room) {
+    lo = Math.min(lo, -2);
+    hi = Math.max(hi, 2);
+    var want = Math.max(3, Math.floor(length / (room || 80)));
+    var steps = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
     var step = steps[steps.length - 1];
     for (var i = 0; i < steps.length; i++) {
-      if (want / steps[i] <= (perSide || 4)) { step = steps[i]; break; }
+      if ((hi - lo) / steps[i] <= want) { step = steps[i]; break; }
     }
-    var top = step * Math.ceil(want / step);
+    lo = step * Math.floor(lo / step - 1e-9);
+    hi = step * Math.ceil(hi / step + 1e-9);
     var ticks = [];
-    for (var t = -top; t <= top + step / 2; t += step) ticks.push(Math.round(t / step) * step);
-    return { lo: -top, hi: top, ticks: ticks, step: step };
+    for (var t = lo; t <= hi + step / 2; t += step) ticks.push(Math.round(t / step) * step);
+    return { lo: lo, hi: hi, ticks: ticks, step: step };
   }
 
   // A range for values: logarithmic when they span more than a factor of 4, with ticks at 1, 2 and 5 per decade.
@@ -117,7 +201,7 @@
       var step = [1, 2, 5, 10].map(function (m) { return m * mag; }).filter(function (s) { return s >= raw; })[0];
       for (var t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(Math.round(t / step) * step);
     }
-    return { lo: lo, hi: hi, log: log, ticks: ticks };
+    return { lo: lo, hi: hi, log: log, ticks: ticks, step: step };
   }
 
   function mapper(scale, a, b) {
@@ -143,31 +227,33 @@
     return t;
   }
 
-  // A sample's mark: its group's colour and shape, with a ring of the page colour so that overlapping marks stay
-  // apart (at least 9 px across).
-  function mark(parent, x, y, group) {
-    var n = groupIndex.hasOwnProperty(group) ? Math.min(groupIndex[group], 3) : 3;
-    var shape = SHAPES[n] || 'square';
-    var cls = 'pt g' + (n + 1);
-    if (shape === 'circle') return el('circle', { cx: x, cy: y, r: 4.6, 'class': cls }, parent);
-    if (shape === 'diamond') {
-      return el('path', { d: 'M' + x + ' ' + (y - 6) + 'l6 6l-6 6l-6-6z', 'class': cls }, parent);
-    }
-    if (shape === 'triangle') {
-      return el('path', { d: 'M' + x + ' ' + (y - 6) + 'l5.6 10h-11.2z', 'class': cls }, parent);
-    }
-    return el('rect', { x: x - 4.5, y: y - 4.5, width: 9, height: 9, 'class': cls }, parent);
+  // A sample's mark: its class's colour and shape (hollow when flagged).
+  function mark(parent, x, y, s, q) {
+    var n = groupIndex.hasOwnProperty(s.group) ? Math.min(groupIndex[s.group], 3) : 3;
+    var cls = 'pt g' + (n + 1) + (flagged(s, q) ? ' flagged' : '');
+    if (n === 0) return el('circle', { cx: x, cy: y, r: 3.6, 'class': cls }, parent);
+    if (n === 1) return el('path', { d: 'M' + x + ' ' + (y - 4.6) + 'l4.6 4.6l-4.6 4.6l-4.6-4.6z', 'class': cls }, parent);
+    if (n === 2) return el('path', { d: 'M' + x + ' ' + (y - 4.6) + 'l4.4 7.8h-8.8z', 'class': cls }, parent);
+    return el('rect', { x: x - 3.3, y: y - 3.3, width: 6.6, height: 6.6, 'class': cls }, parent);
   }
 
   function svg(width, height, label) {
-    var s = el('svg', { width: width, height: height, viewBox: '0 0 ' + width + ' ' + height, role: 'img',
-                        'aria-label': label, 'class': 'chart' });
-    return s;
+    return el('svg', { width: width, height: height, viewBox: '0 0 ' + width + ' ' + height, role: 'img',
+                       'aria-label': label, 'class': 'chart' });
   }
 
-  // Points that the pointer can reach: the nearest within 14 px shows its tooltip.
+  // The tooltip: the nearest mark within 14 px of the pointer. A mouse shows it on hover; a touch shows it until
+  // the next touch elsewhere.
+  var ring = null;
+  function hide() {
+    tip.hidden = true;
+    if (ring) { ring.remove(); ring = null; }
+  }
+  document.addEventListener('pointerdown', function (evt) {
+    if (!box.contains(evt.target)) hide();
+  });
+
   function hover(s, points) {
-    var ring = null;
     function show(evt) {
       var r = s.getBoundingClientRect();
       var px = evt.clientX - r.left, py = evt.clientY - r.top;
@@ -176,11 +262,12 @@
         var d = (p.x - px) * (p.x - px) + (p.y - py) * (p.y - py);
         if (d <= bestD) { best = p; bestD = d; }
       });
-      if (ring) { ring.remove(); ring = null; }
-      if (!best) { tip.hidden = true; return; }
-      ring = el('circle', { cx: best.x, cy: best.y, r: 9, 'class': 'pt-ring' }, s);
+      if (!best) { hide(); return; }
+      if (ring) ring.remove();
+      ring = el('circle', { cx: best.x, cy: best.y, r: 8, 'class': 'pt-ring' }, s);
       tip.textContent = '';
       best.lines.forEach(function (line, n) {
+        if (!line) return;
         var div = document.createElement('div');
         div.textContent = line;
         if (n === 0) div.className = 'tip-head';
@@ -194,12 +281,9 @@
       tip.style.left = left + 'px';
       tip.style.top = Math.max(0, top) + 'px';
     }
-    s.addEventListener('pointermove', show);
+    s.addEventListener('pointermove', function (evt) { if (evt.pointerType !== 'touch') show(evt); });
     s.addEventListener('pointerdown', show);
-    s.addEventListener('pointerleave', function () {
-      tip.hidden = true;
-      if (ring) { ring.remove(); ring = null; }
-    });
+    s.addEventListener('pointerleave', function (evt) { if (evt.pointerType !== 'touch') hide(); });
   }
 
   function xAxis(s, scale, map, y, x0, x1, title, fmt) {
@@ -225,149 +309,203 @@
     t.setAttribute('transform', 'translate(' + (x - 44) + ',' + ((y0 + y1) / 2) + ') rotate(-90)');
   }
 
-  // One implementation (or the median) against every other: a row per other implementation.
+  // The band within 1 % (grey: it is no tolerance), with its edges, across [y0, y1] or, `across`, [x0, x1].
+  function band(s, map, a, b, across) {
+    var g = el('g', { 'class': 'grid' }, s);
+    var p = map(-1), q = map(1);
+    if (across) {
+      el('rect', { x: a, y: Math.min(p, q), width: b - a, height: Math.abs(p - q), 'class': 'band' }, g);
+      [p, q].forEach(function (v) { el('line', { x1: a, x2: b, y1: v, y2: v, 'class': 'band-edge' }, g); });
+    } else {
+      el('rect', { x: Math.min(p, q), y: a, width: Math.abs(q - p), height: b - a, 'class': 'band' }, g);
+      [p, q].forEach(function (v) { el('line', { x1: v, x2: v, y1: a, y2: b, 'class': 'band-edge' }, g); });
+    }
+    return g;
+  }
+
+  // ------------------------------------------------------------------------------------------ the views
+
+  // The median (or one implementation) against every implementation: a row per implementation, a lane per class
+  // of samples, the names in a gutter on the left and the number of marked samples on the right.
   function strip(q, x) {
     var unit = quantity[q].unit;
-    var others = data.runners.map(function (r) { return r.id; }).filter(function (k) { return k !== x; });
-    var rows = [], maxAbs = 0;
-    others.forEach(function (k) {
-      var dots = [];
+    var rows = [], lo = 0, hi = 0, worst = null, flags = 0;
+    data.runners.forEach(function (r) {
+      if (r.id === x) return;
+      var dots = [], count = 0;
       data.samples.forEach(function (s) {
-        var a = value(q, s.id, x), b = value(q, s.id, k);
-        if (a === null || b === null || a === 0) return;
-        var d = 100 * (b - a) / a;
-        maxAbs = Math.max(maxAbs, Math.abs(d));
-        dots.push({ s: s, a: a, b: b, d: d });
+        var a = value(q, s.id, x), b = value(q, s.id, r.id);
+        if (a === null || b === null) return;
+        var d = difference(a, b, x);
+        if (d === null) return;
+        var lv = level(d, b - a);
+        count += lv > 0;
+        lo = Math.min(lo, d); hi = Math.max(hi, d);
+        flags += flagged(s, q);
+        var p = { s: s, a: a, b: b, d: d, k: r.id, lv: lv };
+        if (!worst || Math.abs(d) > Math.abs(worst.d)) worst = p;
+        dots.push(p);
       });
-      rows.push({ k: k, dots: dots });
+      rows.push({ k: r.id, dots: dots, count: count });
     });
-    var W = Math.max(280, box.clientWidth), rowH = 56, top = 8, left = 8, right = 14;
-    var scale = diffScale(maxAbs, W < 560 ? 2 : 4);
-    var H = top + rows.length * rowH + 48;
+    var W = Math.max(280, box.clientWidth), wide = W >= 640;
+    var gutter = wide ? Math.min(190, Math.round(W * 0.22)) : 0, right = wide ? 112 : 14;
+    var lane = 11, head = wide ? 0 : 20, rowH = head + 12 + lanes * lane + 6, top = 18, left = 8;
+    var x0 = left + gutter, x1 = W - right;
+    var scale = diffScale(lo, hi, x1 - x0, wide ? 80 : 60);
+    var H = top + rows.length * rowH + 44;
     var s = svg(W, H, 'Differences of ' + quantity[q].name + ' from ' + name(x) + ', by implementation');
-    var map = mapper(scale, left, W - right);
+    var map = mapper(scale, x0, x1);
+    band(s, map, top, top + rows.length * rowH);
+    text(s, (map(-1) + map(1)) / 2, top - 6, x === MEDIAN ? '±1 % of the median (not a tolerance)' : '±1 %',
+         'band-label', 'middle');
     var gGrid = el('g', { 'class': 'grid' }, s);
-    if (scale.hi > 1) {  // the band within 1 %
-      el('rect', { x: map(-1), y: top, width: map(1) - map(-1), height: rows.length * rowH, 'class': 'band' }, gGrid);
-      banded = true;
-    }
     scale.ticks.forEach(function (t) {
+      if (Math.abs(Math.abs(t) - 1) < 1e-9) return;
       el('line', { x1: map(t), x2: map(t), y1: top, y2: top + rows.length * rowH,
                    'class': Math.abs(t) < scale.step / 1000 ? 'zero' : 'gridline' }, gGrid);
     });
     var points = [];
-    var offsets = [-10, -3.5, 3.5, 10];
+    var n0 = data.samples.length;
     rows.forEach(function (row, n) {
       var y0 = top + n * rowH;
-      if (n) el('line', { x1: left, x2: W - right, y1: y0, y2: y0, 'class': 'row-rule' }, s);
-      text(s, left, y0 + 15, name(row.k), 'row-label');
-      if (!row.dots.length) text(s, left, y0 + 38, 'no value', 'row-none');
+      if (n) el('line', { x1: left, x2: W - 8, y1: y0, y2: y0, 'class': 'row-rule' }, s);
+      var counted = row.dots.length ? (row.count ? row.count + ' of ' + row.dots.length + ' marked' : 'none marked') : '';
+      if (wide) {
+        text(s, left, y0 + 12 + (lanes * lane) / 2 + 4, name(row.k), 'row-label');
+        if (counted) text(s, W - 8, y0 + 12 + (lanes * lane) / 2 + 4, counted, 'row-count', 'end');
+      } else {
+        text(s, left, y0 + 15, name(row.k) + (counted ? ' · ' + counted : ''), 'row-label');
+      }
+      if (!row.dots.length) text(s, x0 + 4, y0 + head + 12 + lane, 'no value', 'row-none');
       row.dots.forEach(function (p) {
-        var gi = groupIndex.hasOwnProperty(p.s.group) ? groupIndex[p.s.group] : 1;
-        var px = map(p.d), py = y0 + 36 + (offsets[gi] || 0);
-        mark(s, px, py, p.s.group);
+        var gi = groupIndex.hasOwnProperty(p.s.group) ? Math.min(groupIndex[p.s.group], lanes - 1) : lanes - 1;
+        var px = map(p.d), py = y0 + head + 12 + gi * lane + lane / 2;
+        p.x = px; p.y = py;
+        mark(s, px, py, p.s, q);
         points.push({ x: px, y: py, lines: [
           p.s.title,
           p.s.category,
+          why(p.s, q),
           name(row.k) + ': ' + fmtValue(p.b) + ' ' + unit,
           (x === MEDIAN ? 'Median of all' : name(x)) + ': ' + fmtValue(p.a) + ' ' + unit,
           'Difference: ' + fmtDiff(p.d)
         ] });
       });
     });
-    xAxis(s, scale, map, top + rows.length * rowH, left, W - right,
-          'Difference from ' + name(x) + ' (%)', function (t) { return fmtTick(t, scale.step); });
+    // The largest difference, named on the chart when it reaches the stronger mark in per cent.
+    // On a narrow screen only the difference, beside the mark (the line under the chart names the sample): the
+    // names of the implementations take the line above the marks.
+    if (worst && (worst.lv === 2 || Math.abs(worst.d) >= MARKS[1])) {
+      var toLeft = worst.x > (x0 + x1) / 2;
+      if (wide) {
+        var lx = worst.x + (toLeft ? -10 : 10), ly = worst.y - 14;
+        el('line', { x1: worst.x + (toLeft ? -4 : 4), y1: worst.y - 3, x2: lx, y2: ly + 3, 'class': 'extreme-line' }, s);
+        text(s, lx + (toLeft ? -3 : 3), ly, worst.s.title + ': ' + fmtDiff(worst.d), 'extreme', toLeft ? 'end' : 'start');
+      } else {
+        text(s, worst.x + (toLeft ? -7 : 7), worst.y + 4, fmtDiff(worst.d), 'extreme', toLeft ? 'end' : 'start');
+      }
+    }
+    xAxis(s, scale, map, top + rows.length * rowH, x0, x1,
+          'Difference from ' + name(x) + (x === MEDIAN ? ' (%)' : ' (% of the mean of the two)'),
+          function (t) { return fmtTick(t, scale.step); });
     hover(s, points);
-    var worst = null;
-    rows.forEach(function (row) {
-      row.dots.forEach(function (p) {
-        if (!worst || Math.abs(p.d) > Math.abs(worst.d)) worst = { d: p.d, k: row.k, s: p.s };
-      });
-    });
-    summary.textContent = quantity[q].name + ' (' + unit + '): each dot is one sound sample, placed at the '
-      + 'difference of an implementation’s value from ' + name(x) + '.'
+    if (flagKey) flagKey.hidden = !flags;
+    summary.textContent = quantity[q].name + ' (' + unit + '): each mark is one sound sample, at the difference of '
+      + 'an implementation’s value from ' + name(x) + (x === MEDIAN ? ', in per cent of the median.' :
+      ', in per cent of the mean of the two values.')
       + (worst ? ' Largest: ' + name(worst.k) + ', ' + fmtDiff(worst.d) + ' (' + worst.s.title + ').' : '');
     return [s];
   }
 
-  // One implementation against another: values against values, and the difference sample by sample.
+  // One implementation against another: the difference sample by sample (in per cent of the mean of the two
+  // values) first, then the values against each other.
   function pair(q, x, y) {
     var unit = quantity[q].unit;
-    var pts = [];
+    var pts = [], flags = 0;
     data.samples.forEach(function (s) {
       var a = value(q, s.id, x), b = value(q, s.id, y);
-      if (a === null || b === null || a === 0) return;
-      pts.push({ s: s, a: a, b: b, d: 100 * (b - a) / a });
+      if (a === null || b === null) return;
+      var d = difference(a, b, x);
+      if (d === null) return;
+      flags += flagged(s, q);
+      pts.push({ s: s, a: a, b: b, d: d, mean: (a + b) / 2, lv: level(d, b - a) });
     });
+    if (flagKey) flagKey.hidden = !flags;
     if (!pts.length) {
       summary.textContent = 'No sample has a value from both.';
       return [];
     }
-    // The values in a square on the left, the differences to its right, as tall (one under the other when the
-    // page is narrow).
     var W = Math.max(280, box.clientWidth);
     var wide = W >= 640;
-    var m = { l: 62, r: 12, t: 10, b: 50 };
-    var size = Math.min(wide ? Math.floor((W - GAP) * 0.42) : W, 400);
-    var side2 = wide ? W - size - GAP - 1 : W;
-    var vs = valueScale(pts.map(function (p) { return p.a; }).concat(pts.map(function (p) { return p.b; })));
-    var fmtV = function (t) { return vs.log ? String(+t.toPrecision(2)) : fmtValue(t); };
+    var m = { l: 62, r: 12, t: 26, b: 50 };
+    var side = Math.min(wide ? Math.floor((W - GAP) * 0.36) : W, 360);
+    var main = wide ? W - side - GAP - 1 : W;
+    var plot = side - m.l - m.r, plotH = plot;
+    var per = x === MEDIAN ? 'in per cent of the median' : 'in per cent of the mean of the two';
     var lines = function (p) {
-      return [p.s.title, p.s.category, name(x) + ': ' + fmtValue(p.a) + ' ' + unit, name(y) + ': ' + fmtValue(p.b) + ' ' + unit,
-              'Difference: ' + fmtDiff(p.d)];
+      return [p.s.title, p.s.category, why(p.s, q), name(x) + ': ' + fmtValue(p.a) + ' ' + unit,
+              name(y) + ': ' + fmtValue(p.b) + ' ' + unit, 'Difference: ' + fmtDiff(p.d)];
+    };
+    var vs = valueScale(pts.map(function (p) { return p.a; }).concat(pts.map(function (p) { return p.b; })));
+    // Tick labels: two digits on a logarithmic axis, else as many decimals as the step has (0, 0.5, 1).
+    var fmtV = function (t) {
+      return vs.log ? String(+t.toPrecision(2))
+                    : String(+t.toFixed(Math.max(0, -Math.floor(Math.log10(vs.step) + 1e-9))));
     };
 
-    // Values against values, with the line y = x.
-    var plot = size - m.l - m.r;
-    var s1 = svg(size, plot + m.t + m.b, name(y) + ' against ' + name(x) + ', ' + quantity[q].name);
-    var mx = mapper(vs, m.l, m.l + plot), my = mapper(vs, m.t + plot, m.t);
+    // The difference of y from x, against the mean of the two values.
+    var lo = Math.min.apply(null, pts.map(function (p) { return p.d; }));
+    var hi = Math.max.apply(null, pts.map(function (p) { return p.d; }));
+    var ds = diffScale(lo, hi, plotH, 40);
+    var s1 = svg(main, plotH + m.t + m.b, 'Difference of ' + name(y) + ' from ' + name(x) + ', ' + quantity[q].name);
+    var w1 = main - m.l - m.r;
+    var nx = mapper(vs, m.l, m.l + w1), ny = mapper({ lo: ds.lo, hi: ds.hi }, m.t + plotH, m.t);
+    text(s1, m.l, 14, 'Difference of ' + name(y) + ' from ' + name(x) + ', ' + per, 'chart-title');
+    band(s1, ny, m.l, m.l + w1, true);
     var g1 = el('g', { 'class': 'grid' }, s1);
-    vs.ticks.forEach(function (t) {
-      el('line', { x1: mx(t), x2: mx(t), y1: m.t, y2: m.t + plot, 'class': 'gridline' }, g1);
-      el('line', { x1: m.l, x2: m.l + plot, y1: my(t), y2: my(t), 'class': 'gridline' }, g1);
+    ds.ticks.forEach(function (t) {
+      if (Math.abs(Math.abs(t) - 1) < 1e-9) return;
+      el('line', { x1: m.l, x2: m.l + w1, y1: ny(t), y2: ny(t),
+                   'class': Math.abs(t) < ds.step / 1000 ? 'zero' : 'gridline' }, g1);
     });
-    el('line', { x1: mx(vs.lo), y1: my(vs.lo), x2: mx(vs.hi), y2: my(vs.hi), 'class': 'diagonal' }, s1);
     var p1 = [];
     pts.forEach(function (p) {
-      var px = mx(p.a), py = my(p.b);
-      mark(s1, px, py, p.s.group);
+      var px = nx(p.mean), py = ny(p.d);
+      mark(s1, px, py, p.s, q);
       p1.push({ x: px, y: py, lines: lines(p) });
     });
-    xAxis(s1, vs, mx, m.t + plot, m.l, m.l + plot, name(x) + ' (' + unit + ')', fmtV);
-    yAxis(s1, vs, my, m.l, m.t, m.t + plot, name(y) + ' (' + unit + ')', fmtV);
+    xAxis(s1, vs, nx, m.t + plotH, m.l, m.l + w1, (x === MEDIAN ? 'Mean of ' + name(y) + ' and the median ('
+          : 'Mean of the two (') + unit + ')', fmtV);
+    yAxis(s1, ds, ny, m.l, m.t, m.t + plotH, 'Difference (%)', function (t) { return fmtTick(t, ds.step); });
     hover(s1, p1);
 
-    // The difference of y from x, against the value of x.
-    var maxAbs = Math.max.apply(null, pts.map(function (p) { return Math.abs(p.d); }));
-    var ds = diffScale(maxAbs);
-    var s2 = svg(side2, plot + m.t + m.b, 'Difference of ' + name(y) + ' from ' + name(x) + ', ' + quantity[q].name);
-    var w2 = side2 - m.l - m.r;
-    var nx = mapper(vs, m.l, m.l + w2), ny = mapper({ lo: ds.lo, hi: ds.hi }, m.t + plot, m.t);
+    // The values against each other, with the line y = x.
+    var s2 = svg(side, plot + m.t + m.b, name(y) + ' against ' + name(x) + ', ' + quantity[q].name);
+    var mx = mapper(vs, m.l, m.l + plot), my = mapper(vs, m.t + plot, m.t);
+    text(s2, m.l, 14, 'The values (' + unit + ')', 'chart-title');
     var g2 = el('g', { 'class': 'grid' }, s2);
-    if (ds.hi > 1) {
-      el('rect', { x: m.l, y: ny(1), width: w2, height: ny(-1) - ny(1), 'class': 'band' }, g2);
-      banded = true;
-    }
-    ds.ticks.forEach(function (t) {
-      el('line', { x1: m.l, x2: m.l + w2, y1: ny(t), y2: ny(t),
-                   'class': Math.abs(t) < ds.step / 1000 ? 'zero' : 'gridline' }, g2);
+    vs.ticks.forEach(function (t) {
+      el('line', { x1: mx(t), x2: mx(t), y1: m.t, y2: m.t + plot, 'class': 'gridline' }, g2);
+      el('line', { x1: m.l, x2: m.l + plot, y1: my(t), y2: my(t), 'class': 'gridline' }, g2);
     });
+    el('line', { x1: mx(vs.lo), y1: my(vs.lo), x2: mx(vs.hi), y2: my(vs.hi), 'class': 'diagonal' }, s2);
     var p2 = [];
     pts.forEach(function (p) {
-      var px = nx(p.a), py = ny(p.d);
-      mark(s2, px, py, p.s.group);
+      var px = mx(p.a), py = my(p.b);
+      mark(s2, px, py, p.s, q);
       p2.push({ x: px, y: py, lines: lines(p) });
     });
-    xAxis(s2, vs, nx, m.t + plot, m.l, m.l + w2, name(x) + ' (' + unit + ')', fmtV);
-    yAxis(s2, ds, ny, m.l, m.t, m.t + plot, 'Difference (%)', function (t) { return fmtTick(t, ds.step); });
+    xAxis(s2, vs, mx, m.t + plot, m.l, m.l + plot, name(x), fmtV);
+    yAxis(s2, vs, my, m.l, m.t, m.t + plot, name(y), fmtV);
     hover(s2, p2);
 
-    var abs = pts.map(function (p) { return Math.abs(p.d); });
     var worst = pts.reduce(function (w, p) { return Math.abs(p.d) > Math.abs(w.d) ? p : w; });
+    var marked = pts.filter(function (p) { return p.lv > 0; }).length;
     summary.textContent = quantity[q].name + ' (' + unit + '), ' + pts.length + ' sound samples: ' + name(y)
-      + ' differs from ' + name(x) + ' by ' + fmtDiff(median(abs)).replace('+', '') + ' in the median, '
-      + 'at most ' + fmtDiff(worst.d) + ' (' + worst.s.title + '). Left: the values, with the line where they '
-      + 'would be equal. Right: the difference, sample by sample.';
+      + ' differs from ' + name(x) + ' typically by ' + fmtDiff(median(pts.map(function (p) { return p.d; })))
+      + ', at most by ' + fmtDiff(worst.d) + ' (' + worst.s.title + '), ' + per + '; '
+      + (marked ? marked + (marked === 1 ? ' sample' : ' samples') + ' marked.' : 'no sample marked.');
     return [s1, s2];
   }
 
@@ -391,19 +529,15 @@
     if (selY.value !== keep) selY.value = 'all';
   }
 
-  var banded = false;
-
   function draw() {
-    tip.hidden = true;
-    banded = false;
+    hide();
     Array.prototype.slice.call(box.querySelectorAll('svg')).forEach(function (s) { s.remove(); });
     var charts = selY.value === 'all' ? strip(selQ.value, selX.value) : pair(selQ.value, selX.value, selY.value);
     box.classList.toggle('pair', selY.value !== 'all');
     charts.forEach(function (c) { box.insertBefore(c, tip); });
-    if (bandKey) bandKey.hidden = !banded;
   }
 
-  // A difference in the summary tables opens its pair here.
+  // A pair in the summary tables opens here.
   Array.prototype.slice.call(document.querySelectorAll('table.pairs a[data-x]')).forEach(function (a) {
     a.addEventListener('click', function (evt) {
       evt.preventDefault();

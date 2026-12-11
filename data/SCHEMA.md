@@ -363,18 +363,26 @@ classes:                                      # what the sounds are: at most 4 c
     name: Steady tones and noises
     categories:                               # the samples are listed by category, in this order
       - {id: pure-tones, name: Pure tones}
+      - {id: steps, name: Level steps and events, stationary: false}   # optional: not stationary sounds, which
+                                              # the stationary methods (quantities with stationary: true) are not
+                                              # meant for: compared all the same, and marked
 sources:                                      # where the samples come from
   - id: synthetic                             # kebab-case
     kind: synthetic                           # synthetic, standard (a standard's own test signals) or recording
     name: LISQM's synthetic signals
     short: Made by LISQM                      # how a sample's source line names it
     text: markdown                            # who made or recorded them, their licence and calibration
+    metrics: [loudness-zwicker]               # optional: run for these metrics of settings.yaml only (all when
+                                              # not given), as a licence may require
 samples:
   - id: sine-1k-40                            # kebab-case, never changes once published
     source: synthetic
     category: pure-tones                      # what it is: a category of one of the classes
     title: Sine, 1 kHz, 40 dB SPL
     note: markdown                            # optional: why it is in the set
+    outside: plain text                       # optional: why it lies outside the range of the methods (a tone
+                                              # beyond their bands); compared all the same, and marked
+    metrics: [loudness-zwicker]               # optional: as for a source, for this sample alone
     same_as:                                  # optional: a standard's signal or unit it has the parameters of
       - reference: iso-532-1-2017             #   an id of references.yaml
         text: test signal 3 of Annex B.3      #   what, in that reference
@@ -451,7 +459,11 @@ metrics:
       - id: N
         name: N
         unit: sone
+        stationary: true                      # optional: computed by a stationary method (see categories above)
         text: markdown                        # what it is and, when LISQM derives it, how
+    differences: [markdown, …]                # optional: sourced facts about how the implementations differ
+                                              # (each with a link to the code or text); never a cause LISQM has
+                                              # not tested
 comparison: [markdown, …]                     # how the values are compared on the website
 ```
 

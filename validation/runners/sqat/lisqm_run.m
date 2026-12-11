@@ -22,6 +22,8 @@ for k = 1:numel(samples)
     field = 0;  % SQAT's free field; 1 is its diffuse field
     if isfield(s, 'field') && strcmp(s.field, 'diffuse'), field = 1; end
     for q = 1:size(quantities, 1)
+        % The manifest limits the metrics that some samples are run for (a JSON list of texts, read as a cell array).
+        if isfield(s, 'metrics') && ~any(strcmp(s.metrics, quantities{q, 1})), continue; end
         try
             switch quantities{q, 2}
                 case 'N'

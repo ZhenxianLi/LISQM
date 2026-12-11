@@ -17,12 +17,18 @@ sources:
       standard's tolerances for the time-varying signals apply to the loudness-time curves, not to N5 or Nmax. For
       test signals 12 and 13 the workbook computes N5 from the lower tolerance limit instead of the reference curve,
       so their N5 is not shown.
-  - id: unit-definitions
+  - id: sone
     kind: definition
-    name: The sone and the acum
-    text: >-
-      1 sone is the loudness of a 1 kHz tone at 40 dB SPL, frontal, in a free field; 1 acum is the sharpness of a
-      noise one critical band wide at 1 kHz, at 60 dB SPL (DIN 45692).
+    name: The sone
+    text: 1 sone is the loudness of a 1 kHz tone at 40 dB SPL, frontal, in a free field.
+  - id: acum
+    kind: definition
+    name: The acum
+    text: 1 acum is the sharpness of a noise one critical band wide at 1 kHz, at 60 dB SPL (DIN 45692).
+  - id: tonality-unit
+    kind: definition
+    name: The tonality unit (t.u.)
+    text: 1 t.u. is the tonality of a 1 kHz tone at 60 dB SPL (Aures, 1985).
   - id: antwerp-psysound3
     kind: dataset
     name: Grangeiro de Barros and Vuye (2023), with PsySound3
@@ -86,8 +92,9 @@ values:
   - {sample: iso-532-1-ts24, metric: loudness-zwicker, quantity: N5, value: 8.51889, source: iso-532-1-annex-b, note: "The workbook's N5 runs to the end of the signal, its last 500 ms of silence included."}
   - {sample: iso-532-1-ts25, metric: loudness-zwicker, quantity: Nmax, value: 7.2593, source: iso-532-1-annex-b}
   - {sample: iso-532-1-ts25, metric: loudness-zwicker, quantity: N5, value: 5.76142, source: iso-532-1-annex-b}
-  - {sample: sine-1k-40, metric: loudness-zwicker, quantity: N, value: 1, source: unit-definitions}
-  - {sample: band-1k-60, metric: sharpness, quantity: S, value: 1, source: unit-definitions}
+  - {sample: sine-1k-40, metric: loudness-zwicker, quantity: N, value: 1, source: sone}
+  - {sample: band-1k-60, metric: sharpness, quantity: S, value: 1, source: acum}
+  - {sample: sine-1k-60, metric: tonality-aures, quantity: K, value: 1, source: tonality-unit}
   - {sample: antwerp-0566, metric: loudness-zwicker, quantity: N50, value: 27.4449, source: antwerp-psysound3}
   - {sample: antwerp-0571, metric: loudness-zwicker, quantity: N50, value: 25.8209, source: antwerp-psysound3}
   - {sample: antwerp-0668, metric: loudness-zwicker, quantity: N50, value: 25.9989, source: antwerp-psysound3}

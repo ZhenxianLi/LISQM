@@ -22,3 +22,7 @@ metrics:
     reference: din-45692-2009
     calls:
       S: sharpness_din45692(stationary_loudness(signal, fs, sound_field=field).specific_loudness_sone_per_bark).sharpness_acum
+  tonality-aures:
+    reference: aures-1985-euphony
+    calls:
+      K_t: tonality_aures(signal, fs, sound_field=field).tonality

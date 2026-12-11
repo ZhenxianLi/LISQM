@@ -2,9 +2,9 @@
 
 For each sample: read LISQM's own signal from validation/sounds/, or download the file (checked against its
 SHA-256), take the named channel, scale it to pascals with its calibration, resample it to 48 kHz, and write it as a
-32-bit float WAV file. A manifest (manifest.json) lists the files with their SHA-256, the sound field of each sample
-and the seconds left out of its percentiles at its edges, so that every result names the exact inputs it was computed from. Downloaded
-files are only read as audio, never executed.
+32-bit float WAV file. A manifest (manifest.json) lists the files with their SHA-256, the sound field of each sample,
+the seconds left out of its percentiles at its edges and, where they are limited, the metrics it is run for, so that
+every result names the exact inputs it was computed from. Downloaded files are only read as audio, never executed.
 
 `write_sounds` makes LISQM's own signals from their parameters (signals.py) and writes them to validation/sounds/,
 where they are kept in the repository; `check_sounds` tells whether the kept files are still what the parameters
@@ -42,8 +42,33 @@ def load_samples() -> dict:
         return yaml.safe_load(f)
 
 
+def allowed_metrics(spec: dict) -> dict[str, list[str] | None]:
+    """The metrics that each sample of samples.yaml is run for: the sample's own `metrics`, else those of its
+    source, else every metric (None). The test signals of ISO 532-1, for example, may be used for loudness only."""
+    sources = {s["id"]: s for s in spec.get("sources", [])}
+    allowed = {}
+    for sample in spec["samples"]:
+        metrics = sample.get("metrics")
+        if metrics is None:
+            metrics = sources.get(sample.get("source"), {}).get("metrics")
+        if metrics is not None and not (isinstance(metrics, list) and metrics
+                                        and all(isinstance(m, str) for m in metrics)):
+            raise SystemExit(f"samples.yaml: the metrics of {sample['id']} (or of its source) are not a list of ids")
+        allowed[sample["id"]] = metrics
+    return allowed
+
+
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def set_sha256(entries: list[dict]) -> str:
+    """The checksum that names a set of inputs (the entries of a manifest): of their files, and of what else a runner
+    is told about them that changes its values, the sound field and the skipped edges where they are not the
+    default. `metrics` is not part of it: it only leaves values out, and collect leaves out the same ones."""
+    return sha256("".join(
+        e["sha256"] + ("" if e["field"] == "free" else ":" + e["field"]) + ("" if e["skip"] == [0, 0] else f":{e['skip']}")
+        for e in entries).encode())
 
 
 def _download(url: str, target: Path) -> None:
@@ -151,6 +176,7 @@ def check_sounds() -> list[str]:
 def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> dict:
     """Write every input and the manifest into out; return the manifest."""
     spec = load_samples()
+    allowed = allowed_metrics(spec)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -176,6 +202,7 @@ def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> di
             "level": round(20 * math.log10(rms / P_REF), 2) if rms > 0 else None,
             "field": sample.get("field", "free"),
             "skip": sample.get("skip", [0, 0]),
+            **({"metrics": list(allowed[sample["id"]])} if allowed[sample["id"]] is not None else {}),
         })
     manifest = {
         "prepared": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -185,9 +212,6 @@ def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> di
         "scipy": scipy.__version__,
         "samples": entries,
     }
-    # The set is named by its files, and by what else a runner is told about them.
-    manifest["set_sha256"] = sha256("".join(
-        e["sha256"] + ("" if e["field"] == "free" else ":" + e["field"]) + ("" if e["skip"] == [0, 0] else f":{e['skip']}")
-        for e in entries).encode())
+    manifest["set_sha256"] = set_sha256(entries)
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     return manifest
