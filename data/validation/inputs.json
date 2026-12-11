@@ -1,5 +1,5 @@
 {
- "set_sha256": "5c36ccee26d0c104c83094b691fe9284d7b10f3a26b947fa2d787ec9b7f6db6e",
+ "set_sha256": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
  "fs": 48000,
  "format": "32-bit float WAV, one channel, sound pressure in Pa",
  "made_with": {
@@ -955,12 +955,6 @@
    "level": 60.01
   },
   {
-   "id": "ccsm-071",
-   "sha256": "37b85b5b5122143830a35a07c365c444e136d13a473ed13fefa24845721305b2",
-   "duration": 2.0,
-   "level": 45.27
-  },
-  {
    "id": "ccsm-072",
    "sha256": "20e9ff09bc2eb0748854fd7212524085df74b3a66be9d59430ac41c2c1ce809f",
    "duration": 2.721104,
@@ -971,12 +965,6 @@
    "sha256": "8069d8d82139f8d78a353010ca4d042e024c380a7aaecd0c3e5789b275ec52d8",
    "duration": 2.000042,
    "level": 46.93
-  },
-  {
-   "id": "ccsm-074",
-   "sha256": "cb6d3c8184f0c0dbc9d5256ba925a8aca026c07ee4c3f707ce624898d0b4187b",
-   "duration": 2.000042,
-   "level": 43.61
   },
   {
    "id": "ccsm-075",
@@ -995,24 +983,6 @@
    "sha256": "6b3ca28ae7ee5e15d4bbc51d4b00f302d678eb3e893f7b9e6bfd1dd55e33b222",
    "duration": 1.985771,
    "level": 58.01
-  },
-  {
-   "id": "ccsm-100",
-   "sha256": "05b24b5bbf738800771fc4e81b52236cf2ebc34b73c6930882f3a29c87b700a9",
-   "duration": 2.0,
-   "level": 63.67
-  },
-  {
-   "id": "ccsm-101",
-   "sha256": "94819238ed0b2d79bf684b6b8d6448c8bd061d961183d0cad509ab5709eb1fdb",
-   "duration": 2.0,
-   "level": 63.95
-  },
-  {
-   "id": "ccsm-102",
-   "sha256": "ec6917c40e9f0d5839150817edfd852228cd51fd584be1a7737ce72df15b1023",
-   "duration": 2.0,
-   "level": 63.38
   },
   {
    "id": "ccsm-103",
@@ -1129,22 +1099,10 @@
    "level": 68.8
   },
   {
-   "id": "ccsm-132",
-   "sha256": "c937c89ae42f501ec5495a1bd197015f3df477a391cc801ecdd69118cbf74478",
-   "duration": 2.0,
-   "level": 61.27
-  },
-  {
    "id": "ccsm-133",
    "sha256": "277384f908ca2f079cb8e2531847e75328a3c7273e520bb4ee5e31d8ba666b89",
    "duration": 2.0,
    "level": 66.85
-  },
-  {
-   "id": "ccsm-134",
-   "sha256": "fd45710633c1e4b2cc094da5ad44c9fc64a2f7257e528f4d031706811e6ccec6",
-   "duration": 2.0,
-   "level": 64.55
   },
   {
    "id": "ccsm-135",
@@ -1153,22 +1111,10 @@
    "level": 61.0
   },
   {
-   "id": "ccsm-136",
-   "sha256": "644c502ef2b1c48499f59e42b7200bc13ca8887f035ce794ee6a2b89ce5a9931",
-   "duration": 2.0,
-   "level": 64.73
-  },
-  {
    "id": "ccsm-137",
    "sha256": "d7b2e5609d3644e1ec2967d7f03f0c465a535f085dcf218a69901dc95f64ccc8",
    "duration": 2.0,
    "level": 64.77
-  },
-  {
-   "id": "ccsm-140",
-   "sha256": "0f773ea426fc697c911f98a96cde31192c6ff0ad10aa6a8515c65f2a618fa17a",
-   "duration": 2.0,
-   "level": 59.2
   },
   {
    "id": "ccsm-141",
@@ -1183,58 +1129,10 @@
    "level": 58.38
   },
   {
-   "id": "ccsm-143",
-   "sha256": "32df44a3044216b02650fb53c1fc5074ab04c986dc92b99f9415c486014a35db",
-   "duration": 2.0,
-   "level": 59.02
-  },
-  {
    "id": "ccsm-144",
    "sha256": "fedbb4d1d9d2df5c2f1769aea81ad2349ac82f85e3f267d8b2b6b2dc1f6762e2",
    "duration": 2.0,
    "level": 59.22
-  },
-  {
-   "id": "ccsm-145",
-   "sha256": "7ffea277ca5882b5321076614e3fb3def1c12bee89043a4f4a5e178ae6cf72b4",
-   "duration": 2.0,
-   "level": 64.57
-  },
-  {
-   "id": "ccsm-146",
-   "sha256": "9fda4c5177ba8a5520b242c2429b390e99234e8f8542f50571ea905178f0ef50",
-   "duration": 2.0,
-   "level": 59.13
-  },
-  {
-   "id": "ccsm-147",
-   "sha256": "68f5b898f0fe563389c5ea647aa80da26fea9b4492908e6c01f42528b4dba28a",
-   "duration": 2.0,
-   "level": 59.23
-  },
-  {
-   "id": "ccsm-148",
-   "sha256": "9667a2f4946ec0fcfce0122cd13b9e9b95ab4f3b3cba69078e3bff3283746bd2",
-   "duration": 2.0,
-   "level": 59.42
-  },
-  {
-   "id": "ccsm-149",
-   "sha256": "cc173c78b2f23ffcbde76e36642f58c7e2f5c18ae34d2456e5ec455236cb34a9",
-   "duration": 2.0,
-   "level": 58.82
-  },
-  {
-   "id": "ccsm-150",
-   "sha256": "0265f45339af7c51021a8d81b35477fe1cfaad197acdf4a8a85e506934d737c5",
-   "duration": 2.0,
-   "level": 59.63
-  },
-  {
-   "id": "ccsm-151",
-   "sha256": "50838303df07849233cb331148e5ad25f423f2fc8af29c66e772fbf31554ef03",
-   "duration": 2.0,
-   "level": 60.02
   },
   {
    "id": "ccsm-152",
@@ -1249,52 +1147,10 @@
    "level": 61.29
   },
   {
-   "id": "ccsm-078",
-   "sha256": "2c3913dd0e5961fbf1059746d6bf94c089e30b9c6f879ea2b97d302d3d13421f",
-   "duration": 2.0,
-   "level": 61.78
-  },
-  {
-   "id": "ccsm-079",
-   "sha256": "fd9085fb4c5cd14362aabad53078dead49c7e2471ff8c3f36b611a39e8b0d4c8",
-   "duration": 2.0,
-   "level": 61.28
-  },
-  {
-   "id": "ccsm-080",
-   "sha256": "e0eeac90b4373b4dd4def7b35fd3452c22714227f4ce54876384d6e37d3d3cbe",
-   "duration": 2.0,
-   "level": 61.02
-  },
-  {
-   "id": "ccsm-081",
-   "sha256": "034c4781bfeefde5a3388fc6b0add03d14a5348439c4072f74cb70c65e40cb99",
-   "duration": 2.0,
-   "level": 58.67
-  },
-  {
-   "id": "ccsm-082",
-   "sha256": "eeed3389221a2d8997349bc80bce82eebed6ac2f61fe63ea2f3ad4aff00c7c55",
-   "duration": 2.0,
-   "level": 58.5
-  },
-  {
    "id": "ccsm-083",
    "sha256": "cb6556346d1d4a60e8e4a7454124fc16eb4f3a929cb8ccce51ef2136a5d885fc",
    "duration": 2.0,
    "level": 59.9
-  },
-  {
-   "id": "ccsm-084",
-   "sha256": "1978577d2375c98ebd4de50dde8a49c3c7d4a1f9699a037c32505789357a9db0",
-   "duration": 2.0,
-   "level": 58.79
-  },
-  {
-   "id": "ccsm-085",
-   "sha256": "aa32d74354ef7843e36602149893a83133fbd4482e6063646cc549f82dfcdf7b",
-   "duration": 2.0,
-   "level": 59.71
   },
   {
    "id": "ccsm-086",
@@ -1309,70 +1165,10 @@
    "level": 59.6
   },
   {
-   "id": "ccsm-088",
-   "sha256": "db454ac856aa5f5901b466198b4266f862b7a121c50fd6c6a71a4c5e07bfe72c",
-   "duration": 2.0,
-   "level": 60.2
-  },
-  {
-   "id": "ccsm-089",
-   "sha256": "59dbfa4e290c7252f5ca9ad5bef1341dbc7c9efb0628a59ef1b41da0b5764d6b",
-   "duration": 2.0,
-   "level": 58.95
-  },
-  {
    "id": "ccsm-090",
    "sha256": "cdc13c25db8595f1412ed7005ed1652ce83c31b570f2c4217b007fa2234ea539",
    "duration": 2.0,
    "level": 60.89
-  },
-  {
-   "id": "ccsm-091",
-   "sha256": "71731df2cd41b40ede7cc19984c14d36ca4cf0d2f181f76ca4caaa37810f1524",
-   "duration": 2.0,
-   "level": 60.33
-  },
-  {
-   "id": "ccsm-092",
-   "sha256": "c499b4101e1a4726c955989e28dff0f2429a8aeca636f52c2f5c7c5ef4db3110",
-   "duration": 2.0,
-   "level": 60.15
-  },
-  {
-   "id": "ccsm-094",
-   "sha256": "6e5c4527acde79a2eb889e03b029ba66d12257f5147b5f8b3825ceb11f964fef",
-   "duration": 2.0,
-   "level": 61.33
-  },
-  {
-   "id": "ccsm-095",
-   "sha256": "8f3ebce9cab2672f7c732d1cf9046182004420935175946b209ef3859ae3d8b8",
-   "duration": 2.0,
-   "level": 61.63
-  },
-  {
-   "id": "ccsm-096",
-   "sha256": "26e1f8a76384f8c0d4da1e90cca152db37aaee1d60838b583f4b103b35bc9213",
-   "duration": 2.0,
-   "level": 60.68
-  },
-  {
-   "id": "ccsm-097",
-   "sha256": "edea016ccec8ee0eac9b197ed9d1e3c90db10f97994cee4bec83ded02410acce",
-   "duration": 2.0,
-   "level": 60.16
-  },
-  {
-   "id": "ccsm-098",
-   "sha256": "6a430dc2eb51c60d5e1702fcb6f178274015a3c3318484aabf9c3bcc670c2139",
-   "duration": 2.0,
-   "level": 61.85
-  },
-  {
-   "id": "chalmers-combustion-1",
-   "sha256": "42d2e99fa90d1b3d02a31c32dada7fe37dde6e99257f84cdc0aab537d3f724a3",
-   "duration": 10.0,
-   "level": 67.38
   },
   {
    "id": "chalmers-combustion-2",
@@ -1381,46 +1177,10 @@
    "level": 68.18
   },
   {
-   "id": "chalmers-combustion-3",
-   "sha256": "928e0a612656753a008b46c0d30ddf14fc262e3f86cae202a4345d021237ce2d",
-   "duration": 10.0,
-   "level": 61.62
-  },
-  {
-   "id": "chalmers-combustion-4",
-   "sha256": "6917ce585ed9859d36b44d91cc34b3164723b6c9c54a8f581a792cf8b3383f38",
-   "duration": 10.0,
-   "level": 60.69
-  },
-  {
-   "id": "chalmers-multi-tone-1",
-   "sha256": "e92c0835dd87ac1c9fb06d064fc4f8947591f26170dc5a2b6ac61a3d30b50a7c",
-   "duration": 10.038667,
-   "level": 58.59
-  },
-  {
    "id": "chalmers-multi-tone-2",
    "sha256": "7b6c5056d10b662b75ba0341f027a5ef891c9996679417dbf1b623a9a26b4398",
    "duration": 10.038667,
    "level": 58.32
-  },
-  {
-   "id": "chalmers-multi-tone-3",
-   "sha256": "6144a0967e2900c8d77dd2c457cbc04a0ca04806185a887e77a21e6c61204a73",
-   "duration": 10.038667,
-   "level": 58.02
-  },
-  {
-   "id": "chalmers-multi-tone-4",
-   "sha256": "5f8977bf65fcc6ccc6d05ca6183dfa40e2c3cc36aa759fa398fcca25c0ee7234",
-   "duration": 10.038667,
-   "level": 57.72
-  },
-  {
-   "id": "chalmers-noise-1",
-   "sha256": "512d074249d0177ac55b8d0cc8fa8ea36c66507160fbd1b36da165324abaf04f",
-   "duration": 10.038667,
-   "level": 64.15
   },
   {
    "id": "chalmers-noise-2",
@@ -1429,40 +1189,10 @@
    "level": 64.03
   },
   {
-   "id": "chalmers-noise-3",
-   "sha256": "748deff0a989c979ab4a4c0742b1c4129636d371a5a43180c61b151cc33a7075",
-   "duration": 10.038667,
-   "level": 64.22
-  },
-  {
-   "id": "chalmers-noise-4",
-   "sha256": "662a025d46896036a4217a18500c4eae2906f4fa332f594f69a75c874aecb8cc",
-   "duration": 10.038667,
-   "level": 64.31
-  },
-  {
-   "id": "chalmers-two-tone-1",
-   "sha256": "0160c2c759ec7150c46c6126204ddc1b3da228f99677579174bdf99546c7ce85",
-   "duration": 10.038667,
-   "level": 65.59
-  },
-  {
    "id": "chalmers-two-tone-2",
    "sha256": "4db16b09842104662e344d03cc8113b2b2add543e396b255d2e4436ed719ef84",
    "duration": 10.038667,
    "level": 65.66
-  },
-  {
-   "id": "chalmers-two-tone-3",
-   "sha256": "0e9e62ab06df73b877ba47d8485544f23233a05c11582d228788f2287868cc08",
-   "duration": 10.038667,
-   "level": 65.66
-  },
-  {
-   "id": "chalmers-two-tone-4",
-   "sha256": "db783e32a076d5fe6442071a417e60e9a3c39fc71f6da0289532ba5876e7bc67",
-   "duration": 10.038667,
-   "level": 65.69
   },
   {
    "id": "rwth-a-10-p1-r1",
@@ -1471,34 +1201,10 @@
    "level": 67.6
   },
   {
-   "id": "rwth-a-10-p1-r2",
-   "sha256": "c45e408cd58d765dc04549570d4d20c70456b7be91ffa427e5112d175ec65634",
-   "duration": 14.4,
-   "level": 70.3
-  },
-  {
-   "id": "rwth-a-10-p1-r3",
-   "sha256": "63ecf3d78803fe9edafe16366ccc77471c93f15623e1c210e0b49cdbe13b29ed",
-   "duration": 14.4,
-   "level": 69.39
-  },
-  {
    "id": "rwth-a-10-p2-r1",
    "sha256": "ae6e2190efec786ce4c67c88a653245e7f3cf25b18368ef286f989ae9d3ece78",
    "duration": 14.4,
    "level": 68.68
-  },
-  {
-   "id": "rwth-a-10-p2-r2",
-   "sha256": "c08cd632e9a17ae49caf3a465416eb5d5b35f009f4bbcdd3e16f9b0b9dbad9c1",
-   "duration": 14.4,
-   "level": 67.23
-  },
-  {
-   "id": "rwth-a-10-p2-r3",
-   "sha256": "7c9cfad9c15701b9e779c4cf6ca2115ab20d35b4f2029e4ab01c847156c0ae01",
-   "duration": 14.4,
-   "level": 72.09
   },
   {
    "id": "rwth-a-30-p1-r1",
@@ -1507,70 +1213,10 @@
    "level": 76.81
   },
   {
-   "id": "rwth-a-30-p1-r2",
-   "sha256": "d82311664132df236031b09f180046fc097c5ac93f6c33244bf2af684364d38d",
-   "duration": 4.8,
-   "level": 65.04
-  },
-  {
-   "id": "rwth-a-30-p1-r3",
-   "sha256": "76070497fc5b493b6499628c40b0b8aa1ce6e8effbcab49d3cdacfb70f726766",
-   "duration": 4.8,
-   "level": 67.12
-  },
-  {
-   "id": "rwth-a-30-p2-r1",
-   "sha256": "da4e2e80f17377e51097e197667cef998430fbfe852ac996b6889324f7d2b024",
-   "duration": 4.8,
-   "level": 72.97
-  },
-  {
-   "id": "rwth-a-30-p2-r2",
-   "sha256": "026ad8de60bc4a882074ff0b64461a080398301ff43075351f36a983dff986e1",
-   "duration": 4.8,
-   "level": 72.11
-  },
-  {
-   "id": "rwth-a-30-p2-r3",
-   "sha256": "0852892fec0e372558d684699a75e940f0c25ca21fc0f545c212517415857660",
-   "duration": 4.8,
-   "level": 73.38
-  },
-  {
-   "id": "rwth-a-30-p3-r1",
-   "sha256": "36eccb95d0e6b5c7fc8cef045fe3cd1d81ebab6186ea9209ff8f01a721c0e383",
-   "duration": 4.8,
-   "level": 64.34
-  },
-  {
-   "id": "rwth-a-30-p3-r2",
-   "sha256": "634f3459a32ebbb5f6cfc66dbb1435956c49461cc65f78a0fe92a642684f21fe",
-   "duration": 4.8,
-   "level": 71.52
-  },
-  {
-   "id": "rwth-a-30-p3-r3",
-   "sha256": "9612f484311f8af7e86b4ae0498f38318be03bd20bd816db186fd4b47278cbab",
-   "duration": 4.8,
-   "level": 67.65
-  },
-  {
    "id": "rwth-a-30-p4-r1",
    "sha256": "d143ad3db58b4b14fd5724c6060b935168df5bb23804f6fff36d235e04a4b277",
    "duration": 4.8,
    "level": 71.17
-  },
-  {
-   "id": "rwth-a-30-p4-r2",
-   "sha256": "c962e3a82652b07622833def83217c89d2c9e5107f3ab44083566a5533f365fe",
-   "duration": 4.8,
-   "level": 70.72
-  },
-  {
-   "id": "rwth-a-30-p4-r3",
-   "sha256": "1481b788cc5fdcb9cdcd50288623a606fe95eaffa5a7caf8bf38364cf8072110",
-   "duration": 4.8,
-   "level": 68.14
   },
   {
    "id": "rwth-a-50-p1-r1",
@@ -1579,70 +1225,10 @@
    "level": 70.99
   },
   {
-   "id": "rwth-a-50-p1-r2",
-   "sha256": "1b5941b8ba7aeca6b468978ce3498ac93116c23d808984213e12687d8484a775",
-   "duration": 2.88,
-   "level": 73.04
-  },
-  {
-   "id": "rwth-a-50-p1-r3",
-   "sha256": "2d44c72be2ada1dced9771cd6e339e67a3d8123e3beb9040196e57f5d73a8804",
-   "duration": 2.88,
-   "level": 69.73
-  },
-  {
-   "id": "rwth-a-50-p2-r1",
-   "sha256": "0491fd6c8fa4a1070f89e802de8a9a316be51847e71de275d807bec2e41876ca",
-   "duration": 2.88,
-   "level": 73.71
-  },
-  {
-   "id": "rwth-a-50-p2-r2",
-   "sha256": "acf616f4d8ccc2670cd2713e2b12fa897687a3b5ef6bc13e37177c10cd89be22",
-   "duration": 2.88,
-   "level": 70.1
-  },
-  {
-   "id": "rwth-a-50-p2-r3",
-   "sha256": "eaf5c56a35a232f704d929006d28f1c080a91b1f15dc66d23d573dcac67b7a98",
-   "duration": 2.88,
-   "level": 67.72
-  },
-  {
-   "id": "rwth-a-50-p3-r1",
-   "sha256": "441b3df28d5e9b86ce53a6085e3bceebbd62b14b8e02c60105c3f43ca75ac113",
-   "duration": 2.88,
-   "level": 71.06
-  },
-  {
-   "id": "rwth-a-50-p3-r2",
-   "sha256": "4876f6973c4d60ae79cfb9fcca1acd620b1947eace8bea6ebd547a027f30b0f2",
-   "duration": 2.88,
-   "level": 72.51
-  },
-  {
-   "id": "rwth-a-50-p3-r3",
-   "sha256": "3a53ab021587541037cee6b138263da19a969d98fb6413e29fee4b7a65e24b78",
-   "duration": 2.88,
-   "level": 72.83
-  },
-  {
    "id": "rwth-a-50-p4-r1",
    "sha256": "ca792716a6492cbb9701ded723926114ab3b1391148c0a21c6d7c8cc306f9ba5",
    "duration": 2.88,
    "level": 69.18
-  },
-  {
-   "id": "rwth-a-50-p4-r2",
-   "sha256": "1cf7b953f8305a40ba399ae40e0fdd9a21989e926ba13f1fadcc3438931bbb54",
-   "duration": 2.88,
-   "level": 67.08
-  },
-  {
-   "id": "rwth-a-50-p4-r3",
-   "sha256": "b9a6b287f87bb0a9a5d0fa9076378c1a53e52f6aaaa3f3cf65ca6a41287bbdd5",
-   "duration": 2.88,
-   "level": 70.27
   },
   {
    "id": "rwth-b-10-p1-r1",
@@ -1651,58 +1237,10 @@
    "level": 61.26
   },
   {
-   "id": "rwth-b-10-p1-r2",
-   "sha256": "90c204629e1c4c410e6586587b691fbbe8771139a042a9e09f1af5a0d9f75db6",
-   "duration": 14.4,
-   "level": 65.66
-  },
-  {
-   "id": "rwth-b-10-p1-r3",
-   "sha256": "5f3e62cf8a9d1d062bbe4e1762e509d0ff8117a5efa0f1c7ed122aaa4204579e",
-   "duration": 14.4,
-   "level": 64.01
-  },
-  {
-   "id": "rwth-b-10-p2-r1",
-   "sha256": "720f441742b8a91b18b88781cfcad0eededa9a93b10eb611bc16eae3c072daaf",
-   "duration": 14.4,
-   "level": 64.97
-  },
-  {
-   "id": "rwth-b-10-p2-r2",
-   "sha256": "5f3f703d6dc73b41e84b65c6206a83034bf779c10b201a49ebbdef78e6ff5572",
-   "duration": 14.4,
-   "level": 66.21
-  },
-  {
-   "id": "rwth-b-10-p2-r3",
-   "sha256": "a9a58a33c5d4366788e63b00cf512f37d3195a155cbca66c73b35d577185aa35",
-   "duration": 14.4,
-   "level": 75.02
-  },
-  {
-   "id": "rwth-b-10-p3-r3",
-   "sha256": "50faf8e4aebd87aa6659ae13092b09b8d7d08388056faa5631b942f6b105370e",
-   "duration": 14.4,
-   "level": 64.18
-  },
-  {
    "id": "rwth-b-10-p4-r1",
    "sha256": "7ad19e001b6d1bbcc1915cf7807f0518dae5f9fcfa17fa51f287abd8479d749d",
    "duration": 14.4,
    "level": 59.3
-  },
-  {
-   "id": "rwth-b-10-p4-r2",
-   "sha256": "c55e1b1cfd8298d1f96e1eccdd824c278d9f96328a5de3aa157f18ebdba4f550",
-   "duration": 14.4,
-   "level": 59.51
-  },
-  {
-   "id": "rwth-b-10-p4-r3",
-   "sha256": "20cd5549a1edc594df68918c9dc5478347e52ccde9d149f6bdffb7e27b888e4c",
-   "duration": 14.4,
-   "level": 60.65
   },
   {
    "id": "rwth-b-30-p1-r1",
@@ -1711,70 +1249,10 @@
    "level": 62.63
   },
   {
-   "id": "rwth-b-30-p1-r2",
-   "sha256": "7b03e64e5bcf1e8a039fdb4b2c22c4d889de26472a613c13e70d41bb013d2920",
-   "duration": 4.8,
-   "level": 62.23
-  },
-  {
-   "id": "rwth-b-30-p1-r3",
-   "sha256": "cf907ce305b9e2ab4f8baa674e4034cd0b12b7e14e033435e3fa5a31726f9348",
-   "duration": 4.8,
-   "level": 64.19
-  },
-  {
-   "id": "rwth-b-30-p2-r1",
-   "sha256": "d0540accbd307301378acd12aa27c2258ac22ed3797771f716c7faed783e7613",
-   "duration": 4.8,
-   "level": 65.01
-  },
-  {
-   "id": "rwth-b-30-p2-r2",
-   "sha256": "267af893dfe9741469a3f9563dbe9f593ebe2f99382d35310c00170726af1eea",
-   "duration": 4.8,
-   "level": 79.95
-  },
-  {
-   "id": "rwth-b-30-p2-r3",
-   "sha256": "277b5c83b93e1836f09a44a591bab609d6170004c9214811e5e9d59b52ac7b69",
-   "duration": 4.8,
-   "level": 75.4
-  },
-  {
-   "id": "rwth-b-30-p3-r1",
-   "sha256": "9e70b18fe8223e8544faa5aa329eb258c366bd59c1fef6db6166942220d15335",
-   "duration": 4.8,
-   "level": 59.55
-  },
-  {
-   "id": "rwth-b-30-p3-r2",
-   "sha256": "8d56b9c8743a6c8abc011e1cc29645953cde518e8d7f98cec519b24d6c85537c",
-   "duration": 4.8,
-   "level": 61.29
-  },
-  {
-   "id": "rwth-b-30-p3-r3",
-   "sha256": "d37964f2d2648a63c80883458642bb0b2fba807c7c96b8412d3103f3677e2676",
-   "duration": 4.8,
-   "level": 60.45
-  },
-  {
    "id": "rwth-b-30-p4-r1",
    "sha256": "1662603832dc4bb75dc03c45270901cbc3ac6cecebe224381d6dcac8d2e9e761",
    "duration": 4.8,
    "level": 62.65
-  },
-  {
-   "id": "rwth-b-30-p4-r2",
-   "sha256": "fa774b5973aace21cf849657b59e9a403d5a03b41ad5aa11629980d82bdb713a",
-   "duration": 4.8,
-   "level": 62.76
-  },
-  {
-   "id": "rwth-b-30-p4-r3",
-   "sha256": "62b456b1488cdcd2dcede71f3e7cafcadfcbd62caeb279718fc6b71d31951eaa",
-   "duration": 4.8,
-   "level": 62.81
   },
   {
    "id": "rwth-b-50-p1-r1",
@@ -1783,70 +1261,10 @@
    "level": 69.39
   },
   {
-   "id": "rwth-b-50-p1-r2",
-   "sha256": "7aa005085e090c6a23486093e42d11340d32619eb88383d37fb228ee601c509e",
-   "duration": 2.88,
-   "level": 68.87
-  },
-  {
-   "id": "rwth-b-50-p1-r3",
-   "sha256": "ef983d0561de39ad87060bf4817fd28b815f76efa4289610dd5d69ad3f4c174d",
-   "duration": 2.88,
-   "level": 68.2
-  },
-  {
-   "id": "rwth-b-50-p2-r1",
-   "sha256": "01e73fb81838070f67098050efdf8ad510b2c618af5b7acab2021d7fc278c53c",
-   "duration": 2.88,
-   "level": 67.0
-  },
-  {
-   "id": "rwth-b-50-p2-r2",
-   "sha256": "bf42616a82adf935fe4295dfda146aefc298718bd5a5c08dec42dfd8f19d9a63",
-   "duration": 2.88,
-   "level": 71.95
-  },
-  {
-   "id": "rwth-b-50-p2-r3",
-   "sha256": "68fd500e7e76502e187bba33753e5c04ae56c9935601c07a19dafb5af0c59323",
-   "duration": 2.88,
-   "level": 69.76
-  },
-  {
-   "id": "rwth-b-50-p3-r1",
-   "sha256": "d32022fde315ec6b37ba918f8d920ab53047de04602dd06d964b43be084cf416",
-   "duration": 2.88,
-   "level": 63.8
-  },
-  {
-   "id": "rwth-b-50-p3-r2",
-   "sha256": "31442c9f80de5d40e3922f0e82dd703079af27fcfec450e3468d67733e1074e7",
-   "duration": 2.88,
-   "level": 64.45
-  },
-  {
-   "id": "rwth-b-50-p3-r3",
-   "sha256": "35d0f253354130d144444af47d62946374e0a7489734a1294e23034feb3fa6f2",
-   "duration": 2.88,
-   "level": 65.68
-  },
-  {
    "id": "rwth-b-50-p4-r1",
    "sha256": "2945fd4fb7e458b3a5a16b27cffe8c201fbb63af0768351c638951dba9621ddd",
    "duration": 2.88,
    "level": 65.67
-  },
-  {
-   "id": "rwth-b-50-p4-r2",
-   "sha256": "28666072b2adf49b39eed0fde4a43dda6b73dc30cf89e368de6c673e6ed3367b",
-   "duration": 2.88,
-   "level": 66.24
-  },
-  {
-   "id": "rwth-b-50-p4-r3",
-   "sha256": "6eaf9abc036577c4393d2f9e68c37e83cbbdc183ec170008b7a799d5e89f87dd",
-   "duration": 2.88,
-   "level": 65.85
   },
   {
    "id": "antwerp-0566",
@@ -1901,18 +1319,6 @@
    "sha256": "cbaf6bd0aae754cc14648393ea9297cb94c48e2511ed4471e4db3979d78865ba",
    "duration": 22.21875,
    "level": 83.22
-  },
-  {
-   "id": "train-01",
-   "sha256": "281568ff995aa38614a4aecaede6e52d4d80ebd46fe84d892c33f84d0836ee18",
-   "duration": 11.408333,
-   "level": 80.62
-  },
-  {
-   "id": "train-11",
-   "sha256": "3423d1be909c7fff879573bee4c2b43f56d49e8636e6cbd8fe522c5c2dcc3759",
-   "duration": 14.963,
-   "level": 80.63
   },
   {
    "id": "train-13",
@@ -1981,12 +1387,6 @@
    "level": 51.05
   },
   {
-   "id": "ev-50",
-   "sha256": "601fc40778eb08161f719cd3c76ddd84b70525d8c987a335d00e3dd936ce976c",
-   "duration": 15.0,
-   "level": 53.21
-  },
-  {
    "id": "ev-100",
    "sha256": "95e014bf31e6b823c230026585ef08af56c0c1250b4cfca867c2bd1eff1ac053",
    "duration": 15.0,
@@ -2003,12 +1403,6 @@
    "sha256": "2441af6efd57fb238638ab85a469706d9cb404b5dc8a87e4bcda97219cd13bc7",
    "duration": 15.0,
    "level": 76.49
-  },
-  {
-   "id": "icev-50",
-   "sha256": "044488454f5d7762e9cec9d251eefee218905d43a2a77a4c99eaa7c20145329f",
-   "duration": 15.0,
-   "level": 71.93
   },
   {
    "id": "icev-100",
