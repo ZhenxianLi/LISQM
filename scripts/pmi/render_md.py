@@ -831,6 +831,7 @@ def llms_txt(index: Index) -> str:
             lines.append(f"- {twin(p)}: "
                          f"{', '.join(p['languages'])}; {ACCESS[p['access']].rstrip('.').lower()}; claims: "
                          f"{first_sentence(p['claim'])}")
+    planned = next((str(p["version"]) for p in site.get("planned") or [] if p.get("page") == VALIDATION_PAGE), "0.7")
     lines += ["", "## Data", "",
               f"- [index.json]({site['base_url']}index.json): the complete index as JSON",
               f"- [{BIBTEX}]({site['base_url']}{BIBTEX}): every standard, model paper and software paper as BibTeX",
@@ -846,7 +847,8 @@ def llms_txt(index: Index) -> str:
               f"- [About]({site['base_url']}{md_twin(ABOUT)}): scope, how entries are checked, definitions and data access",
               f"- [Standards timeline]({site['base_url']}{md_twin(STANDARDS)})",
               f"- [Updates]({site['base_url']}{md_twin(UPDATES)})",
-              f"- [Independent validation]({site['base_url']}{md_twin(VALIDATION_PAGE)}): planned for version 0.6; "
+              f"- [Independent validation]({site['base_url']}{md_twin(VALIDATION_PAGE)}): planned for version "
+              f"{planned}; "
               "ideas and sound samples are welcome",
               f"- [Source repository]({site['repository']})", ""]
     return "\n".join(lines)

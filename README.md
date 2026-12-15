@@ -20,7 +20,7 @@ Developed by Zhenxian LI with assistance from Claude Code.
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 
 <!-- BEGIN GENERATED: stats -->
-Data as of 2026-12-02: 22 metrics, 43 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust.
+Data as of 2026-12-15: 22 metrics, 43 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust.
 <!-- END GENERATED: stats -->
 
 ## Why this list exists

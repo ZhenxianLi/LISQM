@@ -742,9 +742,10 @@ VALIDATION_FORMS = {"ideas": ("validation-idea.yml", "Share an idea on GitHub"),
 def validation_guide(index: Index) -> tuple[str, str, list[tuple[str, str, str, list[str], str]]]:
     """The Validation page, in inline Markdown with absolute links (shared by the HTML page and its Markdown twin):
     a status line, an introduction and (anchor, heading, paragraph, items, closing paragraph) sections. Work
-    planned for version 0.6 (the owner's decision of 2026-11-23); see docs/maintaining/owner-decisions.md."""
+    planned for version 0.7 (the owner's decisions of 2026-11-23 and 2026-12-15); see
+    docs/maintaining/owner-decisions.md."""
     planned = next((p for p in index.site.get("planned") or [] if p.get("page") == "validation.html"), {})
-    version = planned.get("version", "0.6")
+    version = planned.get("version", "0.7")
     status = f"Planned for version {version}: ideas and sound samples are welcome now"
     intro = ("Today LISQM lists the validation that each project reports about itself. The next step is to check "
              "every listed implementation independently: to run each one on the same sound samples, with the same "

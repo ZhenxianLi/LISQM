@@ -1,6 +1,13 @@
 # Dated notes shown on the Updates page, in the Atom feed and in CHANGELOG.md. Newest first.
 # Body: Markdown paragraphs and "- " bullet lists. See data/SCHEMA.md.
 
+- date: 2026-12-15
+  title: "Version 0.5.19: independent validation planned for version 0.7"
+  body: |
+    The independent validation of every listed implementation is now planned for version 0.7 instead of 0.6. Ideas
+    and sound samples are still welcome on the
+    [Validation page](https://zhenxianli.github.io/LISQM/validation.html).
+
 - date: 2026-12-02
   title: "Version 0.5.18: soneflow listed again, iso532_2_loudness added"
   body: |

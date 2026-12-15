@@ -205,7 +205,7 @@ Built by `faq()` in `describe.py`, so that the numbers in the answers stay true.
 
 ## Validation (`validation.html`)
 
-Built from `validation_guide()` in `describe.py`. It announces the independent validation planned for version 0.6
+Built from `validation_guide()` in `describe.py`. It announces the independent validation planned for version 0.7
 (every listed implementation run on the same sound samples, with the numerical results side by side) and asks for
 ideas and sound samples now.
 

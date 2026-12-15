@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.5.18",
+  "version": "0.5.19",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -14,7 +14,7 @@
     "github": "ZhenxianLi"
   },
   "credit": "Developed by Zhenxian LI with assistance from Claude Code.",
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-15",
   "schema": "https://github.com/ZhenxianLi/LISQM/blob/main/data/SCHEMA.md",
   "counts": {
     "metrics": 22,
@@ -9868,6 +9868,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-15",
+      "title": "Version 0.5.19: independent validation planned for version 0.7",
+      "body": "The independent validation of every listed implementation is now planned for version 0.7 instead of 0.6. Ideas\nand sound samples are still welcome on the\n[Validation page](https://zhenxianli.github.io/LISQM/validation.html).\n"
+    },
     {
       "date": "2026-12-02",
       "title": "Version 0.5.18: soneflow listed again, iso532_2_loudness added",

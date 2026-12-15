@@ -2,6 +2,12 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-15: Version 0.5.19: independent validation planned for version 0.7
+
+The independent validation of every listed implementation is now planned for version 0.7 instead of 0.6. Ideas
+and sound samples are still welcome on the
+[Validation page](https://zhenxianli.github.io/LISQM/validation.html).
+
 ## 2026-12-02: Version 0.5.18: soneflow listed again, iso532_2_loudness added
 
 - iso532-1-rs has been renamed soneflow by its author and published in a new repository,

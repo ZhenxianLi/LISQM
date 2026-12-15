@@ -289,7 +289,7 @@ class BuildTest(unittest.TestCase):
     def test_validation_page_asks_for_ideas_and_sound_samples(self) -> None:
         html = (self.site / "validation.html").read_text(encoding="utf-8")
         self.assertIn("<h1>Independent validation</h1>", html)
-        self.assertIn("Planned for version 0.6", html)
+        self.assertIn("Planned for version 0.7", html)
         for template in ("validation-idea.yml", "sound-sample.yml"):
             self.assertIn(f'name="template" value="{template}"', html)
             form = yaml.safe_load((ROOT / ".github" / "ISSUE_TEMPLATE" / template).read_text(encoding="utf-8"))
@@ -303,7 +303,7 @@ class BuildTest(unittest.TestCase):
         updates = (self.site / "updates.html").read_text(encoding="utf-8")
         planned = updates[updates.index('<section class="message planned"'):]
         planned = planned[:planned.index("</section>")]
-        self.assertIn("Version 0.6: Independent validation of every listed implementation.", planned)
+        self.assertIn("Version 0.7: Independent validation of every listed implementation.", planned)
         self.assertIn('href="validation.html"', planned)
         self.assertLess(updates.index('id="planned"'), updates.index('<section class="update"'))
         self.assertIn("## In the future", (self.site / "updates.md").read_text(encoding="utf-8"))
