@@ -2167,8 +2167,8 @@ MATLAB toolbox for sound quality analysis that bundles most psychoacoustic metri
 - **Group:** established (Described in a publication, used by others, or written by the authors of the model, with more than a year of history. A widely used project.)
 - **Licence:** GPL-3.0-or-later — Since v2.0 (2026-10-15) the releases, like the default branch since 2026-09-15, are GPL-3.0-or-later, with BSD-3-Clause (ISO 532-1 loudness), MIT (Daniel & Weber roughness and nine utilities) and CC0-1.0 (colour maps) exceptions. Every release up to and including v1.3 is CC-BY-NC-4.0 (non-commercial) at repository level, while 21 metric files in v1.3 carry BSD-style notices and the ECMA-418-2 files say GPL-3.0.
 - **Latest release:** v2.0 (2026-10)
-- **Last commit:** 2026-11-30 (active)
-- **GitHub stars:** 101
+- **Last commit:** 2026-12-04 (active)
+- **GitHub stars:** 100
 - **Maintainers:** Gil Felix Greco, Roberto Merino-Martínez, Alejandro Osses, Mike Lotinga
 - **AI assistance:** disclosed — At v2.0, header comments in 44 files (24 of them in the graphical interface) say that changes or code written from August to October 2026 were assisted by Claude (Anthropic) and verified by the authors; 132 commits carry AI co-author trailers. Neither the README nor the v2.0 release notes have an AI statement.
 - **Paper:** Felix Greco, G., Merino-Martínez, R., Osses, A., & Langer, S. C. (2023). SQAT: a MATLAB-based toolbox for quantitative sound quality analysis. *Proceedings of INTER-NOISE 2023*, Chiba, Japan. https://doi.org/10.3397/IN_2023_1075
@@ -2492,7 +2492,7 @@ Python acoustics library under the Université Gustave Eiffel GitHub organisatio
 - **Install:** `pip install acoustic-toolbox`
 - **Latest release:** v0.2.2 (2026-01)
 - **Last commit:** 2026-02-12 (active)
-- **GitHub stars:** 32
+- **GitHub stars:** 33
 - **Maintainers:** Valentin Le Bescond, Andrew Mitchell
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
@@ -2612,7 +2612,7 @@ Research code of the REFMAP project at the University of Salford, in MATLAB with
 - **Group:** established (Described in a publication, used by others, or written by the authors of the model, with more than a year of history.)
 - **Licence:** GPL-3.0 — The licences disagree: the LICENSE file holds the GPL-3.0 text, while pyproject.toml declares "AGPL-3.0-only". Neither says whether later GPL versions are allowed.
 - **Latest release:** no release
-- **Last commit:** 2026-11-30 (active)
+- **Last commit:** 2026-12-14 (active)
 - **GitHub stars:** 23
 - **Maintainers:** Mike Lotinga
 - **AI assistance:** not stated
@@ -3165,6 +3165,7 @@ Rust crate for ISO 532-2:2017 Moore–Glasberg loudness of stationary sounds, fr
 - **Licence:** MIT — Declared in Cargo.toml; the repository has no licence file.
 - **Latest release:** no release
 - **Last commit:** 2026-11-29 (active)
+- **GitHub stars:** 0
 - **Maintainers:** axel10
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
@@ -3411,9 +3412,9 @@ Python acoustics library (formerly PyOctaveBand) that added a large psychoacoust
 - **Licence:** MIT
 - **Package:** PyPI `phonometry` (https://pypi.org/project/phonometry/)
 - **Install:** `pip install phonometry`
-- **Latest release:** v4.0.1 (2026-11)
-- **Last commit:** 2026-11-29 (active)
-- **GitHub stars:** 136
+- **Latest release:** v4.1.0 (2026-12)
+- **Last commit:** 2026-12-15 (active)
+- **GitHub stars:** 142
 - **Maintainers:** José M. Requena Plens
 - **AI assistance:** disclosed — The draft paper (`paper/paper.md`) has an AI usage disclosure: language models drafted code, tests and documentation from the author's clause-by-clause readings, under the author's direction and review. 34 commits from July 2026 contain Claude Code session links.
 - **How to cite:** Software DOI: [10.5281/zenodo.21215280](https://doi.org/10.5281/zenodo.21215280). The repository has a [CITATION.cff](https://github.com/jmrplens/phonometry/blob/main/CITATION.cff) file. Name the version or commit you used.
@@ -3611,8 +3612,8 @@ Web application for sound quality analysis, the web version of the author's PySQ
 - **Kind:** Application (A program to run, with a graphical or command-line interface; no programming needed.)
 - **Group:** newly released (First released less than about a year ago, and not yet seen to be widely used in the community.)
 - **Licence:** AGPL-3.0-only — The README names the GNU Affero General Public License v3.0, without "or later"; the licence was added on 2026-10-24. The files in backend/psychoacoustics/ecma_fast/ are modified copies of sottek-hearing-model code and say so in their headers.
-- **Latest release:** no release
-- **Last commit:** 2026-10-25 (active)
+- **Latest release:** v0.6.0 (2026-12)
+- **Last commit:** 2026-12-15 (active)
 - **GitHub stars:** 1
 - **Maintainers:** Henrique Alende da Silveira
 - **AI assistance:** disclosed — The repository contains a `CLAUDE.md` file ("Project Memory") for Claude Code, and `dev-tests/README.md` mentions the Edit tool.
@@ -3705,7 +3706,7 @@ Order analysis of noise and vibration from rotating machinery such as engines, e
 - **Install:** `pip install rota-order`
 - **Latest release:** v0.8.0 (2026-10)
 - **Last commit:** 2026-10-28 (active)
-- **GitHub stars:** 45
+- **GitHub stars:** 44
 - **Maintainers:** Zhenxian LI
 - **AI assistance:** disclosed — The README says that Claude (Anthropic) was used as an assistant during development.
 - **How to cite:** The README points to `CITATION.cff` ("Cite this repository" on GitHub); a Zenodo DOI is planned for version 1.0. The repository has a [CITATION.cff](https://github.com/ZhenxianLi/rota-order/blob/main/CITATION.cff) file. Name the version or commit you used.
@@ -3811,8 +3812,9 @@ Rust engine for ISO 532-1:2017 Zwicker loudness, formerly iso532-1-rs: stationar
 - **Kind:** Library/Toolbox (Functions to call from your own code: a Python package, a MATLAB toolbox, or a C, C++, C#, Rust or Julia library.)
 - **Group:** newly released (First released less than about a year ago, and not yet seen to be widely used in the community.)
 - **Licence:** Apache-2.0
-- **Latest release:** 0.3.0 (2026-12)
-- **Last commit:** 2026-12-02 (active)
+- **Latest release:** v0.6.0 (2026-12)
+- **Last commit:** 2026-12-13 (active)
+- **GitHub stars:** 0
 - **Maintainers:** cclin99
 - **AI assistance:** disclosed — The README describes "An AI-assisted Rust engine" developed "through human-directed AI collaboration"; all 103 commits up to 2026-12-02 carry co-author lines naming Claude or GPT models.
 - **How to cite:** The repository has a [CITATION.cff](https://github.com/cclin99/soneflow-rs/blob/main/CITATION.cff) file. Name the version or commit you used.
@@ -4607,7 +4609,7 @@ General Python library for acousticians, published on PyPI as `acoustics`. For t
 - **Install:** `pip install acoustics`
 - **Latest release:** 0.2.6 (2022-07)
 - **Last commit:** 2023-08-20 (archived)
-- **GitHub stars:** 565
+- **GitHub stars:** 566
 - **Maintainers:** Frederik Rietdijk
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
@@ -4664,7 +4666,7 @@ Python environment for the multi-fidelity conceptual design of aircraft ("An Aer
 - **Licence:** LGPL-2.1
 - **Latest release:** 2.5.2 (2022-03)
 - **Last commit:** 2022-12-23 (inactive since 2022-12)
-- **GitHub stars:** 538
+- **GitHub stars:** 539
 - **Maintainers:** SUAVE team (Stanford Aerospace Design Lab)
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
