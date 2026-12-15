@@ -1,21 +1,9 @@
 {
   "failing": {
-    "https://web.archive.org/web/20150306205824/http://genesis-acoustics.com/index.php?page=32": {
-      "detail": "network error: timed out",
-      "since": "2026-12-01"
-    },
-    "https://zenodo.org/badge/latestdoi/1152458596": {
+    "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/fluctuation_strength.py": {
       "detail": "HTTP 404",
-      "since": "2026-12-01"
-    },
-    "https://zenodo.org/badge/latestdoi/1253784080": {
-      "detail": "HTTP 404",
-      "since": "2026-12-01"
-    },
-    "https://zenodo.org/badge/latestdoi/1292553110": {
-      "detail": "HTTP 404",
-      "since": "2026-12-01"
+      "since": "2026-12-15"
     }
   },
-  "generated": "2026-12-01T17:30:38Z"
+  "generated": "2026-12-15T20:25:28Z"
 }
