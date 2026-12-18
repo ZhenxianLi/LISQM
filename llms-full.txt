@@ -2,7 +2,7 @@
 
 > A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.
 
-Data as of 2026-12-15. 22 metrics, 43 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust. Each implementation is tied to the standard edition or model paper it follows, with its validation evidence as stated by the project. Repository and package metadata are refreshed monthly. Implementations are listed with established projects first, SQAT and MoSQITo (widely used), and sottek-hearing-model (a very good implementation) at the top and in bold. Projects marked (newly released) were first released less than about a year ago and are not yet seen to be widely used in the community; projects marked (legacy) are archived or have had no commit for three years or more.
+Data as of 2026-12-18. 22 metrics, 43 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust. Each implementation is tied to the standard edition or model paper it follows, with its validation evidence as stated by the project. Repository and package metadata are refreshed monthly. Implementations are listed with established projects first, SQAT and MoSQITo (widely used), and sottek-hearing-model (a very good implementation) at the top and in bold. Projects marked (newly released) were first released less than about a year ago and are not yet seen to be widely used in the community; projects marked (legacy) are archived or have had no commit for three years or more.
 
 Developed by Zhenxian LI with assistance from Claude Code.
 
@@ -133,7 +133,7 @@ Projects whose code could not be opened, for example because the repository need
 
 # About LISQM
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/about.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/about.html
 
 Are you looking for an open-source way to calculate psychoacoustic metrics such as loudness, sharpness, roughness and tonality? One you can trust, and that fits your coding environment, whether Python, MATLAB, C/C++, Rust, Julia or another language? LISQM lists the open-source implementations of each metric under the standard it follows, together with the validation each one reports.
 
@@ -245,7 +245,7 @@ Developed by Zhenxian LI with assistance from Claude Code.
 
 # Frequently asked questions
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/faq.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/faq.html
 
 Questions, corrections and suggestions are welcome as GitHub issues: https://github.com/ZhenxianLi/LISQM/issues/new
 
@@ -282,7 +282,7 @@ Being listed here is not a certification or an approval: LISQM records what each
 
 # Zwicker loudness (ISO 532-1, DIN 45631)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html
 
 **Quantity:** Loudness · **Unit:** sone, phon · **Also known as:** ISO 532-1, ISO 532B, ISO 532 method B, DIN 45631, DIN 45631/A1, Zwicker method
 
@@ -472,7 +472,7 @@ What the projects state:
 
 # Moore–Glasberg loudness of stationary sounds (ISO 532-2, ANSI S3.4)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.html
 
 **Quantity:** Loudness · **Unit:** sone, phon · **Also known as:** ISO 532-2, ANSI S3.4, ANSI/ASA S3.4-2007, Moore-Glasberg method, Cambridge loudness model
 
@@ -571,7 +571,7 @@ What the projects state:
 
 # Time-varying loudness, Moore–Glasberg–Schlittenlacher (ISO 532-3)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.html
 
 **Quantity:** Loudness · **Unit:** sone, phon · **Also known as:** ISO 532-3, TVL, time-varying loudness, Glasberg and Moore 2002, Moore-Glasberg-Schlittenlacher method, short-term loudness, long-term loudness
 
@@ -679,7 +679,7 @@ What the projects state:
 
 # Loudness from the Sottek Hearing Model (ECMA-418-2)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html
 
 **Quantity:** Loudness · **Unit:** sone_HMS · **Also known as:** ECMA-418-2 loudness, Sottek Hearing Model, SHM loudness, sone_HMS, hearing model loudness
 
@@ -814,7 +814,7 @@ What the projects state:
 
 # Sharpness (DIN 45692, Aures, von Bismarck)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/sharpness.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/sharpness.html
 
 **Quantity:** Sharpness · **Unit:** acum · **Also known as:** DIN 45692, acum, Zwicker sharpness, Aures sharpness, von Bismarck sharpness
 
@@ -941,7 +941,7 @@ What the projects state:
 
 # Roughness, Daniel & Weber model
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/roughness-daniel-weber.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/roughness-daniel-weber.html
 
 **Quantity:** Roughness · **Unit:** asper · **Also known as:** Daniel and Weber roughness, Daniel & Weber 1997, Aures roughness, asper
 
@@ -1067,7 +1067,7 @@ What the projects state:
 
 # Roughness from the Sottek Hearing Model (ECMA-418-2)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html
 
 **Quantity:** Roughness · **Unit:** asper_HMS · **Also known as:** ECMA-418-2 roughness, asper_HMS, Sottek roughness, SHM roughness
 
@@ -1202,7 +1202,7 @@ What the projects state:
 
 # Roughness, DIN 38455
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/roughness-din-38455.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/roughness-din-38455.html
 
 **Quantity:** Roughness · **Unit:** asper · **Also known as:** DIN 38455, Rauigkeit, German roughness standard
 
@@ -1231,7 +1231,7 @@ No open-source implementation has been found yet. If you know one, please [open 
 
 # Fluctuation strength, Osses et al. model and Fastl & Zwicker formula
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-osses.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-osses.html
 
 **Quantity:** Fluctuation strength · **Unit:** vacil · **Also known as:** fluctuation strength, vacil, Osses 2016, Fastl and Zwicker fluctuation strength
 
@@ -1325,7 +1325,7 @@ What the projects state:
 
 # Fluctuation strength from the Sottek Hearing Model (ECMA-418-2)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-ecma-418-2.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-ecma-418-2.html
 
 **Quantity:** Fluctuation strength · **Unit:** vacil_HMS · **Also known as:** ECMA-418-2 fluctuation strength, vacil_HMS, Sottek fluctuation strength
 
@@ -1402,7 +1402,7 @@ What the projects state:
 
 # Tonality, Aures/Terhardt model
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/tonality-aures.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/tonality-aures.html
 
 **Quantity:** Tonality · **Unit:** t.u. · **Also known as:** Aures tonality, Terhardt tonality, tonality units, t.u., sensory euphony
 
@@ -1476,7 +1476,7 @@ What the projects state:
 
 # Tonality from the Sottek Hearing Model (ECMA-418-2)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/tonality-ecma-418-2.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/tonality-ecma-418-2.html
 
 **Quantity:** Tonality · **Unit:** tu_HMS · **Also known as:** ECMA-418-2 tonality, psychoacoustic tonality, tu_HMS, Sottek tonality, SHM tonality, ECMA-74 Annex G
 
@@ -1600,7 +1600,7 @@ What the projects state:
 
 # Tone-to-noise ratio and prominence ratio (ECMA-418-1)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/tone-to-noise-prominence-ratio.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/tone-to-noise-prominence-ratio.html
 
 **Quantity:** Tonality · **Unit:** dB · **Also known as:** TNR, PR, ECMA-418-1, ECMA-74 Annex D, prominent discrete tones, ANSI S1.13 Annex
 
@@ -1688,7 +1688,7 @@ What the projects state:
 
 # Tonal components and tone adjustment (DIN 45681)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/tonality-din-45681.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/tonality-din-45681.html
 
 **Quantity:** Tonality · **Unit:** dB · **Also known as:** DIN 45681, tone adjustment, K_T, Tonzuschlag
 
@@ -1727,7 +1727,7 @@ None of these projects says how its code was validated.
 
 # Audibility of tones in noise (ISO/TS 20065)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iso-20065.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iso-20065.html
 
 **Quantity:** Tonality · **Unit:** dB · **Also known as:** ISO/TS 20065, ISO/PAS 20065, tonal audibility, decisive audibility, ΔL_ta
 
@@ -1768,7 +1768,7 @@ As reported by each project; LISQM has not run the code. Two implementations tha
 
 # Tonal audibility in environmental noise (ISO 1996-2)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iso-1996-2.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iso-1996-2.html
 
 **Quantity:** Tonality · **Unit:** dB · **Also known as:** ISO 1996-2 Annex C, ISO 1996-2 Annex J, ISO 1996-2 Annex K, tonal adjustment, environmental noise tonality
 
@@ -1827,7 +1827,7 @@ Not stated by MoSQITo; phonometry for ISO 1996-2:2017 and ISO 1996-2:2007.
 
 # Tonal audibility of wind turbine noise (IEC 61400-11)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iec-61400-11.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iec-61400-11.html
 
 **Quantity:** Tonality · **Unit:** dB · **Also known as:** IEC 61400-11, wind turbine tonality, tonal audibility
 
@@ -1866,7 +1866,7 @@ None of these projects says how its code was validated.
 
 # Prominence of impulsive sounds (ISO/PAS 1996-3, NT ACOU 112)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/impulsiveness.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/impulsiveness.html
 
 **Quantity:** Impulsiveness · **Unit:** dB · **Also known as:** ISO/PAS 1996-3, NT ACOU 112, impulsiveness, impulse adjustment, impulsive sound prominence
 
@@ -1904,7 +1904,7 @@ None of these projects says how its code was validated.
 
 # Psychoacoustic annoyance (Widmann, Zwicker & Fastl, More, Di et al.)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/psychoacoustic-annoyance.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/psychoacoustic-annoyance.html
 
 **Quantity:** Psychoacoustic annoyance · **Unit:** dimensionless · **Also known as:** PA, psychoacoustic annoyance, Zwicker annoyance, Widmann annoyance, More annoyance, Di annoyance
 
@@ -2002,7 +2002,7 @@ What the projects state:
 
 # Equal-loudness-level contours (ISO 226)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/equal-loudness-contours.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/equal-loudness-contours.html
 
 **Quantity:** Related quantities · **Unit:** dB SPL, phon · **Also known as:** ISO 226, equal-loudness contours, phon curves, threshold of hearing
 
@@ -2057,7 +2057,7 @@ Not stated by MoSQITo, PSYCHO, PyDSM, Mosqito.NET, and IoSR Matlab Toolbox.
 
 # Perceived noise level, PNLT and EPNL (ICAO Annex 16, 14 CFR Part 36)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/epnl.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/epnl.html
 
 **Quantity:** Related quantities · **Unit:** PNdB, EPNdB · **Also known as:** EPNL, EPNdB, PNL, PNLT, perceived noisiness, noy, aircraft noise certification
 
@@ -2118,7 +2118,7 @@ Not stated by SUAVE and Zhen-Ni/epnl.
 
 # Aural detectability of sounds in background noise
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/metrics/aural-detectability.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/metrics/aural-detectability.html
 
 **Quantity:** Related quantities · **Unit:** d′ (detectability index), dB · **Also known as:** detectability, d-prime, signal detection, aural detection, audibility of aircraft
 
@@ -2156,7 +2156,7 @@ None of these projects says how its code was validated.
 
 # SQAT
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/sqat.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/sqat.html
 
 MATLAB toolbox for sound quality analysis that bundles most psychoacoustic metrics in one place: ISO 532-1 and ECMA-418-2 loudness, DIN 45692 sharpness, Daniel & Weber and ECMA-418-2 roughness, Osses fluctuation strength, Aures and ECMA-418-2 tonality, three psychoacoustic annoyance models (Widmann's, which SQAT also offers under its common attribution to Zwicker & Fastl; More; Di et al.) and EPNL. Every metric except the annoyance models has its own verification routine. Since v2.0 it also has a graphical interface.
 
@@ -2244,6 +2244,33 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Sottek Hearing Model fluctuation strength · ECMA-418-2:2025 (4th ed.); Psychoacoustic annoyance · Zwicker & Fastl (1999); Psychoacoustic annoyance · Widmann (1992).
 
+## Project map
+
+The lines of the project map that join SQAT to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html): **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Zwicker loudness and Roughness (Daniel & Weber))
+- From **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**: [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) (Zwicker loudness, Sottek Hearing Model loudness, Roughness (Daniel & Weber), Sottek Hearing Model roughness, Tonality (Aures), and Sottek Hearing Model tonality); [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) (Zwicker loudness, Sharpness, Roughness (Daniel & Weber), Fluctuation strength (Osses et al.), Tonality (Aures), Psychoacoustic annoyance, and Perceived noise level and EPNL)
+
+### The author's own code
+
+- From [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (Mike Lotinga): **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Sottek Hearing Model loudness, Sottek Hearing Model roughness, and Sottek Hearing Model tonality)
+- From [fluctuation-strength-TUe](https://zhenxianli.github.io/LISQM/projects/fluctuation-strength-tue.html) (Alejandro Osses): **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Fluctuation strength (Osses et al.))
+
+### Used at run time
+
+- [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) calls **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Zwicker loudness, Sharpness, Roughness (Daniel & Weber), and Sottek Hearing Model tonality)
+
+### Results checked against another project
+
+- [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) against **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Fluctuation strength (Osses et al.))
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) against **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Fluctuation strength (Osses et al.) and Psychoacoustic annoyance)
+
+### Same contributor
+
+- **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Mike Lotinga)
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -2296,7 +2323,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # MoSQITo
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/mosqito.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/mosqito.html
 
 Python library for sound quality metrics: ISO 532-1 loudness, DIN 45692 sharpness, Daniel & Weber roughness, ECMA-418-2 hearing-model loudness (Clause 5) and roughness (2nd edition), tone-to-noise and prominence ratios, and the speech intelligibility index. Widely used, but without a release or a commit since April 2024.
 
@@ -2352,6 +2379,36 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Tonality (Aures) · Aures (1985b); Tonal audibility (ISO 1996-2) · ISO 1996-2:2017; Equal-loudness contours · ISO 226:2003.
 
+## Project map
+
+The lines of the project map that join MoSQITo to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From BASIC program of DIN 45631 (Zwicker et al., 1991): **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness)
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**: [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) (Zwicker loudness and Roughness (Daniel & Weber)); [Kirin Hypha](https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html) (Zwicker loudness and Sharpness); [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.html) (Zwicker loudness, Sottek Hearing Model loudness, Sharpness, Roughness (Daniel & Weber), Sottek Hearing Model roughness, Tone-to-noise ratio and prominence ratio, and Equal-loudness contours); [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) (Roughness (Daniel & Weber)); [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (Zwicker loudness); [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html) (Tone-to-noise ratio and prominence ratio); [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) (Zwicker loudness)
+
+### The author's own code
+
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Daniel Jiménez-Caminero Costa): [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html) (Sottek Hearing Model loudness)
+
+### Used at run time
+
+- [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) calls **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sharpness, and Roughness (Daniel & Weber))
+- [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) calls **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sharpness, and Roughness (Daniel & Weber))
+- [PsychoBox](https://zhenxianli.github.io/LISQM/projects/psychobox.html) calls **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sottek Hearing Model loudness, Sharpness, Roughness (Daniel & Weber), and Sottek Hearing Model roughness)
+- [Soundscapy](https://zhenxianli.github.io/LISQM/projects/soundscapy.html) calls **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sharpness, and Roughness (Daniel & Weber))
+
+### Results checked against another project
+
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Sharpness)
+- [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Tone-to-noise ratio and prominence ratio)
+- [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness)
+- [SoundPalette](https://zhenxianli.github.io/LISQM/projects/soundpalette.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sharpness, and Roughness (Daniel & Weber))
+
+### Same contributor
+
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -2392,7 +2449,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # sottek-hearing-model
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html
 
 Python implementation of the ECMA-418-2:2025 (4th edition) Sottek Hearing Model metrics: loudness and roughness (with binaural combination), tonality (per channel), and fluctuation strength on the main branch. Translated from the MATLAB code used in SQAT and the RefMap project.
 
@@ -2444,6 +2501,32 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Unit tests check the standard's reference signal, which should give 1 tu_HMS, at 48 and 44.1 kHz.
   - RefMap's verification against ArtemiS v17.1, as for loudness.
 
+## Project map
+
+The lines of the project map that join sottek-hearing-model to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)**: [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) (Sottek Hearing Model loudness and Sottek Hearing Model tonality)
+
+### The author's own code
+
+- From [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (Mike Lotinga): **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model loudness, Sottek Hearing Model roughness, Sottek Hearing Model fluctuation strength, and Sottek Hearing Model tonality)
+
+### Used at run time
+
+- [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) calls **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model roughness) and needs **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model loudness and Sottek Hearing Model tonality)
+- [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) calls **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model loudness, Sottek Hearing Model roughness, and Sottek Hearing Model tonality)
+- [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) calls **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model loudness, Sottek Hearing Model roughness, and Sottek Hearing Model tonality)
+
+### Results checked against another project
+
+- [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) against **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model roughness and Sottek Hearing Model fluctuation strength)
+
+### Same contributor
+
+- **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Mike Lotinga)
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -2478,7 +2561,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # acoustic-toolbox
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/acoustic-toolbox.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/acoustic-toolbox.html
 
 Python acoustics library under the Université Gustave Eiffel GitHub organisation, continuing python-acoustics. For this list it is relevant for its tonal audibility and tonal adjustment after ISO 1996-2:2007.
 
@@ -2512,6 +2595,27 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Ported or adapted from [python-acoustics](https://zhenxianli.github.io/LISQM/projects/python-acoustics.html).
   - As in python-acoustics, the test of the examples in the standard is commented out.
 
+## Project map
+
+The lines of the project map that join acoustic-toolbox to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From [python-acoustics](https://zhenxianli.github.io/LISQM/projects/python-acoustics.html): [acoustic-toolbox](https://zhenxianli.github.io/LISQM/projects/acoustic-toolbox.html) (Tonal audibility (ISO 1996-2))
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+- [acoustic-toolbox](https://zhenxianli.github.io/LISQM/projects/acoustic-toolbox.html) and [Soundscapy](https://zhenxianli.github.io/LISQM/projects/soundscapy.html) (Andrew Mitchell)
+
 ## Notes
 
 - Based on python-acoustics (per the README) and keeps its git history; development under the new name started in July 2024.
@@ -2536,7 +2640,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # AMT
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/amt.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/amt.html
 
 MATLAB/Octave toolbox of auditory models for reproducible research. Its loudness models include the Moore–Glasberg models for stationary sounds (`moore1997`, `chen2011`), time-varying sounds (`glasberg2002`) and binaural loudness (`moore2016`).
 
@@ -2578,6 +2682,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 - [Time-varying loudness (Moore–Glasberg–Schlittenlacher)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.html), Glasberg & Moore (2002): standard or paper data
   - Has the experiment script `exp_glasberg2002`; AMT's experiment scripts reproduce the results of the publication they are named after.
 
+## Project map
+
+The lines of the project map that join AMT to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html): [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html) (Moore–Glasberg loudness and Time-varying loudness (Moore–Glasberg–Schlittenlacher)); [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.html) (Time-varying loudness (Moore–Glasberg–Schlittenlacher))
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - Releases are published as downloads on SourceForge (`amtoolbox` and `amtoolbox-full`); the git repository's default branch is `develop`. The SourceForge project page mentions no GitHub or GitLab mirror.
@@ -2602,7 +2726,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # refmap-psychoacoustics
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html
 
 Research code of the REFMAP project at the University of Salford, in MATLAB with Python ports. Implements ECMA-418-2:2025 loudness, tonality and roughness, and also sharpness, impulsiveness, psychoacoustic annoyance and aural detectability models.
 
@@ -2648,6 +2772,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Sharpness · DIN 45692:2009; Psychoacoustic annoyance · Di et al. (2016); Psychoacoustic annoyance · More (2010); Aural detectability · Rizzi et al. (2025); Aural detectability · Fidell et al. (1974).
 
+## Project map
+
+The lines of the project map that join refmap-psychoacoustics to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+- From [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (Mike Lotinga): **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Sottek Hearing Model loudness, Sottek Hearing Model roughness, and Sottek Hearing Model tonality); **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model loudness, Sottek Hearing Model roughness, Sottek Hearing Model fluctuation strength, and Sottek Hearing Model tonality)
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - Its MATLAB ECMA-418-2 code is the origin of SQAT's ECMA-418-2 functions, of the Python package sottek-hearing-model, and through SQAT of MetaSona's ECMA-418-2 kernels. The Python functions `shm_loudness_ecma`, `shm_tonality_ecma` and `shm_roughness_ecma` in this repository import parts of the sottek-hearing-model package, so they are listed under that package rather than here.
@@ -2678,7 +2822,7 @@ Not stated for Sharpness · DIN 45692:2009; Psychoacoustic annoyance · Di et al
 
 # AARAE
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/aarae.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/aarae.html
 
 Audio and Acoustical Response Analysis Environment: a MATLAB environment with a graphical interface, made to support teaching and research in acoustics. Its analysers include ISO 532-1 and Chalupper–Fastl loudness, Moore–Glasberg loudness (stationary, time-varying and binaural), sharpness and Daniel & Weber roughness.
 
@@ -2719,6 +2863,28 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Sharpness · Fastl & Zwicker (2007).
 
+## Project map
+
+The lines of the project map that join AARAE to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html): **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Zwicker loudness and Roughness (Daniel & Weber))
+- From ISO 532-1 Annex A reference program: [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html) (Zwicker loudness)
+
+### The author's own code
+
+- From [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (Densil Cabrera): [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html) (Zwicker loudness, Moore–Glasberg loudness, Time-varying loudness (Moore–Glasberg–Schlittenlacher), and Roughness (Daniel & Weber))
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - `LoudnessZwickerISO532.m` computes Zwicker loudness with the ISO 532 one-third-octave filter bank; the edition is not stated.
@@ -2746,7 +2912,7 @@ Not stated for Sharpness · Fastl & Zwicker (2007).
 
 # iso532-3 (tv2018.m)
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/js2251-iso532-3.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/js2251-iso532-3.html
 
 MATLAB code by Brian C. J. Moore, Brian R. Glasberg and Josef Schlittenlacher (Cambridge Hearing Group) for the loudness of time-varying sounds: the model of Moore et al. (2016) with the revised time constants of Moore et al. (2018). Its readme calls `tv2018.m` "the reference Matlab code referred to in ISO 532-3".
 
@@ -2777,6 +2943,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 - [Time-varying loudness (Moore–Glasberg–Schlittenlacher)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.html), ISO 532-3:2023: not stated
   - The folder "code for tables" has scripts that compute Table 5 (sone to phon) and the values of Annexes B and C (AnnexC.m is headed "Signals numbered as in ISO 532-2 Annex B"); the scripts do not name ISO 532-3.
 
+## Project map
+
+The lines of the project map that join iso532-3 (tv2018.m) to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From [iso532-3 (tv2018.m)](https://zhenxianli.github.io/LISQM/projects/js2251-iso532-3.html): [LoudnessModel](https://zhenxianli.github.io/LISQM/projects/loudnessmodel.html) (Time-varying loudness (Moore–Glasberg–Schlittenlacher))
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - There is no README.md; the documentation is the PDF "readme TVL 2018", which includes a worked example with the file 1k100ms.wav.
@@ -2803,7 +2989,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # ITA-Toolbox
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/ita-toolbox.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/ita-toolbox.html
 
 MATLAB toolbox for acoustic measurements and signal processing from the Institute of Technical Acoustics, RWTH Aachen University, open source since 2010. Its psychoacoustics application computes stationary loudness after DIN 45631 / ISO 532 B, time-varying loudness after DIN 45631/A1, Daniel & Weber roughness and DIN 45681 tonality (2002 draft).
 
@@ -2844,6 +3030,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Tonal components (DIN 45681) · E DIN 45681:2002-11.
 
+## Project map
+
+The lines of the project map that join ITA-Toolbox to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From BASIC program of DIN 45631 (Zwicker et al., 1991): [ITA-Toolbox](https://zhenxianli.github.io/LISQM/projects/ita-toolbox.html) (Zwicker loudness)
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -2875,7 +3081,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # PSYCHO
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/pd-psycho.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/pd-psycho.html
 
 Pure Data library of psychoacoustic objects (C externals and abstractions) from the author's research on dissonance models. Includes ISO 226:2003 equal-loudness contours and phon, sone and dB conversions, as well as roughness, sharpness and tonalness objects.
 
@@ -2929,7 +3135,7 @@ The project does not say how any of these were validated.
 
 # PyDSM
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/pydsm.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/pydsm.html
 
 Python toolbox for the design and simulation of delta-sigma modulators. It contains a helper module, `pydsm.iso226`, with ISO 226:2003 equal-loudness contours.
 
@@ -2983,7 +3189,7 @@ The project does not say how any of these were validated.
 
 # MetaSona
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/metasona.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/metasona.html
 
 **Newly released project.** First released in September 2026. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3039,6 +3245,27 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Sharpness · DIN 45692:2009.
 
+## Project map
+
+The lines of the project map that join MetaSona to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**: [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) (Zwicker loudness and Roughness (Daniel & Weber))
+- From **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**: [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) (Zwicker loudness, Sottek Hearing Model loudness, Roughness (Daniel & Weber), Sottek Hearing Model roughness, Tonality (Aures), and Sottek Hearing Model tonality)
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -3075,7 +3302,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # ecma418-torch
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html
 
 **Newly released project.** First published on GitHub on 2026-10-11 (version 0.1.0 in its metadata); no release or PyPI package yet. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3113,6 +3340,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 - [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): compared with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** and ArtemiS SUITE (HEAD acoustics)
   - The 1 kHz tone amplitude-modulated at 4 Hz (60 dB SPL) gives 0.99579 vacil for 10 s (the test allows 1e-2 around 1), and the average specific fluctuation strength in band 17 is 0.38876, against 0.395 from ArtemiS v17 as quoted in the tests of sottek-hearing-model.
   - Against sottek-hearing-model run as an oracle on two signals: with that package's three choices, the time-dependent values differ by at most 6.3e-5 vacil and the single values by at most 6.3e-5; with the defaults, which follow the printed text, the single values differ by 0.2 % and 0.5 %.
+
+## Project map
+
+The lines of the project map that join ecma418-torch to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md).
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+- [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) against **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model roughness and Sottek Hearing Model fluctuation strength)
+
+### Same contributor
+
 
 ## Before you compare numbers
 
@@ -3152,7 +3399,7 @@ For single metrics:
 
 # iso532_2_loudness
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html
 
 **Newly released project.** First and only commit on 2026-11-29; no release yet. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3184,6 +3431,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 - [Moore–Glasberg loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.html), ISO 532-2:2017: compared with [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (six cases from phonometry)
   - Tests compare the exact functions with reference values that their names attribute to phonometry: a 1 kHz tone at 40 dB (1.000 sone, 40 phon), a 1 kHz tone at 70 dB in a diffuse field heard with one ear, and three third-octave spectra (pink noise in free and diffuse field, and two music-like spectra), within 0.02 phon.
 
+## Project map
+
+The lines of the project map that join iso532_2_loudness to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md).
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+- [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html) against [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (Moore–Glasberg loudness)
+
+### Same contributor
+
+
 ## Notes
 
 - Besides the functions of the standard it has a precomputed `ThirdOctaveEngine`, which its tests keep within 0.25 phon of the exact calculation, and `Iso532Analyzer`, which summarises the loudness of streamed PCM audio in phon for loudness normalisation; neither is part of ISO 532-2.
@@ -3204,7 +3471,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # Kirin Hypha
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html
 
 **Newly released project.** First public commit in April 2026; v1.0.0 was released in May 2026. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3241,6 +3508,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**. It was compared with the code it was ported from, which checks the port only.
   - Tests assert agreement with MoSQITo within 0.05 acum.
 
+## Project map
+
+The lines of the project map that join Kirin Hypha to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**: [Kirin Hypha](https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html) (Zwicker loudness and Sharpness)
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - The loudness and sharpness code is a port of MoSQITo v1.2.1 (`loudness_zwtv` and its stages); the sources and changes are listed in `THIRD_PARTY_NOTICES.md`.
@@ -3264,7 +3551,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # Mosqito.NET
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/mosqito-net.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/mosqito-net.html
 
 **Newly released project.** First published on GitHub in April 2026. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3309,6 +3596,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Equal-loudness contours · ISO 226:2003.
 
+## Project map
+
+The lines of the project map that join Mosqito.NET to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**: [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.html) (Zwicker loudness, Sottek Hearing Model loudness, Sharpness, Roughness (Daniel & Weber), Sottek Hearing Model roughness, Tone-to-noise ratio and prominence ratio, and Equal-loudness contours)
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -3339,7 +3646,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # NumpyLibforPsychoAcoustic
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html
 
 **Newly released project.** First published on GitHub in November 2025. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3376,6 +3683,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Time-varying loudness (Moore–Glasberg–Schlittenlacher) · Glasberg & Moore (2002).
 
+## Project map
+
+The lines of the project map that join NumpyLibforPsychoAcoustic to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html): [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html) (Moore–Glasberg loudness and Time-varying loudness (Moore–Glasberg–Schlittenlacher))
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - The implementation document says the Moore (1997) model is "the same code as the amt-toolbox one"; the data preparation follows AMT's Glasberg (2002) data function.
@@ -3398,7 +3725,7 @@ Not stated for Time-varying loudness (Moore–Glasberg–Schlittenlacher) · Gla
 
 # phonometry
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/phonometry.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/phonometry.html
 
 **Newly released project.** Its psychoacoustics module was first released in July 2026 (version 3.1.0). Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3484,6 +3811,28 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Tonal audibility (ISO 1996-2) · ISO 1996-2:2017; Tonal audibility (ISO 1996-2) · ISO 1996-2:2007; Tonal audibility of wind turbines (IEC 61400-11) · IEC 61400-11:2012+AMD1:2018; Impulse prominence · ISO/PAS 1996-3:2022; Impulse prominence · NT ACOU 112.
 
+## Project map
+
+The lines of the project map that join phonometry to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From ISO 532-1 Annex A reference program: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (Zwicker loudness)
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+- [iso532_2_loudness](https://zhenxianli.github.io/LISQM/projects/iso532-2-loudness.html) against [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (Moore–Glasberg loudness)
+- [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) against **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Fluctuation strength (Osses et al.))
+
+### Same contributor
+
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -3525,7 +3874,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # PsychoacousticMetrics.jl
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html
 
 **Newly released project.** First registered in July 2026. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3576,6 +3925,31 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Cross-checked against SQAT's `PsychoacousticAnnoyance_Widmann1992`: an 840-case formula grid, reproduced bit-exactly, and six signal-level cases with SQAT's own N5, S5, R5 and FS5 vendored, so that every deviation is attributed to a component.
   - Checked at the published 1 au anchor (a 1 kHz tone at 40 dB SPL): on the 4 s cross-check case, the percentile convention lands 0.1 % from it and the stationary approximation 0.8 %; on the README's 5 s examples, 0.3 % and 1.4 %.
 
+## Project map
+
+The lines of the project map that join PsychoacousticMetrics.jl to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**: [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) (Roughness (Daniel & Weber))
+
+### The author's own code
+
+
+### Used at run time
+
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) needs [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (Sharpness and Psychoacoustic annoyance)
+
+### Results checked against another project
+
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Sharpness)
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) against **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Fluctuation strength (Osses et al.) and Psychoacoustic annoyance)
+
+### Same contributor
+
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) and [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (slink)
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) and [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) (slink)
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -3601,7 +3975,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # PySQA Web
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/pysqa-web.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/pysqa-web.html
 
 **Newly released project.** Its repository starts on 2026-06-25; there are no releases or tags. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3652,6 +4026,28 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 Not stated for Zwicker loudness · ISO 532-1:2017; Sharpness · DIN 45692:2009; Roughness (Daniel & Weber) · Daniel & Weber (1997); Sottek Hearing Model roughness · ECMA-418-2:2025 (4th ed.).
 
+## Project map
+
+The lines of the project map that join PySQA Web to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)**: [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) (Sottek Hearing Model loudness and Sottek Hearing Model tonality)
+
+### The author's own code
+
+
+### Used at run time
+
+- [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) calls **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sharpness, and Roughness (Daniel & Weber))
+- [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) calls **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model roughness) and needs **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model loudness and Sottek Hearing Model tonality)
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -3689,7 +4085,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # rota-order
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/rota-order.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/rota-order.html
 
 **Newly released project.** First released in October 2026; the README calls it pre-alpha. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3750,6 +4146,29 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - For an order in a synthetic run-up, `order_prominence` gives the TNR within 1 dB of the analytic value in every speed bin, with a mean error below 0.4 dB.
   - A test compares the TNR of tones at 130 Hz to 4 kHz in flat noise with MoSQITo's `tnr_ecma_st` and requires agreement within 1.5 dB. MoSQITo follows ECMA-74:2019, so the comparison crosses editions. The test runs only where MoSQITo is installed, which the project's continuous integration does not do.
 
+## Project map
+
+The lines of the project map that join rota-order to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md).
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+
+### Used at run time
+
+- [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) calls **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sharpness, and Roughness (Daniel & Weber))
+- [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) calls **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Zwicker loudness, Sharpness, Roughness (Daniel & Weber), and Sottek Hearing Model tonality)
+- [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) calls **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model loudness, Sottek Hearing Model roughness, and Sottek Hearing Model tonality)
+
+### Results checked against another project
+
+- [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Tone-to-noise ratio and prominence ratio)
+
+### Same contributor
+
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -3801,7 +4220,7 @@ For single metrics:
 
 # soneflow
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/soneflow.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/soneflow.html
 
 **Newly released project.** Developed as iso532-1-rs from July 2026; first public release, as soneflow 0.1.0, on 2026-11-25. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3835,6 +4254,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - With its default zero initial state, time-varying loudness of a 3 s test signal differs from MoSQITo by 5.8e-3 sone: MoSQITo starts the nonlinear decay from the last frame of the signal.
   - The README says the test suite checks Annex B of ISO 532-1, but the results are not published.
 
+## Project map
+
+The lines of the project map that join soneflow to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md).
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+- [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness)
+
+### Same contributor
+
+
 ## Notes
 
 - Renamed by its author from iso532-1-rs, whose repository has returned "not found" since November 2026, and published in a new repository whose version series restarts at 0.1.0; the earlier development is not published ([issue #6](https://github.com/ZhenxianLi/LISQM/issues/6), CHANGELOG.md).
@@ -3861,7 +4300,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # SoundPalette
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/soundpalette.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/soundpalette.html
 
 **Newly released project.** Its psychoacoustic metrics were added in July 2026 (v0.5.0). Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3899,6 +4338,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 - [Roughness (Daniel & Weber)](https://zhenxianli.github.io/LISQM/metrics/roughness-daniel-weber.html), Daniel & Weber (1997): compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**
   - Compared with MoSQITo 1.2.1 with a wider tolerance (±15 %); the README notes that published Daniel & Weber implementations differ by about 10–20 %.
 
+## Project map
+
+The lines of the project map that join SoundPalette to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md).
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+- [SoundPalette](https://zhenxianli.github.io/LISQM/projects/soundpalette.html) against **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sharpness, and Roughness (Daniel & Weber))
+
+### Same contributor
+
+
 ## Notes
 
 - The psychoacoustic metrics were added in v0.5.0 (July 2026), with "mapping v2".
@@ -3924,7 +4383,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # torch_amt
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/torch-amt.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/torch-amt.html
 
 **Newly released project.** First released in February 2026. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -3961,6 +4420,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Ported or adapted from [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html). It was compared with the code it was ported from, which checks the port only.
   - Agreement with AMT is claimed in the documentation, without stored reference data.
 
+## Project map
+
+The lines of the project map that join torch_amt to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html): [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.html) (Time-varying loudness (Moore–Glasberg–Schlittenlacher))
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - The README asks users to cite both the software and the AMT paper (Majdak, Hollomey & Baumgartner, 2022).
@@ -3982,7 +4461,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # ZwickerLoudness.jl
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html
 
 **Newly released project.** First registered in February 2026. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -4023,6 +4502,30 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - An Annex B.4 "Test signal 6" test regenerates band levels from a local MoSQITo checkout and is skipped when none is present; CI clones MoSQITo for it.
   - The ISO WAV files are not included.
 
+## Project map
+
+The lines of the project map that join ZwickerLoudness.jl to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**: [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (Zwicker loudness)
+
+### The author's own code
+
+
+### Used at run time
+
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) needs [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (Sharpness and Psychoacoustic annoyance)
+- [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) calls [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (Zwicker loudness)
+
+### Results checked against another project
+
+
+### Same contributor
+
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) and [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (slink)
+- [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) and [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) (slink)
+
 ## Notes
 
 - Version 0.1.0 (February 2026) was described as "ISO 532B" and was never registered; the code was rewritten for ISO 532-1:2017 in 0.2.0, the first version in the Julia General registry (2026-02-11).
@@ -4047,7 +4550,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # pySQAT
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/pysqat.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/pysqat.html
 
 Python port of the MATLAB toolbox SQAT (README title "SQAT4PY") with a PySide6 graphical interface. Covers ISO 532-1 loudness, DIN 45692 sharpness, Daniel & Weber roughness, Osses fluctuation strength, Aures tonality, three psychoacoustic annoyance models and EPNL; its ECMA-418-2 functions call sottek-hearing-model.
 
@@ -4095,6 +4598,27 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Code ported from the same source is expected to agree, so that comparison is not an independent check.
   - Compared by `validation/FINAL_VAL.py` with the bundled SQAT v1.3 MATLAB code, which follows ECMA-418-2:2024 (3rd edition); the 4th edition computes tonality as the 3rd does.
 
+## Project map
+
+The lines of the project map that join pySQAT to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**: [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) (Zwicker loudness, Sharpness, Roughness (Daniel & Weber), Fluctuation strength (Osses et al.), Tonality (Aures), Psychoacoustic annoyance, and Perceived noise level and EPNL)
+
+### The author's own code
+
+
+### Used at run time
+
+- [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) calls **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (Sottek Hearing Model loudness, Sottek Hearing Model roughness, and Sottek Hearing Model tonality)
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - Developed since May 2025 under the PALILA-TUDelft GitHub organisation; no release or tag yet.
@@ -4120,7 +4644,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # LoudnessModel
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/loudnessmodel.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/loudnessmodel.html
 
 Python translation of the Cambridge MATLAB code for the TVL2018 loudness model: Moore et al. (2016) with the revised time constants of Moore et al. (2018). Computes instantaneous, short-term and long-term loudness, in a NumPy version and a JAX version.
 
@@ -4152,6 +4676,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Tests run in GitHub Actions compare overall loudness, the first five short-term and long-term values and selected intermediate stages for one input (1 kHz tone, 100 ms, 32 kHz) with hard-coded expected values.
   - The README calls this "a known accurate output", but neither it nor the tests say where the values come from.
 
+## Project map
+
+The lines of the project map that join LoudnessModel to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From [iso532-3 (tv2018.m)](https://zhenxianli.github.io/LISQM/projects/js2251-iso532-3.html): [LoudnessModel](https://zhenxianli.github.io/LISQM/projects/loudnessmodel.html) (Time-varying loudness (Moore–Glasberg–Schlittenlacher))
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - The README credits Brian C. J. Moore, Brian R. Glasberg and Josef Schlittenlacher for the MATLAB model and links the original MATLAB code (the first download on https://www.psychol.cam.ac.uk/hearing#programs). That page now needs a University of Cambridge login; an [archived copy](https://web.archive.org/web/20251123130736/https://www.psychol.cam.ac.uk/hearing) from November 2025 still links the code, an earlier version of the code in [iso532-3](https://github.com/js2251/iso532-3).
@@ -4175,7 +4719,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # deeuu/loudness
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html
 
 **Legacy project.** Not maintained. Its last commit was in August 2019, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4215,6 +4759,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Unit tests cover each module and model.
   - A validation script writes computed and expected loudness of pure tones to CSV; the expected values are labelled "Table 7" and "Example 2" without naming their source.
 
+## Project map
+
+The lines of the project map that join deeuu/loudness to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From BASIC program of DIN 45631 (Zwicker et al., 1991): [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) (Zwicker loudness)
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - Also includes the dynamic loudness model of Chen & Hu (2012) (`DynamicLoudnessCH2012`) and partial-loudness stages after Moore, Glasberg & Baer (1997) and Chen et al. (2011) (`SpecificPartialLoudnessMGB1997`, `SpecificPartialLoudnessCHGM2011`); neither has an entry in this list.
@@ -4240,7 +4804,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # fluctuation-strength-TUe
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/fluctuation-strength-tue.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/fluctuation-strength-tue.html
 
 **Legacy project.** Not maintained. Its last commit was in January 2020, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4273,6 +4837,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 - [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-osses.html), Osses et al. (2016): standard or paper data
   - `demos/demo_osses2016a.m` reproduces the figures of the paper with the included stimuli (AM and FM tones, AM noise and excerpts of real sounds).
 
+## Project map
+
+The lines of the project map that join fluctuation-strength-TUe to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+- From [fluctuation-strength-TUe](https://zhenxianli.github.io/LISQM/projects/fluctuation-strength-tue.html) (Alejandro Osses): **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (Fluctuation strength (Osses et al.))
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - The header says the algorithm was "adapted from the Roughness model" and programmed by Alejandro Osses and Rodrigo García at TU/e, 2014–2016.
@@ -4296,7 +4880,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # HAW loudness tool
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/haw-specific-loudness.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/haw-specific-loudness.html
 
 **Legacy project.** Not maintained. Its last commit was in December 2022, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4358,7 +4942,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # IoSR Matlab Toolbox
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/iosr-matlab-toolbox.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/iosr-matlab-toolbox.html
 
 **Legacy project.** Not maintained. Its last commit was in August 2017, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4411,7 +4995,7 @@ The project does not say how any of these were validated.
 
 # MoSQITo-FDP
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html
 
 **Legacy project.** Archived by its authors; its last commit was in July 2021. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4448,6 +5032,27 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**.
   - The README lists TNR/PR as available but not validated; the tests use synthetic tones in white noise.
 
+## Project map
+
+The lines of the project map that join MoSQITo-FDP to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**: [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html) (Tone-to-noise ratio and prominence ratio)
+
+### The author's own code
+
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Daniel Jiménez-Caminero Costa): [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html) (Sottek Hearing Model loudness)
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - Commits run from 2021-06-13 to 2021-07-05. The package inside is still named `mosqito`, and later work went into MoSQITo itself.
@@ -4472,7 +5077,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # PsychoacousticParametersMeasurer
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/psychoacoustic-parameters-measurer.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/psychoacoustic-parameters-measurer.html
 
 **Legacy project.** Not maintained. Its last commit was in June 2021, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4530,7 +5135,7 @@ The project does not say how any of these were validated.
 
 # PsySound3
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/psysound3.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/psysound3.html
 
 **Legacy project.** Not maintained. Its last commit was in March 2015, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4565,6 +5170,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 The project does not say how any of these were validated.
 
+## Project map
+
+The lines of the project map that join PsySound3 to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+- From [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (Densil Cabrera): [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html) (Zwicker loudness, Moore–Glasberg loudness, Time-varying loudness (Moore–Glasberg–Schlittenlacher), and Roughness (Daniel & Weber))
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - The GitHub repository is an automatic export of the Google Code project `psysound3`; its commits run from January 2009 to March 2015. It also bundles MIRtoolbox functions.
@@ -4593,7 +5218,7 @@ The project does not say how any of these were validated.
 
 # python-acoustics
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/python-acoustics.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/python-acoustics.html
 
 **Legacy project.** Archived by its authors; its last commit was in August 2023. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4628,6 +5253,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 - [Tonal audibility (ISO 1996-2)](https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iso-1996-2.html), ISO 1996-2:2007: own tests only
   - A test of the examples in the standard, using DELTA tone files, is commented out.
 
+## Project map
+
+The lines of the project map that join python-acoustics to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From [python-acoustics](https://zhenxianli.github.io/LISQM/projects/python-acoustics.html): [acoustic-toolbox](https://zhenxianli.github.io/LISQM/projects/acoustic-toolbox.html) (Tonal audibility (ISO 1996-2))
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - The successor is [acoustic-toolbox](https://github.com/Universite-Gustave-Eiffel/acoustic-toolbox), which continues the same code.
@@ -4653,7 +5298,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # SUAVE
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/suave.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/suave.html
 
 **Legacy project.** Not maintained. Its last commit was in December 2022, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4704,7 +5349,7 @@ The project does not say how any of these were validated.
 
 # Swift & Gee codes
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/rapid-loudness-sharpness.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/rapid-loudness-sharpness.html
 
 **Legacy project.** Not maintained. Its last commit was in January 2020, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4767,7 +5412,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # Zhen-Ni/epnl
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/zhen-ni-epnl.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/zhen-ni-epnl.html
 
 **Legacy project.** Not maintained. Its last commit was in July 2023, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4818,7 +5463,7 @@ The project does not say how any of these were validated.
 
 # zwickerloudness
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/zwickerloudness-sourceforge.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/zwickerloudness-sourceforge.html
 
 **Legacy project.** Not maintained. Its last commit was in June 2018, more than three years ago. Kept here for reference. Its code may follow an older edition and may not run with current software.
 
@@ -4851,6 +5496,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Ported or adapted from BASIC program of DIN 45631 (Zwicker et al., 1991).
   - The documentation in the release archive says that tests with "classical cases", such as the included test WAV files, "seems to give correct results", and invites users to compare the output with that of the original BASIC program.
 
+## Project map
+
+The lines of the project map that join zwickerloudness to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From BASIC program of DIN 45631 (Zwicker et al., 1991): [zwickerloudness](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-sourceforge.html) (Zwicker loudness)
+
+### The author's own code
+
+
+### Used at run time
+
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - Partly ported from the BASIC "Program for calculating loudness according to DIN 45631 (ISO 532B)", published in the Journal of the Acoustical Society of Japan in 1991, as obtained from Osaka University's website.
@@ -4872,7 +5537,7 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 # PsychoBox
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/psychobox.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/psychobox.html
 
 Desktop application (PySide6 GUI) for playing, editing, filtering and analysing audio. Its psychoacoustic metrics are computed by MoSQITo 1.2.1: Zwicker loudness, ECMA-418-2 loudness, DIN 45692 sharpness, Daniel & Weber roughness and ECMA-418-2 roughness.
 
@@ -4905,6 +5570,26 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 The project does not say how any of these were validated.
 
+## Project map
+
+The lines of the project map that join PsychoBox to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md).
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+
+### Used at run time
+
+- [PsychoBox](https://zhenxianli.github.io/LISQM/projects/psychobox.html) calls **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sottek Hearing Model loudness, Sharpness, Roughness (Daniel & Weber), and Sottek Hearing Model roughness)
+
+### Results checked against another project
+
+
+### Same contributor
+
+
 ## Notes
 
 - `requirements.txt` pins `mosqito==1.2.1`; PsychoBox itself states no standard editions.
@@ -4928,7 +5613,7 @@ The project does not say how any of these were validated.
 
 # Soundscapy
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/soundscapy.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/soundscapy.html
 
 Python library for soundscape assessment. Its optional audio module computes psychoacoustic metrics of binaural recordings, per channel, by calling MoSQITo: time-varying Zwicker loudness, DIN 45692 sharpness and Daniel & Weber roughness.
 
@@ -4963,6 +5648,27 @@ As reported by the project; LISQM has not run the code. Two implementations that
 
 The project does not say how any of these were validated.
 
+## Project map
+
+The lines of the project map that join Soundscapy to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md).
+
+### Ported or adapted from another project
+
+
+### The author's own code
+
+
+### Used at run time
+
+- [Soundscapy](https://zhenxianli.github.io/LISQM/projects/soundscapy.html) calls **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (Zwicker loudness, Sharpness, and Roughness (Daniel & Weber))
+
+### Results checked against another project
+
+
+### Same contributor
+
+- [acoustic-toolbox](https://zhenxianli.github.io/LISQM/projects/acoustic-toolbox.html) and [Soundscapy](https://zhenxianli.github.io/LISQM/projects/soundscapy.html) (Andrew Mitchell)
+
 ## Notes
 
 - The psychoacoustic functions need the optional `audio` extra (MoSQITo 1.2.1 or newer). Environmental acoustic metrics come from acoustic-toolbox and ecoacoustic indices from scikit-maad.
@@ -4986,7 +5692,7 @@ The project does not say how any of these were validated.
 
 # ZwickerLoudnessAudio.jl
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html
 
 **Newly released project.** First registered in June 2026. Not yet seen to be widely used in the community. Check its validation before relying on it.
 
@@ -5025,6 +5731,29 @@ As reported by the project; LISQM has not run the code. Two implementations that
   - Cross-checked end to end with MoSQITo `loudness_zwtv` (N(t) about 3e-16 relative, N5/N10 about 2e-15 absolute).
   - An Annex B.4 test is skipped when the ISO recording is not available locally.
 
+## Project map
+
+The lines of the project map that join ZwickerLoudnessAudio.jl to other projects (the whole map: https://zhenxianli.github.io/LISQM/projects/map.md). Agreement between a project and the code it was ported or adapted from only checks the port.
+
+### Ported or adapted from another project
+
+- From **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**: [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) (Zwicker loudness)
+
+### The author's own code
+
+
+### Used at run time
+
+- [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) calls [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) (Zwicker loudness)
+
+### Results checked against another project
+
+
+### Same contributor
+
+- [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) and [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) (slink)
+- [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html) and [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) (slink)
+
 ## Before you compare numbers
 
 Implementations of the same metric can give different numbers without either being wrong. Check these choices first.
@@ -5049,7 +5778,7 @@ Implementations of the same metric can give different numbers without either bei
 
 # PsyTools
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/psytools.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/psytools.html
 
 **Status unknown.** The repository cannot be opened without a login. It redirects to the TU Graz GitLab login page, while the author's profile page on the same server is public (checked 2026-10-07). What it implements has not been verified, so it is not listed under the metrics.
 
@@ -5084,7 +5813,7 @@ As described in the sources below; the code itself could not be checked.
 
 # Project map
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/projects/map.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/projects/map.html
 
 Each line of the map joins two projects: code ported or adapted from another project, the author's own code moved between projects, a project that uses another one at run time, results checked against another project, or a shared contributor. The lines come from the implementation rows on the project pages. On the web page, arrows point from the source to the project that uses it, and a check points from the project to the one it checked its results against.
 
@@ -5156,7 +5885,7 @@ Left out, as its code could not be opened: [PsyTools](https://zhenxianli.github.
 
 # Standards and models
 
-> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-15. Web page: https://zhenxianli.github.io/LISQM/standards.html
+> Part of [LISQM](https://zhenxianli.github.io/LISQM/) (List of Implementations of Sound Quality Metrics), a list of open-source implementations of psychoacoustic metrics. Data as of 2026-12-18. Web page: https://zhenxianli.github.io/LISQM/standards.html
 
 All documents the list refers to, newest first. Each implementation in the list is tied to one of these editions. They are also available as BibTeX, together with the papers that describe the listed software: https://zhenxianli.github.io/LISQM/references.bib
 

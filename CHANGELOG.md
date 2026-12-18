@@ -2,6 +2,14 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-18: Version 0.6.0: a project map on every project page
+
+Every project page with a recorded relation now has a project map: the lines of the
+[whole map](https://zhenxianli.github.io/LISQM/projects/map.html) that join the project to other projects (code
+ported or adapted, the author's own code, use at run time, results checked against another project, the same
+contributor), with the same colours and legend, followed by the same lines in words. Projects without a recorded
+relation have no such section.
+
 ## 2026-12-15: Version 0.5.19: independent validation planned for version 0.7
 
 The independent validation of every listed implementation is now planned for version 0.7 instead of 0.6. Ideas

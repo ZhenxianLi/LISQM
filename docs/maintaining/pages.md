@@ -127,8 +127,12 @@ Built by `project_page()` from `data/projects/<id>.yaml` and the snapshot.
   commit, stars, maintainers, AI assistance (only as disclosed by the project), paper, how to cite, the date the
   entry was checked. The licence is given here, not as a tag.
 - **What it implements**, **How it was validated** (with the owner's `maintainer_check` where there is one),
-  **Before you compare numbers** (the project's conventions), **Notes**, **Before you rely on it** (`caveats`: known
-  problems, with links), **Sources**.
+  **Project map**, **Before you compare numbers** (the project's conventions), **Notes**, **Before you rely on it**
+  (`caveats`: known problems, with links), **Sources**.
+- **Project map** (since 0.6.0): the lines of the whole map that join this project to another, drawn with the same
+  kinds, colours and legend, and nothing between the other projects; a link to the whole map; below the picture the
+  same lines in words, grouped by kind (on phones a hint points to them, as the picture scrolls sideways). A project
+  with no line has no such section. Built by `relations.around()`; the Markdown twin lists the lines in words.
 - A project whose code cannot be opened shows *Status unknown*, its `access_note` and `claim`, and is not listed
   under the metrics.
 - *Check* after any change to the project's file, and after a refresh that changed its release or activity.

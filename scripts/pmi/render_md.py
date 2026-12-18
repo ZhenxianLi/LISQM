@@ -215,6 +215,19 @@ def _relation_lines(index: Index, rel: dict, level: str) -> list[str]:
     return lines
 
 
+def _project_map(index: Index, p: dict) -> list[str]:
+    """Markdown twin of a project page's map: the lines that join the project to other projects, in words."""
+    rel = RL.around(index, p["id"])
+    if not RL.count_lines(rel):
+        return []
+    lines = ["## Project map", "",
+             f"The lines of the project map that join {p['name']} to other projects "
+             f"(the whole map: {index.site['base_url']}{md_twin(MAP)})."
+             + (" Agreement between a project and the code it was ported or adapted from only checks the port."
+                if rel["taken"] else ""), ""]
+    return lines + _relation_lines(index, rel, "###")
+
+
 def _metric_map(index: Index, m: dict) -> list[str]:
     """Markdown twin of a metric page's project map: the lines of that metric, in words."""
     rel = RL.relations(index, m)
@@ -383,6 +396,7 @@ def project_page(index: Index, p: dict) -> str:
                 [index.family[u["family"]]["name"], _functions(u), oneline(u["text"])]
                 for u in p["unclassified"]]) + [""]
         lines += _validation_section(index, p["_impls"], on_metric=False)
+        lines += _project_map(index, p)
         lines += _conventions(index, p["_impls"], p["_general_conventions"], on_metric=False)
     if p.get("notes"):
         lines += ["## Notes", ""] + [f"- {oneline(n)}" for n in p["notes"]] + [""]

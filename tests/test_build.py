@@ -771,6 +771,39 @@ class BuildTest(unittest.TestCase):
             impl.update(saved)
         self.assertEqual(self.index.validate(), [])
 
+    def test_project_page_maps(self) -> None:
+        # A project page draws only the lines of the whole map that join it to another project, and lists them in
+        # words; a project without any line has no such section.
+        def pairs(rel: dict) -> set:
+            return {(line["source"], line["user"], line["kind"]) for line in RL.lines(self.index, rel)}
+        whole = {t for t in pairs(RL.relations(self.index)) if "sqat" in t[:2]}
+        self.assertTrue(whole)
+        self.assertEqual(pairs(RL.around(self.index, "sqat")), whole)
+        alone = {p["id"] for p in RL.alone(self.index, RL.relations(self.index))}
+        self.assertTrue(alone)
+        for p in self.index.projects:
+            if p["id"] in alone:
+                self.assertEqual(RL.count_lines(RL.around(self.index, p["id"])), 0, p["id"])
+        lone = sorted(alone)[0]
+        page = (self.site / f"projects/{lone}.html").read_text(encoding="utf-8")
+        self.assertNotIn('<h2 id="map">', page)
+        self.assertNotIn("## Project map", (self.site / f"projects/{lone}.md").read_text(encoding="utf-8"))
+        page = (self.site / "projects/sqat.html").read_text(encoding="utf-8")
+        section = page[page.index('<h2 id="map">'):]
+        section = section[:section.index("<h2", 5)]
+        self.assertLess(page.index('<h2 id="validation">'), page.index('<h2 id="map">'))
+        self.assertIn('href="../projects/map.html"', section)
+        self.assertIn('<p id="map-words">', section)
+        self.assertIn('<h3>Used at run time</h3>', section)
+        if shutil.which("dot"):
+            self.assertIn('<svg class="map-graph"', section)
+            self.assertIn('xlink:href="../projects/rota-order.html"', section)
+            # Only the projects joined to SQAT: MoSQITo is on the whole map but has no line to SQAT.
+            self.assertNotIn('xlink:href="../projects/mosqito.html"', section)
+        md = (self.site / "projects/sqat.md").read_text(encoding="utf-8")
+        self.assertIn("## Project map", md)
+        self.assertIn("projects/map.md", md[md.index("## Project map"):])
+
     def test_metric_maps(self) -> None:
         def lines(mid: str) -> dict:
             rel = RL.relations(self.index, self.index.metric[mid])
