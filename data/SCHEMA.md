@@ -313,7 +313,7 @@ its version is released, and write a dated note in `updates.yaml` instead.
 
 ```yaml
 planned:
-  - version: "0.6"                            # the version that brings it
+  - version: "0.7"                            # the version that brings it
     title: Independent validation of every listed implementation
     text: >-                                  # markdown: one or two sentences
       Every listed implementation will be run on the same sound samples …

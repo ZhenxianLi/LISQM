@@ -454,6 +454,21 @@ def _metric_map_section(index: Index, path: str, m: dict, rel: dict) -> str:
     ])
 
 
+def _project_map_section(index: Index, path: str, p: dict) -> str:
+    """The project map around one project: the lines that join it to other projects, and nothing else."""
+    rel = RL.around(index, p["id"])
+    if not RL.count_lines(rel):
+        return ""
+    to_map = relative(path, MAP)
+    intro = (f'<p>The lines of the <a href="{to_map}">project map</a> that join {esc(p["name"])} to other projects.'
+             + (" Agreement between a project and the code it was ported or adapted from only checks the port."
+                if rel["taken"] else "") + "</p>")
+    picture = _map_picture(index, path, rel, ("#map-words", "below"),
+                           f"Project map around {p['name']}: the same lines are listed in words below the picture.")
+    return "\n".join(['<h2 id="map">Project map</h2>', intro] + ([picture] if picture else [])
+                     + [_map_words(index, path, rel)])
+
+
 def _conventions_section(index: Index, path: str, impls: list[dict], general: list[str], *, on_metric: bool) -> str:
     """"Before you compare numbers": choices that make correct implementations give different numbers. A metric
     page lists the metric's general points, then what each project states; a project page lists the project's
@@ -1071,6 +1086,7 @@ def project_page(index: Index, p: dict) -> str:
                 [esc(index.family[u["family"]]["name"]), _functions(u), inline(u["text"])]
                 for u in p["unclassified"]]))
         parts.append(_validation_section(index, path, p["_impls"], ids, on_metric=False))
+        parts.append(_project_map_section(index, path, p))
         parts.append(_conventions_section(index, path, p["_impls"], p["_general_conventions"], on_metric=False))
     if p.get("notes"):
         parts.append('<h2 id="notes">Notes</h2>')
@@ -1329,7 +1345,8 @@ def _line_sample(kind: str) -> str:
 
 
 def _map_words(index: Index, path: str, rel: dict) -> str:
-    """The relations of the map as lists, for readers who cannot see the picture or want to search it."""
+    """The relations of the map as lists, for readers who cannot see the picture or want to search it. On the map of
+    one project (a project page) only the kinds of line it has are listed, under the page's "Project map" heading."""
     link = lambda p: _project_link(path, p)  # noqa: E731
 
     def source(e: dict) -> str:
@@ -1364,12 +1381,15 @@ def _map_words(index: Index, path: str, rel: dict) -> str:
     people = "".join(f"<li>{link(index.project[a])} and {link(index.project[b])} "
                      f'<span class="muted">({esc(join_words(names))})</span></li>'
                      for (a, b), names in rel["people"].items())
-    parts = ['<h2 id="words">In words</h2>',
-             "<h3>Ported or adapted from another project</h3>", f'<ul class="map-words">{by_source(False)}</ul>',
-             "<h3>The author's own code</h3>", f'<ul class="map-words">{by_source(True)}</ul>',
-             "<h3>Used at run time</h3>", f'<ul class="map-words">{"".join(uses)}</ul>',
-             "<h3>Results checked against another project</h3>", f'<ul class="map-words">{compares}</ul>',
-             "<h3>Same contributor</h3>", f'<ul class="map-words">{people}</ul>']
+    groups = [("Ported or adapted from another project", by_source(False)), ("The author's own code", by_source(True)),
+              ("Used at run time", "".join(uses)), ("Results checked against another project", compares),
+              ("Same contributor", people)]
+    if rel.get("project"):
+        return "\n".join(['<p id="map-words">The same lines in words:</p>']
+                         + [f'<h3>{name}</h3>\n<ul class="map-words">{items}</ul>' for name, items in groups if items])
+    parts = ['<h2 id="words">In words</h2>']
+    for name, items in groups:
+        parts += [f"<h3>{name}</h3>", f'<ul class="map-words">{items}</ul>']
     alone = RL.alone(index, rel)
     if alone:
         whom = "it" if len(alone) == 1 else "them"
@@ -1402,7 +1422,7 @@ def _map_picture(index: Index, path: str, rel: dict, words: tuple[str, str] | No
         legend.append('<li><span class="key-box code">ISO 532-1</span> program published with a standard or a paper</li>')
     wide = re.search(r"min-width:(\d+)px", picture)
     hint = ""
-    if words:
+    if words and (not wide or int(wide.group(1)) > 340):
         hint = (f'<p class="small muted phone-only">Scroll the picture sideways, or read the same relations '
                 f'<a href="{words[0]}">in words</a> {words[1]}.</p>')
     elif wide and int(wide.group(1)) > 340:

@@ -291,14 +291,14 @@ class BuildTest(unittest.TestCase):
         self.assertIn("<h1>Independent validation</h1>", html)
         # With LISQM's own runs (data/validation/) the page shows their results first; without them, the plan.
         self.assertIn('<h2 id="results">Results by metric</h2>', html)
-        self.assertIn("version 0.6", html)
+        self.assertIn("version 0.7", html)
         saved = self.index.runs
         self.index.runs = {}
         try:
             planned = render_html.validation_page(self.index)
         finally:
             self.index.runs = saved
-        self.assertIn("Planned for version 0.6", planned)
+        self.assertIn("Planned for version 0.7", planned)
         self.assertNotIn('id="results"', planned)
         for template in ("validation-idea.yml", "sound-sample.yml"):
             self.assertIn(f'name="template" value="{template}"', html)
@@ -313,7 +313,7 @@ class BuildTest(unittest.TestCase):
         updates = (self.site / "updates.html").read_text(encoding="utf-8")
         planned = updates[updates.index('<section class="message planned"'):]
         planned = planned[:planned.index("</section>")]
-        self.assertIn("Version 0.6: Independent validation of every listed implementation.", planned)
+        self.assertIn("Version 0.7: Independent validation of every listed implementation.", planned)
         self.assertIn('href="validation.html"', planned)
         self.assertLess(updates.index('id="planned"'), updates.index('<section class="update"'))
         self.assertIn("## In the future", (self.site / "updates.md").read_text(encoding="utf-8"))
@@ -781,6 +781,39 @@ class BuildTest(unittest.TestCase):
             impl.update(saved)
         self.assertEqual(self.index.validate(), [])
 
+    def test_project_page_maps(self) -> None:
+        # A project page draws only the lines of the whole map that join it to another project, and lists them in
+        # words; a project without any line has no such section.
+        def pairs(rel: dict) -> set:
+            return {(line["source"], line["user"], line["kind"]) for line in RL.lines(self.index, rel)}
+        whole = {t for t in pairs(RL.relations(self.index)) if "sqat" in t[:2]}
+        self.assertTrue(whole)
+        self.assertEqual(pairs(RL.around(self.index, "sqat")), whole)
+        alone = {p["id"] for p in RL.alone(self.index, RL.relations(self.index))}
+        self.assertTrue(alone)
+        for p in self.index.projects:
+            if p["id"] in alone:
+                self.assertEqual(RL.count_lines(RL.around(self.index, p["id"])), 0, p["id"])
+        lone = sorted(alone)[0]
+        page = (self.site / f"projects/{lone}.html").read_text(encoding="utf-8")
+        self.assertNotIn('<h2 id="map">', page)
+        self.assertNotIn("## Project map", (self.site / f"projects/{lone}.md").read_text(encoding="utf-8"))
+        page = (self.site / "projects/sqat.html").read_text(encoding="utf-8")
+        section = page[page.index('<h2 id="map">'):]
+        section = section[:section.index("<h2", 5)]
+        self.assertLess(page.index('<h2 id="validation">'), page.index('<h2 id="map">'))
+        self.assertIn('href="../projects/map.html"', section)
+        self.assertIn('<p id="map-words">', section)
+        self.assertIn('<h3>Used at run time</h3>', section)
+        if shutil.which("dot"):
+            self.assertIn('<svg class="map-graph"', section)
+            self.assertIn('xlink:href="../projects/rota-order.html"', section)
+            # Only the projects joined to SQAT: MoSQITo is on the whole map but has no line to SQAT.
+            self.assertNotIn('xlink:href="../projects/mosqito.html"', section)
+        md = (self.site / "projects/sqat.md").read_text(encoding="utf-8")
+        self.assertIn("## Project map", md)
+        self.assertIn("projects/map.md", md[md.index("## Project map"):])
+
     def test_metric_maps(self) -> None:
         def lines(mid: str) -> dict:
             rel = RL.relations(self.index, self.index.metric[mid])
@@ -914,22 +947,29 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(self.index.validate(), [])
 
     def test_unclassified_rows_stay_on_the_project_page(self) -> None:
-        # A computation that the list files under no model is shown on its project page only.
-        page = (self.site / "projects/pysqa-web.html").read_text(encoding="utf-8")
-        self.assertIn('<h3 id="unclassified">Not assigned to a listed model</h3>', page)
-        self.assertIn("<code>FluctuationStrength.calculateFS</code>", page)
-        self.assertIn("Fluctuation Strength D&amp;W", page)
-        for m in self.index.metrics:
-            if m["family"] == "fluctuation-strength":
-                text = (self.site / f"metrics/{m['id']}.html").read_text(encoding="utf-8")
-                self.assertNotIn("projects/pysqa-web.html", text, m["id"])
+        # A computation that the list files under no model is shown on its project page only. No project has one at
+        # present, so one is added to a project for the test.
         p = self.index.project["pysqa-web"]
-        saved = p["unclassified"]
+        saved = p.get("unclassified")
         try:
+            p["unclassified"] = [{"family": "fluctuation-strength", "functions": ["FluctuationStrength.calculateFS"],
+                                  "text": "The README calls it \"Fluctuation Strength D&W\"."}]
+            self.assertEqual(self.index.validate(), [])
+            page = render_html.project_page(self.index, p)
+            self.assertIn('<h3 id="unclassified">Not assigned to a listed model</h3>', page)
+            self.assertIn("<code>FluctuationStrength.calculateFS</code>", page)
+            self.assertIn("Fluctuation Strength D&amp;W", page)
+            for m in self.index.metrics:
+                if m["family"] == "fluctuation-strength" and not any(
+                        i["metric"] == m["id"] for i in p["implements"]):
+                    self.assertNotIn("projects/pysqa-web.html", render_html.metric_page(self.index, m), m["id"])
             p["unclassified"] = [{"family": "no-such-family", "text": "x"}]
             self.assertIn("unclassified must be a list", "\n".join(self.index.validate()))
         finally:
-            p["unclassified"] = saved
+            if saved is None:
+                p.pop("unclassified", None)
+            else:
+                p["unclassified"] = saved
 
     def test_update_anchors_are_unique(self) -> None:
         anchors = [update_anchor(u) for u in self.index.updates]

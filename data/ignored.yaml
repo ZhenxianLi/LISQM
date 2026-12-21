@@ -294,3 +294,24 @@
     Download page for a Windows audio enhancer (SRS Audio Sandbox), with only a README and installer links to
     another site; no source code and no psychoacoustic metric.
   checked: 2026-11-15
+
+# --- Scheduled review of December 2026
+- url: https://github.com/abellamas/iso3744-sound-power
+  reason: >-
+    Coursework (UNTREF, two commits in December 2026, no licence file) for the sound power of power tools after
+    ISO 3744. Its `src/tonality.py` computes the tone-to-noise and prominence ratios "per ECMA-418-1" for the
+    recordings of that coursework, but neither the code nor the README says which of the three editions it
+    follows. Can be reconsidered if it states the edition.
+  checked: 2026-12-15
+- url: https://github.com/cncloudli/TimeVaryingLoudness_compare
+  reason: >-
+    Coursework (README in Chinese, December 2026) that compares ISO 532-1 and ISO 532-3 time-varying loudness
+    with a listening test. It runs copies of the standards' own reference programs (the ISO 532-1 C program and
+    executable, and `tv2018.m` for ISO 532-3, with a version whose frame loop is parallelised) and computes no
+    loudness of its own; not an end-user application or an established library.
+  checked: 2026-12-15
+- url: https://github.com/jimmcmillan/murmur
+  reason: >-
+    Browser instrument in which sine partials steer away from roughness to find just-intonation intervals; its
+    roughness is the Plomp–Levelt / Sethares dissonance curve, a music dissonance model (out of scope).
+  checked: 2026-12-15

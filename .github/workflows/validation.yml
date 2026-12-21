@@ -17,7 +17,7 @@ on:
         description: "Runner ids, separated by spaces (empty: every runner)"
         type: string
         default: ""
-  # Once a month after the release of version 0.6 (the owner turns this on):
+  # Once a month after the release of version 0.7 (the owner turns this on):
   # schedule:
   #   - cron: "23 4 3 * *" # 04:23 UTC on the 3rd of every month
 

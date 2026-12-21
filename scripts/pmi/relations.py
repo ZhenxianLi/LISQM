@@ -167,6 +167,20 @@ def relations(index: Index, metric: dict | None = None) -> dict:
             "code_refs": {k: c.most_common(1)[0][0] for k, c in refs.items()}, "metric": metric}
 
 
+def around(index: Index, pid: str) -> dict:
+    """The relations of the whole map that involve one project, for that project's page: the project and the projects
+    (or published programs) directly joined to it, without the lines between those others."""
+    rel = relations(index)
+    taken = [e for e in rel["taken"] if pid in (e["key"], e["project"]["id"])]
+    keys = {e["key"] for e in taken}
+    return {"taken": taken,
+            "uses": {k: v for k, v in rel["uses"].items() if pid in k},
+            "compares": {k: v for k, v in rel["compares"].items() if pid in k},
+            "people": {k: v for k, v in rel["people"].items() if pid in k},
+            "code_refs": {k: v for k, v in rel["code_refs"].items() if k in keys},
+            "metric": None, "project": pid}
+
+
 def metrics(names: list[str]) -> str:
     """Metric names in a sentence: 'Zwicker loudness and roughness (Daniel & Weber)'; with semicolons when a name
     has an "and" of its own."""
@@ -450,7 +464,9 @@ def _in_rows(text: str, drawn: dict, single: list[str]) -> str:
 
 def alone(index: Index, rel: dict) -> list[dict]:
     """Listed projects that no line joins (projects with unverified code are left out); on the map of one metric,
-    the projects with a row for that metric that no line joins."""
+    the projects with a row for that metric that no line joins; none on the map of one project."""
+    if rel.get("project"):
+        return []
     shown = ({e["project"]["id"] for e in rel["taken"]} | {e["key"] for e in rel["taken"]}
              | {k for pair in list(rel["uses"]) + list(rel["compares"]) + list(rel["people"]) for k in pair})
     of_metric = {i["_project"]["id"] for i in rel["metric"]["_impls"]} if rel.get("metric") else None

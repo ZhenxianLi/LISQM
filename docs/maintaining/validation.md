@@ -1,10 +1,10 @@
 # LISQM's own runs (validation)
 
-The independent validation of version 0.6: LISQM runs every listed implementation of a metric on the same sound
+The independent validation of version 0.7: LISQM runs every listed implementation of a metric on the same sound
 samples, with the same settings, and publishes the numbers side by side, apart from what the projects report. How
 the runs are made, and how the code of others is kept apart, is in [validation/README.md](../../validation/README.md);
 the fields of `data/validation/` are in [data/SCHEMA.md](../../data/SCHEMA.md#validation-lisqms-own-runs). Until
-the owner releases 0.6, the results are a preview (`status: preview` in `data/validation/settings.yaml`), and the
+the owner releases 0.7, the results are a preview (`status: preview` in `data/validation/settings.yaml`), and the
 pages say so.
 
 ## Who does what
@@ -44,7 +44,7 @@ Before results are published for the first time, or when they change by more tha
 - A new implementation of a metric that is run: add a runner (validation/README.md, *Adding or updating a runner*).
 - A new metric: the owner chooses it and its settings in `settings.yaml`, then a runner per implementation.
 
-## After the release of 0.6 (to turn on with the owner)
+## After the release of 0.7 (to turn on with the owner)
 
 - **Monthly runs**: uncomment the `schedule` of `.github/workflows/validation.yml`.
 - **Review issue**: Refresh adds a section *Validation* from `python validation/run.py status --report …`, so that
@@ -57,8 +57,8 @@ Before results are published for the first time, or when they change by more tha
   [README.md](README.md), and on the website About, the FAQ and For AI agents (`describe.py`, `render_html.py`,
   `render_md.py`: "does not run the code") say that LISQM does not run the code of the projects; at the release
   they say that it runs it only in its own validation runs, kept apart from what the projects report. The two issue
-  forms `validation-idea.yml` and `sound-sample.yml` say "planned for version 0.6", and the Updates page lists the
+  forms `validation-idea.yml` and `sound-sample.yml` say "planned for version 0.7", and the Updates page lists the
   validation under "In the future" (`planned` in `data/site.yaml`).
-- **Preview**: remove `status: preview` from `data/validation/settings.yaml`; the tag "preview of 0.6", the
+- **Preview**: remove `status: preview` from `data/validation/settings.yaml`; the tag "preview of 0.7", the
   "(preview)" of the run boxes and the `status` of the CSV and JSON files go with it. Whether the results of a
   release are kept frozen at a version, apart from later runs, is for the owner to decide.

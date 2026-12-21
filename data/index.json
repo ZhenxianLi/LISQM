@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.5.18",
+  "version": "0.6.1",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -14,7 +14,7 @@
     "github": "ZhenxianLi"
   },
   "credit": "Developed by Zhenxian LI with assistance from Claude Code.",
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-19",
   "schema": "https://github.com/ZhenxianLi/LISQM/blob/main/data/SCHEMA.md",
   "counts": {
     "metrics": 22,
@@ -562,8 +562,12 @@
           "scope": "stationary and time-varying",
           "status": "available",
           "via": "mosqito",
-          "validation": "not-stated",
-          "note": "Calls `loudness_zwst` and `loudness_zwtv` of MoSQITo; the overall value is the stationary loudness, and the time-varying curve is computed after resampling to 48 kHz."
+          "validation": "standard-data",
+          "validation_scope": "1 kHz tones only",
+          "validation_details": [
+            "The validation suite compares 1 kHz tones of 40, 50 and 60 dB in a free field with 1, 2 and 4 sone, within 5 %."
+          ],
+          "note": "Calls `loudness_zwst` and `loudness_zwtv` of MoSQITo; the overall value is the stationary loudness, and the time-varying curve is computed after resampling to 48 kHz. The result card also shows N5 and Nmax."
         },
         {
           "project": "rota-order",
@@ -1306,9 +1310,10 @@
           "project": "pysqa-web",
           "reference": "ecma-418-2-ed4",
           "functions": [
-            "Loudness.loudnessECMA"
+            "Loudness.loudnessECMA",
+            "binaural.binaural_metric"
           ],
-          "scope": "one channel, Clause 8 loudness",
+          "scope": "one channel, or two ears combined; Clause 8 loudness",
           "status": "available",
           "derived_from": [
             "sottek-hearing-model"
@@ -1316,15 +1321,17 @@
           "uses": [
             "sottek-hearing-model"
           ],
-          "validation": "cross-implementation",
-          "validation_scope": "outcome not stated",
+          "validation": "standard-data",
+          "validation_scope": "reference signal and binaural combination",
           "compared_with": [
             "sottek-hearing-model"
           ],
           "validation_details": [
+            "The validation suite gives 1 sone_HMS for a 1 kHz tone at 40 dB in a free field, within 2 %.",
+            "For the binaural combination (Formula 118), the same 1 kHz tone at both ears gives the value of one ear, and at one ear only 1/√2 of it, within 0.01.",
             "`dev-tests/bench_ecma.py` records a reference from the installed sottek-hearing-model package and compares a candidate with it (relative difference, time and peak memory); the references are not committed."
           ],
-          "note": "`ecma_fast/loudness_exact.py` takes the tonal and noise loudness from the modified tonality code below and finishes with the package's own `shm_loudness_ecma_from_comp`; if it fails, the package's `shm_loudness_ecma` is called instead.",
+          "note": "`ecma_fast/loudness_exact.py` takes the tonal and noise loudness from the modified tonality code below and finishes with the package's own `shm_loudness_ecma_from_comp`; if it fails, the package's `shm_loudness_ecma` is called instead. The binaural option treats channels 1 and 2 as the two ears.",
           "comparison_relations": {
             "sottek-hearing-model": "source"
           }
@@ -1686,12 +1693,18 @@
           "project": "pysqa-web",
           "reference": "din-45692-2009",
           "functions": [
-            "Sharpnes_DIN.sharpnessCalculation"
+            "Sharpnes_DIN.sharpnessCalculation",
+            "extra_metrics.sharpness_weighted"
           ],
+          "scope": "weightings: DIN 45692, Aures, von Bismarck, Fastl",
           "status": "available",
           "via": "mosqito",
-          "validation": "not-stated",
-          "note": "Calls `sharpness_din_st` of MoSQITo with the DIN weighting."
+          "validation": "standard-data",
+          "validation_scope": "DIN 45692 weighting at 1 acum only",
+          "validation_details": [
+            "The validation suite compares narrow-band noises 100 and 160 Hz wide around 1 kHz, at 60 dB, with 1 acum, within 5 %. The other weightings are not checked."
+          ],
+          "note": "Calls `sharpness_din_st` of MoSQITo with the DIN weighting, and `sharpness_din_from_loudness` with the Aures, von Bismarck or Fastl weighting on MoSQITo's stationary loudness."
         },
         {
           "project": "rota-order",
@@ -1981,7 +1994,11 @@
           ],
           "status": "available",
           "via": "mosqito",
-          "validation": "not-stated",
+          "validation": "standard-data",
+          "validation_scope": "1 asper only",
+          "validation_details": [
+            "The validation suite compares a 1 kHz tone at 60 dB, 100 % amplitude-modulated at 70 Hz, with 1 asper (1.019 obtained, within 10 %)."
+          ],
           "conventions": [
             "The overall value is the 90th percentile of MoSQITo's time-dependent roughness (`roughness_dw` with no overlap), which the code says matches commercial software; the specific roughness averages only the frames above the median."
           ],
@@ -2248,6 +2265,35 @@
           ]
         },
         {
+          "project": "pysqa-web",
+          "reference": "ecma-418-2-ed4",
+          "functions": [
+            "Roughness.roughnessECMA_Shm",
+            "binaural.binaural_metric"
+          ],
+          "scope": "one channel, or two ears combined",
+          "status": "available",
+          "derived_from": [
+            "sottek-hearing-model"
+          ],
+          "uses": [
+            "sottek-hearing-model"
+          ],
+          "validation": "standard-data",
+          "validation_scope": "reference signal and binaural combination",
+          "compared_with": [
+            "sottek-hearing-model"
+          ],
+          "validation_details": [
+            "The validation suite gives 1 asper_HMS for a 1 kHz tone at 60 dB, 100 % amplitude-modulated at 70 Hz, within 10 %; for the binaural combination (Formula 112), the same signal at both ears gives the value of one ear, and at one ear only 1/√2 of it, within 0.01.",
+            "`dev-tests/test_roughness_lean.py` compares every output of the package's `shm_roughness_ecma` with the reorganised copy on short signals (48 and 44.1 kHz, free and diffuse field, binaural); the changelog gives a largest difference of about 1e-13."
+          ],
+          "note": "Since issue #46, newer than v0.6.0, `ecma_fast/roughness_exact.py` is a reorganised copy of the package's `shm_roughness_ecma` that needs far less memory and still calls the package's helper functions; v0.6.0 calls the package's function itself. The overall value is `roughness90pc`. If sottek-hearing-model cannot be used, MoSQITo's `roughness_ecma` is called instead.",
+          "comparison_relations": {
+            "sottek-hearing-model": "source"
+          }
+        },
+        {
           "project": "mosqito-net",
           "reference": "ecma-418-2-ed2",
           "functions": [
@@ -2270,18 +2316,6 @@
         }
       ],
       "also_through": [
-        {
-          "project": "pysqa-web",
-          "reference": "ecma-418-2-ed4",
-          "functions": [
-            "Roughness.roughnessECMA_Shm"
-          ],
-          "scope": "one channel",
-          "status": "available",
-          "via": "sottek-hearing-model",
-          "validation": "not-stated",
-          "note": "Calls `shm_roughness_ecma` of sottek-hearing-model 0.1.13; the overall value is its `roughness90pc`."
-        },
         {
           "project": "rota-order",
           "reference": "ecma-418-2-ed4",
@@ -2638,6 +2672,34 @@
             "Checked at the calibration signal only (0.993 vacil_HMS)."
           ],
           "note": "Misprints found in Clause 9 are listed in the project's errata."
+        },
+        {
+          "project": "pysqa-web",
+          "reference": "ecma-418-2-ed4",
+          "functions": [
+            "fluctuation_ecma.fluctuation_strength"
+          ],
+          "scope": "one channel",
+          "status": "available",
+          "derived_from": [
+            "ecma418-torch"
+          ],
+          "validation": "standard-data",
+          "validation_scope": "calibration signal only",
+          "compared_with": [
+            "ecma418-torch"
+          ],
+          "validation_details": [
+            "The validation suite gives 0.993 vacil_HMS for a 1 kHz tone at 60 dB, 100 % amplitude-modulated at 4 Hz, against 1 vacil, within 5 %.",
+            "Its test checks that, with the parameters of the printed text, the same tone gives the 0.99579 vacil of ecma418-torch's README, within 0.002; the test file says the module was also checked against that package's test files, to a relative difference of at most 2e-4."
+          ],
+          "conventions": [
+            "Follows sottek-hearing-model where the printed text leaves a choice, unlike ecma418-torch's defaults: the step limit of Formula (152) is 0.2 (print: 2e-4 Hz), a harmonic order is admitted only if a component lies at its fundamental (Section 9.1.8), and ε is 1e-12 (print: machine epsilon)."
+          ],
+          "note": "A NumPy port of ecma418-torch's `fluctuation.py` and `hearing.py`. The Zwicker–Fastl, More and Di et al. annoyance models of the Batch page use it as fluctuation strength.",
+          "comparison_relations": {
+            "ecma418-torch": "source"
+          }
         }
       ]
     },
@@ -2727,6 +2789,30 @@
           "comparison_relations": {
             "sqat": "source"
           }
+        },
+        {
+          "project": "pysqa-web",
+          "reference": "aures-1985-euphony",
+          "functions": [
+            "tonality_aures.tonality_aures"
+          ],
+          "status": "available",
+          "since": "0.5.0",
+          "derived_from": [
+            "sqat"
+          ],
+          "uses": [
+            "mosqito"
+          ],
+          "validation": "standard-data",
+          "validation_scope": "1 kHz tone and white noise only",
+          "validation_details": [
+            "The validation suite gives 1 t.u. for tones of 1000 and 1002 Hz at 60 dB, within 2 %, and 0 for white noise, within 0.05 t.u. No comparison with SQAT's results is stated."
+          ],
+          "conventions": [
+            "The signal is always resampled to 48 kHz (SQAT keeps 44.1 and 48 kHz), only complete frames are analysed, and the time of a frame is its centre (SQAT: its first sample)."
+          ],
+          "note": "A NumPy port of SQAT's `Tonality_Aures1985`; the loudness of each frame is MoSQITo's `loudness_zwst` instead of SQAT's own, and the constant 1.1055 is taken from SQAT."
         },
         {
           "project": "pysqat",
@@ -2938,12 +3024,13 @@
           "uses": [
             "sottek-hearing-model"
           ],
-          "validation": "cross-implementation",
-          "validation_scope": "same as its source to about 1e-6 (README)",
+          "validation": "standard-data",
+          "validation_scope": "reference signal; same as its source to about 1e-6",
           "compared_with": [
             "sottek-hearing-model"
           ],
           "validation_details": [
+            "The validation suite gives 1 tu_HMS for a 1 kHz tone at 40 dB in a free field, within 2 %.",
             "The README states that `ecma_fast/tonality_exact.py`, a reorganised copy of the package's function, gives the same results to about 1e-6 with about a sixth of the memory and a third of the time, checked with `dev-tests/bench_ecma.py`."
           ],
           "conventions": [
@@ -3144,6 +3231,32 @@
           }
         },
         {
+          "project": "pysqa-web",
+          "reference": "ecma-74-ed17",
+          "functions": [
+            "ecma74_tonal.tnr",
+            "ecma74_tonal.pr",
+            "extra_metrics.tonal_ratio"
+          ],
+          "scope": "one spectrum of the whole recording",
+          "status": "available",
+          "derived_from": [
+            "mosqito"
+          ],
+          "uses": [
+            "mosqito"
+          ],
+          "validation": "standard-data",
+          "validation_scope": "formula examples; no published TNR or PR value",
+          "validation_details": [
+            "The validation suite compares the TNR and PR of tones from 125 Hz to 3 kHz in white noise (eight cases) with the values that the definitions of Annex D give for the known tone and noise levels, within 0.5 dB. For PR, the project marks the source as not checked, because the band edges come from the equations MoSQITo cites."
+          ],
+          "conventions": [
+            "In v0.6.0 the overall value is the energy sum of the prominent tones, 0 when none is prominent; on the default branch, newer than v0.6.0, it is the largest tone, prominent or not."
+          ],
+          "note": "v0.6.0 calls `tnr_ecma_st` and `pr_ecma_st` of MoSQITo. Since issue #35, newer than v0.6.0, `ecma74_tonal.py` is a modified copy of MoSQITo's `_tnr_main_calc` and `_pr_main_calc` that still imports its tone search: the tone level is always the sum of the lines of its peak, and the critical bands are summed over the whole spectrum; the changelog says this raises the TNR of some tones by up to about 16 dB and changes the PR of tones below about 300 Hz by up to about 3 dB."
+        },
+        {
           "project": "mosqito-fdp",
           "reference": "ecma-74-ed17",
           "functions": [
@@ -3242,7 +3355,7 @@
       ],
       "url": "https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iso-20065.html",
       "coverage": {
-        "Python": "partial",
+        "Python": "new",
         "MATLAB/Octave": "",
         "C/C++": "",
         "Rust": "",
@@ -3250,6 +3363,22 @@
         "Other": ""
       },
       "implementations": [
+        {
+          "project": "pysqa-web",
+          "reference": "iso-ts-20065-2022",
+          "functions": [
+            "tonal_audibility.tonal_audibility"
+          ],
+          "scope": "decisive and mean audibility",
+          "status": "available",
+          "since": "0.5.0",
+          "validation": "standard-data",
+          "validation_scope": "formula examples; source marked as not checked",
+          "validation_details": [
+            "The validation suite compares tones from 250 Hz to 4 kHz in white noise (four cases) with the audibility that the definitions give for the known tone and noise levels, within 1 dB. The project marks the source as not checked, because the formula of the masking index was read only in an extract of the standard."
+          ],
+          "note": "Written from the text of the standard. The distinctness criterion of Clause 5.1, the uncertainty of Clause 6 and tones below 50 Hz are not implemented, as the code says."
+        },
         {
           "project": "phonometry",
           "reference": "iso-pas-20065-2016",
@@ -3607,6 +3736,40 @@
           "note": "The MATLAB header names the model Widmann (1992), \"commonly misattributed to Zwicker\". The Python `widmannPA` takes precomputed metric values."
         },
         {
+          "project": "pysqa-web",
+          "reference": "di-2016",
+          "functions": [
+            "computeDi"
+          ],
+          "status": "available",
+          "since": "0.5.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "`dev-tests/test_annoyance.js` compares one set of inputs with a value computed by hand from the published formula."
+          ],
+          "conventions": [
+            "The same inputs as the More (2010) model: 5 % exceeded values of ISO 532-1 loudness, Daniel & Weber roughness, ECMA-418-2 fluctuation strength and Aures tonality, with the global DIN 45692 sharpness."
+          ],
+          "note": "Computed in the browser from the metric columns of the Batch page."
+        },
+        {
+          "project": "pysqa-web",
+          "reference": "more-2010",
+          "functions": [
+            "computeMore"
+          ],
+          "status": "available",
+          "since": "0.5.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "`dev-tests/test_annoyance.js` compares one set of inputs with a value computed by hand from the published formula, and checks that the model falls back to Zwicker–Fastl when the term under the root is negative."
+          ],
+          "conventions": [
+            "The values exceeded in 5 % of the time of ISO 532-1 loudness, Daniel & Weber roughness, ECMA-418-2 fluctuation strength and Aures tonality, with the global DIN 45692 sharpness."
+          ],
+          "note": "Computed in the browser from the metric columns of the Batch page."
+        },
+        {
           "project": "phonometry",
           "reference": "zwicker-fastl-1999",
           "functions": [
@@ -3620,6 +3783,22 @@
             "Tests compare one set of inputs (N5 = 30 sone, S = 2.0 acum, F = 0.5 vacil, R = 0.3 asper) with the value worked out by hand from Eqs. 16.2–16.4 (37.0478, within 0.001) and check the terms of the formula; no published example is used."
           ],
           "note": "Follows Eqs. 16.2–16.4 of Fastl & Zwicker (2007), the textbook form of Widmann's model."
+        },
+        {
+          "project": "pysqa-web",
+          "reference": "zwicker-fastl-1999",
+          "functions": [
+            "computeZWK"
+          ],
+          "status": "available",
+          "validation": "self-tests",
+          "validation_details": [
+            "`dev-tests/test_annoyance.js` compares one set of inputs with a value computed by hand from the formula."
+          ],
+          "conventions": [
+            "N5 of ISO 532-1 loudness, global DIN 45692 sharpness, global Daniel & Weber roughness and, as fluctuation strength, the global value (90th percentile) of ECMA-418-2 fluctuation strength."
+          ],
+          "note": "Computed in the browser from the metric columns of the Batch page; the code cites Fastl & Zwicker (2007)."
         },
         {
           "project": "psychoacousticmetrics-jl",
@@ -5124,7 +5303,7 @@
       ],
       "checked": "2026-10-19",
       "url": "https://zhenxianli.github.io/LISQM/projects/sqat.html",
-      "last_commit": "2026-11-30",
+      "last_commit": "2026-12-04",
       "latest_release": {
         "version": "v2.0",
         "date": "2026-10-15",
@@ -5133,7 +5312,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 101,
+      "stars": 100,
       "group": "established"
     },
     {
@@ -5584,7 +5763,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 32,
+      "stars": 33,
       "group": "established"
     },
     {
@@ -5877,7 +6056,7 @@
       ],
       "checked": "2026-10-07",
       "url": "https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html",
-      "last_commit": "2026-11-30",
+      "last_commit": "2026-12-14",
       "latest_release": null,
       "prerelease": null,
       "activity": "active",
@@ -6685,7 +6864,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": null,
+      "stars": 0,
       "group": "newly-released"
     },
     {
@@ -7358,16 +7537,16 @@
       ],
       "checked": "2026-11-01",
       "url": "https://zhenxianli.github.io/LISQM/projects/phonometry.html",
-      "last_commit": "2026-11-29",
+      "last_commit": "2026-12-15",
       "latest_release": {
-        "version": "v4.0.1",
-        "date": "2026-11-20",
+        "version": "v4.1.0",
+        "date": "2026-12-12",
         "source": "GitHub release"
       },
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 136,
+      "stars": 142,
       "group": "newly-released"
     },
     {
@@ -7519,34 +7698,26 @@
         "Python"
       ],
       "kind": "application",
-      "language_note": "A web application: a Python (FastAPI) server computes the metrics and a React/TypeScript interface runs in the browser. It runs locally with two start scripts (Python 3.10 and Node.js 18 or newer); the README also describes a hosted deployment on Render. No programming is needed to use it.",
+      "language_note": "A web application: a Python (FastAPI) server computes the metrics and a React/TypeScript interface runs in the browser, where the annoyance models of the Batch page are computed from the metric columns. It runs locally with two start scripts (Python 3.10 and Node.js 18 or newer); the README also describes a hosted deployment on Render. No programming is needed to use it.",
       "standing": "newly-released",
-      "standing_note": "Its repository starts on 2026-06-25; there are no releases or tags.",
+      "standing_note": "Its repository starts on 2026-06-25; its first releases, v0.4.0, v0.5.0 and v0.6.0, were all published on 2026-12-12.",
       "license": "AGPL-3.0-only",
-      "license_note": "The README names the GNU Affero General Public License v3.0, without \"or later\"; the licence was added on 2026-10-24. The files in `backend/psychoacoustics/ecma_fast/` are modified copies of sottek-hearing-model code and say so in their headers.",
+      "license_note": "The README names the GNU Affero General Public License v3.0, without \"or later\"; the licence was added on 2026-10-24. Several files are adapted from other projects and say so in their headers: the files in `backend/psychoacoustics/ecma_fast/` from sottek-hearing-model (AGPL-3.0-only), `fluctuation_ecma.py` from ecma418-torch (MIT), `tonality_aures.py` from SQAT (GPL-3.0) and `ecma74_tonal.py` from MoSQITo (Apache-2.0).",
       "maintainers": [
         "Henrique Alende da Silveira"
       ],
-      "summary": "Web application for sound quality analysis, the web version of the author's PySQA: waveform, spectrum and spectrogram views, filtering, recording, frequency response functions and listening-test stimuli. Its Zwicker loudness, DIN 45692 sharpness and Daniel & Weber roughness come from MoSQITo; its ECMA-418-2 loudness, roughness and tonality come from sottek-hearing-model, partly through modified copies of that package's code.",
+      "summary": "Web application for sound quality analysis, the web version of the author's PySQA: waveform, spectrum and spectrogram views, filtering, recording, frequency response functions, listening tests and a Batch page that compares files. Its Zwicker loudness and sharpness (DIN 45692, Aures, von Bismarck, Fastl), Daniel & Weber roughness and ECMA-74 TNR and PR come from MoSQITo, its ECMA-418-2 loudness, roughness and tonality from sottek-hearing-model, its ECMA-418-2 fluctuation strength from ecma418-torch and its Aures tonality from SQAT; the ISO/TS 20065 tonal audibility is written from the standard.",
       "ai_assistance": "disclosed",
       "ai_note": "The repository contains a `CLAUDE.md` file (\"Project Memory\") for Claude Code, and `dev-tests/README.md` mentions the Edit tool.",
       "notes": [
-        "`backend/requirements.txt` asks for `mosqito>=1.2.1` and pins `sottek-hearing-model==0.1.13`.",
-        "The IPM (Impulsive Prominence Metric) is, as the README says, original work from the author's doctoral thesis (UFSC, 2024); it is not one of the metrics this list tracks.",
-        "The README lists two annoyance indices (\"SIL\" and Zwicker–Fastl) combined in the Batch panel from the other metrics; they were not checked for this entry.",
+        "`backend/requirements.txt` pins `mosqito==1.2.1` and `sottek-hearing-model==0.1.13`.",
+        "The validation suite (`frontend/src/pages/Docs/validation.json`, shown in Documentation > Validation) lists 135 cases, all passing when it was generated on 2026-12-17; most of them check levels, filters and analyses that are not psychoacoustic metrics.",
+        "The IPM (Impulsive Prominence Metric) is, as the README says, original work from the author's doctoral thesis (UFSC, 2024); it is not one of the metrics this list tracks. Neither is the SIL annoyance index of the Batch page, a regression from the same thesis on stationary loudness, DIN sharpness, Daniel & Weber roughness and the IPM, nor the Speech Intelligibility Index (ANSI S3.5).",
+        "Until version 0.3.0 the project had an in-house fluctuation strength model, which its sources described in different ways; the changelog says it was level-independent and 4–30 times too large for noise, FM and clicks, and replaced it with ECMA-418-2 fluctuation strength.",
         "The same author's desktop application PsychoBox is also listed."
       ],
-      "unclassified": [
-        {
-          "family": "fluctuation-strength",
-          "functions": [
-            "FluctuationStrength.calculateFS"
-          ],
-          "text": "The project's sources disagree on which model this follows. The README's status table calls it \"Fluctuation Strength D&W\" (Daniel and Weber published a roughness model only); the code says \"after Zwicker & Fastl (1999)\"; the documentation calls it an in-house implementation, not standardized, \"inspired by Fastl and Zwicker\". What the code does: 47 bands of 0.5 Bark, the coherent modulation index at the dominant modulation frequency (0.5 to 20 Hz) in each band, the weight 1/(f_mod/4 + 4/f_mod), bands weighted by their excitation, and a constant that gives 1 vacil for a 1 kHz tone at 60 dB, 100 % modulated at 4 Hz. The code states this calibration point and the 4 Hz maximum of a modulation-frequency sweep as its validation."
-        }
-      ],
       "caveats": [
-        "The README reports memory limits on the hosted server: on its 2 GiB plan, ECMA-418-2 roughness and tonality accept only about 2.5–3 s of audio, and longer files have to be analysed in sections. Running it locally lifts these limits."
+        "The hosted server limits how much audio each metric accepts, and longer files have to be analysed in sections. The README estimates about 2.5–3 s for ECMA-418-2 roughness and tonality on its 2 GiB plan; the changelog says the newer roughness code (not yet in a release) raises the longest roughness stretch from about 12 s to about 60 s. Running it locally lifts these limits."
       ],
       "implements": [
         {
@@ -7558,19 +7729,29 @@
           "scope": "stationary and time-varying",
           "status": "available",
           "via": "mosqito",
-          "validation": "not-stated",
-          "note": "Calls `loudness_zwst` and `loudness_zwtv` of MoSQITo; the overall value is the stationary loudness, and the time-varying curve is computed after resampling to 48 kHz."
+          "validation": "standard-data",
+          "validation_scope": "1 kHz tones only",
+          "validation_details": [
+            "The validation suite compares 1 kHz tones of 40, 50 and 60 dB in a free field with 1, 2 and 4 sone, within 5 %."
+          ],
+          "note": "Calls `loudness_zwst` and `loudness_zwtv` of MoSQITo; the overall value is the stationary loudness, and the time-varying curve is computed after resampling to 48 kHz. The result card also shows N5 and Nmax."
         },
         {
           "metric": "sharpness",
           "reference": "din-45692-2009",
           "functions": [
-            "Sharpnes_DIN.sharpnessCalculation"
+            "Sharpnes_DIN.sharpnessCalculation",
+            "extra_metrics.sharpness_weighted"
           ],
+          "scope": "weightings: DIN 45692, Aures, von Bismarck, Fastl",
           "status": "available",
           "via": "mosqito",
-          "validation": "not-stated",
-          "note": "Calls `sharpness_din_st` of MoSQITo with the DIN weighting."
+          "validation": "standard-data",
+          "validation_scope": "DIN 45692 weighting at 1 acum only",
+          "validation_details": [
+            "The validation suite compares narrow-band noises 100 and 160 Hz wide around 1 kHz, at 60 dB, with 1 acum, within 5 %. The other weightings are not checked."
+          ],
+          "note": "Calls `sharpness_din_st` of MoSQITo with the DIN weighting, and `sharpness_din_from_loudness` with the Aures, von Bismarck or Fastl weighting on MoSQITo's stationary loudness."
         },
         {
           "metric": "roughness-daniel-weber",
@@ -7580,7 +7761,11 @@
           ],
           "status": "available",
           "via": "mosqito",
-          "validation": "not-stated",
+          "validation": "standard-data",
+          "validation_scope": "1 asper only",
+          "validation_details": [
+            "The validation suite compares a 1 kHz tone at 60 dB, 100 % amplitude-modulated at 70 Hz, with 1 asper (1.019 obtained, within 10 %)."
+          ],
           "conventions": [
             "The overall value is the 90th percentile of MoSQITo's time-dependent roughness (`roughness_dw` with no overlap), which the code says matches commercial software; the specific roughness averages only the frames above the median."
           ],
@@ -7590,9 +7775,10 @@
           "metric": "loudness-ecma-418-2",
           "reference": "ecma-418-2-ed4",
           "functions": [
-            "Loudness.loudnessECMA"
+            "Loudness.loudnessECMA",
+            "binaural.binaural_metric"
           ],
-          "scope": "one channel, Clause 8 loudness",
+          "scope": "one channel, or two ears combined; Clause 8 loudness",
           "status": "available",
           "derived_from": [
             "sottek-hearing-model"
@@ -7600,15 +7786,17 @@
           "uses": [
             "sottek-hearing-model"
           ],
-          "validation": "cross-implementation",
-          "validation_scope": "outcome not stated",
+          "validation": "standard-data",
+          "validation_scope": "reference signal and binaural combination",
           "compared_with": [
             "sottek-hearing-model"
           ],
           "validation_details": [
+            "The validation suite gives 1 sone_HMS for a 1 kHz tone at 40 dB in a free field, within 2 %.",
+            "For the binaural combination (Formula 118), the same 1 kHz tone at both ears gives the value of one ear, and at one ear only 1/√2 of it, within 0.01.",
             "`dev-tests/bench_ecma.py` records a reference from the installed sottek-hearing-model package and compares a candidate with it (relative difference, time and peak memory); the references are not committed."
           ],
-          "note": "`ecma_fast/loudness_exact.py` takes the tonal and noise loudness from the modified tonality code below and finishes with the package's own `shm_loudness_ecma_from_comp`; if it fails, the package's `shm_loudness_ecma` is called instead."
+          "note": "`ecma_fast/loudness_exact.py` takes the tonal and noise loudness from the modified tonality code below and finishes with the package's own `shm_loudness_ecma_from_comp`; if it fails, the package's `shm_loudness_ecma` is called instead. The binaural option treats channels 1 and 2 as the two ears."
         },
         {
           "metric": "tonality-ecma-418-2",
@@ -7624,12 +7812,13 @@
           "uses": [
             "sottek-hearing-model"
           ],
-          "validation": "cross-implementation",
-          "validation_scope": "same as its source to about 1e-6 (README)",
+          "validation": "standard-data",
+          "validation_scope": "reference signal; same as its source to about 1e-6",
           "compared_with": [
             "sottek-hearing-model"
           ],
           "validation_details": [
+            "The validation suite gives 1 tu_HMS for a 1 kHz tone at 40 dB in a free field, within 2 %.",
             "The README states that `ecma_fast/tonality_exact.py`, a reorganised copy of the package's function, gives the same results to about 1e-6 with about a sixth of the memory and a third of the time, checked with `dev-tests/bench_ecma.py`."
           ],
           "conventions": [
@@ -7641,32 +7830,205 @@
           "metric": "roughness-ecma-418-2",
           "reference": "ecma-418-2-ed4",
           "functions": [
-            "Roughness.roughnessECMA_Shm"
+            "Roughness.roughnessECMA_Shm",
+            "binaural.binaural_metric"
+          ],
+          "scope": "one channel, or two ears combined",
+          "status": "available",
+          "derived_from": [
+            "sottek-hearing-model"
+          ],
+          "uses": [
+            "sottek-hearing-model"
+          ],
+          "validation": "standard-data",
+          "validation_scope": "reference signal and binaural combination",
+          "compared_with": [
+            "sottek-hearing-model"
+          ],
+          "validation_details": [
+            "The validation suite gives 1 asper_HMS for a 1 kHz tone at 60 dB, 100 % amplitude-modulated at 70 Hz, within 10 %; for the binaural combination (Formula 112), the same signal at both ears gives the value of one ear, and at one ear only 1/√2 of it, within 0.01.",
+            "`dev-tests/test_roughness_lean.py` compares every output of the package's `shm_roughness_ecma` with the reorganised copy on short signals (48 and 44.1 kHz, free and diffuse field, binaural); the changelog gives a largest difference of about 1e-13."
+          ],
+          "note": "Since issue #46, newer than v0.6.0, `ecma_fast/roughness_exact.py` is a reorganised copy of the package's `shm_roughness_ecma` that needs far less memory and still calls the package's helper functions; v0.6.0 calls the package's function itself. The overall value is `roughness90pc`. If sottek-hearing-model cannot be used, MoSQITo's `roughness_ecma` is called instead."
+        },
+        {
+          "metric": "fluctuation-strength-ecma-418-2",
+          "reference": "ecma-418-2-ed4",
+          "functions": [
+            "fluctuation_ecma.fluctuation_strength"
           ],
           "scope": "one channel",
           "status": "available",
-          "via": "sottek-hearing-model",
-          "validation": "not-stated",
-          "note": "Calls `shm_roughness_ecma` of sottek-hearing-model 0.1.13; the overall value is its `roughness90pc`."
+          "derived_from": [
+            "ecma418-torch"
+          ],
+          "validation": "standard-data",
+          "validation_scope": "calibration signal only",
+          "compared_with": [
+            "ecma418-torch"
+          ],
+          "validation_details": [
+            "The validation suite gives 0.993 vacil_HMS for a 1 kHz tone at 60 dB, 100 % amplitude-modulated at 4 Hz, against 1 vacil, within 5 %.",
+            "Its test checks that, with the parameters of the printed text, the same tone gives the 0.99579 vacil of ecma418-torch's README, within 0.002; the test file says the module was also checked against that package's test files, to a relative difference of at most 2e-4."
+          ],
+          "conventions": [
+            "Follows sottek-hearing-model where the printed text leaves a choice, unlike ecma418-torch's defaults: the step limit of Formula (152) is 0.2 (print: 2e-4 Hz), a harmonic order is admitted only if a component lies at its fundamental (Section 9.1.8), and ε is 1e-12 (print: machine epsilon)."
+          ],
+          "note": "A NumPy port of ecma418-torch's `fluctuation.py` and `hearing.py`. The Zwicker–Fastl, More and Di et al. annoyance models of the Batch page use it as fluctuation strength."
+        },
+        {
+          "metric": "tonality-aures",
+          "reference": "aures-1985-euphony",
+          "functions": [
+            "tonality_aures.tonality_aures"
+          ],
+          "status": "available",
+          "since": "0.5.0",
+          "derived_from": [
+            "sqat"
+          ],
+          "uses": [
+            "mosqito"
+          ],
+          "validation": "standard-data",
+          "validation_scope": "1 kHz tone and white noise only",
+          "validation_details": [
+            "The validation suite gives 1 t.u. for tones of 1000 and 1002 Hz at 60 dB, within 2 %, and 0 for white noise, within 0.05 t.u. No comparison with SQAT's results is stated."
+          ],
+          "conventions": [
+            "The signal is always resampled to 48 kHz (SQAT keeps 44.1 and 48 kHz), only complete frames are analysed, and the time of a frame is its centre (SQAT: its first sample)."
+          ],
+          "note": "A NumPy port of SQAT's `Tonality_Aures1985`; the loudness of each frame is MoSQITo's `loudness_zwst` instead of SQAT's own, and the constant 1.1055 is taken from SQAT."
+        },
+        {
+          "metric": "tonal-audibility-iso-20065",
+          "reference": "iso-ts-20065-2022",
+          "functions": [
+            "tonal_audibility.tonal_audibility"
+          ],
+          "scope": "decisive and mean audibility",
+          "status": "available",
+          "since": "0.5.0",
+          "validation": "standard-data",
+          "validation_scope": "formula examples; source marked as not checked",
+          "validation_details": [
+            "The validation suite compares tones from 250 Hz to 4 kHz in white noise (four cases) with the audibility that the definitions give for the known tone and noise levels, within 1 dB. The project marks the source as not checked, because the formula of the masking index was read only in an extract of the standard."
+          ],
+          "note": "Written from the text of the standard. The distinctness criterion of Clause 5.1, the uncertainty of Clause 6 and tones below 50 Hz are not implemented, as the code says."
+        },
+        {
+          "metric": "tone-to-noise-prominence-ratio",
+          "reference": "ecma-74-ed17",
+          "functions": [
+            "ecma74_tonal.tnr",
+            "ecma74_tonal.pr",
+            "extra_metrics.tonal_ratio"
+          ],
+          "scope": "one spectrum of the whole recording",
+          "status": "available",
+          "derived_from": [
+            "mosqito"
+          ],
+          "uses": [
+            "mosqito"
+          ],
+          "validation": "standard-data",
+          "validation_scope": "formula examples; no published TNR or PR value",
+          "validation_details": [
+            "The validation suite compares the TNR and PR of tones from 125 Hz to 3 kHz in white noise (eight cases) with the values that the definitions of Annex D give for the known tone and noise levels, within 0.5 dB. For PR, the project marks the source as not checked, because the band edges come from the equations MoSQITo cites."
+          ],
+          "conventions": [
+            "In v0.6.0 the overall value is the energy sum of the prominent tones, 0 when none is prominent; on the default branch, newer than v0.6.0, it is the largest tone, prominent or not."
+          ],
+          "note": "v0.6.0 calls `tnr_ecma_st` and `pr_ecma_st` of MoSQITo. Since issue #35, newer than v0.6.0, `ecma74_tonal.py` is a modified copy of MoSQITo's `_tnr_main_calc` and `_pr_main_calc` that still imports its tone search: the tone level is always the sum of the lines of its peak, and the critical bands are summed over the whole spectrum; the changelog says this raises the TNR of some tones by up to about 16 dB and changes the PR of tones below about 300 Hz by up to about 3 dB."
+        },
+        {
+          "metric": "psychoacoustic-annoyance",
+          "reference": "zwicker-fastl-1999",
+          "functions": [
+            "computeZWK"
+          ],
+          "status": "available",
+          "validation": "self-tests",
+          "validation_details": [
+            "`dev-tests/test_annoyance.js` compares one set of inputs with a value computed by hand from the formula."
+          ],
+          "conventions": [
+            "N5 of ISO 532-1 loudness, global DIN 45692 sharpness, global Daniel & Weber roughness and, as fluctuation strength, the global value (90th percentile) of ECMA-418-2 fluctuation strength."
+          ],
+          "note": "Computed in the browser from the metric columns of the Batch page; the code cites Fastl & Zwicker (2007)."
+        },
+        {
+          "metric": "psychoacoustic-annoyance",
+          "reference": "more-2010",
+          "functions": [
+            "computeMore"
+          ],
+          "status": "available",
+          "since": "0.5.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "`dev-tests/test_annoyance.js` compares one set of inputs with a value computed by hand from the published formula, and checks that the model falls back to Zwicker–Fastl when the term under the root is negative."
+          ],
+          "conventions": [
+            "The values exceeded in 5 % of the time of ISO 532-1 loudness, Daniel & Weber roughness, ECMA-418-2 fluctuation strength and Aures tonality, with the global DIN 45692 sharpness."
+          ],
+          "note": "Computed in the browser from the metric columns of the Batch page."
+        },
+        {
+          "metric": "psychoacoustic-annoyance",
+          "reference": "di-2016",
+          "functions": [
+            "computeDi"
+          ],
+          "status": "available",
+          "since": "0.5.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "`dev-tests/test_annoyance.js` compares one set of inputs with a value computed by hand from the published formula."
+          ],
+          "conventions": [
+            "The same inputs as the More (2010) model: 5 % exceeded values of ISO 532-1 loudness, Daniel & Weber roughness, ECMA-418-2 fluctuation strength and Aures tonality, with the global DIN 45692 sharpness."
+          ],
+          "note": "Computed in the browser from the metric columns of the Batch page."
         }
       ],
       "sources": [
         "https://github.com/henriquealende/PySQA-web",
         "https://github.com/henriquealende/PySQA-web/blob/main/README.md",
-        "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/fluctuation_strength.py",
-        "https://github.com/henriquealende/PySQA-web/blob/main/frontend/src/pages/Docs/PostProcessingDocEn.tsx",
+        "https://github.com/henriquealende/PySQA-web/blob/main/CHANGELOG.md",
+        "https://github.com/henriquealende/PySQA-web/releases",
         "https://github.com/henriquealende/PySQA-web/blob/main/LICENSE",
         "https://github.com/henriquealende/PySQA-web/blob/main/backend/requirements.txt",
         "https://github.com/henriquealende/PySQA-web/tree/main/backend/psychoacoustics",
+        "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/fluctuation_ecma.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/tonality_aures.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/tonal_audibility.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/ecma74_tonal.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/extra_metrics.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/binaural.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/roughness.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/ecma_fast/roughness_exact.py",
         "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/ecma_fast/tonality_exact.py",
         "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/ecma_fast/loudness_exact.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/frontend/src/pages/Batch/config.ts",
+        "https://github.com/henriquealende/PySQA-web/blob/main/frontend/src/pages/Docs/validation.json",
+        "https://github.com/henriquealende/PySQA-web/blob/main/frontend/src/pages/Docs/PostProcessingDocEn.tsx",
+        "https://github.com/henriquealende/PySQA-web/blob/main/dev-tests/test_fluctuation_ecma.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/dev-tests/test_roughness_lean.py",
+        "https://github.com/henriquealende/PySQA-web/blob/main/dev-tests/test_annoyance.js",
         "https://github.com/henriquealende/PySQA-web/blob/main/dev-tests/bench_ecma.py",
         "https://github.com/henriquealende/PySQA-web/blob/main/CLAUDE.md"
       ],
-      "checked": "2026-11-01",
+      "checked": "2026-12-19",
       "url": "https://zhenxianli.github.io/LISQM/projects/pysqa-web.html",
-      "last_commit": "2026-10-25",
-      "latest_release": null,
+      "last_commit": "2026-12-15",
+      "latest_release": {
+        "version": "v0.6.0",
+        "date": "2026-12-12",
+        "source": "GitHub release"
+      },
       "prerelease": null,
       "activity": "active",
       "archived": false,
@@ -7945,7 +8307,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 45,
+      "stars": 44,
       "group": "newly-released"
     },
     {
@@ -8021,16 +8383,16 @@
       ],
       "checked": "2026-12-02",
       "url": "https://zhenxianli.github.io/LISQM/projects/soneflow.html",
-      "last_commit": "2026-12-02",
+      "last_commit": "2026-12-13",
       "latest_release": {
-        "version": "0.3.0",
-        "date": "2026-12-01",
+        "version": "v0.6.0",
+        "date": "2026-12-13",
         "source": "GitHub release"
       },
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": null,
+      "stars": 0,
       "group": "newly-released"
     },
     {
@@ -9235,7 +9597,7 @@
       "prerelease": null,
       "activity": "archived",
       "archived": true,
-      "stars": 565,
+      "stars": 566,
       "group": "legacy"
     },
     {
@@ -9291,7 +9653,7 @@
       "prerelease": null,
       "activity": "inactive",
       "archived": false,
-      "stars": 538,
+      "stars": 539,
       "group": "legacy"
     },
     {
@@ -9842,13 +10204,13 @@
   ],
   "gaps": [
     "roughness-din-38455",
-    "tonality-din-45681",
-    "tonal-audibility-iso-20065"
+    "tonality-din-45681"
   ],
   "newly_released_only": [
     "loudness-moore-glasberg",
     "fluctuation-strength-ecma-418-2",
     "tone-to-noise-prominence-ratio",
+    "tonal-audibility-iso-20065",
     "tonal-audibility-iso-1996-2",
     "tonal-audibility-iec-61400-11",
     "impulsiveness",
@@ -9877,6 +10239,21 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-19",
+      "title": "Version 0.6.1: PySQA Web checked again",
+      "body": "[PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) has made its first releases (v0.4.0 to\nv0.6.0) and added several metrics; its entry was checked again.\n- Its former in-house fluctuation strength, which was not assigned to a listed model, has been removed by the\n  project; it now offers ECMA-418-2 fluctuation strength, ported from ecma418-torch.\n- Newly listed: Aures tonality (ported from SQAT), ISO/TS 20065 tonal audibility, ECMA-74 TNR and PR, the\n  Aures, von Bismarck and Fastl sharpness weightings, binaural ECMA-418-2 loudness and roughness, and the\n  Zwicker–Fastl, More (2010) and Di et al. (2016) annoyance models.\n- The checks of its validation suite are now recorded for every metric.\n"
+    },
+    {
+      "date": "2026-12-18",
+      "title": "Version 0.6.0: a project map on every project page",
+      "body": "Every project page with a recorded relation now has a project map: the lines of the\n[whole map](https://zhenxianli.github.io/LISQM/projects/map.html) that join the project to other projects (code\nported or adapted, the author's own code, use at run time, results checked against another project, the same\ncontributor), with the same colours and legend, followed by the same lines in words. Projects without a recorded\nrelation have no such section.\n"
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Version 0.5.19: independent validation planned for version 0.7",
+      "body": "The independent validation of every listed implementation is now planned for version 0.7 instead of 0.6. Ideas\nand sound samples are still welcome on the\n[Validation page](https://zhenxianli.github.io/LISQM/validation.html).\n"
+    },
     {
       "date": "2026-12-02",
       "title": "Version 0.5.18: soneflow listed again, iso532_2_loudness added",

@@ -97,7 +97,7 @@ Built by `metric_page()` from the metric in `data/metrics.yaml`, its editions in
   licence tag, `unreleased`, `PR` or `partial`, the project it is computed by or uses, the row's `note`).
 - **How they were validated**: as reported by each project. The owner's own check (`maintainer_check`) appears
   apart, under the project's first entry. Under each implementation that LISQM ran, a box *Run by LISQM*, set
-  apart from what the project reports (with the tag "preview" until 0.6): the date, the version and the number of
+  apart from what the project reports (with the tag "preview" until 0.7): the date, the version and the number of
   samples, then a small table of its differences from the median of all, per quantity: typical and largest (signed),
   and on how many samples they are marked; the sample of the largest, its check against a standard's reference
   values, whether its code is related to another one run, and a note when MATLAB code was run in GNU Octave; with a
@@ -137,8 +137,12 @@ Built by `project_page()` from `data/projects/<id>.yaml` and the snapshot.
   entry was checked. The licence is given here, not as a tag.
 - **What it implements**, **How it was validated** (with the owner's `maintainer_check` where there is one, and the
   box *Run by LISQM* under each row that LISQM ran, as on the metric pages; the facts then list the runs),
-  **Before you compare numbers** (the project's conventions), **Notes**, **Before you rely on it** (`caveats`: known
-  problems, with links), **Sources**.
+  **Project map**, **Before you compare numbers** (the project's conventions), **Notes**, **Before you rely on it**
+  (`caveats`: known problems, with links), **Sources**.
+- **Project map** (since 0.6.0): the lines of the whole map that join this project to another, drawn with the same
+  kinds, colours and legend, and nothing between the other projects; a link to the whole map; below the picture the
+  same lines in words, grouped by kind (on phones a hint points to them, as the picture scrolls sideways). A project
+  with no line has no such section. Built by `relations.around()`; the Markdown twin lists the lines in words.
 - A project whose code cannot be opened shows *Status unknown*, its `access_note` and `claim`, and is not listed
   under the metrics.
 - *Check* after any change to the project's file, and after a refresh that changed its release or activity.
@@ -216,10 +220,10 @@ Built by `faq()` in `describe.py`, so that the numbers in the answers stay true.
 ## Validation (`validation.html`)
 
 Built by `validation_page()` from `data/validation/` and `validation_guide()` in `describe.py`. While nothing has
-been run, it announces the independent validation planned for version 0.6 and asks for ideas and sound samples.
+been run, it announces the independent validation planned for version 0.7 and asks for ideas and sound samples.
 Once there are results ([validation.md](validation.md)):
 
-- A byline with the tag "preview of 0.6" and the date of the latest run, while `data/validation/settings.yaml` has
+- A byline with the tag "preview of 0.7" and the date of the latest run, while `data/validation/settings.yaml` has
   `status: preview`; then a lead that says what LISQM runs and that agreement is not proof of following the
   standard. Below 64rem, a line of contents under the lead takes the place of the side panel.
 - **Results by metric**: per metric, the edition, the implementations run with their versions, in short how far
@@ -253,7 +257,7 @@ Built by `run_page()`, one per metric that was run, with the same numbers as `va
 `.csv`.
 
 - Breadcrumb back to the Validation page; title "<metric>: results of LISQM's runs"; a byline with the tag
-  "preview of 0.6", the edition, the date, the number of implementations and of samples; a lead with how far apart
+  "preview of 0.7", the edition, the date, the number of implementations and of samples; a lead with how far apart
   the values lie and the check against the standard, and a link to *How to read the numbers*. Below 64rem, a line
   of contents.
 - **Summary**: how to read the numbers; how far apart the values lie per quantity (typical, largest with its

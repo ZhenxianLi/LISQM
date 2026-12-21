@@ -352,7 +352,7 @@ def _status(index: Index) -> dict:
     settings = (index.validation or {}).get("settings") or {}
     planned = next((p for p in index.site.get("planned") or [] if p.get("page") == "validation.html"), {})
     return {"lisqm_version": str(index.site.get("version", "")),
-            **({"status": f"preview of version {planned.get('version', '0.6')}"}
+            **({"status": f"preview of version {planned.get('version', '0.7')}"}
                if settings.get("status") == "preview" else {})}
 
 

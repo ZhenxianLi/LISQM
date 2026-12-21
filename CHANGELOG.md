@@ -2,6 +2,31 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-19: Version 0.6.1: PySQA Web checked again
+
+[PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) has made its first releases (v0.4.0 to
+v0.6.0) and added several metrics; its entry was checked again.
+- Its former in-house fluctuation strength, which was not assigned to a listed model, has been removed by the
+  project; it now offers ECMA-418-2 fluctuation strength, ported from ecma418-torch.
+- Newly listed: Aures tonality (ported from SQAT), ISO/TS 20065 tonal audibility, ECMA-74 TNR and PR, the
+  Aures, von Bismarck and Fastl sharpness weightings, binaural ECMA-418-2 loudness and roughness, and the
+  Zwicker–Fastl, More (2010) and Di et al. (2016) annoyance models.
+- The checks of its validation suite are now recorded for every metric.
+
+## 2026-12-18: Version 0.6.0: a project map on every project page
+
+Every project page with a recorded relation now has a project map: the lines of the
+[whole map](https://zhenxianli.github.io/LISQM/projects/map.html) that join the project to other projects (code
+ported or adapted, the author's own code, use at run time, results checked against another project, the same
+contributor), with the same colours and legend, followed by the same lines in words. Projects without a recorded
+relation have no such section.
+
+## 2026-12-15: Version 0.5.19: independent validation planned for version 0.7
+
+The independent validation of every listed implementation is now planned for version 0.7 instead of 0.6. Ideas
+and sound samples are still welcome on the
+[Validation page](https://zhenxianli.github.io/LISQM/validation.html).
+
 ## 2026-12-02: Version 0.5.18: soneflow listed again, iso532_2_loudness added
 
 - iso532-1-rs has been renamed soneflow by its author and published in a new repository,

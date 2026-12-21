@@ -235,6 +235,19 @@ def _relation_lines(index: Index, rel: dict, level: str) -> list[str]:
     return lines
 
 
+def _project_map(index: Index, p: dict) -> list[str]:
+    """Markdown twin of a project page's map: the lines that join the project to other projects, in words."""
+    rel = RL.around(index, p["id"])
+    if not RL.count_lines(rel):
+        return []
+    lines = ["## Project map", "",
+             f"The lines of the project map that join {p['name']} to other projects "
+             f"(the whole map: {index.site['base_url']}{md_twin(MAP)})."
+             + (" Agreement between a project and the code it was ported or adapted from only checks the port."
+                if rel["taken"] else ""), ""]
+    return lines + _relation_lines(index, rel, "###")
+
+
 def _metric_map(index: Index, m: dict) -> list[str]:
     """Markdown twin of a metric page's project map: the lines of that metric, in words."""
     rel = RL.relations(index, m)
@@ -409,6 +422,7 @@ def project_page(index: Index, p: dict) -> str:
                 [index.family[u["family"]]["name"], _functions(u), oneline(u["text"])]
                 for u in p["unclassified"]]) + [""]
         lines += _validation_section(index, p["_impls"], on_metric=False)
+        lines += _project_map(index, p)
         lines += _conventions(index, p["_impls"], p["_general_conventions"], on_metric=False)
     if p.get("notes"):
         lines += ["## Notes", ""] + [f"- {oneline(n)}" for n in p["notes"]] + [""]
@@ -1271,6 +1285,7 @@ def llms_txt(index: Index) -> str:
             lines.append(f"- {twin(p)}: "
                          f"{', '.join(p['languages'])}; {ACCESS[p['access']].rstrip('.').lower()}; claims: "
                          f"{first_sentence(p['claim'])}")
+    planned = next((str(p["version"]) for p in site.get("planned") or [] if p.get("page") == VALIDATION_PAGE), "0.7")
     lines += ["", "## Data", "",
               f"- [index.json]({site['base_url']}index.json): the complete index as JSON",
               f"- [{BIBTEX}]({site['base_url']}{BIBTEX}): every standard, model paper and software paper as BibTeX",
@@ -1288,7 +1303,7 @@ def llms_txt(index: Index) -> str:
               f"- [Updates]({site['base_url']}{md_twin(UPDATES)})",
               *([f"- [Independent validation]({site['base_url']}{md_twin(VALIDATION_PAGE)}): {site['name']}'s own runs "
                  "of the implementations on the same sound samples"
-                 + (" (a preview of version 0.6)" if (index.validation.get("settings") or {}).get("status")
+                 + (f" (a preview of version {planned})" if (index.validation.get("settings") or {}).get("status")
                     == "preview" else "") + "; ideas and sound samples are welcome"]
                 + [f"- [{r['metric']['name']}: results of {site['name']}'s runs]"
                    f"({site['base_url']}{md_twin(run_path(mid))}): {len(r['runs'])} implementations, every value; "
@@ -1301,7 +1316,7 @@ def llms_txt(index: Index) -> str:
                    f"[JSON]({site['base_url']}validation/samples.json)"]
                 if index.runs else
                 [f"- [Independent validation]({site['base_url']}{md_twin(VALIDATION_PAGE)}): planned for version "
-                 "0.6; ideas and sound samples are welcome"]),
+                 f"{planned}; ideas and sound samples are welcome"]),
               f"- [Source repository]({site['repository']})", ""]
     return "\n".join(lines)
 
