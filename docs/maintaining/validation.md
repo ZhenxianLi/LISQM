@@ -37,8 +37,9 @@ the same for the charts, so a change to one is made in both.
 
 Actions → Validation → Run workflow, with the ids of the runners to run (empty: all). It prepares the inputs, runs
 each runner in its own job, collects the outputs, commits `data/validation/results/` and `inputs.json` to the branch
-it ran on, and on `main` publishes the site. A runner that fails leaves its previous results in place; the run's
-summary lists it.
+it ran on, and on `main` publishes the site. A runner that fails, or whose output `collect` refuses, leaves its
+previous results in place; the run's summary lists it, and the results of the others are committed and published. A
+refused output fails the collect job at its end: the log of its step *Check and collect the results* says why.
 
 Before results are published for the first time, or when they change by more than about 0.1 %:
 

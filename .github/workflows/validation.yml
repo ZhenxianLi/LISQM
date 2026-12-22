@@ -8,7 +8,8 @@ name: Validation
 #            MATLAB runner runs in MATLAB on the job's machine (MathWorks' actions). Either way the job has no
 #            secret and a read-only token that is not kept, and its only output is a JSON file.
 #   collect  runs no project code: it checks each JSON file, keeps only the numbers that the settings ask for,
-#            and commits the results. The website shows them from its next build.
+#            and commits the results. The website shows them from its next build. An output that is refused keeps
+#            the previous results of its runner and fails the job at its end, after the others are committed.
 
 on:
   workflow_dispatch:
@@ -111,6 +112,11 @@ jobs:
         with:
           command: ${{ steps.matlab.outputs.command }}
 
+      - name: Record in the MATLAB output what made it
+        # `run` does this for the Python runners. The output is read without following a link.
+        if: matrix.runner.kind == 'matlab'
+        run: python validation/run.py stamp "$LISQM_RUNNER" --interpreter matlab --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw"
+
       - uses: actions/upload-artifact@v7
         with:
           name: raw-${{ matrix.runner.id }}
@@ -126,6 +132,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+    outputs:
+      committed: ${{ steps.commit.outputs.committed }}
     steps:
       - uses: actions/checkout@v7
 
@@ -150,7 +158,9 @@ jobs:
           path: ${{ runner.temp }}/raw
 
       - name: Check and collect the results
-        # Only the runners of this run, each from its own artifact; collect reads JSON and runs no project code.
+        id: collect
+        # Only the runners of this run, each from its own artifact; collect reads JSON and runs no project code. It
+        # writes nothing when it refuses an output: the loop goes on, and the last step of the job fails.
         env:
           RUNNERS: ${{ needs.prepare.outputs.runners }}
         run: |
@@ -158,15 +168,20 @@ jobs:
             echo "## Results"
             echo
           } >> "$GITHUB_STEP_SUMMARY"
+          refused=""
           for id in $(echo "$RUNNERS" | jq -r '.[].id'); do
             raw="$RUNNER_TEMP/raw/raw-$id/$id.json"
-            if [ -f "$raw" ]; then
-              python validation/run.py collect "$id" --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw/raw-$id"
+            if [ ! -f "$raw" ]; then
+              echo "- $id: no output (the run failed; see its job)" >> "$GITHUB_STEP_SUMMARY"
+            elif python validation/run.py collect "$id" --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw/raw-$id"; then
               echo "- $id: collected" >> "$GITHUB_STEP_SUMMARY"
             else
-              echo "- $id: no output (the run failed; see its job)" >> "$GITHUB_STEP_SUMMARY"
+              refused="$refused $id"
+              echo "::error::The output of $id was refused; its previous results stay."
+              echo "- $id: refused (see the log of this step); its previous results stay" >> "$GITHUB_STEP_SUMMARY"
             fi
           done
+          echo "refused=${refused# }" >> "$GITHUB_OUTPUT"
 
       - name: Validate data, test and build
         run: |
@@ -175,6 +190,7 @@ jobs:
           python scripts/build.py
 
       - name: Commit the results
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -191,12 +207,22 @@ jobs:
             git diff --cached --name-only | sed 's/^/- /'
           } > "$RUNNER_TEMP/message.txt"
           git commit -F "$RUNNER_TEMP/message.txt"
-          git push || { git pull --rebase origin "$GITHUB_REF_NAME" && git push; }
+          git push || { git pull --rebase origin "$GITHUB_REF_NAME" && git push; } || exit 1
+          echo "committed=true" >> "$GITHUB_OUTPUT"
 
-  # On main, publish at once (pushes made with GITHUB_TOKEN start no other workflow).
+      - name: Fail when an output was refused
+        if: ${{ steps.collect.outputs.refused != '' }}
+        env:
+          REFUSED: ${{ steps.collect.outputs.refused }}
+        run: |
+          echo "Refused: $REFUSED (see the log of the step Check and collect the results)"
+          exit 1
+
+  # On main, publish at once (pushes made with GITHUB_TOKEN start no other workflow), also when a runner failed or
+  # its output was refused, as the results of the others are committed.
   pages:
     needs: collect
-    if: ${{ github.ref == 'refs/heads/main' && needs.collect.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.collect.result == 'success' || needs.collect.outputs.committed == 'true') }}
     permissions:
       contents: write
       pages: write
