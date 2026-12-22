@@ -54,17 +54,23 @@ metrics:
     differences:
       - >-
         MoSQITo 1.2.1 takes the third-octave levels of its stationary method from its own Butterworth band filters
-        ([`noct_spectrum`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwst/loudness_zwst.py#L105)),
+        ([`noct_spectrum`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwst/loudness_zwst.py#L105),
+        [`_n_oct_time_filter`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sound_level_meter/noct_spectrum/_n_oct_time_filter.py#L62)),
         and those of its time-varying method from the filters of ISO 532-1, Tables A.1 and A.2
         ([`_third_octave_levels`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwtv/_third_octave_levels.py#L38-L46)).
       - >-
         MoSQITo 1.2.1 rounds the total loudness to 0.001 sone up to 16 sone and to 0.01 sone above
-        ([`_calc_slopes`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwst/_calc_slopes.py#L351-L352)),
-        so that its values of small loudness differ from the others by up to half of that step.
+        ([`_calc_slopes`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwst/_calc_slopes.py#L351-L352));
+        in its time-varying method it does so before the temporal weighting
+        ([`loudness_zwtv`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwtv/loudness_zwtv.py#L122-L125)).
       - >-
-        soneflow is a reimplementation that takes MoSQITo 1.2.1 as its reference for "the ISO 532-1 processing
-        flow, constants, boundary behavior"
-        ([THIRD_PARTY_NOTICES.md](https://github.com/cclin99/soneflow-rs/blob/main/THIRD_PARTY_NOTICES.md)).
+        pySQAT adds 0.0005 sone to a total loudness of up to 16 sone, and 0.005 sone to a larger one: where MoSQITo
+        rounds, its code has the same expression without the rounding down
+        ([`metrics_loudness.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_loudness.py#L553-L556)).
+      - >-
+        soneflow 0.4.0 is a reimplementation that takes MoSQITo 1.2.1 as its reference for "the ISO 532-1
+        processing flow, constants, boundary behavior"
+        ([THIRD_PARTY_NOTICES.md](https://github.com/cclin99/soneflow-rs/blob/5ea009e3617b202cb1d94a37df4715ee51b4ed36/THIRD_PARTY_NOTICES.md?plain=1#L7-L18)).
       - >-
         N5, N50 and Nmax are computed by LISQM from the loudness-time series of each implementation, the same way
         for all; the percentile functions of the projects themselves can give other values (they differ in how they
@@ -99,9 +105,10 @@ metrics:
       - >-
         K and K5 are computed by LISQM from the tonality-time series of each implementation, the same way for all.
       - >-
-        SQAT v2.0 also implements the model (`Tonality_Aures1985`). It is not run yet: GNU Octave does not accept
-        the option 'symmetric' of `ifft` that its code uses, and it will be run in MATLAB by the Validation
-        workflow.
+        SQAT v2.0 also implements the model (`Tonality_Aures1985`). It is not run yet: GNU Octave 8.4.0 does not
+        accept the option 'symmetric' of `ifft` that its code uses
+        ([`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L395)),
+        and it will be run in MATLAB by the Validation workflow.
     quantities:
       - id: K
         name: K
@@ -126,8 +133,12 @@ metrics:
         implementation itself is independent of SQAT"
         ([`tonality_aures_tv`](https://github.com/Eomys/MoSQITo/blob/9a68ccfddc15e655652d2447dfbbfd7bbb448e79/mosqito/sq_metrics/tonality/tonality_aures/tonality_aures_tv.py#L43-L47)).
       - >-
-        MetaSona 0.2.2 calls its function "experimental Aures-1985-targeted tonality" and follows SQAT's revision of
-        September 2026 (`e6228b78`), with 250 ms Hann windows and a hop of 125 ms.
+        MetaSona 0.2.2 calls its function "experimental Aures-1985-targeted tonality"
+        ([`_api.py`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_api.py#L257-L261)).
+        Its code is aligned to SQAT's revision of September 2026 (`e6228b78`), with 250 ms Hann windows and a hop of
+        125 ms
+        ([`tonality_aures1985.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/tonality_aures1985.c#L2),
+        [its documentation](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/docs/python-api.md?plain=1#L88-L92)).
       - >-
         The pull request to MoSQITo takes the spectrum of a frame as the Welch average of 80 ms segments (Hamming
         window, 50 % overlap, 12.5 Hz lines) and the loudness of a frame as the stationary loudness of ISO 532-1
@@ -157,8 +168,9 @@ metrics:
         text: Roughness, the mean of the frame-wise values over the whole signal.
     differences:
       - >-
-        MetaSona 0.2.2 calls its function experimental. It follows SQAT's revision `e6228b78` and uses SQAT's
-        calibration factor
+        MetaSona 0.2.2 calls its function experimental
+        ([`_api.py`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_api.py#L213-L217)).
+        Its code is aligned to SQAT's revision `e6228b78` and uses SQAT's calibration factor
         ([`roughness_dw.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/roughness_dw.c#L39-L41)).
       - >-
         MoSQITo 1.2.1 weights each frame with a Blackman window
@@ -183,7 +195,13 @@ metrics:
     differences:
       - >-
         MetaSona 0.2.2, phonometry 4.1.0 and sottek-hearing-model 0.1.14 all leave out the first 57 values of the
-        loudness over time (304 ms).
+        loudness over time (304 ms)
+        ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L103),
+        [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L905-L919),
+        [sottek-hearing-model](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_loudness_ecma.py#L638-L639)).
+        phonometry also ends the average at the block that it takes as the last one of Formula (40) of the
+        standard, and of a signal too short for an average it takes all values: it returns a value for the sample
+        of 250 ms, for which the other two give an error.
       - >-
         sottek-hearing-model 0.1.14 multiplies the calibration constant of the standard by 1.00132, for which it
         cites a footnote of the standard
@@ -196,7 +214,9 @@ metrics:
       - >-
         MetaSona 0.2.2 and sottek-hearing-model 0.1.14 take the loudness from the same analysis as the tonality
         (`ecma_tonal_analysis`, and `shm_loudness_ecma_from_comp` on the components that `shm_tonality_ecma`
-        returns), as their documentation advises when both are computed.
+        returns), as their documentation advises when both are computed
+        ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L66-L79),
+        [sottek-hearing-model](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_loudness_ecma.py#L31-L35)).
       - >-
         phonometry 4.1.0 has no value for the three samples of about 30 s or longer: for them its `loudness_ecma`
         needs more memory than the 8 GB that each run is given, and the call ends with a `MemoryError`.
@@ -205,7 +225,7 @@ metrics:
     reference: ecma-418-2-ed2
     settings:
       - One channel, as one ear signal. No binaural combination of two channels.
-      - The functions have no setting for the sound field.
+      - The function has no setting for the sound field.
       - The single value of the whole signal that each implementation returns, with its defaults.
     quantities:
       - id: N
@@ -214,11 +234,12 @@ metrics:
         text: Loudness of the whole signal, as each implementation gives it.
     differences:
       - >-
-        MoSQITo 1.2.1 computes the loudness of the hearing model of Clause 5 only, without the loudness of Clause 8
+        MoSQITo 1.2.1 computes the specific loudness of the hearing model of Clause 5 and sums it over the bands; it
+        does not compute the specific loudness of Clause 8
         ([`loudness_ecma`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_ecma/loudness_ecma.py#L25-L30)).
       - >-
-        Its single value is a mean of the loudness over time with the exponent 1/log10(2), over all blocks: the start
-        of the signal and the blocks over the zero padding are included
+        Its single value is a mean of the loudness over time with the exponent 1/log10(2), for which its code names
+        Formula 117, over all blocks: the start of the signal and the blocks over the zero padding are included
         ([`loudness_ecma`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_ecma/loudness_ecma.py#L131-L137)).
   - metric: loudness-ecma-418-2
     id: loudness-ecma-418-2--ecma-418-2-ed1
@@ -241,8 +262,15 @@ metrics:
         response acts twice
         ([`comp_loudness.py`](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/hearing_model/comp_loudness.py#L175)).
       - >-
-        Its tutorial also corrects the mean with a table of the model's own values for tones of 1 kHz
-        ([`reassignment_loudness.py`](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/hearing_model/reassignment_loudness.py));
+        The loudness over time that it returns begins with a value of 0: its code puts a block of zeros before the
+        blocks of every band
+        ([`comp_loudness.py`](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/hearing_model/comp_loudness.py#L366-L374)).
+        That value is part of the mean.
+      - >-
+        Its tutorial also corrects the mean with a table of the values that the model itself gives for tones of
+        1 kHz
+        ([`reassignment_loudness.py`](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/hearing_model/reassignment_loudness.py),
+        [`mean_loudness_values.py`](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/hearing_model/mean_loudness_values.py#L49-L62));
         that correction is not applied here.
   - metric: roughness-ecma-418-2
     reference: ecma-418-2-ed4
@@ -261,18 +289,25 @@ metrics:
     differences:
       - >-
         MetaSona 0.2.2, phonometry 4.1.0, sottek-hearing-model 0.1.14 and ecma418-torch all leave out the first 16
-        values of the roughness over time (320 ms) and take the 90th percentile of the rest.
+        values of the roughness over time (320 ms) and take the 90th percentile of the rest. MetaSona takes the
+        percentile by Hazen's rule
+        ([`_ecma.py`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L192));
+        the others take it with the default of NumPy and of PyTorch, linear interpolation
+        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L644-L649),
+        [sottek-hearing-model](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L669),
+        [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/hearing.py#L314)).
+        Of a signal with no more than 16 values, phonometry takes all.
       - >-
         MetaSona 0.2.2, phonometry 4.1.0 and ecma418-torch leave out the entropy weighting, which the standard gives
         as an option
-        ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L192),
+        ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L168-L169),
         [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L32-L33),
-        [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md#L58-L59)).
+        [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L58-L59)).
       - >-
         ecma418-torch was run at commit `b8361ac`; it has no release. It takes the coefficients of the outer and
         middle ear filter as Table 1 of the standard prints them, where, as its README says, sottek-hearing-model
         uses unrounded ones; its tests compare its values with those of sottek-hearing-model
-        ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md#L28-L34)).
+        ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L28-L34)).
       - >-
         sottek-hearing-model 0.1.14 multiplies its calibration constant by 1/1.0011565
         ([`shm_roughness_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L299-L301)).
@@ -281,7 +316,7 @@ metrics:
     reference: ecma-418-2-ed2
     settings:
       - One channel, as one ear signal. No binaural combination of two channels.
-      - The functions have no setting for the sound field.
+      - The function has no setting for the sound field.
       - The single value of the whole signal that each implementation returns, with its defaults.
     quantities:
       - id: R
@@ -340,13 +375,16 @@ metrics:
         short for that, it takes all values. It keeps the calibration constant as the standard tabulates it, and
         its source states that the tone that defines 1 vacil_HMS then gives 0.9958 vacil_HMS, or 0.9931 for a
         signal of 5 s
-        ([`_fluctuation_strength_ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L45-L51)).
+        ([the statistics](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L979-L985),
+        [the constant](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L45-L51)).
       - >-
-        The README of ecma418-torch lists where it follows the printed formulas of the standard and
-        sottek-hearing-model does not:
-        a limit of 2e-4 Hz in Formula (152), where sottek-hearing-model uses 0.2, and no fundamental required in
-        clause 9.1.8. It reports 0.99579 vacil_HMS for the tone that defines 1 vacil_HMS, over 10 s
-        ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md#L25-L56)).
+        The README of ecma418-torch names three points on which it follows the standard as printed and the code of
+        sottek-hearing-model with which it was compared does not: a limit of 2e-4 Hz in Formula (152), where that
+        code uses 0.2; no fundamental required in clause 9.1.8; and the machine epsilon for ε0, where that code
+        uses 1e-12. It also names two formulas, (127) and (144), that it does not take as printed. It reports
+        0.99579 vacil_HMS for the tone that defines 1 vacil_HMS, over 10 s
+        ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L25-L56)).
+        The version of sottek-hearing-model that LISQM runs, 0.1.14, has no fluctuation strength.
   - metric: fluctuation-strength-osses
     reference: osses-2016
     settings:
@@ -369,7 +407,9 @@ metrics:
         from the tone that defines 1 vacil, run through its own implementation, so that this tone returns exactly
         1 vacil
         ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L552-L557)).
-        It resamples the signal to 44.1 kHz.
+        It resamples the signal to 44.1 kHz. Its own value of the whole signal is the median of its frames; LISQM
+        takes their mean, as it does of every series
+        ([the same file](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L595-L604)).
       - >-
         pySQAT is a Python port of SQAT v1.3. Its method 0 analyses the whole signal as one window
         ([`metrics_fluctuation.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_fluctuation.py#L127-L128)).
@@ -401,9 +441,9 @@ metrics:
     differences:
       - >-
         ISO 532-2 takes a spectrum, not a signal. phonometry 4.1.0 makes the spectrum from the signal itself: one
-        Fourier transform of the whole signal with a Hann window, each of its lines a component, without the lines
-        more than 100 dB below the strongest
-        ([`moore_glasberg.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg.py#L1332-L1367)).
+        Fourier transform of the whole signal with a Hann window, each of its lines from 20 Hz to 20 kHz a
+        component, without the lines more than 100 dB below the strongest
+        ([`moore_glasberg.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg.py#L1328-L1367)).
   - metric: loudness-moore-glasberg
     id: loudness-moore-glasberg--moore-1997
     reference: moore-1997
@@ -461,9 +501,9 @@ metrics:
     differences:
       - >-
         phonometry 4.1.0 does not convert the signal to 32 kHz, as Clause 5 of the standard prescribes: it computes
-        at the rate of the signal, 48 kHz here. Its source gives 0.9982 sone at 48 kHz for the settled tone that
+        at the rate of the signal, 48 kHz here. Its source gives 0.9999 sone at 48 kHz for the settled tone that
         defines 1 sone, where it gives 1.0000 at 32 kHz
-        ([`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L42-L54)).
+        ([`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L44-L56)).
   - metric: loudness-moore-glasberg-time-varying
     id: loudness-moore-glasberg-time-varying--moore-2018
     reference: moore-2018
@@ -487,10 +527,12 @@ metrics:
       - >-
         LoudnessModel is a Python translation of the MATLAB code of Moore, Glasberg and Schlittenlacher: the model
         of Moore et al. (2016) with the time constants of Moore et al. (2018)
-        ([README](https://github.com/MalcolmSlaney/LoudnessModel/blob/8370c866f66157b91a74e49d19441759556c7f77/README.md#L25-L29)).
+        (README, [line 3](https://github.com/MalcolmSlaney/LoudnessModel/blob/8370c866f66157b91a74e49d19441759556c7f77/README.md?plain=1#L3) and
+        [lines 20 to 29](https://github.com/MalcolmSlaney/LoudnessModel/blob/8370c866f66157b91a74e49d19441759556c7f77/README.md?plain=1#L20-L29)).
       - >-
-        It has the transfer functions of the outer and middle ear for 32 kHz only. Each input is resampled from
-        48 kHz to 32 kHz by the project's own function
+        It has the transfer functions of the outer and middle ear for 32 kHz only
+        ([`transfer_functions.py`](https://github.com/MalcolmSlaney/LoudnessModel/blob/8370c866f66157b91a74e49d19441759556c7f77/transfer_functions.py)).
+        Each input is resampled from 48 kHz to 32 kHz by the project's own function
         ([`read_and_resample`](https://github.com/MalcolmSlaney/LoudnessModel/blob/8370c866f66157b91a74e49d19441759556c7f77/tvl2018.py#L880-L890)), not by LISQM.
   - metric: loudness-moore-glasberg-time-varying
     id: loudness-moore-glasberg-time-varying--moore-2016
@@ -519,8 +561,8 @@ metrics:
         `torchaudio.functional.resample`, not by LISQM
         ([the same file](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/moore2016.py#L362-L369)).
       - >-
-        Its documentation gives 6.17 sone as the short-term loudness of a 1 kHz tone with an amplitude of 0.02 Pa
-        at both ears, which it calls 60 dB SPL
+        Its documentation gives 6.17 sone as the mean over time of the short-term loudness of a 1 kHz tone of 1 s
+        with an amplitude of 0.02 Pa at both ears, which it calls 60 dB SPL
         ([`moore2016.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/moore2016.py#L326-L335)).
   - metric: loudness-moore-glasberg-time-varying
     id: loudness-moore-glasberg-time-varying--glasberg-moore-2002
@@ -552,9 +594,11 @@ metrics:
       - >-
         The documentation of its first stage says that the model is designed for 32 kHz and that other rates may
         give incorrect results
-        ([`filterbanks.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/filterbanks.py#L3341-L3344)).
-        Each input is therefore resampled from 48 kHz to 32 kHz with `torchaudio.functional.resample`, as the
-        documentation of its Moore2016 asks.
+        ([`filterbanks.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/filterbanks.py#L3341-L3344)),
+        while the documentation of the model itself names 16, 32, 44.1 and 48 kHz as typical rates
+        ([`glasberg2002.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/glasberg2002.py#L128-L131)).
+        Each input is resampled from 48 kHz to 32 kHz with `torchaudio.functional.resample`, as the documentation
+        of its Moore2016 asks.
   - metric: psychoacoustic-annoyance
     reference: zwicker-fastl-1999
     settings:
@@ -573,12 +617,16 @@ metrics:
         phonometry 4.1.0 combines the N5 of its time-varying Zwicker loudness, its DIN 45692 sharpness at the
         instant of the largest loudness, its ECMA-418-2 roughness and its fluctuation strength after Osses et al.;
         its documentation calls the result an engineering estimate
-        ([`annoyance.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/annoyance.py#L197-L211)).
+        ([`annoyance.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/annoyance.py#L197-L211),
+        [the code](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/annoyance.py#L247-L257)).
+        Its fluctuation strength there is the median of the frames.
       - >-
         pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
         DIN 45692 sharpness, roughness after Daniel and Weber and fluctuation strength after Osses et al. (its
         `ScalarPA`,
-        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L470-L538)).
+        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L462-L636)).
+        Of a signal longer than 2 s it computes the fluctuation strength in windows of 2 s, of any other in one
+        window.
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--widmann-1992
     reference: widmann-1992
@@ -597,7 +645,7 @@ metrics:
     settings:
       - >-
         Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
-        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
+        defaults: the loudness, sharpness, roughness, fluctuation strength and tonality are its own.
     quantities:
       - id: PA
         name: PA
@@ -608,14 +656,16 @@ metrics:
         pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
         DIN 45692 sharpness, roughness after Daniel and Weber, fluctuation strength after Osses et al. and Aures
         tonality (its `ScalarPA`,
-        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L818-L898)).
+        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L801-L1018)).
+        Of a signal longer than 2 s it computes the fluctuation strength in windows of 2 s, of any other in one
+        window.
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--di-2016
     reference: di-2016
     settings:
       - >-
         Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
-        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
+        defaults: the loudness, sharpness, roughness, fluctuation strength and tonality are its own.
     quantities:
       - id: PA
         name: PA
@@ -626,12 +676,14 @@ metrics:
         pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
         DIN 45692 sharpness, roughness after Daniel and Weber, fluctuation strength after Osses et al. and Aures
         tonality (its `ScalarPA`,
-        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L141-L183)).
+        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L132-L275)).
+        Of a signal longer than 2 s it computes the fluctuation strength in windows of 2 s, of any other in one
+        window.
 
 # Why listed implementations whose code is available are not run (yet). The first entry that fits a row counts: its
-# `projects`, `metrics` and `references` (editions) limit what it holds for, and `via: true` means the rows that call
-# another listed project. The Validation page lists the rows under each text; a row that no entry fits is listed
-# as not run with no reason recorded.
+# `projects`, `metrics` and `references` (editions) limit what it holds for, and `via: true` means the rows that
+# call another listed project. The Validation page lists the rows under each text; a row that no entry fits is
+# listed as not run with no reason recorded.
 not_run:
   - text: >-
       Not computed from a sound: equal-loudness contours are levels over frequency, so there is no sound sample to
@@ -670,28 +722,36 @@ not_run:
       runner is written for it yet.
     projects: [pysqa-web]
   - text: >-
-      Metrics whose results are levels in decibels. Their differences are read in decibels, not in per cent, and
-      that part of the comparison is not published yet.
+      Metrics whose results are mainly levels and level differences in decibels. Differences between such values
+      are read in decibels, not in per cent, and that part of the comparison is not published yet.
     metrics: [tone-to-noise-prominence-ratio, tonality-din-45681, tonal-audibility-iso-20065,
               tonal-audibility-iso-1996-2, tonal-audibility-iec-61400-11, impulsiveness, epnl, aural-detectability]
   - text: >-
       Of SQAT, Zwicker loudness and sharpness are run, in GNU Octave. Its other models wait for a run in MATLAB by
-      the Validation workflow: Octave does not run all of them as they are (Aures tonality uses an option of `ifft`
-      that Octave does not have) and is much slower.
+      the Validation workflow: GNU Octave 8.4.0 does not run all of them as they are (its Aures tonality uses the
+      option 'symmetric' of `ifft`, which that Octave does not accept:
+      [`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L395)).
     projects: [sqat]
   - text: >-
-      MATLAB code that GNU Octave 8.4 does not run as it is. It waits for a run in MATLAB by the Validation
-      workflow.
+      MATLAB code that did not run in GNU Octave 8.4.0 when LISQM tried it. fluctuation-strength-TUe reads a matrix
+      of two rows and two columns from `cov(x, y)`, which gives one number in that Octave
+      ([`FluctuationStrength_TUe.m`](https://github.com/aosses-tue/fluctuation-strength-TUe/blob/007ca1bdbdc6a4facec0472d5acdf7f024974a46/FluctuationStrength_TUe.m#L203-L210)).
+      `tv2018` of iso532-3 draws a figure at every call
+      ([`tv2018.m`](https://github.com/js2251/iso532-3/blob/8acf77ae98e866e7320c17230015596839fd7540/tv2018.m#L53)),
+      which that Octave could not do where LISQM ran it, and a trial without the figure returned no numbers. Both
+      wait for a run in MATLAB by the Validation workflow.
     projects: [fluctuation-strength-tue, js2251-iso532-3]
   - text: >-
-      MATLAB code for which no runner is written yet. Runs in MATLAB are made by the Validation workflow.
+      MATLAB code, some of it also for GNU Octave or with ports to Python beside it, for which no runner is
+      written yet. Runs in MATLAB are made by the Validation workflow.
     projects: [aarae, amt, haw-specific-loudness, ita-toolbox, psysound3, rapid-loudness-sharpness,
                refmap-psychoacoustics]
   - text: >-
       Julia packages, for which no runner is written yet.
     projects: [psychoacousticmetrics-jl, zwickerloudness-jl]
   - text: >-
-      Code in Rust, C#, C or C++, which needs an adapter in its own language. No runner is written yet.
+      Code in Rust, C#, C or C++, which has to be built first and needs an adapter written for it. No runner is
+      written yet.
     projects: [deeuu-loudness, iso532-2-loudness, kirin-hypha, mosqito-net, soundpalette,
                zwickerloudness-sourceforge]
 
@@ -719,8 +779,8 @@ comparison:
     check.
   - >-
     Some samples lie outside the range of a method (a tone beyond its third-octave bands), and some sounds are not
-    stationary, which the stationary methods (N, S, K) are not meant for. Their values are compared all the same, and
-    marked as such.
+    stationary, which the stationary methods (N, S, K) are not meant for. Their values are compared all the same,
+    and marked as such.
   - >-
     Values published with a sample are shown apart, each with its source: the reference values of a standard for
     its own test signals, the values that a unit's definition gives, and the values that a dataset's authors
