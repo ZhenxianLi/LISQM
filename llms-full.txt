@@ -133,8 +133,9 @@ Projects whose code could not be opened, for example because the repository need
 - [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.json)
 - [Sottek Hearing Model loudness, ECMA-418-2:2022 (2nd ed.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.json)
 - [Sottek Hearing Model loudness, ECMA-418-2:2020 (1st ed.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.json)
-- [Sottek Hearing Model roughness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.md): 3 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.json)
+- [Sottek Hearing Model roughness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.md): 4 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.json)
 - [Sottek Hearing Model tonality: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.json)
+- [Sottek Hearing Model fluctuation strength: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.json)
 - [Fluctuation strength (Osses et al.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.json)
 - [Psychoacoustic annoyance: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.json)
 - [Sound samples of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/samples.md): what each sample is, where it comes from, its licence and its calibration; also as [CSV](https://zhenxianli.github.io/LISQM/validation/samples.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/samples.json)
@@ -1277,20 +1278,21 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - Unit tests check the standard's reference signal, which should give 1 asper_HMS, at 48 and 44.1 kHz.
   - RefMap's verification against ArtemiS v17.1, as for loudness.
   - **Checked by the maintainer of LISQM:** In personal use, Zhenxian LI found its results in very good agreement with those of HEAD acoustics ArtemiS SUITE. This is a personal check, not a published comparison.
-  - **Run by LISQM (preview):** 22 December 2026, sottek-hearing-model 0.1.14, 200 sound samples. From the median of 3 implementations: R typically 0.00 %, at most +0.59 %. It and [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
+  - **Run by LISQM (preview):** 22 December 2026, sottek-hearing-model 0.1.14, 200 sound samples. From the median of 4 implementations: R typically 0.00 %, at most +0.60 %. It and [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
 - [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), ECMA-418-2:2025 (4th ed.): compared with ArtemiS SUITE (HEAD acoustics)
   - Verified against HEAD acoustics ArtemiS v17.1 with the same three signals as loudness.
 - [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html), ECMA-418-2:2025 (4th ed.): compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (its source)
   - Ported or adapted from **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**. It was compared with the code it was ported from, which checks the port only.
   - The project says that detailed validation and reference comparisons are kept outside the repository; the results are not published.
-  - **Run by LISQM (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 3 implementations: R typically 0.00 %, at most +1.62 %. It and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
+  - **Run by LISQM (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 4 implementations: R typically 0.00 %, at most +1.62 %. It and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
 - [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html), ECMA-418-2:2025 (4th ed.): compared with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** and ArtemiS SUITE (HEAD acoustics)
   - The 1 kHz tone amplitude-modulated at 70 Hz (60 dB SPL) gives 0.9999987 asper for 10 s (the test allows 1e-4 around 1), and the average specific roughness in band 17 is 0.37348, against 0.374 from ArtemiS v17 as quoted in the tests of sottek-hearing-model.
   - Against sottek-hearing-model run as an oracle on three signals (the calibration tone, noise and a mixture of modulated tones and noise), the time-dependent values differ by at most 2e-5 asper and the single values by at most 2e-5; the README traces the residual to the rounded filter coefficients.
   - The tests also check that two identical channels give the mono result and that input at 44.1 kHz gives the 48 kHz result within 0.2 %.
+  - **Run by LISQM (preview):** 22 December 2026, ecma418-torch commit b8361ac, 200 sound samples. From the median of 4 implementations: R typically 0.00 %, at most −0.04 %. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal only)
   - Checked at the calibration signal only.
-  - **Run by LISQM (preview):** 22 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 3 implementations: R typically 0.00 %, at most −0.08 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
+  - **Run by LISQM (preview):** 22 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 4 implementations: R typically 0.00 %, at most −0.04 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
 - [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html), ECMA-418-2:2025 (4th ed.): standard or paper data (reference signal and binaural combination); also compared with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (its source)
   - Ported or adapted from **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)**. It was compared with the code it was ported from, which checks the port only.
   - The validation suite gives 1 asper_HMS for a 1 kHz tone at 60 dB, 100 % amplitude-modulated at 70 Hz, within 10 %; for the binaural combination (Formula 112), the same signal at both ears gives the value of one ear, and at one ear only 1/√2 of it, within 0.01.
@@ -1308,15 +1310,16 @@ Not stated by PsychoBox.
 
 ## Run by LISQM (preview)
 
-LISQM ran 3 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, on 22 December 2026, with the same settings. The values of R lie at most 1.71 % apart.
+LISQM ran 4 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, on 22 December 2026, with the same settings. The values of R lie at most 1.71 % apart.
 
 **Each implementation against the median of all**, over 200 samples:
 
 | Implementation | R (typical · largest) |
 |---|---|
-| **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** 0.1.14 | 0.00 % · +0.59 % |
+| **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** 0.1.14 | 0.00 % · +0.60 % |
 | [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 | 0.00 % · +1.62 % |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | 0.00 % · −0.08 % |
+| [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) commit b8361ac | 0.00 % · −0.04 % |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | 0.00 % · −0.04 % |
 
 Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the standard.
 
@@ -1538,7 +1541,7 @@ On the map without a line, as no relation to another project listed for Sottek H
 
 ## How they were validated
 
-As reported by each project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by each project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)**, ECMA-418-2:2025 (4th ed.): compared with [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (its source) and ArtemiS SUITE (HEAD acoustics)
   - Ported or adapted from [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (the author's own code). It was compared with the code it was ported from, which checks the port only.
@@ -1548,6 +1551,7 @@ As reported by each project; LISQM has not run the code. Two implementations tha
 - [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html), ECMA-418-2:2025 (4th ed.): compared with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** and ArtemiS SUITE (HEAD acoustics)
   - The 1 kHz tone amplitude-modulated at 4 Hz (60 dB SPL) gives 0.99579 vacil for 10 s (the test allows 1e-2 around 1), and the average specific fluctuation strength in band 17 is 0.38876, against 0.395 from ArtemiS v17 as quoted in the tests of sottek-hearing-model.
   - Against sottek-hearing-model run as an oracle on two signals: with that package's three choices, the time-dependent values differ by at most 6.3e-5 vacil and the single values by at most 6.3e-5; with the defaults, which follow the printed text, the single values differ by 0.2 % and 0.5 %.
+  - **Run by LISQM (preview):** 22 December 2026, ecma418-torch commit b8361ac, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Every value](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html).
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal only)
   - Checked at the calibration signal only (0.993 vacil_HMS).
 - [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal only); also compared with [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) (its source)
@@ -1556,6 +1560,14 @@ As reported by each project; LISQM has not run the code. Two implementations tha
   - Its test checks that, with the parameters of the printed text, the same tone gives the 0.99579 vacil of ecma418-torch's README, within 0.002; the test file says the module was also checked against that package's test files, to a relative difference of at most 2e-4.
 
 Not stated by SQAT.
+
+## Run by LISQM (preview)
+
+LISQM ran one implementation of ECMA-418-2:2025 (4th ed.) on 200 sound samples, on 22 December 2026.
+
+[ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) commit b8361ac is the only implementation of this edition that has been run, so its values are shown without a comparison.
+
+[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html)
 
 ## Before you compare numbers
 
@@ -2754,7 +2766,7 @@ As reported by the project. Where LISQM has run the code itself, the result of i
   - Ported or adapted from [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (the author's own code).
   - Unit tests check the standard's reference signal, which should give 1 asper_HMS, at 48 and 44.1 kHz.
   - RefMap's verification against ArtemiS v17.1, as for loudness.
-  - **Run by LISQM (preview):** 22 December 2026, sottek-hearing-model 0.1.14, 200 sound samples. From the median of 3 implementations: R typically 0.00 %, at most +0.59 %. It and [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
+  - **Run by LISQM (preview):** 22 December 2026, sottek-hearing-model 0.1.14, 200 sound samples. From the median of 4 implementations: R typically 0.00 %, at most +0.60 %. It and [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
 - [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): compared with [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (its source) and ArtemiS SUITE (HEAD acoustics)
   - Ported or adapted from [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (the author's own code). It was compared with the code it was ported from, which checks the port only.
   - A draft report (18 September 2026) compares it with `acousticSHMFluctuation.m`, the MATLAB code it was translated from: equal to floating-point precision on the synthetic signals and on one channel of each recording, with a small difference in a short time window on the other channel.
@@ -3501,7 +3513,7 @@ As reported by the project. Where LISQM has run the code itself, the result of i
   - Ported or adapted from **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**. It was compared with the code it was ported from, which checks the port only.
   - The project says that detailed validation and reference comparisons are kept outside the repository; the results are not published.
   - **Run by LISQM (Sottek Hearing Model loudness) (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 2 implementations: N typically 0.00 %, at most 0.00 %. It and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html).
-  - **Run by LISQM (Sottek Hearing Model roughness) (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 3 implementations: R typically 0.00 %, at most +1.62 %. It and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
+  - **Run by LISQM (Sottek Hearing Model roughness) (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 4 implementations: R typically 0.00 %, at most +1.62 %. It and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
   - **Run by LISQM (Sottek Hearing Model tonality) (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 2 implementations: T typically 0.00 %, at most 0.00 %. It and **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** both come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html).
 - [Sharpness](https://zhenxianli.github.io/LISQM/metrics/sharpness.html), DIN 45692:2009: not stated
   - **Run by LISQM (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 5 implementations: S typically 0.00 %, at most +0.44 %. The acum: S +1.98 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
@@ -3591,6 +3603,7 @@ Roughness (Clause 7) and fluctuation strength (Clause 9) of ECMA-418-2:2025 (4th
 - **Maintainers:** Andrew Grathwohl
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
+- **Run by LISQM:** version commit b8361ac, 22 December 2026: [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html)
 - **Entry checked:** 2026-10-17
 
 ## What it implements
@@ -3602,15 +3615,17 @@ Roughness (Clause 7) and fluctuation strength (Clause 9) of ECMA-418-2:2025 (4th
 
 ## How it was validated
 
-As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by the project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): compared with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** and ArtemiS SUITE (HEAD acoustics)
   - The 1 kHz tone amplitude-modulated at 70 Hz (60 dB SPL) gives 0.9999987 asper for 10 s (the test allows 1e-4 around 1), and the average specific roughness in band 17 is 0.37348, against 0.374 from ArtemiS v17 as quoted in the tests of sottek-hearing-model.
   - Against sottek-hearing-model run as an oracle on three signals (the calibration tone, noise and a mixture of modulated tones and noise), the time-dependent values differ by at most 2e-5 asper and the single values by at most 2e-5; the README traces the residual to the rounded filter coefficients.
   - The tests also check that two identical channels give the mono result and that input at 44.1 kHz gives the 48 kHz result within 0.2 %.
+  - **Run by LISQM (preview):** 22 December 2026, ecma418-torch commit b8361ac, 200 sound samples. From the median of 4 implementations: R typically 0.00 %, at most −0.04 %. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
 - [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): compared with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** and ArtemiS SUITE (HEAD acoustics)
   - The 1 kHz tone amplitude-modulated at 4 Hz (60 dB SPL) gives 0.99579 vacil for 10 s (the test allows 1e-2 around 1), and the average specific fluctuation strength in band 17 is 0.38876, against 0.395 from ArtemiS v17 as quoted in the tests of sottek-hearing-model.
   - Against sottek-hearing-model run as an oracle on two signals: with that package's three choices, the time-dependent values differ by at most 6.3e-5 vacil and the single values by at most 6.3e-5; with the defaults, which follow the printed text, the single values differ by 0.2 % and 0.5 %.
+  - **Run by LISQM (preview):** 22 December 2026, ecma418-torch commit b8361ac, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Every value](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html).
 
 ## Project map
 
@@ -4064,7 +4079,7 @@ As reported by the project. Where LISQM has run the code itself, the result of i
   - **Run by LISQM (preview):** 22 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 5 implementations: S typically −1.87 %, at most −1.87 % (Experiment 1, 72_Spray_03_49dB; 178 of 199 samples marked). The acum: S +0.07 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.); [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/metrics/tonality-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal only)
   - Checked at the calibration signal only.
-  - **Run by LISQM (Sottek Hearing Model roughness) (preview):** 22 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 3 implementations: R typically 0.00 %, at most −0.08 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
+  - **Run by LISQM (Sottek Hearing Model roughness) (preview):** 22 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 4 implementations: R typically 0.00 %, at most −0.04 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
 - [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-osses.html), Osses et al. (2016): standard or paper data; also compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**
   - Compared with the literature values in Table 1 of Osses et al. (2016): for amplitude-modulated 70 dB tones the Pearson correlation is about 0.98, within a factor of about 2.1 at every point. SQAT's `FluctuationStrength_Osses2016` was consulted as a numeric reference for the shape of the sweep.
   - Validated for amplitude modulation only; a steady 1 kHz tone reads about 0.09 vacil.
