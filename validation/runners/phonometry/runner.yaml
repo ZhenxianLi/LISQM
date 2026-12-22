@@ -1,16 +1,18 @@
 # phonometry, run by LISQM (validation/README.md). The adapter run.py calls the functions below on every input.
 project: phonometry
-version: 4.0.1
+version: 4.1.0
 source:
-  package: pypi:phonometry==4.0.1
-  url: https://pypi.org/project/phonometry/4.0.1/
+  package: pypi:phonometry==4.1.0
+  url: https://pypi.org/project/phonometry/4.1.0/
 environment:
   kind: python
   python: "3.13"
   # The container that the Validation workflow installs the packages and runs the adapter in.
   image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
-  direct: [phonometry==4.0.1]
+  direct: [phonometry==4.1.0]
   requirements: requirements.txt
+# With an extra first argument --later (["{interpreter}", "-I", "run.py", "--later"]) the adapter also runs the
+# blocks under `later`.
 command: ["{interpreter}", "-I", "run.py"]
 metrics:
   loudness-zwicker:
@@ -22,3 +24,70 @@ metrics:
     reference: din-45692-2009
     calls:
       S: sharpness_din(signal, fs, field=field, method="din")
+  loudness-moore-glasberg:
+    reference: iso-532-2-2017
+    calls:
+      # One channel with the default presentation "binaural": the same sound at both ears, binaural loudness. The
+      # line spectrum of the whole signal (one Hann-windowed FFT), each line a component.
+      N: loudness_moore_glasberg(signal, fs, field=field).loudness
+  loudness-moore-glasberg-time-varying:
+    reference: iso-532-3-2023
+    calls:
+      # One channel with the default presentation "binaural": the same sound at both ears; the sum of the two ears.
+      # One value per millisecond.
+      LTL_t: loudness_moore_glasberg_time(signal, fs, field=field).long_term_loudness
+      STL_t: loudness_moore_glasberg_time(signal, fs, field=field).short_term_loudness
+  loudness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel (no binaural combination). The single value N (Formula 117) leaves out the first 57 blocks of
+      # 187.5 Hz (about 300 ms).
+      N: loudness_ecma(signal, fs, field=field).loudness
+  roughness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel. The 90th percentile of R(l50) at 50 Hz, leaving out its first 16 values (320 ms).
+      R: roughness_ecma(signal, fs, field=field).roughness
+  tonality-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # The single value T (Formula 63), leaving out the first 57 blocks of 187.5 Hz (about 300 ms).
+      T: tonality_ecma(signal, fs, field=field).tonality
+  fluctuation-strength-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel. The 90th percentile of F(l50) at 50 Hz, leaving out its first 36 values (720 ms).
+      FS: fluctuation_strength_ecma(signal, fs, field=field).fluctuation_strength
+  fluctuation-strength-osses:
+    reference: osses-2016
+    calls:
+      # The model has no whole-signal mode: one value per frame of 2 s with 50 % overlap (one frame of the whole
+      # signal when it is shorter than 2 s), after resampling to 44.1 kHz; free field only (no field argument).
+      FS_t: fluctuation_strength(signal, fs).time_dependent
+  psychoacoustic-annoyance:
+    reference: zwicker-fastl-1999
+    calls:
+      # N5 of the time-varying Zwicker loudness, DIN 45692 sharpness at the instant of the largest loudness,
+      # ECMA-418-2 roughness and Osses fluctuation strength (free field), all of phonometry, combined by Equations
+      # 16.2 to 16.4.
+      PA: psychoacoustic_annoyance_from_signal(signal, fs, field=field).annoyance
+# The second step (levels in dB): run only when the adapter is started with --later.
+later:
+  tone-to-noise-prominence-ratio--ecma-418-1-ed3:
+    reference: ecma-418-1-ed3
+    calls:
+      # The tone at the highest spectral peak between 89.1 Hz and 11.2 kHz (the default tone_frequency=None),
+      # 1 Hz lines; the functions assess that one tone and report a ratio for any signal, a tone or not.
+      TNR: tone_to_noise_ratio(signal, fs).ratio_db
+      PR: prominence_ratio(signal, fs).ratio_db
+  impulsiveness--iso-pas-1996-3-2022:
+    reference: iso-pas-1996-3-2022
+    calls:
+      # LpAF sampled every 20 ms (default dt), least-squares onset rates. The prominence is not a number when no
+      # onset rises faster than 10 dB/s; the adapter records that as an error, and KI is then 0 dB.
+      P: impulsive_sound_adjustment(signal, fs).prominence
+      KI: impulsive_sound_adjustment(signal, fs).adjustment
+notes:
+  - >-
+    The Moore-Glasberg methods are called with one channel and the default presentation, which phonometry reads as
+    the same sound at both ears.

@@ -1,7 +1,8 @@
-"""LISQM runner for phonometry: python -I run.py INPUTS OUTPUT (see validation/README.md).
+"""LISQM runner for phonometry: python -I run.py [--later] INPUTS OUTPUT (see validation/README.md).
 
 Reads INPUTS/manifest.json and the prepared WAV files (sound pressure in Pa, 48 kHz), calls phonometry as listed in
-runner.yaml, and writes the raw values to OUTPUT as JSON.
+runner.yaml, and writes the raw values to OUTPUT as JSON. The calls of LATER (runner.yaml, `later`) are run only
+with --later.
 """
 
 import json
@@ -11,7 +12,35 @@ from importlib import metadata
 
 import numpy as np
 
-from phonometry.psychoacoustics import loudness_zwicker, sharpness_din
+from phonometry.psychoacoustics import (
+    fluctuation_strength,
+    fluctuation_strength_ecma,
+    loudness_ecma,
+    loudness_moore_glasberg,
+    loudness_moore_glasberg_time,
+    loudness_zwicker,
+    psychoacoustic_annoyance_from_signal,
+    roughness_ecma,
+    sharpness_din,
+    tonality_ecma,
+)
+
+
+def last(function):
+    """The function, computed once for the same arguments in a row: two keys of a block read the same result."""
+    kept = {}
+
+    def call(x, *args, **kwargs):
+        key = (args, tuple(sorted(kwargs.items())))
+        if kept.get("x") is not x or kept.get("key") != key:
+            kept.clear()
+            kept.update(x=x, key=key, result=function(x, *args, **kwargs))
+        return kept["result"]
+
+    return call
+
+
+loudness_moore_glasberg_time = last(loudness_moore_glasberg_time)
 
 CALLS = {
     "loudness-zwicker": {
@@ -20,6 +49,55 @@ CALLS = {
     },
     "sharpness": {
         "S": lambda x, fs, field: sharpness_din(x, fs, field=field, method="din"),
+    },
+    "loudness-moore-glasberg": {
+        "N": lambda x, fs, field: loudness_moore_glasberg(x, fs, field=field).loudness,
+    },
+    "loudness-moore-glasberg-time-varying": {
+        "LTL_t": lambda x, fs, field: loudness_moore_glasberg_time(x, fs, field=field).long_term_loudness,
+        "STL_t": lambda x, fs, field: loudness_moore_glasberg_time(x, fs, field=field).short_term_loudness,
+    },
+    "loudness-ecma-418-2": {
+        "N": lambda x, fs, field: loudness_ecma(x, fs, field=field).loudness,
+    },
+    "roughness-ecma-418-2": {
+        "R": lambda x, fs, field: roughness_ecma(x, fs, field=field).roughness,
+    },
+    "tonality-ecma-418-2": {
+        "T": lambda x, fs, field: tonality_ecma(x, fs, field=field).tonality,
+    },
+    "fluctuation-strength-ecma-418-2": {
+        "FS": lambda x, fs, field: fluctuation_strength_ecma(x, fs, field=field).fluctuation_strength,
+    },
+    "fluctuation-strength-osses": {
+        "FS_t": lambda x, fs, field: fluctuation_strength(x, fs).time_dependent,
+    },
+    "psychoacoustic-annoyance": {
+        "PA": lambda x, fs, field: psychoacoustic_annoyance_from_signal(x, fs, field=field).annoyance,
+    },
+}
+
+
+def tones():
+    """The module of the later tone-to-noise ratio and prominence ratio, imported only when it is called."""
+    from phonometry import psychoacoustics
+    return psychoacoustics
+
+
+def impulses():
+    """The module of the later impulsiveness, imported only when it is called."""
+    from phonometry import environment
+    return environment
+
+
+LATER = {
+    "tone-to-noise-prominence-ratio--ecma-418-1-ed3": {
+        "TNR": lambda x, fs, field: tones().tone_to_noise_ratio(x, fs).ratio_db,
+        "PR": lambda x, fs, field: tones().prominence_ratio(x, fs).ratio_db,
+    },
+    "impulsiveness--iso-pas-1996-3-2022": {
+        "P": lambda x, fs, field: impulses().impulsive_sound_adjustment(x, fs).prominence,
+        "KI": lambda x, fs, field: impulses().impulsive_sound_adjustment(x, fs).adjustment,
     },
 }
 
@@ -46,19 +124,22 @@ def read(path):
 
 
 def plain(value):
-    """A float or a list of floats."""
+    """A float or a list of floats. A single value that is not a finite number is an error."""
     a = np.asarray(value, dtype=float)
+    if a.ndim == 0 and not np.isfinite(a):
+        raise ValueError(f"the result is {float(a)}")
     return float(a) if a.ndim == 0 else [float(v) for v in a.ravel()]
 
 
-def main(inputs, output):
+def main(inputs, output, later=False):
+    table = {**CALLS, **LATER} if later else CALLS
     with open(f"{inputs}/manifest.json", encoding="utf-8") as f:
         manifest = json.load(f)
-    values = {m: {} for m in CALLS}
-    errors = {m: {} for m in CALLS}
+    values = {m: {} for m in table}
+    errors = {m: {} for m in table}
     for sample in manifest["samples"]:
         fs, x = read(f"{inputs}/{sample['file']}")
-        for metric, calls in CALLS.items():
+        for metric, calls in table.items():
             if "metrics" in sample and metric not in sample["metrics"]:
                 continue  # the manifest limits the metrics that this sample is run for
             for quantity, call in calls.items():
@@ -73,4 +154,7 @@ def main(inputs, output):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == "--later":
+        main(sys.argv[2], sys.argv[3], later=True)
+    else:
+        main(sys.argv[1], sys.argv[2])

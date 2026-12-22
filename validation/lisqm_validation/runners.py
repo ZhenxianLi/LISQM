@@ -132,16 +132,9 @@ def checkout(spec: dict, cache: Path = CACHE) -> Path:
 
 def build(spec: dict, cache: Path = CACHE) -> Path:
     """Build a project that is not published as a package, from its source at the pinned commit, with the pinned
-    tools (in their own virtual environment); return the wheel. A recipe's `overlay` names a folder of the runner
-    that is copied into the checkout first: a small binding that makes a library of another language callable from
-    the adapter."""
+    tools (in their own virtual environment); return the wheel."""
     recipe = spec["environment"]["build"]
     src = checkout(spec, cache)
-    if recipe.get("overlay"):
-        target = src / _overlay(spec).name
-        if target.exists():
-            shutil.rmtree(target)
-        shutil.copytree(_overlay(spec), target)
     tools = cache / "envs" / f"{spec['id']}-build"
     if not (tools / "bin" / "python").exists():
         subprocess.run([sys.executable, "-m", "venv", str(tools)], check=True)
@@ -156,15 +149,6 @@ def build(spec: dict, cache: Path = CACHE) -> Path:
     if len(wheels) != 1:
         raise SystemExit(f"{spec['id']}: the build left {len(wheels)} wheels in dist/")
     return wheels[0]
-
-
-def _overlay(spec: dict) -> Path:
-    """The folder of the runner that its build recipe copies into the checkout (a plain name, inside the runner)."""
-    name = str(spec["environment"]["build"]["overlay"])
-    folder = spec["dir"] / name
-    if "/" in name or name.startswith(".") or not folder.is_dir():
-        raise SystemExit(f"{spec['id']}: overlay must name a folder of the runner")
-    return folder
 
 
 def uses_source(spec: dict) -> bool:
@@ -474,13 +458,7 @@ def container_build(spec: dict, cache: Path = CACHE) -> Path:
     dependencies; the checkout it starts from is only read."""
     recipe = spec["environment"]["build"]
     src = checkout(spec, cache).resolve()
-    recipe_digest = ""
-    if recipe.get("overlay"):  # a wheel is built again when the binding changes
-        h = hashlib.sha256()
-        for path in sorted(x for x in _overlay(spec).rglob("*") if x.is_file()):
-            h.update(path.relative_to(spec["dir"]).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
-        recipe_digest = "-" + h.hexdigest()[:8]
-    out = (cache / "containers" / f"{spec['id']}-wheel-{spec['source']['commit'][:12]}{recipe_digest}").resolve()
+    out = (cache / "containers" / f"{spec['id']}-wheel-{spec['source']['commit'][:12]}").resolve()
     wheels = sorted(out.glob("*.whl"))
     if len(wheels) == 1:
         return wheels[0]
@@ -489,14 +467,9 @@ def container_build(spec: dict, cache: Path = CACHE) -> Path:
     out.mkdir(parents=True)
     tools = _binaries(recipe, cache)
     command = " ".join(part.format(out="/out") for part in recipe["command"])
-    mounts = ["-v", f"{src}:/source:ro", "-v", f"{tools}:/tools:ro", "-v", f"{out}:/out"]
-    copy = "cp -r /source /build"
-    if recipe.get("overlay"):
-        name = _overlay(spec).name
-        mounts += ["-v", f"{_overlay(spec).resolve()}:/overlay:ro"]
-        copy += f" && rm -rf /build/{name} && cp -r /overlay /build/{name}"
-    _docker("run", "--rm", *_downloads(), *mounts, image(recipe["image"]),
-            "sh", "-c", f"{copy} && cd /build && PATH=/tools:$PATH {command}")
+    _docker("run", "--rm", *_downloads(), "-v", f"{src}:/source:ro", "-v", f"{tools}:/tools:ro",
+            "-v", f"{out}:/out", image(recipe["image"]),
+            "sh", "-c", f"cp -r /source /build && cd /build && PATH=/tools:$PATH {command}")
     wheels = sorted(out.glob("*.whl"))
     if len(wheels) != 1:
         raise SystemExit(f"{spec['id']}: the build left {len(wheels)} wheels")

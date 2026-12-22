@@ -27,7 +27,7 @@ summary lists it.
 Before results are published for the first time, or when they change by more than about 0.1 %:
 
 1. Read the diff of the results commit: the versions, the environment, the errors, the values that changed.
-2. Look at the results page of the metric (`validation/<metric>.html`): a value far from the others is checked
+2. Look at the results page of the metric and edition (`validation/<id>.html`): a value far from the others is checked
    against the project's documentation first. It is often the adapter (a wrong argument, a quantity of another
    method) rather than the project; fix the adapter, run again, and say in `notes` what the project needs.
 3. A difference that remains is the finding. Tell the project when it looks like a bug, with the input, the
@@ -42,7 +42,10 @@ Before results are published for the first time, or when they change by more tha
   `direct`), run `python validation/run.py lock <id>` (it reads PyPI and runs nothing), check that the adapter still
   calls the same documented functions, and run the workflow for that runner.
 - A new implementation of a metric that is run: add a runner (validation/README.md, *Adding or updating a runner*).
-- A new metric: the owner chooses it and its settings in `settings.yaml`, then a runner per implementation.
+- A new metric, or another edition of one: the owner chooses it and its settings in `settings.yaml` (one entry per
+  metric and edition), then each runner that has an implementation of it lists it.
+- A row that cannot be run, or is not run on purpose: its reason goes under `not_run` in `settings.yaml`, so that
+  the Validation page lists no row without one.
 
 ## After the release of 0.7 (to turn on with the owner)
 

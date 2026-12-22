@@ -3,9 +3,9 @@
 The rest of LISQM records what each project states about its code. This folder is where LISQM runs the code
 itself: every listed implementation of a metric on the same sound samples, with the same settings, so that their
 numbers can be set side by side. The results are shown on the website apart from what the projects report:
-under *Results by metric* on the Validation page, on one results page per metric (`validation/<metric>.html`,
-with the values as JSON and CSV), and in a box under each implementation that was run on the metric and project
-pages.
+under *Results by metric* on the Validation page, on one results page per metric and edition
+(`validation/<id>.html`, with the values as JSON and CSV), and in a box under each implementation that was run on
+the metric and project pages.
 
 Agreement between implementations shows that they compute the same numbers, not that any of them follows the
 standard. Where a sample comes with a published value (the reference values of a standard for its own test
@@ -24,7 +24,7 @@ which allows their use in their original form for the purposes of the standard.
 | `data/validation/samples.yaml` | The shared set of sound samples: synthetic signals (made from their parameters), a standard's own test signals and recordings (downloaded and checked against their SHA-256), with licence, credit and calibration. |
 | `validation/sounds/` | LISQM's synthetic signals as 32-bit float WAV files (Pa, 48 kHz), written by `run.py sounds` and kept in git, CC0. |
 | `data/validation/published.yaml` | Values published with some samples (a standard's reference values, the definitions of units, a dataset's own values), each with its source. |
-| `data/validation/settings.yaml` | What every implementation receives, which metrics are run against which edition, the quantities reported, and how LISQM derives them. |
+| `data/validation/settings.yaml` | What every implementation receives, which metrics are run against which edition, the quantities reported, how LISQM derives them, and why some rows of the list are not run. |
 | `data/validation/inputs.json` | Written by `collect`: the checksum of the whole set of prepared inputs, and of each one, with its duration and level. |
 | `data/validation/results/<runner>.json` | Written by `collect`: the numbers of one runner, the version run, its environment and the run it came from. |
 | `validation/run.py` | The command line of the harness (below). |
@@ -33,6 +33,12 @@ which allows their use in their original form for the purposes of the standard.
 | `.github/workflows/validation.yml` | The Validation workflow: each runner in its own job, then `collect`, which commits the results. The same steps can be run by hand (*Reproduce a run*, below). |
 
 The fields of the files in `data/validation/` are described in [data/SCHEMA.md](../data/SCHEMA.md#validation-lisqms-own-runs).
+
+**One entry per metric and edition.** Each entry of `metrics` in `settings.yaml` is one metric in one edition of its
+method, with its own settings, quantities and results page. Its id is the metric's id, or the entry's own `id`
+where a metric is run in several editions (`<metric>--<reference>`, such as `loudness-ecma-418-2--ecma-418-2-ed2`).
+`runner.yaml`, the raw outputs, the results and the pages `validation/<id>.html` use these ids. Implementations of
+different editions are not compared with each other.
 
 ## How a run is made
 
@@ -47,22 +53,34 @@ The fields of the files in `data/validation/` are described in [data/SCHEMA.md](
    (`set_sha256`) names it; `metrics` is not part of it, as it changes no value.
 2. **Run** (`runners.py`): each runner's adapter reads the inputs, calls the project as `runner.yaml` lists, and
    writes the raw values as JSON (below). It runs in the runner's own environment, with a clean set of
-   environment variables.
+   environment variables. With `--jobs N` the inputs are split into parts of at most 60 s of sound
+   (`--chunk-seconds`), the longest samples first, and N parts run at a time, each in its own process or container.
+   The outputs of the parts are kept in `<runner>.parts/` beside the raw output, named by a checksum of the
+   runner's folder and of the part's inputs: a run that is started again runs only the parts that are missing. When
+   a part fails, the others are kept and no raw output is written. Without `--jobs`, a runner runs as many parts
+   at a time as its `runner.yaml` says (`jobs`, for the runners that take hours; otherwise the whole set in one
+   process), which is how the Validation workflow runs it. `--blocks <id> …` runs only these entries of
+   `runner.yaml` and replaces only them in the raw output, which must come from the same runtime and packages.
 3. **Collect** (`collect.py`, no project code): the raw output is read as JSON and only what the settings ask for is
    kept: known metrics, samples and quantities, finite numbers, short plain texts for errors and versions. The
    values and errors of a metric are left out for the samples that are not run for it (`metrics` of the sample, or
    else of its source, in `samples.yaml`), and those of samples that are not in the inputs: when samples are
    removed from `samples.yaml`, `prepare` and `collect` again from the same raw output, as the files that remain
-   are the same. LISQM derives the statistics it computes the same way for all (N5, N50 and Nmax from the
-   loudness-time series, leaving out the skipped edges of a sample from the percentiles; K and K5 from the
-   tonality-time series) and rounds to six significant digits. The result is written to `data/validation/results/<runner>.json`, and
+   are the same. A quantity with a `from` rule in `settings.yaml` is computed by LISQM from the time series that
+   the rule names, the same way for every implementation: its mean, its largest value or a percentile, with or
+   without the skipped edges of a sample (N5, N50 and Nmax from the loudness-time series; K and K5 from the
+   tonality-time series; the roughness after Daniel and Weber as the mean of its frames). Every other quantity is
+   taken as the implementation returns it. The values are rounded to six significant digits. The result is written
+   to `data/validation/results/<runner>.json`, and
    `data/validation/inputs.json` records the inputs it was computed from. Its `date` is the day of the run: the
-   `date` that the raw output gives, else the day (UTC) on which the raw file was last modified. Its `harness` is
+   `date` that the raw output gives, else the day (UTC) on which the raw file was last modified (after a run with
+   `--blocks`, the day on which those metrics were added). Its `harness` is
    the commit of the harness that made it, so `collect` refuses to run while `validation/` or `data/validation/`
    has changes that are not committed, apart from the two files it writes.
 4. **Compare** (`scripts/pmi/validation.py`, when the site is built): for each sample, the values of all
    implementations, their median and each value's difference from it; for each pair of implementations, the
-   largest difference over the samples (in per cent of the first one's value). Results computed from other inputs
+   typical and the largest difference over the samples (in per cent of the mean of the two values). Results
+   computed from other inputs
    than the current ones are not compared. Code that was ported from another implementation that was run is
    marked, as their agreement is not an independent check.
 
@@ -97,8 +115,9 @@ not while reviewing the list.
 
 ## The output of an adapter
 
-An adapter is started as `<interpreter> <adapter> INPUTS OUTPUT` (Python) or as the MATLAB call in `runner.yaml`.
-It writes one JSON object:
+An adapter is started as `<interpreter> <adapter> INPUTS OUTPUT` (Python; `<adapter> SOURCE INPUTS OUTPUT` when
+the runner's `command` names `{source}`, the checkout of the project at the pinned commit) or as the MATLAB call in
+`runner.yaml`. It writes one JSON object:
 
 ```json
 {
@@ -110,9 +129,10 @@ It writes one JSON object:
 }
 ```
 
-`values` holds, per metric and sample, the quantities that the settings list, and for loudness the series `N_t`
-from which LISQM derives N5, N50 and Nmax. The adapter calls each sample with the sound field that the manifest
-names for it (`field`, free or diffuse), and only for the metrics that it lists, where it lists them (`metrics`).
+`values` holds, per entry of `settings.yaml` (by its id) and sample, the quantities that the settings list and the
+time series that their `from` rules name (`N_t` for N5, N50 and Nmax). The adapter calls each sample with the sound
+field that the manifest names for it (`field`, free or diffuse), and only for the entries that it lists, where it
+lists them (`metrics`).
 A call that fails is recorded under `errors`, and the others go on. An adapter may also write `date`, the day of
 the run (UTC, `YYYY-MM-DD`); without it, `collect` takes the day on which the file was last modified.
 
@@ -124,6 +144,8 @@ python validation/run.py sounds                          # LISQM's own signals, 
 python validation/run.py prepare                         # inputs in .cache/validation/inputs/
 python validation/run.py run mosqito --container         # one runner, in locked containers (needs Docker)
 python validation/run.py run mosqito                     # the same in a local virtual environment
+python validation/run.py run phonometry --container --jobs 4   # in parts of 60 s of sound, four at a time
+python validation/run.py run mosqito --container --blocks roughness-daniel-weber   # only this entry of the runner
 python validation/run.py run sqat --interpreter octave   # a MATLAB runner, in GNU Octave
 python validation/run.py compare mosqito                 # its values against the published ones; writes nothing
 python validation/run.py collect mosqito                 # check the output, write the results
@@ -224,9 +246,16 @@ Then, for the maintainers only:
 
 1. Copy the folder of a runner of the same kind. In `runner.yaml`: `project` (its id in `data/projects/`),
    `version`, `source` (the package and version, or the repository with `ref` and the full `commit`), the
-   `environment`, and for each metric the edition (`reference`, as in the project's row) and the `calls`, word for
-   word as the adapter makes them. The project's row in `data/projects/<id>.yaml` must list the same metric and
-   edition.
+   `environment`, and under `metrics`, for each entry of `settings.yaml` that the project implements (by the
+   entry's id), the edition (`reference`, as in the project's row) and the `calls`, word for word as the adapter
+   makes them. The project's row in `data/projects/<id>.yaml` must list the same metric and edition.
+   - A project that is not published as a package and needs no build is run from a checkout at the pinned commit:
+     its `command` names `{source}`, and the adapter receives the checkout as its first argument and puts it on
+     its import path (in a container it is mounted read-only at `/source`).
+   - `jobs` is the number of parts that a long run makes at a time (*How a run is made*, step 2); leave it out
+     for a runner that takes minutes. A part may need several gigabytes of memory.
+   - `later` lists entries that the adapter can compute but that are not run yet (levels in decibels, which the
+     comparison does not handle yet). The harness does not read it.
 2. Call the project's documented functions with the settings of `settings.yaml` (the sound field of each sample,
    the standard's own weighting …), and its defaults otherwise. Note in `notes` anything that the environment needs beyond the
    project's declared dependencies.

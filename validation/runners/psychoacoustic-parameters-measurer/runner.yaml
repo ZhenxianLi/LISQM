@@ -1,0 +1,40 @@
+# PsychoacousticParametersMeasurer, run by LISQM (validation/README.md). No release and not on PyPI: the adapter
+# run.py runs the scripts from a checkout of the repository at the commit below (the head of its default branch),
+# puts its top-level folder on the import path, and calls the functions below on every input.
+project: psychoacoustic-parameters-measurer
+version: "commit ff70605"
+source:
+  git: https://github.com/AndreaCastiella/PsychoacousticParametersMeasurer
+  ref: main
+  commit: ff70605391ad5cdff4ee28c1189b1579f14eb8dd
+environment:
+  kind: python
+  # The code uses np.float and np.int, which NumPy removed in 1.24; NumPy 1.23.5 has wheels up to Python 3.11.
+  python: "3.11"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.11-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254
+  direct: [numpy==1.23.5, scipy==1.15.3]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py", "{source}"]
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      # The whole signal is filtered at once (CHUNK = its number of samples); the project's script Main_WAV.py
+      # calls the same functions on successive blocks of 4800 samples (100 ms). No time skip (TimeSkip=0, as in
+      # Main_WAV.py). SoundFieldDiffuse is 0 for a free field and 1 for a diffuse field.
+      N: loudness_ISO532(ThirdOctaveSPL(ThirdOctaveBandFilter(signal, CHUNK=len(signal)), CHUNK=len(signal), RATE=fs, TimeSkip=0), SoundFieldDiffuse=diffuse)[0]
+      # Total loudness every 2 ms.
+      N_t: loudness_ISO532_time(ThirdOctaveLevelTime(signal, RATE=fs, CHUNK=len(signal))[0], SoundFieldDiffuse=diffuse)[0]
+notes:
+  - The project has no packaging, no stated dependencies and no documentation. Its modules use NumPy and SciPy
+    (scipy.signal.sosfilt); soundfile and pyaudio are imported only by Main_WAV.py, Main.py and VAD.py, which are
+    not used. NumPy 1.23.5 is the last version that still has np.float and np.int, which the code calls, and its
+    wheels go up to Python 3.11; SciPy 1.15.3 is the last version that accepts NumPy 1.23.5.
+  - Sharpness (Sharpness.py, calc_sharpness) and psychoacoustic annoyance (PsychoacousticAnnoyance.py, which takes the
+    sharpness as an input in Main_WAV.py) are not run. Sharpness.py mixes tabs and spaces in its indentation
+    (lines 34 and 35), which Python 3 refuses (TabError), so the module cannot be imported without changing it.
+  - >-
+    Fluctuation strength (FluctuationStrength.py) is not run. The project gives no call for a whole sound: its
+    script works on blocks of 100 ms from a microphone or a file, and detects one modulation frequency for all of
+    them. How to run it on a sound file is not settled.

@@ -1,17 +1,21 @@
 """LISQM runner for MoSQITo: python -I run.py INPUTS OUTPUT (see validation/README.md).
 
 Reads INPUTS/manifest.json and the prepared WAV files (sound pressure in Pa, 48 kHz), calls MoSQITo as listed in
-runner.yaml (for the sound field the manifest names), and writes the raw values to OUTPUT as JSON.
+runner.yaml (for the sound field the manifest names), and writes the raw values to OUTPUT as JSON. The blocks of
+LATER (runner.yaml, `later`) are run only for the samples whose `metrics` in the manifest name them.
 """
 
 import json
+import os
 import platform
+import resource
 import sys
 from importlib import metadata
 
 import numpy as np
 
-from mosqito import loudness_zwst, loudness_zwtv, sharpness_din_st
+from mosqito import (loudness_ecma, loudness_zwst, loudness_zwtv, pr_ecma_st, roughness_dw, roughness_ecma,
+                     sharpness_din_st, tnr_ecma_st)
 
 CALLS = {
     "loudness-zwicker": {
@@ -20,6 +24,30 @@ CALLS = {
     },
     "sharpness": {
         "S": lambda x, fs, field: sharpness_din_st(x, fs, weighting="din", field_type=field),
+    },
+    "roughness-daniel-weber": {
+        "R_t": lambda x, fs, field: roughness_dw(x, fs)[0],
+    },
+    "loudness-ecma-418-2--ecma-418-2-ed2": {
+        "N": lambda x, fs, field: loudness_ecma(x, fs)[0],
+    },
+    "roughness-ecma-418-2--ecma-418-2-ed2": {
+        "R": lambda x, fs, field: roughness_ecma(x, fs)[0],
+    },
+}
+
+
+def largest(values):
+    """The largest of the values that MoSQITo returns for the tones it finds."""
+    if len(values) == 0:
+        raise ValueError("no tone found")
+    return max(values)
+
+
+LATER = {
+    "tone-to-noise-prominence-ratio": {
+        "TNR": lambda x, fs, field: largest(tnr_ecma_st(x, fs)[1]),
+        "PR": lambda x, fs, field: largest(pr_ecma_st(x, fs)[1]),
     },
 }
 
@@ -51,19 +79,41 @@ def plain(value):
     return float(a) if a.ndim == 0 else [float(v) for v in a.ravel()]
 
 
+def limit_memory():
+    """Let a call that needs more memory than there is (the container's limit, else the machine's) fail with a
+    MemoryError, which is recorded for its sample, instead of the system ending the whole run: roughness_ecma needs
+    more than 8 GB for a sound of 20 s."""
+    limit = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    for path in ("memory.max", "memory/memory.limit_in_bytes"):  # control groups, version 2 and version 1
+        try:
+            with open(f"/sys/fs/cgroup/{path}", encoding="ascii") as f:
+                limit = min(limit, int(f.read()))
+        except (OSError, ValueError):
+            pass  # not this version, or no limit
+    resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+
+
 def main(inputs, output):
+    limit_memory()
     with open(f"{inputs}/manifest.json", encoding="utf-8") as f:
         manifest = json.load(f)
     values = {m: {} for m in CALLS}
     errors = {m: {} for m in CALLS}
     for sample in manifest["samples"]:
         fs, x = read(f"{inputs}/{sample['file']}")
-        for metric, calls in CALLS.items():
+        for metric, calls in {**CALLS, **LATER}.items():
+            if metric in LATER and metric not in sample.get("metrics", []):
+                continue  # a block of the second step, run only where the manifest names it
             if "metrics" in sample and metric not in sample["metrics"]:
                 continue  # the manifest limits the metrics that this sample is run for
+            values.setdefault(metric, {})
+            errors.setdefault(metric, {})
             for quantity, call in calls.items():
                 try:
-                    values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs, sample.get("field", "free")))
+                    # Each call gets its own copy: the ECMA-418-2 functions fade in the first 5 ms of the array
+                    # they are given in place, which would change the input of the calls after them.
+                    value = call(x.copy(), fs, sample.get("field", "free"))
+                    values[metric].setdefault(sample["id"], {})[quantity] = plain(value)
                 except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
                     errors[metric].setdefault(sample["id"], {})[quantity] = f"{type(e).__name__}: {e}"
     packages = {d.metadata["Name"]: d.version for d in metadata.distributions()}

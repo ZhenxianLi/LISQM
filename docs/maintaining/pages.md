@@ -226,11 +226,12 @@ Once there are results ([validation.md](validation.md)):
 - A byline with the tag "preview of 0.7" and the date of the latest run, while `data/validation/settings.yaml` has
   `status: preview`; then a lead that says what LISQM runs and that agreement is not proof of following the
   standard. Below 64rem, a line of contents under the lead takes the place of the side panel.
-- **Results by metric**: per metric, the edition, the implementations run with their versions, in short how far
-  apart the values lie and the check against the standard, and links to its results page, CSV and JSON; a paragraph
-  on how to read them.
-- **Not run yet**: released implementations of the same editions without a runner, results of an earlier set of
-  samples (not compared), and the metrics not run, with a link to `validation/README.md`.
+- **Results by metric**: per metric and edition (a metric that is run in several editions has one entry for
+  each), the implementations run with their versions, in short how far apart the values lie and the check against
+  the standard, and links to its results page, CSV and JSON; a paragraph on how to read them.
+- **Not run yet**: the rows of the list with the status available that have no run, under the reason that
+  `not_run` in `settings.yaml` gives for them (any other row under "with no reason recorded"), and results of an
+  earlier set of samples (not compared), with a link to `validation/README.md`.
 - **Sound samples**: a short table of the classes and categories with their numbers of samples, each linked to the
   samples page.
 - **Settings** (what every implementation receives, per metric its settings and quantities, how the values are
@@ -251,10 +252,10 @@ Built by `samples_page()`, with the same samples as `validation/samples.json` an
   share them; then the links to the data.
 - *Check* after a change of `samples.yaml`, at desktop width and at about 390 px.
 
-## Results pages (`validation/<metric>.html`)
+## Results pages (`validation/<id>.html`)
 
-Built by `run_page()`, one per metric that was run, with the same numbers as `validation/<metric>.json` and
-`.csv`.
+Built by `run_page()`, one per metric and edition that was run (`<id>` is the id of its entry in
+`settings.yaml`), with the same numbers as `validation/<id>.json` and `.csv`.
 
 - Breadcrumb back to the Validation page; title "<metric>: results of LISQM's runs"; a byline with the tag
   "preview of 0.7", the edition, the date, the number of implementations and of samples; a lead with how far apart

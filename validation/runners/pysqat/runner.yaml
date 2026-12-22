@@ -1,0 +1,79 @@
+# pySQAT, run by LISQM (validation/README.md). Not published as a package and without releases: run.py adds a
+# checkout of its repository at the commit below to its import path and calls the functions below on every input.
+project: pysqat
+version: "commit 67cafd7"
+source:
+  git: https://github.com/PALILA-TUDelft/pySQAT
+  ref: main
+  commit: 67cafd7bd5ccb190365fe6c31a685d784427c99c
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  # The packages that the metric modules import (from pySQAT's requirements.txt, which pins no versions). NumPy
+  # 2.3: from NumPy 2.4 on, complex() of a one-element array is an error, which stops
+  # PsychoacousticAnnoyance_More2010 for sounds shorter than 2 s.
+  direct: [numpy==2.3.5, scipy, matplotlib, soundfile]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py", "{source}"]
+# field is pySQAT's 0 (free field) or 1 (diffuse field), from the sample's sound field. Each function is given
+# time_skip 0 (its default where it has one), so that nothing is left out at the start of the signal.
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N: Loudness_ISO532_1(signal, fs, field, 1, 0, False)["Loudness"]
+      # Every 2 ms, the whole signal.
+      N_t: Loudness_ISO532_1(signal, fs, field, 2, 0, False)["InstantaneousLoudness"]
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      # The DIN 45692 weighting, from the stationary loudness (method 1) of the whole signal.
+      S: Sharpness_DIN45692(signal, fs, "DIN45692", field, 1, 0, False, False)["Sharpness"]
+  roughness-daniel-weber:
+    reference: daniel-weber-1997
+    calls:
+      # Frames of 200 ms (Blackman window) every 100 ms from the start, without the last complete frame; no
+      # sound-field setting.
+      R_t: Roughness_Daniel1997(signal, fs, 0, False)["InstantaneousRoughness"]
+  fluctuation-strength-osses:
+    reference: osses-2016
+    calls:
+      # Method 0, "stationary": the whole signal analysed as one window; the value of that window.
+      FS: FluctuationStrength_Osses2016(signal, fs, 0, 0, False)["InstantaneousFluctuationStrength"]
+  tonality-aures:
+    reference: aures-1985-euphony
+    calls:
+      # Frames of 160 ms (Hann window) with 50 % overlap from the start, without the last frame.
+      K_t: Tonality_Aures1985(signal, fs, field, 0, False)["InstantaneousTonality"]
+  psychoacoustic-annoyance:
+    reference: zwicker-fastl-1999
+    calls:
+      # ScalarPA: the annoyance computed from the percentiles N5, S5, R5 and FS5 of the metrics that the function
+      # computes itself (fluctuation strength in frames of 2 s, or stationary for signals shorter than 2 s).
+      PA: PsychoacousticAnnoyance_Zwicker1999(signal, fs, field, 0, False, False)["ScalarPA"]
+  psychoacoustic-annoyance--more-2010:
+    reference: more-2010
+    calls:
+      # ScalarPA: from N5, S5, R5, FS5 and K5 (Aures tonality).
+      PA: PsychoacousticAnnoyance_More2010(signal, fs, field, 0, False, False)["ScalarPA"]
+  psychoacoustic-annoyance--di-2016:
+    reference: di-2016
+    calls:
+      # ScalarPA: from N5, S5, R5, FS5 and K5 (Aures tonality).
+      PA: PsychoacousticAnnoyance_Di2016(signal, fs, field, 0, False, False)["ScalarPA"]
+# The second step (levels in dB): run only for the samples whose `metrics` in the manifest name the block.
+later:
+  epnl--cfr-14-part-36:
+    reference: cfr-14-part-36
+    calls:
+      # Third-octave levels averaged over 0.5 s and a 10 dB down-time for the duration correction (the defaults).
+      EPNL: EPNL_FAR_Part36(signal, fs)["EPNL"]
+notes:
+  - pySQAT has no release and is not on PyPI; the commit run is the head of its default branch, main.
+  - >-
+    The environment holds the packages that its metric modules import (NumPy, SciPy, matplotlib, soundfile), at
+    versions chosen by LISQM, as its requirements.txt pins none. Its graphical interface (PySide6) and the other
+    packages of requirements.txt, which the metric functions do not import, are left out, as is
+    sottek-hearing-model, which only its ECMA-418-2 functions call.

@@ -71,6 +71,11 @@ metrics:
         interpolate and in what they leave out at the start).
       - >-
         SQAT v2.0 was run in GNU Octave 8.4.0, not in MATLAB.
+      - >-
+        pySQAT is a Python port of SQAT v1.3, without the corrections to the time-varying loudness that SQAT
+        released in v2.0. It smooths the band signals with what is in effect one first-order low-pass filter, not
+        three in series, and its comment says that this follows the MATLAB code
+        ([`metrics_loudness.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_loudness.py#L185-L206)).
   - metric: sharpness
     reference: din-45692-2009
     settings:
@@ -88,8 +93,9 @@ metrics:
     settings:
       - Free sound field, except for the samples that name a diffuse field.
       - >-
-        Each implementation's frame-wise tonality, with its defaults: frames of 250 ms every 125 ms in both, every
-        complete frame from the start of the signal.
+        Each implementation's frame-wise tonality, with its defaults: frames of 250 ms every 125 ms in MetaSona and
+        in the pull request to MoSQITo, frames of 160 ms every 80 ms in pySQAT; every complete frame from the start
+        of the signal (pySQAT leaves out the last one).
       - >-
         K and K5 are computed by LISQM from the tonality-time series of each implementation, the same way for all.
       - >-
@@ -131,109 +137,180 @@ metrics:
         K and K5 are computed by LISQM from the tonality-time series of each implementation, the same way for all.
         The pull request to MoSQITo also gives a value of the whole signal (`tonality_aures_st`), which is not the
         mean of its frames and is not compared.
+      - >-
+        pySQAT is a Python port of SQAT v1.3, without the corrections to this model that SQAT released in v2.0
+        ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L80-L111)).
   - metric: roughness-daniel-weber
     reference: daniel-weber-1997
     settings:
-      - Each implementation's roughness over time, with its defaults (frames of 200 ms).
+      - >-
+        Each implementation's roughness over time, with its defaults: frames of 200 ms every 100 ms in all of them,
+        and no time skipped at the start.
       - >-
         R is computed by LISQM as the mean of the roughness-time series of each implementation over the whole
-        signal, the same way for all; a time skip that an implementation applies to its own single value is not
-        used.
+        signal, the same way for all.
     quantities:
       - id: R
         name: R
         unit: asper
         from: {series: R_t, statistic: mean}
         text: Roughness, the mean of the frame-wise values over the whole signal.
+    differences:
+      - >-
+        MetaSona 0.2.2 calls its function experimental. It follows SQAT's revision `e6228b78` and uses SQAT's
+        calibration factor
+        ([`roughness_dw.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/roughness_dw.c#L39-L41)).
+      - >-
+        MoSQITo 1.2.1 weights each frame with a Blackman window
+        ([`roughness_dw`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/roughness/roughness_dw/roughness_dw.py#L89-L102)).
+      - >-
+        pySQAT is a Python port of SQAT v1.3, without the corrections to this model that SQAT released in v2.0. It
+        leaves out the last complete frame of the signal
+        ([`metrics_roughness.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_roughness.py#L71-L95)).
   - metric: loudness-ecma-418-2
     reference: ecma-418-2-ed4
     settings:
       - One channel, as one ear signal. No binaural combination of two channels.
       - Free sound field.
       - >-
-        The single value of the whole signal that each implementation returns for the 2025 edition, with its
-        defaults: the average of the loudness over time that the standard defines, which leaves out the start of the signal.
+        The single value of the whole signal that each implementation returns, with its defaults: an average of the
+        loudness over time that leaves out the start of the signal (about 300 ms). LISQM derives nothing here.
     quantities:
       - id: N
         name: N
         unit: sone_HMS
         text: Loudness of the whole signal, as each implementation gives it.
+    differences:
+      - >-
+        MetaSona 0.2.2, phonometry 4.1.0 and sottek-hearing-model 0.1.14 all leave out the first 57 values of the
+        loudness over time (304 ms).
+      - >-
+        sottek-hearing-model 0.1.14 multiplies the calibration constant of the standard by 1.00132, for which it
+        cites a footnote of the standard
+        ([`shm_subs.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_subs.py#L268-L270)).
+      - >-
+        phonometry 4.1.0 keeps the constant as the standard tabulates it. Its source states that it then computes
+        0.9845 sone_HMS for the tone that defines 1 sone_HMS, which is "outside the +/-0.25 % adjustment the
+        standard allows"
+        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L30-L40)).
+      - >-
+        MetaSona 0.2.2 and sottek-hearing-model 0.1.14 take the loudness from the same analysis as the tonality
+        (`ecma_tonal_analysis`, and `shm_loudness_ecma_from_comp` on the components that `shm_tonality_ecma`
+        returns), as their documentation advises when both are computed.
   - metric: loudness-ecma-418-2
     id: loudness-ecma-418-2--ecma-418-2-ed2
     reference: ecma-418-2-ed2
     settings:
       - One channel, as one ear signal. No binaural combination of two channels.
-      - Free sound field.
-      - >-
-        The single value of the whole signal that each implementation returns for the 2022 edition, with its
-        defaults: the average of the loudness over time that the standard defines, which leaves out the start of the signal.
+      - The functions have no setting for the sound field.
+      - The single value of the whole signal that each implementation returns, with its defaults.
     quantities:
       - id: N
         name: N
         unit: sone_HMS
         text: Loudness of the whole signal, as each implementation gives it.
+    differences:
+      - >-
+        MoSQITo 1.2.1 computes the loudness of the hearing model of Clause 5 only, without the loudness of Clause 8
+        ([`loudness_ecma`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_ecma/loudness_ecma.py#L25-L30)).
+      - >-
+        Its single value is a mean of the loudness over time with the exponent 1/log10(2), over all blocks: the start
+        of the signal and the blocks over the zero padding are included
+        ([`loudness_ecma`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_ecma/loudness_ecma.py#L131-L137)).
   - metric: loudness-ecma-418-2
     id: loudness-ecma-418-2--ecma-418-2-ed1
     reference: ecma-418-2-ed1
     settings:
       - One channel, as one ear signal. No binaural combination of two channels.
-      - Free sound field.
+      - The function has no setting for the sound field.
       - >-
-        The single value of the whole signal that each implementation returns for the 2020 edition, with its
-        defaults: the average of the loudness over time that the standard defines, which leaves out the start of the signal.
+        MoSQITo-FDP returns the loudness over time and documents no single value. N is computed by LISQM as the mean
+        of that series over the whole signal, as the project's tutorial takes it; nothing is left out at the start.
     quantities:
       - id: N
         name: N
         unit: sone_HMS
-        text: Loudness of the whole signal, as each implementation gives it.
+        from: {series: N_t, statistic: mean}
+        text: Loudness of the whole signal, the mean of the values over time.
+    differences:
+      - >-
+        MoSQITo-FDP applies the filter of the outer and middle ear forwards and backwards, so that its magnitude
+        response acts twice
+        ([`comp_loudness.py`](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/hearing_model/comp_loudness.py#L175)).
+      - >-
+        Its tutorial also corrects the mean with a table of the model's own values for tones of 1 kHz
+        ([`reassignment_loudness.py`](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/hearing_model/reassignment_loudness.py));
+        that correction is not applied here.
   - metric: roughness-ecma-418-2
     reference: ecma-418-2-ed4
     settings:
       - One channel, as one ear signal. No binaural combination of two channels.
       - Free sound field.
       - >-
-        The single value of the whole signal that each implementation returns for the 2025 edition, with its
-        defaults: the 90th percentile of the roughness over time, which leaves out the start of the signal.
+        The single value of the whole signal that each implementation returns, with its defaults: the 90th
+        percentile of the roughness over time, which leaves out the start of the signal (320 ms). LISQM derives
+        nothing here.
     quantities:
       - id: R
         name: R
         unit: asper_HMS
         text: Roughness of the whole signal, as each implementation gives it.
+    differences:
+      - >-
+        MetaSona 0.2.2, phonometry 4.1.0 and sottek-hearing-model 0.1.14 all leave out the first 16 values of the
+        roughness over time (320 ms) and take the 90th percentile of the rest.
+      - >-
+        MetaSona 0.2.2 and phonometry 4.1.0 leave out the entropy weighting, which the standard gives as an option
+        ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L192),
+        [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L32-L33)).
+      - >-
+        sottek-hearing-model 0.1.14 multiplies its calibration constant by 1/1.0011565
+        ([`shm_roughness_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L299-L301)).
   - metric: roughness-ecma-418-2
     id: roughness-ecma-418-2--ecma-418-2-ed2
     reference: ecma-418-2-ed2
     settings:
       - One channel, as one ear signal. No binaural combination of two channels.
-      - Free sound field.
-      - >-
-        The single value of the whole signal that each implementation returns for the 2022 edition, with its
-        defaults: the 90th percentile of the roughness over time, which leaves out the start of the signal.
+      - The functions have no setting for the sound field.
+      - The single value of the whole signal that each implementation returns, with its defaults.
     quantities:
       - id: R
         name: R
         unit: asper_HMS
         text: Roughness of the whole signal, as each implementation gives it.
+    differences:
+      - >-
+        MoSQITo 1.2.1 takes the 90th percentile of the roughness over time over the whole signal, the start
+        included
+        ([`roughness_ecma`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/roughness/roughness_ecma/roughness_ecma.py#L195-L201)).
   - metric: tonality-ecma-418-2
     reference: ecma-418-2-ed4
     settings:
-      - One channel, as one ear signal. No binaural combination of two channels.
+      - One channel.
       - Free sound field.
       - >-
-        The single value of the whole signal that each implementation returns for the 2025 edition, with its
-        defaults: the average of the tonality over time, which leaves out the start of the signal and the values of 0.02 tu_HMS or less.
+        The single value of the whole signal that each implementation returns, with its defaults: the mean of the
+        tonality over time, which leaves out the start of the signal (about 300 ms) and the values of 0.02 tu_HMS or
+        less. LISQM derives nothing here.
     quantities:
       - id: T
         name: T
         unit: tu_HMS
         text: Tonality of the whole signal, as each implementation gives it.
+    differences:
+      - >-
+        sottek-hearing-model 0.1.14 multiplies its calibration constant by 1/0.9999043734252, for which it cites a
+        footnote of the standard
+        ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L309-L311)).
   - metric: fluctuation-strength-ecma-418-2
     reference: ecma-418-2-ed4
     settings:
       - One channel, as one ear signal. No binaural combination of two channels.
       - Free sound field.
       - >-
-        The single value of the whole signal that each implementation returns for the 2025 edition, with its
-        defaults: the 90th percentile of the fluctuation strength over time.
+        The single value of the whole signal that each implementation returns, with its defaults: the 90th
+        percentile of the fluctuation strength over time, which leaves out the start of the signal. LISQM derives
+        nothing here.
     quantities:
       - id: FS
         name: FS
@@ -243,21 +320,35 @@ metrics:
     reference: osses-2016
     settings:
       - >-
-        Fluctuation strength of the whole signal after the model of Osses et al. (2016), with each implementation's defaults. Where an implementation
-        analyses the signal in frames, FS is computed by LISQM as the mean of its values over time.
+        Fluctuation strength of the whole signal, with each implementation's defaults. The implementations do not
+        analyse the signal in the same way: phonometry in frames of 2 s with 50 % overlap, pySQAT in one window of
+        the whole signal (its method for stationary sounds).
+      - >-
+        Where an implementation returns values over time, FS is computed by LISQM as their mean.
+      - The functions have no setting for the sound field.
     quantities:
       - id: FS
         name: FS
         unit: vacil
         from: {series: FS_t, statistic: mean}
         text: Fluctuation strength of the whole signal.
+    differences:
+      - >-
+        phonometry 4.1.0 does not use the constant of the paper: it scales the model so that the tone that defines
+        1 vacil gives exactly 1 vacil in its own implementation
+        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L552-L557)).
+        It resamples the signal to 44.1 kHz.
+      - >-
+        pySQAT is a Python port of SQAT v1.3. Its method 0 analyses the whole signal as one window
+        ([`metrics_fluctuation.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_fluctuation.py#L127-L128)).
   - metric: fluctuation-strength-osses
     id: fluctuation-strength-osses--fastl-zwicker-2007
     reference: fastl-zwicker-2007
     settings:
       - >-
-        Fluctuation strength of the whole signal after the model in the book of Fastl and Zwicker (2007), with each implementation's defaults. Where an implementation
-        analyses the signal in frames, FS is computed by LISQM as the mean of its values over time.
+        Fluctuation strength of the whole signal after the model in the book of Fastl and Zwicker, with each
+        implementation's defaults. Where an implementation returns values over time, FS is computed by LISQM as
+        their mean.
     quantities:
       - id: FS
         name: FS
@@ -275,6 +366,12 @@ metrics:
         unit: sone
         stationary: true
         text: Loudness of the whole signal, both ears.
+    differences:
+      - >-
+        ISO 532-2 takes a spectrum, not a signal. phonometry 4.1.0 makes the spectrum from the signal itself: one
+        Fourier transform of the whole signal with a Hann window, each of its lines a component, without the lines
+        more than 100 dB below the strongest
+        ([`moore_glasberg.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg.py#L1332-L1367)).
   - metric: loudness-moore-glasberg
     id: loudness-moore-glasberg--moore-1997
     reference: moore-1997
@@ -391,12 +488,24 @@ metrics:
     settings:
       - >-
         Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
-        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
+        defaults. The loudness, sharpness, roughness and fluctuation strength that go into it are each
+        implementation's own, and so are the statistics that it takes of them: this compares whole chains of
+        models, not one formula.
     quantities:
       - id: PA
         name: PA
         unit: ""
         text: Psychoacoustic annoyance of the whole signal (a number without a unit).
+    differences:
+      - >-
+        phonometry 4.1.0 combines the N5 of its time-varying Zwicker loudness, its DIN 45692 sharpness at the
+        instant of the largest loudness, its ECMA-418-2 roughness and its fluctuation strength after Osses et al.;
+        its documentation calls the result an engineering estimate
+        ([`annoyance.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/annoyance.py#L197-L211)).
+      - >-
+        pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
+        DIN 45692 sharpness, roughness after Daniel and Weber and fluctuation strength after Osses et al. (its
+        `ScalarPA`).
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--widmann-1992
     reference: widmann-1992
@@ -448,6 +557,34 @@ not_run:
       Such code is not run by itself.
     via: true
   - text: >-
+      Not computed from a sound: `fluctuation_strength_am_noise` of phonometry is the formula of Fastl and Zwicker
+      for amplitude-modulated noise. It takes the level, the modulation factor and the modulation frequency, not a
+      signal.
+    projects: [phonometry]
+    metrics: [fluctuation-strength-osses]
+    references: [fastl-zwicker-2007]
+  - text: >-
+      PsychoacousticParametersMeasurer: Python 3 does not load its `Sharpness.py` as it is, because two lines mix
+      tabs and spaces
+      ([lines 34 and 35](https://github.com/AndreaCastiella/PsychoacousticParametersMeasurer/blob/ff70605391ad5cdff4ee28c1189b1579f14eb8dd/Sharpness.py#L34-L35)).
+      Its sharpness is therefore not run, nor its psychoacoustic annoyance, which takes that sharpness. Its
+      fluctuation strength is computed by the project's script on blocks of 100 ms of a file; the project gives no
+      call for a whole sound, and how to run it on one is not settled.
+    projects: [psychoacoustic-parameters-measurer]
+    metrics: [sharpness, fluctuation-strength-osses, psychoacoustic-annoyance]
+  - text: >-
+      NumpyLibforPsychoAcoustic reads a data file by a path relative to the working folder
+      ([`Models/model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L82))
+      and writes a file there whenever a model is made
+      ([`Models/_dataPreparator.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/_dataPreparator.py#L93-L99)),
+      so it runs only inside its own folder, with the right to write there. The runs keep a project's code
+      read-only, and no runner is written for it yet.
+    projects: [numpylib-psychoacoustic]
+  - text: >-
+      PySQA Web is a web application: a server computes its metrics, and the browser its annoyance models. No
+      runner is written for it yet.
+    projects: [pysqa-web]
+  - text: >-
       Metrics whose results are levels in decibels. Their differences are read in decibels, not in per cent, and
       that part of the comparison is not published yet.
     metrics: [tone-to-noise-prominence-ratio, tonality-din-45681, tonal-audibility-iso-20065,
@@ -487,8 +624,8 @@ comparison:
     with the sample, and the number of samples on which the difference is marked.
   - >-
     A difference is marked from 1 %, and more strongly from 5 %, when the two values also differ by at least 0.01
-    (from 1 %) or 0.1 (from 5 %) in the unit of the quantity (sone, acum, t.u.): differences between very small values,
-    or those that rounding of the output makes, are not marked.
+    (from 1 %) or 0.1 (from 5 %) in the unit of the quantity: differences between very small values, or those that
+    rounding of the output makes, are not marked.
   - >-
     Agreement shows that implementations compute the same numbers, not that any of them follows the standard. Code
     ported or adapted from another implementation that was run is marked, as their agreement is not an independent

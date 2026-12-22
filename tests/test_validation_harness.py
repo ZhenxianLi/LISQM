@@ -246,6 +246,109 @@ class CompareTest(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in Path(tmp).rglob("*")), before)
 
 
+class PartsTest(unittest.TestCase):
+    """Runs in parts: how the inputs are dealt into parts, what names a part, and how the outputs of the parts
+    become one raw output. The adapter is replaced by a function: no project's code is run."""
+
+    def test_parts_hold_at_most_so_much_sound(self) -> None:
+        from lisqm_validation import runners
+        samples = [{"id": "a", "duration": 30}, {"id": "b", "duration": 70}, {"id": "c", "duration": 30},
+                   {"id": "d", "duration": 20}, {"id": "e", "duration": 10}]
+        parts = runners.chunks(samples, 60.0)
+        # The longest first; a sample longer than a part is a part of its own.
+        self.assertEqual([[s["id"] for s in part] for part in parts], [["b"], ["a", "c"], ["d", "e"]])
+        self.assertEqual(parts, runners.chunks(list(reversed(samples)), 60.0))
+
+    def test_a_part_is_named_after_the_runner_and_its_inputs(self) -> None:
+        from lisqm_validation import runners
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "runner.yaml").write_text("project: x\n", encoding="utf-8")
+            spec = {"dir": folder}
+            a = {"id": "a", "sha256": "1", "field": "free", "skip": [0, 0]}
+            name = runners._fingerprint(spec, [a])
+            self.assertEqual(name, runners._fingerprint(spec, [dict(a)]))
+            self.assertNotEqual(name, runners._fingerprint(spec, [{**a, "sha256": "2"}]))
+            self.assertNotEqual(name, runners._fingerprint(spec, [{**a, "metrics": ["sharpness"]}]))
+            (folder / "runner.yaml").write_text("project: y\n", encoding="utf-8")
+            self.assertNotEqual(name, runners._fingerprint(spec, [a]))
+
+    def test_only_some_metrics_of_a_runner(self) -> None:
+        from lisqm_validation import runners
+        members = [{"id": "a"}, {"id": "b", "metrics": ["loudness-zwicker"]}]
+        self.assertEqual(runners.only_blocks(members, ["loudness-zwicker", "sharpness"], ["sharpness"]),
+                         [{"id": "a", "metrics": ["sharpness"]}, {"id": "b", "metrics": []}])
+
+    def test_the_parts_become_one_raw_output(self) -> None:
+        from lisqm_validation import runners
+        env = {"runtime": "Python 3.13.1", "platform": "Linux", "packages": {"x": "1"}}
+        one = {**env, "values": {"sharpness": {"a": {"S": 1.0}}}, "errors": {"sharpness": {}}}
+        two = {**env, "date": "2026-12-22", "values": {"sharpness": {"b": {"S": 2.0}}},
+               "errors": {"sharpness": {"c": {"S": "ValueError: x"}}}}
+        merged = runners.merge([one, two])
+        self.assertEqual(merged["values"], {"sharpness": {"a": {"S": 1.0}, "b": {"S": 2.0}}})
+        self.assertEqual(merged["errors"], {"sharpness": {"c": {"S": "ValueError: x"}}})
+        self.assertEqual((merged["runtime"], merged["date"]), ("Python 3.13.1", "2026-12-22"))
+        with self.assertRaises(SystemExit):
+            runners.merge([one, {**two, "packages": {"x": "2"}}])
+
+    def test_a_run_in_parts(self) -> None:
+        """A failed part writes no raw output and keeps the others, which are not run again; with blocks, only
+        those metrics are replaced in the raw output that is there, if it comes from the same environment."""
+        from lisqm_validation import runners
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "runner").mkdir()
+            (root / "runner" / "runner.yaml").write_text("project: x\n", encoding="utf-8")
+            inputs = root / "inputs"
+            inputs.mkdir()
+            samples = [{"id": i, "file": f"{i}.wav", "duration": 40, "sha256": i} for i in ("a", "b", "c")]
+            for s in samples:
+                (inputs / s["file"]).write_bytes(b"")
+            (inputs / "manifest.json").write_text(json.dumps({"samples": samples}), encoding="utf-8")
+            every = ["loudness-zwicker", "sharpness"]
+            spec = {"id": "x", "dir": root / "runner", "environment": {"kind": "python"},
+                    "command": ["{interpreter}"], "metrics": {m: {} for m in every}}
+            calls, fail, state = [], set(), {"stamp": 1, "runtime": "r"}
+
+            def adapter(runner_id, folder, output, interpreter=None, **_) -> None:
+                manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+                ids = [s["id"] for s in manifest["samples"]]
+                calls.append(ids)
+                if fail & set(ids):
+                    raise subprocess.CalledProcessError(1, "adapter")
+                values = {m: {s["id"]: {"v": state["stamp"]} for s in manifest["samples"]
+                              if m in s.get("metrics", every)} for m in every}
+                output.write_text(json.dumps({"runtime": state["runtime"], "platform": "p", "packages": {},
+                                              "values": values, "errors": {}}), encoding="utf-8")
+
+            raw = root / "raw" / "x.json"
+            with mock.patch.object(runners, "load", return_value=spec), mock.patch.object(runners, "run", adapter), \
+                    mock.patch("builtins.print"):
+                fail.add("b")
+                with self.assertRaises(SystemExit):
+                    runners.run_in_parts("x", inputs, raw, "python", jobs=2)
+                self.assertFalse(raw.exists())
+                self.assertEqual(sorted(calls), [["a"], ["b"], ["c"]])
+                fail.clear()
+                runners.run_in_parts("x", inputs, raw, "python", jobs=2)
+                self.assertEqual(sorted(calls), [["a"], ["b"], ["b"], ["c"]])  # only the part that failed
+                values = json.loads(raw.read_text(encoding="utf-8"))["values"]
+                self.assertEqual(values, {m: {i: {"v": 1} for i in "abc"} for m in every})
+                state["stamp"] = 2
+                runners.run_in_parts("x", inputs, raw, "python", jobs=2, blocks=["sharpness"])
+                values = json.loads(raw.read_text(encoding="utf-8"))["values"]
+                self.assertEqual(values, {"loudness-zwicker": {i: {"v": 1} for i in "abc"},
+                                          "sharpness": {i: {"v": 2} for i in "abc"}})
+                with self.assertRaises(SystemExit):
+                    runners.run_in_parts("x", inputs, raw, "python", blocks=["no-such-metric"])
+                state["runtime"] = "another"
+                (root / "runner" / "runner.yaml").write_text("project: x\nversion: 2\n", encoding="utf-8")
+                with self.assertRaises(SystemExit):
+                    runners.run_in_parts("x", inputs, raw, "python", jobs=2, blocks=["sharpness"])
+                self.assertEqual(json.loads(raw.read_text(encoding="utf-8"))["values"], values)
+
+
 class Anything(float):
     """Stands for whatever a project's function returns: a number that has every attribute and item."""
 

@@ -437,7 +437,7 @@ sources:
     text: markdown                            # what the values are and how they were computed
 values:
   - sample: iso-532-1-ts03                    # an id of samples.yaml
-    metric: loudness-zwicker                  # a metric and quantity of settings.yaml
+    metric: loudness-zwicker                  # an entry of settings.yaml (its id) and one of its quantities
     quantity: N
     value: 4.0192
     low: 3.81824                              # optional, with high: the tolerance the source gives
@@ -451,21 +451,41 @@ values:
 ```yaml
 status: preview                               # optional: preview while the set of samples is being settled
 input: [markdown, …]                          # what every implementation receives (shown on the Validation page)
-metrics:
+metrics:                                      # one entry per metric and edition that is run
   - metric: loudness-zwicker                  # an id of metrics.yaml
+    id: loudness-zwicker                      # optional: the id of the entry, by default the metric's id; a metric
+                                              # that is run in several editions has one entry for each, the others
+                                              # with the id <metric>--<reference>
     reference: iso-532-1-2017                 # the edition run; it must be one of the metric's references
     settings: [markdown, …]                   # the settings every implementation is called with
     quantities:                               # the values reported for each sample, in this order
-      - id: N
-        name: N
-        unit: sone
+      - id: N5
+        name: N5
+        unit: sone                            # "" for a number without a unit
         stationary: true                      # optional: computed by a stationary method (see categories above)
+        from:                                 # optional: LISQM computes the quantity from a time series that the
+          series: N_t                         # adapters return, the same way for every implementation
+          statistic: percentile               # mean, max or percentile
+          percentile: 95                      # with percentile: which one (N5 is the 95th percentile)
+          skip_edges: true                    # optional: without the skipped edges of the sample (`skip`)
         text: markdown                        # what it is and, when LISQM derives it, how
     differences: [markdown, …]                # optional: sourced facts about how the implementations differ
                                               # (each with a link to the code or text); never a cause LISQM has
                                               # not tested
+not_run:                                      # why rows of the list are not run (the Validation page, Not run yet)
+  - text: markdown                            # the reason, shown above the rows it applies to
+    projects: [id, …]                         # optional: only rows of these projects,
+    metrics: [id, …]                          # of these metrics,
+    references: [id, …]                       # of these editions,
+    via: true                                 # that call another listed implementation (`via` of the row)
 comparison: [markdown, …]                     # how the values are compared on the website
 ```
+
+The id of an entry (the metric's id, or its `id`) is what `runner.yaml`, the results, `published.yaml` and the pages
+`validation/<id>.html` use. A quantity without `from` is taken as each implementation returns it; where an
+implementation returns both the quantity and the series, the series counts. The first entry of `not_run` that
+matches a row gives its reason; a row with the status available that was not run and that no entry matches is
+listed as not run yet, with no reason recorded.
 
 ### `validation/results/<runner>.json` (machine-written)
 
@@ -477,7 +497,7 @@ One file per runner, named after its folder in `validation/runners/`:
 | `source` | where the code came from: the package and version, or the repository, tag and commit |
 | `environment_kind`, `environment` | `python` or `matlab`; the runtime, the platform and the installed packages, as the run reported them |
 | `date`, `inputs`, `harness`, `run` | the date of the run, the `set_sha256` of its inputs, the commit of the harness, the workflow run |
-| `metrics.<metric id>` | `reference` (the edition, as in the project's row), `calls` (what was called), `values` (per sample, per quantity, six significant digits), `errors` (per sample, the message of a call that failed) |
+| `metrics.<id>` | per entry of `settings.yaml` (by its id): `reference` (the edition, as in the project's row), `calls` (what was called), `values` (per sample, per quantity, six significant digits), `errors` (per sample, the message of a call that failed) |
 
 The build checks that the project and its row for the metric and edition exist, and that every sample and quantity
 is in the two files above. Results whose `inputs` differ from `inputs.json` were computed from other inputs: they

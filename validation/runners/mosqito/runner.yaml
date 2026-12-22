@@ -22,5 +22,37 @@ metrics:
     reference: din-45692-2009
     calls:
       S: sharpness_din_st(signal, fs, weighting="din", field_type=field)
+  roughness-daniel-weber:
+    reference: daniel-weber-1997
+    calls:
+      # Frames of 200 ms with the default overlap of 0.5 (every 100 ms), every complete frame from the start.
+      R_t: roughness_dw(signal, fs)[0]
+  loudness-ecma-418-2--ecma-418-2-ed2:
+    reference: ecma-418-2-ed2
+    calls:
+      # The single value of the whole signal that loudness_ecma returns (one channel), with its default blocks.
+      N: loudness_ecma(signal, fs)[0]
+  roughness-ecma-418-2--ecma-418-2-ed2:
+    reference: ecma-418-2-ed2
+    calls:
+      # The single value of the whole signal that roughness_ecma returns (one channel): the 90th percentile of its
+      # roughness versus time.
+      R: roughness_ecma(signal, fs)[0]
+# The second step (levels in dB): run only for the samples whose `metrics` in the manifest name the block.
+later:
+  tone-to-noise-prominence-ratio:
+    reference: ecma-74-ed17
+    calls:
+      # The largest of the values of the prominent tones (the default, prominence=True); "no tone found" when
+      # there is none.
+      TNR: largest(tnr_ecma_st(signal, fs)[1])
+      PR: largest(pr_ecma_st(signal, fs)[1])
 notes:
   - MoSQITo 1.2.1 imports matplotlib without listing it among its dependencies, so the environment adds it.
+  - >-
+    Each call is given its own copy of the signal, as loudness_ecma and roughness_ecma fade in the first 5 ms of the
+    array they are given in place.
+  - >-
+    roughness_ecma holds the envelopes of all blocks and bands in memory at once: a sound of 20 s needs more than the
+    8 GB of the container. The adapter limits its memory to that of the container, so that such a call is recorded
+    as an error and the others go on.

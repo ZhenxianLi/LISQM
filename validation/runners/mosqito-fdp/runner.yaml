@@ -1,0 +1,41 @@
+# MoSQITo-FDP, run by LISQM (validation/README.md). No release and not on PyPI: the adapter run.py runs the package
+# (still named `mosqito`) from a checkout of the repository at the commit below (the head of its default branch),
+# puts its top-level folder on the import path, and calls the functions below on every input.
+project: mosqito-fdp
+version: "commit f6b9665"
+source:
+  git: https://github.com/djcaminero/MoSQITo-FDP
+  ref: master
+  commit: f6b966523156731bd82cfeb9b1d38aeb69e89106
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [numpy==2.5.5, scipy==1.18.1, matplotlib==3.11.2]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py", "{source}"]
+metrics:
+  loudness-ecma-418-2--ecma-418-2-ed1:
+    reference: ecma-418-2-ed1
+    calls:
+      # One channel (a one-dimensional signal in Pa; the function takes 48 kHz only, fixed in its code), so no
+      # binaural combination. The function returns the total loudness of each block (hop 256 samples, 187.5 Hz)
+      # and documents no single value; its tutorial (tuto_HM.ipynb) prints the mean of the series, before and
+      # after a correction of its own (reassignment_loudness). LISQM takes the series, not a single value.
+      N_t: comp_loudness(signal, validation=False)[1][:, 0]
+later:
+  tone-to-noise-prominence-ratio:
+    reference: ecma-74-ed17
+    calls:
+      # The whole signal as one spectrum (is_stationary=True). All the tones that the function detects
+      # (prominence=False; with its default prominence=True, only the tones that meet the prominence criterion of
+      # ECMA-74 are returned). The largest value over the tones; a sound without a tone gives "no tone found".
+      TNR: max(comp_tnr(True, signal, fs, prominence=False)["values"])
+      PR: max(comp_pr(True, signal, fs, prominence=False)["values"])
+notes:
+  - The package's requirements.txt lists numpy, scipy, matplotlib, pytest, pyuff, scidatatool, h5py and cloudpickle,
+    without versions; the functions run here import only NumPy, SciPy and matplotlib (comp_loudness imports
+    matplotlib.pyplot at its top), so only these three are installed, at the versions above.
+  - comp_loudness computes the loudness of each block of the standard and returns the series; the code documents no
+    single value for the whole signal, so the series is given (N_t), not N.

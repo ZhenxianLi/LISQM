@@ -1,0 +1,34 @@
+# ecma418-torch, run by LISQM (validation/README.md). No release and not on PyPI: the adapter run.py runs the package
+# from a checkout of its source at the commit below (the head of its default branch), adds its `src` folder to the
+# import path, and calls the functions below on every input.
+project: ecma418-torch
+version: "commit b8361ac"
+source:
+  git: https://github.com/agrathwohl/ecma418-torch
+  ref: master
+  commit: b8361ac150d3f08e5d4e84aeeb3d372be31ffa74
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [torch==2.16.0]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py", "{source}"]
+metrics:
+  roughness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      R: roughness(signal, fs, soundfield=field)["single"]
+  fluctuation-strength-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      FS: fluctuation_strength(signal, fs, soundfield=field)["single"]
+notes:
+  - The signal is passed as a one-dimensional float64 tensor (one channel), so no binaural combination is made. The
+    package computes in float64 throughout.
+  - The single values are the package's own 90th percentiles of the time-dependent values at 50 Hz, after the
+    first 16 (roughness) or 36 (fluctuation strength) values are left out, as clauses 7.1.10 and 9.1.14 of the
+    standard prescribe.
+  - The only dependency is PyTorch (pyproject.toml asks for torch>=2.0); the CPU is used, with one thread. PyTorch's
+    wheel for Linux on PyPI depends on NVIDIA's CUDA packages, which are installed but not used.

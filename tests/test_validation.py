@@ -208,6 +208,38 @@ class RunsTest(unittest.TestCase):
         self.assertIn("unknown category 'no-such-category'", problems)
         self.assertIn("unknown source 'nowhere'", problems)
 
+    def test_rows_that_are_not_run(self) -> None:
+        """Every row with the status available that was not run is listed once: under the first reason of the
+        settings that fits it, or among the rows without a reason."""
+        waiting, rest = describe.not_run(self.index)
+        texts = [e["text"] for e in self.index.validation["settings"]["not_run"]]
+        self.assertEqual([text for text, _ in waiting], [t for t in texts if t in {text for text, _ in waiting}])
+        listed = [(p["id"], name) for _, group in waiting for p, names in group for name in names]
+        listed += [(p["id"], name) for p, names in rest for name in names]
+        self.assertEqual(len(listed), len(set(listed)))
+        self.assertTrue(listed)
+        by_project = {p["id"]: p for p in self.index.projects}
+        for project, _ in listed:
+            rows = [i for i in by_project[project]["_impls"] if i.get("status") == "available" and not i.get("_run")]
+            self.assertTrue(rows, project)
+        # The rows that call another listed implementation come under the reason for those.
+        via = next(group for text, group in waiting if "call another listed implementation" in text)
+        self.assertIn("soundscapy", {p["id"] for p, _ in via})
+
+    def test_check_finds_bad_reasons_for_rows_not_run(self) -> None:
+        tmp, root = copy_data()
+        with tmp:
+            path = root / "data" / "validation" / "settings.yaml"
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(text.count("\nnot_run:\n"), 1)
+            text = text.replace("\nnot_run:\n", "\nnot_run:\n  - projects: [mosqito]\n  - text: A reason.\n"
+                                "    metrics: [no-such-metric]\n    why: x\n", 1)
+            path.write_text(text, encoding="utf-8")
+            problems = "\n".join(Index(root).validate())
+        self.assertIn("not_run, entry 1: an entry needs a text", problems)
+        self.assertIn("not_run, entry 2: metrics names 'no-such-metric'", problems)
+        self.assertIn("not_run, entry 2: unknown field why", problems)
+
     def test_check_finds_bad_limits(self) -> None:
         tmp, root = copy_data()
         with tmp:
@@ -401,6 +433,20 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(out, {"K": 50.0, "K5": 95.0})
         with self.assertRaises(ValueError):
             collect.derive("tonality-aures", {"K_t": []})
+        # A quantity that an implementation returns is taken as it is; where it returns the series that the
+        # settings derive the quantity from, the series counts.
+        self.assertEqual(collect.derive("fluctuation-strength-osses", {"FS": 0.5}), {"FS": 0.5})
+        self.assertEqual(collect.derive("fluctuation-strength-osses", {"FS_t": [1.0, 2.0]}), {"FS": 1.5})
+        self.assertEqual(collect.derive("fluctuation-strength-osses", {"FS": 9.0, "FS_t": [1.0, 2.0]}), {"FS": 1.5})
+        out = collect.derive("loudness-moore-glasberg-time-varying", {"LTL_t": [1.0, 3.0, 2.0], "STL_t": [4.0, 1.0]})
+        self.assertEqual(out, {"LTLmax": 3.0, "STLmax": 4.0})
+        # An entry of the settings is one metric in one edition; the others of a metric have ids of their own.
+        from lisqm_validation import settings
+        entries = settings.blocks()
+        self.assertEqual(entries["loudness-ecma-418-2--ecma-418-2-ed2"]["metric"], "loudness-ecma-418-2")
+        self.assertEqual(entries["loudness-ecma-418-2"]["reference"], "ecma-418-2-ed4")
+        self.assertEqual(settings.of_metrics(["roughness-ecma-418-2"]),
+                         ["roughness-ecma-418-2", "roughness-ecma-418-2--ecma-418-2-ed2"])
         self.assertNotIn("\x00", collect._text("a\x00b\nc"))
         self.assertLessEqual(len(collect._text("x" * 1000)), collect.MAX_TEXT)
 

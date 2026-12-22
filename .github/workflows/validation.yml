@@ -67,7 +67,8 @@ jobs:
     needs: prepare
     name: run ${{ matrix.runner.id }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # The runners with many metrics take hours; they run in parts, as many at a time as their runner.yaml says (jobs).
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
