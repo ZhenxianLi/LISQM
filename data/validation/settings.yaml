@@ -257,12 +257,19 @@ metrics:
         text: Roughness of the whole signal, as each implementation gives it.
     differences:
       - >-
-        MetaSona 0.2.2, phonometry 4.1.0 and sottek-hearing-model 0.1.14 all leave out the first 16 values of the
-        roughness over time (320 ms) and take the 90th percentile of the rest.
+        MetaSona 0.2.2, phonometry 4.1.0, sottek-hearing-model 0.1.14 and ecma418-torch all leave out the first 16
+        values of the roughness over time (320 ms) and take the 90th percentile of the rest.
       - >-
-        MetaSona 0.2.2 and phonometry 4.1.0 leave out the entropy weighting, which the standard gives as an option
+        MetaSona 0.2.2, phonometry 4.1.0 and ecma418-torch leave out the entropy weighting, which the standard gives
+        as an option
         ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L192),
-        [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L32-L33)).
+        [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L32-L33),
+        [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md#L58-L59)).
+      - >-
+        ecma418-torch was run at commit `b8361ac`; it has no release. It takes the coefficients of the outer and
+        middle ear filter as Table 1 of the standard prints them, where, as its README says, sottek-hearing-model
+        uses unrounded ones; its tests compare its values with those of sottek-hearing-model
+        ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md#L28-L34)).
       - >-
         sottek-hearing-model 0.1.14 multiplies its calibration constant by 1/1.0011565
         ([`shm_roughness_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L299-L301)).
@@ -316,6 +323,24 @@ metrics:
         name: FS
         unit: vacil_HMS
         text: Fluctuation strength of the whole signal, as each implementation gives it.
+    differences:
+      - >-
+        ecma418-torch was run at commit `b8361ac`; it has no release. It leaves out the first 36 values of the
+        fluctuation strength over time (720 ms) and takes the 90th percentile of the rest
+        ([`fluctuation.py`](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/fluctuation.py#L41),
+        [`hearing.py`](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/hearing.py#L308-L314)).
+      - >-
+        phonometry 4.1.0 leaves out the same 36 values and takes the 90th percentile of the rest; of a signal too
+        short for that, it takes all values. It keeps the calibration constant as the standard tabulates it, and
+        its source states that the tone that defines 1 vacil_HMS then gives 0.9958 vacil_HMS, or 0.9931 for a
+        signal of 5 s
+        ([`_fluctuation_strength_ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L45-L51)).
+      - >-
+        The README of ecma418-torch lists where it follows the printed formulas of the standard and
+        sottek-hearing-model does not:
+        a limit of 2e-4 Hz in Formula (152), where sottek-hearing-model uses 0.2, and no fundamental required in
+        clause 9.1.8. It reports 0.99579 vacil_HMS for the tone that defines 1 vacil_HMS, over 10 s
+        ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md#L25-L56)).
   - metric: fluctuation-strength-osses
     reference: osses-2016
     settings:
@@ -334,8 +359,9 @@ metrics:
         text: Fluctuation strength of the whole signal.
     differences:
       - >-
-        phonometry 4.1.0 does not use the constant of the paper: it scales the model so that the tone that defines
-        1 vacil gives exactly 1 vacil in its own implementation
+        phonometry 4.1.0 does not use the constant of the paper. Its documentation says that the constant is derived
+        from the tone that defines 1 vacil, run through its own implementation, so that this tone returns exactly
+        1 vacil
         ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L552-L557)).
         It resamples the signal to 44.1 kHz.
       - >-
