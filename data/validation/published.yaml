@@ -29,6 +29,46 @@ sources:
     kind: definition
     name: The tonality unit (t.u.)
     text: 1 t.u. is the tonality of a 1 kHz tone at 60 dB SPL (Aures, 1985).
+  - id: asper
+    kind: definition
+    name: The asper
+    text: 1 asper is the roughness of a 1 kHz tone at 60 dB SPL that is fully amplitude-modulated at 70 Hz.
+  - id: vacil
+    kind: definition
+    name: The vacil
+    text: >-
+      1 vacil is the fluctuation strength of a 1 kHz tone at 60 dB SPL that is fully amplitude-modulated at 4 Hz.
+  - id: sone-hms
+    kind: definition
+    reference: ecma-418-2-ed4
+    name: The sone_HMS
+    text: ECMA-418-2 sets the calibration of its loudness so that a 1 kHz tone at 40 dB SPL gives 1 sone_HMS.
+  - id: tu-hms
+    kind: definition
+    reference: ecma-418-2-ed4
+    name: The tu_HMS
+    text: ECMA-418-2 sets the calibration of its tonality so that a 1 kHz tone at 40 dB SPL gives 1 tu_HMS.
+  - id: asper-hms
+    kind: definition
+    reference: ecma-418-2-ed4
+    name: The asper_HMS
+    text: >-
+      ECMA-418-2 sets the calibration of its roughness so that a 1 kHz tone at 60 dB SPL that is fully
+      amplitude-modulated at 70 Hz gives 1 asper_HMS.
+  - id: vacil-hms
+    kind: definition
+    reference: ecma-418-2-ed4
+    name: The vacil_HMS
+    text: >-
+      ECMA-418-2 sets the calibration of its fluctuation strength so that a 1 kHz tone at 60 dB SPL that is fully
+      amplitude-modulated at 4 Hz gives 1 vacil_HMS.
+  - id: sone-binaural
+    kind: definition
+    name: The sone
+    text: >-
+      1 sone is the loudness of a 1 kHz tone at 40 dB SPL, frontal, in a free field, heard with both ears. The
+      long-term and short-term loudness of a steady tone settle at its loudness, so their maxima over the 2 s of
+      the tone are compared with it.
   - id: antwerp-psysound3
     kind: dataset
     name: Grangeiro de Barros and Vuye (2023), with PsySound3
@@ -95,6 +135,21 @@ values:
   - {sample: sine-1k-40, metric: loudness-zwicker, quantity: N, value: 1, source: sone}
   - {sample: band-1k-60, metric: sharpness, quantity: S, value: 1, source: acum}
   - {sample: sine-1k-60, metric: tonality-aures, quantity: K, value: 1, source: tonality-unit}
+  - {sample: am-1k-70hz-60, metric: roughness-daniel-weber, quantity: R, value: 1, source: asper}
+  - {sample: am-1k-4hz-60, metric: fluctuation-strength-osses, quantity: FS, value: 1, source: vacil}
+  - {sample: sine-1k-40, metric: loudness-ecma-418-2, quantity: N, value: 1, source: sone-hms}
+  - {sample: sine-1k-40, metric: tonality-ecma-418-2, quantity: T, value: 1, source: tu-hms}
+  - {sample: am-1k-70hz-60, metric: roughness-ecma-418-2, quantity: R, value: 1, source: asper-hms}
+  - {sample: am-1k-4hz-60, metric: fluctuation-strength-ecma-418-2, quantity: FS, value: 1, source: vacil-hms}
+  - {sample: sine-1k-40, metric: loudness-moore-glasberg, quantity: N, value: 1, source: sone}
+  - {sample: sine-1k-40, metric: loudness-moore-glasberg-time-varying, quantity: LTLmax, value: 1, source: sone-binaural}
+  - {sample: sine-1k-40, metric: loudness-moore-glasberg-time-varying, quantity: STLmax, value: 1, source: sone-binaural}
+  - {sample: sine-1k-40, metric: loudness-moore-glasberg-time-varying--moore-2018, quantity: LTLmax, value: 1, source: sone-binaural}
+  - {sample: sine-1k-40, metric: loudness-moore-glasberg-time-varying--moore-2018, quantity: STLmax, value: 1, source: sone-binaural}
+  - {sample: sine-1k-40, metric: loudness-moore-glasberg-time-varying--moore-2016, quantity: LTLmax, value: 1, source: sone-binaural}
+  - {sample: sine-1k-40, metric: loudness-moore-glasberg-time-varying--moore-2016, quantity: STLmax, value: 1, source: sone-binaural}
+  - {sample: sine-1k-40, metric: loudness-moore-glasberg-time-varying--glasberg-moore-2002, quantity: LTLmax, value: 1, source: sone-binaural}
+  - {sample: sine-1k-40, metric: loudness-moore-glasberg-time-varying--glasberg-moore-2002, quantity: STLmax, value: 1, source: sone-binaural}
   - {sample: antwerp-0566, metric: loudness-zwicker, quantity: N50, value: 27.4449, source: antwerp-psysound3}
   - {sample: antwerp-0571, metric: loudness-zwicker, quantity: N50, value: 25.8209, source: antwerp-psysound3}
   - {sample: antwerp-0668, metric: loudness-zwicker, quantity: N50, value: 25.9989, source: antwerp-psysound3}

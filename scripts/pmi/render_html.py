@@ -2346,8 +2346,9 @@ def run_page(index: Index, mid: str) -> str:
         heading = ("Against the reference values of the standard" if kind == "standard" else
                    "Against the definitions of the units")
         parts.append(f'<h3 id="check-{esc(sid)}">{heading}</h3>')
-        parts.append(f'<p class="table-caption small"><span class="q">{esc(src.get("name", sid))}</span>: the largest '
-                     "difference of each implementation from "
+        parts.append(f'<p class="table-caption small"><span class="q">{esc(src.get("name", sid))}</span>: '
+                     + ("the difference of the implementation from " if len(r["runs"]) == 1 and kind != "standard"
+                        else "the largest difference of each implementation from ")
                      + ("the reference values, on the test signals that have one"
                         if kind == "standard" else "the value that the definition gives")
                      + f' (<a href="#published-{esc(sid)}">every value</a>)</p>')

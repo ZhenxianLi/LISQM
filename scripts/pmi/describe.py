@@ -1113,14 +1113,15 @@ def follows_what(*runs: dict) -> str:
 def published_intro(r: dict) -> str:
     """The first sentences of a results page's published values, naming the kinds that the page shows: "Values that
     come with some of the samples, from outside LISQM: the reference values that a standard gives for its own test
-    signals, the values that the definition of a unit gives, … They are not part of the median."."""
+    signals, the values that the definition of a unit gives, … They are not part of the median." (the last
+    sentence where several implementations were run)."""
     kinds = {x["_source"].get("kind") for rows in r["published"].values() for x in rows}
     words = [text for kind, text in (
         ("standard", "the reference values that a standard gives for its own test signals"),
         ("definition", "the values that the definition of a unit gives"),
         ("dataset", "values that the authors of a dataset computed")) if kind in kinds]
-    return (f"Values that come with some of the samples, from outside LISQM: {join_words(words)}. They are not part "
-            "of the median.")
+    return (f"Values that come with some of the samples, from outside LISQM: {join_words(words)}."
+            + (" They are not part of the median." if len(r["runs"]) > 1 else ""))
 
 
 def run_lead(r: dict, site: str) -> str:

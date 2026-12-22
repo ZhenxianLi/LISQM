@@ -350,7 +350,8 @@ class RunsTest(unittest.TestCase):
                 # One implementation: its values are listed, with no charts, no median and no differences.
                 self.assertIsNone(found, mid)
                 self.assertNotIn('<h2 id="compare">', page)
-                self.assertNotIn('class="med"', page)
+                self.assertNotIn('class="med">Median</th>', page)
+                self.assertNotIn("Median of the implementations", page)
                 self.assertIn("No other implementation of this edition was run", page)
             else:
                 data = json.loads(found.group(1))

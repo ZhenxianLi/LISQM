@@ -921,7 +921,9 @@ def run_page(index: Index, mid: str) -> str:
         src = r["sources"].get(sid, {})
         standard = src.get("kind") == "standard"
         lines += [f"### {'Against the reference values of the standard' if standard else 'Against the definitions of the units'}",
-                  "", f"**{src.get('name', sid)}**: the largest difference of each implementation from "
+                  "", f"**{src.get('name', sid)}**: "
+                  + ("the difference of the implementation from " if len(r["runs"]) == 1 and not standard
+                     else "the largest difference of each implementation from ")
                   + ("the reference values, on the test signals that have one." if standard else
                      "the value that the definition gives."), ""]
         lines += _checks(index, r, sid)
