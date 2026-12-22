@@ -91,3 +91,6 @@ notes:
   - >-
     The Moore-Glasberg methods are called with one channel and the default presentation, which phonometry reads as
     the same sound at both ears.
+  - >-
+    tonality_ecma and loudness_ecma need more than the 8 GB of the container for a sound of about 30 s. The adapter
+    limits its memory to that of the container, so that such a call is recorded as an error and the others go on.

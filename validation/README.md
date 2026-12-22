@@ -99,7 +99,9 @@ The projects' code is untrusted, and it runs only as described here.
   source at the pinned commit in a container of its build image (`environment.build`), with its build tools taken
   from archives checked against their SHA-256; the build fetches the locked dependencies of the project. The adapter then runs in a
   container with **no network**, a read-only file system, no capabilities, no new privileges, as an unprivileged
-  user, with the inputs and the runner's folder read-only and an empty folder for its output.
+  user, with at most 8 GB of memory, with the inputs and the runner's folder read-only and an empty folder for its
+  output. Where a project's function needs more memory than that for a long sound, the adapter lets the call fail
+  (a `MemoryError`), and it is recorded as an error for that sample.
 - **MATLAB runners** run in MATLAB on the job's machine in the workflow (MathWorks' `setup-matlab` and
   `run-command` actions, free for public repositories), as MATLAB cannot run in a container there. The project's
   source is fetched at the pinned commit. Locally the same adapter runs in GNU Octave (`--interpreter octave`),

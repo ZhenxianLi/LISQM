@@ -6,7 +6,9 @@ with --later.
 """
 
 import json
+import os
 import platform
+import resource
 import sys
 from importlib import metadata
 
@@ -131,7 +133,22 @@ def plain(value):
     return float(a) if a.ndim == 0 else [float(v) for v in a.ravel()]
 
 
+def limit_memory():
+    """Let a call that needs more memory than there is (the container's limit, else the machine's) fail with a
+    MemoryError, which is recorded for its sample, instead of the system ending the whole run: tonality_ecma and
+    loudness_ecma need more than 8 GB for a sound of 30 s."""
+    limit = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    for path in ("memory.max", "memory/memory.limit_in_bytes"):  # control groups, version 2 and version 1
+        try:
+            with open(f"/sys/fs/cgroup/{path}", encoding="ascii") as f:
+                limit = min(limit, int(f.read()))
+        except (OSError, ValueError):
+            pass  # not this version, or no limit
+    resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+
+
 def main(inputs, output, later=False):
+    limit_memory()
     table = {**CALLS, **LATER} if later else CALLS
     with open(f"{inputs}/manifest.json", encoding="utf-8") as f:
         manifest = json.load(f)
