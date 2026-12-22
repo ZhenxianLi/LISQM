@@ -452,6 +452,12 @@ metrics:
         unit: sone
         from: {series: STL_t, statistic: max}
         text: Maximum of the short-term loudness over time.
+    differences:
+      - >-
+        phonometry 4.1.0 does not convert the signal to 32 kHz, as Clause 5 of the standard prescribes: it computes
+        at the rate of the signal, 48 kHz here. Its source gives 0.9982 sone at 48 kHz for the settled tone that
+        defines 1 sone, where it gives 1.0000 at 32 kHz
+        ([`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L42-L54)).
   - metric: loudness-moore-glasberg-time-varying
     id: loudness-moore-glasberg-time-varying--moore-2018
     reference: moore-2018
@@ -471,6 +477,15 @@ metrics:
         unit: sone
         from: {series: STL_t, statistic: max}
         text: Maximum of the short-term loudness over time.
+    differences:
+      - >-
+        LoudnessModel is a Python translation of the MATLAB code of Moore, Glasberg and Schlittenlacher: the model
+        of Moore et al. (2016) with the time constants of Moore et al. (2018)
+        ([README](https://github.com/MalcolmSlaney/LoudnessModel/blob/8370c866f66157b91a74e49d19441759556c7f77/README.md#L25-L29)).
+      - >-
+        It has the transfer functions of the outer and middle ear for 32 kHz only. Each input is resampled from
+        48 kHz to 32 kHz by the project's own function
+        ([`read_and_resample`](https://github.com/MalcolmSlaney/LoudnessModel/blob/8370c866f66157b91a74e49d19441759556c7f77/tvl2018.py#L880-L890)), not by LISQM.
   - metric: loudness-moore-glasberg-time-varying
     id: loudness-moore-glasberg-time-varying--moore-2016
     reference: moore-2016
@@ -490,11 +505,24 @@ metrics:
         unit: sone
         from: {series: STL_t, statistic: max}
         text: Maximum of the short-term loudness over time.
+    differences:
+      - >-
+        torch_amt 0.2.0 describes its Moore2016 as a 1:1 port of the function of the Auditory Modeling Toolbox
+        ([`moore2016.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/moore2016.py#L68-L70)).
+        The model takes a signal at 32 kHz only; as its documentation asks, each input is resampled from 48 kHz with
+        `torchaudio.functional.resample`, not by LISQM
+        ([the same file](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/moore2016.py#L362-L369)).
+      - >-
+        Its documentation gives 6.17 sone as the short-term loudness of a 1 kHz tone with an amplitude of 0.02 Pa
+        at both ears, which it calls 60 dB SPL
+        ([`moore2016.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/moore2016.py#L326-L335)).
   - metric: loudness-moore-glasberg-time-varying
     id: loudness-moore-glasberg-time-varying--glasberg-moore-2002
     reference: glasberg-moore-2002
     settings:
-      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - >-
+        Free sound field, frontal incidence and the same signal at both ears (diotic), where an implementation
+        has these settings.
       - >-
         Each implementation's short-term and long-term loudness over time, with its defaults. Their maxima are
         computed by LISQM, the same way for all.
@@ -509,6 +537,18 @@ metrics:
         unit: sone
         from: {series: STL_t, statistic: max}
         text: Maximum of the short-term loudness over time.
+    differences:
+      - >-
+        torch_amt 0.2.0 describes its Glasberg2002 as a port of the function of the Auditory Modeling Toolbox
+        ([`glasberg2002.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/glasberg2002.py#L16-L17)).
+        It takes one signal, and has no setting for the sound field and no stage for two ears
+        ([its parameters](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/glasberg2002.py#L126-L225)).
+      - >-
+        The documentation of its first stage says that the model is designed for 32 kHz and that other rates may
+        give incorrect results
+        ([`filterbanks.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/filterbanks.py#L3341-L3344)).
+        Each input is therefore resampled from 48 kHz to 32 kHz with `torchaudio.functional.resample`, as the
+        documentation of its Moore2016 asks.
   - metric: psychoacoustic-annoyance
     reference: zwicker-fastl-1999
     settings:
@@ -531,7 +571,8 @@ metrics:
       - >-
         pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
         DIN 45692 sharpness, roughness after Daniel and Weber and fluctuation strength after Osses et al. (its
-        `ScalarPA`).
+        `ScalarPA`,
+        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L470-L538)).
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--widmann-1992
     reference: widmann-1992
@@ -556,6 +597,12 @@ metrics:
         name: PA
         unit: ""
         text: Psychoacoustic annoyance of the whole signal (a number without a unit).
+    differences:
+      - >-
+        pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
+        DIN 45692 sharpness, roughness after Daniel and Weber, fluctuation strength after Osses et al. and Aures
+        tonality (its `ScalarPA`,
+        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L818-L898)).
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--di-2016
     reference: di-2016
@@ -568,6 +615,12 @@ metrics:
         name: PA
         unit: ""
         text: Psychoacoustic annoyance of the whole signal (a number without a unit).
+    differences:
+      - >-
+        pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
+        DIN 45692 sharpness, roughness after Daniel and Weber, fluctuation strength after Osses et al. and Aures
+        tonality (its `ScalarPA`,
+        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L141-L183)).
 
 # Why listed implementations whose code is available are not run (yet). The first entry that fits a row counts: its
 # `projects`, `metrics` and `references` (editions) limit what it holds for, and `via: true` means the rows that call
