@@ -53,26 +53,35 @@ different editions are not compared with each other.
    (`set_sha256`) names it; `metrics` is not part of it, as it changes no value.
 2. **Run** (`runners.py`): each runner's adapter reads the inputs, calls the project as `runner.yaml` lists, and
    writes the raw values as JSON (below). It runs in the runner's own environment, with a clean set of
-   environment variables. With `--jobs N` the inputs are split into parts of at most 60 s of sound
+   environment variables. The harness then writes the raw output and records in it what made it (`made`): the
+   version, source, environment and command of `runner.yaml`, a checksum of the other files of the runner's folder,
+   how it was run (in a container of which image, or on the machine with which interpreter), and the SHA-256 of
+   each input file. One run of a runner is made at a time: `run` holds a lock (`.cache/validation/locks/`), and a
+   second run of the same runner stops. With `--jobs N` the inputs are split into parts of at most 60 s of sound
    (`--chunk-seconds`), the longest samples first, and N parts run at a time, each in its own process or container.
    The outputs of the parts are kept in `<runner>.parts/` beside the raw output, named by a checksum of the
-   runner's folder and of the part's inputs: a run that is started again runs only the parts that are missing. When
-   a part fails, the others are kept and no raw output is written. Without `--jobs`, a runner runs as many parts
+   runner's folder, of how it is run and of the part's inputs: a run that is started again runs only the parts that
+   are missing. When a part fails, the others are kept and no raw output is written. Without `--jobs`, a runner runs as many parts
    at a time as its `runner.yaml` says (`jobs`, for the runners that take hours: `jobs: 1` is one part at a time,
    where a part needs much memory; without `jobs` the whole set runs in one process), which is how the Validation
    workflow runs it. `--parts` runs in parts with one job. `--blocks <id> …` runs only these entries of
-   `runner.yaml` and replaces only them in the raw output, which must come from the same runtime and packages.
-3. **Collect** (`collect.py`, no project code): the raw output is read as JSON and only what the settings ask for is
-   kept: known metrics, samples and quantities, finite numbers, short plain texts for errors and versions. The
+   `runner.yaml` and replaces only them in the raw output, which must come from the same runtime and packages, the
+   same runner run in the same way, and the same input files; otherwise every metric is run again.
+3. **Collect** (`collect.py`, no project code): the raw output is read as JSON. It is refused, and nothing is
+   written, when it does not say what made it (`made`), when the runner has changed since (`runner.yaml` or another
+   file of its folder), or when a sample was computed from another input file than the current one. Then only what
+   the settings ask for is kept: known metrics, samples and quantities, finite numbers, short plain texts for errors and versions. The
    values and errors of a metric are left out for the samples that are not run for it (`metrics` of the sample, or
    else of its source, in `samples.yaml`), and those of samples that are not in the inputs: when samples are
    removed from `samples.yaml`, `prepare` and `collect` again from the same raw output, as the files that remain
    are the same. A metric of the runner that has no value and no error in the raw output was not run (a run of
-   some entries only, `--blocks`) and is left out of the results. A quantity with a `from` rule in `settings.yaml` is computed by LISQM from the time series that
-   the rule names, the same way for every implementation: its mean, its largest value or a percentile, with or
-   without the skipped edges of a sample (N5, N50 and Nmax from the loudness-time series; K and K5 from the
+   some entries only, `--blocks`) and is left out of the results. A quantity with a `from` rule in `settings.yaml`
+   is computed by LISQM from the time series that the rule names, the same way for every implementation:
+   its mean, its largest value or a percentile, with or without the skipped edges of a sample (N5, N50 and Nmax from the loudness-time series; K and K5 from the
    tonality-time series; the roughness after Daniel and Weber as the mean of its frames). Every other quantity is
-   taken as the implementation returns it. The values are rounded to six significant digits. The result is written
+   taken as the implementation returns it. A value that is not a finite number, or a time series that is empty or
+   has more than 200,000 values, is recorded as an error of the quantities it concerns; the other quantities of the
+   sample are kept. The values are rounded to six significant digits. The result is written
    to `data/validation/results/<runner>.json`, and
    `data/validation/inputs.json` records the inputs it was computed from. Its `date` is the day of the run: the
    `date` that the raw output gives, else the day (UTC) on which the raw file was last modified (after a run with
@@ -102,6 +111,9 @@ The projects' code is untrusted, and it runs only as described here.
   user, with at most 8 GB of memory, with the inputs and the runner's folder read-only and an empty folder for its
   output. Where a project's function needs more memory than that for a long sound, the adapter lets the call fail
   (a `MemoryError`), and it is recorded as an error for that sample.
+- **The output file** is not trusted either, in a container or outside: the harness reads it without following a
+  link, and only when it is a regular file of at most 1 GiB; otherwise the run fails. The harness writes the raw
+  output itself.
 - **MATLAB runners** run in MATLAB on the job's machine in the workflow (MathWorks' `setup-matlab` and
   `run-command` actions, free for public repositories), as MATLAB cannot run in a container there. The project's
   source is fetched at the pinned commit. Locally the same adapter runs in GNU Octave (`--interpreter octave`),
@@ -112,7 +124,9 @@ The projects' code is untrusted, and it runs only as described here.
   the repository; the collect job runs no project code.
 - **What remains**: a MATLAB runner runs outside a container, so its code could reach the job's own runtime token
   (with which a job stores caches and artifacts of its run). The collect job therefore takes each runner's output
-  only from that runner's own artifact, and any change of the numbers shows in the commit of the results.
+  only from that runner's own artifact, and any change of the numbers shows in the commit of the results. Such code
+  could also change what the harness records of its run (`made`), which guards against a mix-up of outputs, not
+  against a project that means to deceive.
 
 Never run a project's code outside these steps: not in the environment of the harness, not in the collect job,
 not while reviewing the list.
@@ -140,6 +154,20 @@ lists them (`metrics`).
 A call that fails is recorded under `errors`, and the others go on. An adapter may also write `date`, the day of
 the run (UTC, `YYYY-MM-DD`); without it, `collect` takes the day on which the file was last modified.
 
+The harness adds the key `made` to the raw output (*How a run is made*, step 2). An adapter must not write it: what it
+writes there is discarded.
+
+```json
+"made": {
+  "runner": {"version": "1.2.1", "source": {…}, "environment": {…}, "command": […], "files": "<SHA-256>"},
+  "how": "container python:3.13-slim-bookworm@sha256:…",
+  "samples": {"sine-1k-40": "<SHA-256 of the input file>"}
+}
+```
+
+`how` is `container` with the image, or `local` with the interpreter (`local python` for the locked environment,
+`local octave`, `local matlab`).
+
 ## Commands
 
 ```bash
@@ -151,11 +179,16 @@ python validation/run.py run mosqito                     # the same in a local v
 python validation/run.py run phonometry --container --jobs 4   # in parts of 60 s of sound, four at a time
 python validation/run.py run mosqito --container --blocks roughness-daniel-weber   # only this entry of the runner
 python validation/run.py run sqat --interpreter octave   # a MATLAB runner, in GNU Octave
+python validation/run.py stamp sqat --interpreter matlab # record what made an output of MATLAB (workflow only)
 python validation/run.py compare mosqito                 # its values against the published ones; writes nothing
 python validation/run.py collect mosqito                 # check the output, write the results
 python validation/run.py status                          # runners behind their project's latest release
 python validation/run.py lock mosqito                    # lock a Python runner's environment again
 ```
+
+`stamp` is only for the Validation workflow, which starts MATLAB through MathWorks' action and not through `run`: it
+adds `made` to the raw output, right after MATLAB and in the same job. It cannot tell what made an older output, so it
+is never used on one. `run` does the same by itself.
 
 Everything downloaded or made locally stays in `.cache/validation/` (ignored by git).
 
@@ -230,7 +263,9 @@ python validation/run.py compare sqat
    SQAT runs outside a container: `run sqat --interpreter octave` fetches SQAT at the pinned commit and runs the
    adapter in GNU Octave on the machine itself; with `--interpreter matlab`, in MATLAB.
 3. `compare <runner>` derives the values from the raw output as `collect` does, and compares them with
-   `data/validation/results/<runner>.json`. For each metric and quantity it prints how many samples were compared,
+   `data/validation/results/<runner>.json`. A raw output that another version of the runner or other input files made
+   is not compared: it says what differs, and exits with 1. For each metric and quantity it prints how many
+   samples were compared,
    the largest relative difference (the difference divided by the larger of the two values) with its sample, and
    the samples that have values on one side only. It writes nothing. It exits with 0 when every value agrees
    within the tolerance (`--tolerance`, a relative difference, 1e-6 unless given) and no sample has values on one

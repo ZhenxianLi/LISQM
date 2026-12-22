@@ -12,6 +12,10 @@ A metric that is run in more than one edition has one entry per edition in setti
 own: the raw output, runner.yaml and the results name the entry by that id (by the metric's id where the entry has
 none).
 
+A raw output says what made it (`made`, written by the harness): collect and compare first check that it was made by
+the runner as it is now and from the input files of the manifest, so that no number is published under the name of
+another version or of other inputs.
+
 The results name the commit of the harness that made them, so collect refuses to run while validation/ or
 data/validation/ has changes that are not committed, apart from the files it writes itself. `compare` derives the
 values in the same way and compares them with the published results, without writing anything.
@@ -25,6 +29,7 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -62,7 +67,9 @@ def _round(x: float, digits: int = 6) -> float:
 def _series(value: object) -> np.ndarray:
     if not isinstance(value, list):
         raise ValueError("a time series must be a list of numbers")
-    return np.asarray([_number(v) for v in value[:MAX_SERIES]], dtype=float)
+    if len(value) > MAX_SERIES:  # cut, it would give the statistics of its start only
+        raise ValueError(f"a time series of more than {MAX_SERIES:,} values")
+    return np.asarray([_number(v) for v in value], dtype=float)
 
 
 def _statistic(series: np.ndarray, rule: dict, sample: dict | None) -> float:
@@ -90,34 +97,97 @@ def _statistic(series: np.ndarray, rule: dict, sample: dict | None) -> float:
     raise ValueError(f"unknown statistic {kind!r}")
 
 
-def derive(block: dict | str, raw: dict, sample: dict | None = None) -> dict[str, float]:
+def derive(block: dict | str, raw: dict, sample: dict | None = None,
+           problems: dict[str, str] | None = None) -> dict[str, float]:
     """The reported quantities of one sample from the raw values of a runner, for one entry of settings.yaml (or
     its id). A quantity with `from` is computed by LISQM from the time series that it names, the same way for every
     implementation; `sample` is the sample's entry in the manifest (its skipped edges and its duration, for the
     statistics that leave the edges out, as the reference values of ISO 532-1 Annex B leave them out). A quantity
     that the raw values give directly is taken as it is; where they give both, the series counts. Keys that the
-    entry does not name are returned as they are, for the caller to refuse."""
+    entry does not name are returned as they are, for the caller to refuse. A value that is not a finite number, or
+    a series that gives no statistic, raises a ValueError; with `problems`, its message is put there under the id of
+    each quantity that it concerns, and the other quantities are returned."""
     if isinstance(block, str):
         block = blocks()[block]
     rules = {q["id"]: q["from"] for q in block["quantities"] if q.get("from")}
     names = {rule["series"] for rule in rules.values()}
     out: dict[str, float] = {}
+
+    def keep(quantity: str, compute: Callable[..., float], *given: object) -> None:
+        # The last one counts: the series, where the raw values give the quantity directly too.
+        out.pop(quantity, None)
+        if problems is not None:
+            problems.pop(quantity, None)
+        try:
+            out[quantity] = compute(*given)
+        except (ValueError, TypeError, OverflowError) as e:
+            if problems is None:
+                raise
+            problems[quantity] = str(e)
+
     for key, value in raw.items():
         if key not in names:
-            out[key] = _number(value)
-    for name in names & set(raw):
-        series = _series(raw[name])
+            keep(key, _number, value)
+    for name in sorted(names & set(raw)):
+        try:
+            series, refused = _series(raw[name]), None
+        except (ValueError, OverflowError) as e:
+            if problems is None:
+                raise
+            series, refused = None, str(e)
         for quantity, rule in rules.items():
-            if rule["series"] == name:
-                out[quantity] = _statistic(series, rule, sample)
+            if rule["series"] != name:
+                continue
+            if refused is None:
+                keep(quantity, _statistic, series, rule, sample)
+            else:
+                out.pop(quantity, None)
+                problems[quantity] = refused
     return out
+
+
+def origin_problems(spec: dict, raw: dict, manifest: dict) -> list[str]:
+    """Why a raw output must not be read as one of this runner (runner.yaml and its folder as they are now) on these
+    inputs, from what the harness recorded in it (`made`); empty when it may. Samples that are no longer in the
+    manifest are not checked, as their values are left out."""
+    made = runners.made_of(raw)
+    if made is None:
+        return ["it does not say what made it (`made`): run the runner again"]
+    problems = []
+    current = runners.runner_record(spec)
+    for key in runners.differing(made["runner"], current):
+        both = f" ({_text(made['runner'].get(key))[:60]}, now {current[key]})" if key == "version" else ""
+        problems.append(f"it was made with another {key} of the runner{both}" if key != "files" else
+                        "it was made with other files in the runner's folder (the adapter, the locked packages)")
+    for part in ("values", "errors"):
+        by_metric = raw.get(part) or {}
+        if not isinstance(by_metric, dict) or not all(isinstance(x or {}, dict) for x in by_metric.values()):
+            return [*problems, f"its {part} are not listed per metric and sample"]
+    given = {s for part in ("values", "errors") for by_sample in (raw.get(part) or {}).values()
+             for s in by_sample or {}}
+    changed = sorted(s["id"] for s in manifest["samples"]
+                     if s["id"] in given and made["samples"].get(s["id"]) != s["sha256"])
+    if changed:
+        problems.append(f"these samples were computed from other input files: {runners.some(changed)}")
+    return problems
+
+
+def _with_problems(message: str, problems: dict[str, str]) -> str:
+    """The error text of a sample: the adapter's own, then the quantities that could not be derived. The adapter's is
+    shortened where both do not fit."""
+    if not problems:
+        return _text(message)
+    added = _text("; ".join(f"{quantity}: {why}" for quantity, why in sorted(problems.items())))
+    own = _text(message)[:max(0, MAX_TEXT - len(added) - 2)].strip()
+    return f"{own}; {added}" if own else added
 
 
 def results(runner_id: str, raw: dict, manifest: dict, allowed: dict[str, list[str] | None] | None = None) -> dict:
     """The `metrics` of a runner's results, from its raw output: per metric, the edition and the calls that
-    runner.yaml names, and per sample the values (derived, six significant digits) and the error of a call that
-    failed. Stops at anything the settings do not ask for. The values and errors of a metric are left out for the
-    samples that are not run for it; `allowed` gives the metrics of each sample (by default from samples.yaml).
+    runner.yaml names, and per sample the values (derived, six significant digits) and the errors: of the calls that
+    failed, and of the quantities that could not be derived from what the calls gave. Stops at anything the settings
+    do not ask for. The values and errors of a metric are left out for the samples that are not run for it; `allowed`
+    gives the metrics of each sample (by default from samples.yaml).
     Samples that are not in the manifest are left out: a run on an earlier, larger set of the same files gives the
     same values for the samples that remain. A metric without a value or an error for any sample was not run, and
     is left out."""
@@ -133,7 +203,8 @@ def results(runner_id: str, raw: dict, manifest: dict, allowed: dict[str, list[s
         return allowed.get(sample) is None or entries[block]["metric"] in allowed[sample]
 
     metrics: dict[str, dict] = {}
-    for metric, by_sample in (raw.get("values") or {}).items():
+    given, failed = raw.get("values") or {}, raw.get("errors") or {}
+    for metric in dict.fromkeys([*given, *failed]):  # one that only failed has no values
         if metric not in wanted or metric not in spec["metrics"]:
             raise SystemExit(f"{runner_id}: metric {metric!r} is not in settings.yaml or runner.yaml")
         if spec["metrics"][metric]["reference"] != entries[metric]["reference"]:
@@ -141,23 +212,29 @@ def results(runner_id: str, raw: dict, manifest: dict, allowed: dict[str, list[s
                              f"names {spec['metrics'][metric]['reference']}")
         values: dict[str, dict] = {}
         errors: dict[str, str] = {}
-        for sample, quantities in by_sample.items():
+        refused: dict[str, dict[str, str]] = {}  # per sample, the quantities that could not be derived
+        for sample, quantities in (given.get(metric) or {}).items():
             if sample not in samples or not run_for(sample, metric):
                 continue
+            problems: dict[str, str] = {}
             try:
-                derived = derive(entries[metric], quantities, samples[sample])
-            except (ValueError, TypeError, KeyError) as e:
+                derived = derive(entries[metric], quantities, samples[sample], problems)
+            except (ValueError, TypeError, KeyError, AttributeError) as e:  # not an object of quantities
                 errors[sample] = _text(e)
                 continue
-            unknown = set(derived) - wanted[metric]
+            unknown = (set(derived) | set(problems)) - wanted[metric]
             if unknown:
                 raise SystemExit(f"{runner_id}: {metric} has quantities not in settings.yaml: {sorted(unknown)}")
-            values[sample] = {k: _round(v) for k, v in sorted(derived.items())}
-        for sample, message in ((raw.get("errors") or {}).get(metric) or {}).items():
+            if derived:
+                values[sample] = {k: _round(v) for k, v in sorted(derived.items())}
+            if problems:
+                errors[sample] = _with_problems("", problems)
+                refused[sample] = problems
+        for sample, message in (failed.get(metric) or {}).items():
             if sample in samples and run_for(sample, metric):
                 if isinstance(message, dict):
                     message = "; ".join(f"{k}: {v}" for k, v in message.items())
-                errors[sample] = _text(message)
+                errors[sample] = _with_problems(message, refused.get(sample, {}))
         if not values and not errors:
             continue  # not run: the raw output of a run of some metrics only (--blocks) names the others, empty
         metrics[metric] = {
@@ -221,12 +298,25 @@ def run_date(raw: dict, raw_path: Path) -> str:
         raise SystemExit(f"{raw_path}: the date {_text(value)[:40]!r} is not a day (YYYY-MM-DD)") from None
 
 
+def _read(runner_id: str, raw_path: Path) -> dict:
+    try:
+        return runners.read_raw(raw_path)
+    except runners.OutputError as e:
+        raise SystemExit(f"{runner_id}: {e}") from None
+
+
 def collect(runner_id: str, raw_path: Path, manifest_path: Path, *, run_url: str = "") -> Path:
-    harness = harness_commit()
+    """Check a raw output and write the results. Both files are made in memory first, and written only when every
+    check has passed: an output that is refused leaves the results as they were."""
     spec = runners.load(runner_id)
-    raw = json.loads(raw_path.read_text(encoding="utf-8"))
+    raw = _read(runner_id, raw_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    problems = origin_problems(spec, raw, manifest)
+    if problems:
+        raise SystemExit(f"{runner_id}: {raw_path} is not collected:\n" + "\n".join(f"  {p}" for p in problems))
+    harness = harness_commit()
     metrics = results(runner_id, raw, manifest)
+    inputs = inputs_text(manifest)
     gone = {s for by_sample in (raw.get("values") or {}).values() for s in by_sample} - {
         s["id"] for s in manifest["samples"]}
     if gone:
@@ -251,15 +341,14 @@ def collect(runner_id: str, raw_path: Path, manifest_path: Path, *, run_url: str
         "metrics": metrics,
     }
     out = DATA / "results" / f"{runner_id}.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    write_inputs(manifest)
+    runners.write_file(out, json.dumps(result, indent=1, ensure_ascii=False) + "\n")
+    runners.write_file(DATA / "inputs.json", inputs)
     return out
 
 
-def write_inputs(manifest: dict) -> Path:
-    """data/validation/inputs.json: the prepared inputs that the results were computed from (their checksums,
-    durations and levels), so that anyone who prepares them again can check that they have the same files."""
+def inputs_text(manifest: dict) -> str:
+    """The text of data/validation/inputs.json: the prepared inputs that the results were computed from (their
+    checksums, durations and levels), so that anyone who prepares them again can check that they have the same files."""
     inputs = {
         "set_sha256": manifest["set_sha256"],
         "fs": manifest["fs"],
@@ -270,9 +359,7 @@ def write_inputs(manifest: dict) -> Path:
                      **({"skip": s["skip"]} if s.get("skip", [0, 0]) != [0, 0] else {})}
                     for s in manifest["samples"]],
     }
-    out = DATA / "inputs.json"
-    out.write_text(json.dumps(inputs, indent=1) + "\n", encoding="utf-8")
-    return out
+    return json.dumps(inputs, indent=1) + "\n"
 
 
 # --- compare: a run against the published results, writing nothing ----------------------------------------------
@@ -310,15 +397,16 @@ def agree(rows: list[dict], tolerance: float) -> bool:
     return all(r["largest"] <= tolerance and not r["only_new"] and not r["only_old"] for r in rows)
 
 
-def _some(ids: list[str], shown: int = 10) -> str:
-    return ", ".join(ids[:shown]) + (f" and {len(ids) - shown} more" if len(ids) > shown else "")
-
-
 def compare(runner_id: str, raw_path: Path, manifest_path: Path, tolerance: float) -> tuple[str, bool]:
     """Derive a runner's values from its raw output as collect does, and compare them with its published results
-    (data/validation/results/<runner>.json), writing nothing. Returns the report, and whether the values agree."""
-    raw = json.loads(raw_path.read_text(encoding="utf-8"))
+    (data/validation/results/<runner>.json), writing nothing. Returns the report, and whether the values agree. A raw
+    output that was made by another state of the runner or from other input files is not compared: the report says
+    why, and the values do not agree."""
+    raw = _read(runner_id, raw_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    problems = origin_problems(runners.load(runner_id), raw, manifest)
+    if problems:
+        return f"{runner_id}: {raw_path} is not compared:\n" + "".join(f"  {p}\n" for p in problems), False
     path = DATA / "results" / f"{runner_id}.json"
     published = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     new = results(runner_id, raw, manifest)
@@ -341,7 +429,7 @@ def compare(runner_id: str, raw_path: Path, manifest_path: Path, tolerance: floa
         lines.append(line)
         for key, side in (("only_new", "the raw output"), ("only_old", "the published results")):
             if r[key]:
-                lines.append(f"    {len(r[key])} only in {side}: {_some(r[key])}")
+                lines.append(f"    {len(r[key])} only in {side}: {runners.some(r[key])}")
     problems = []
     if any(r["largest"] > tolerance for r in rows):
         problems.append(f"some values differ by more than {tolerance:g} (relative)")

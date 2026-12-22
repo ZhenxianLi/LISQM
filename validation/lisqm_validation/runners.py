@@ -9,21 +9,29 @@ With `container=True` (as in the Validation workflow) the environment is made an
 images pinned by digest: the packages are installed from wheels with their checksums, a project without packages
 is built from its source in a container of its own, and the adapter then runs with no network, a read-only file
 system, no capabilities, as an unprivileged user, and the inputs read-only.
+
+What an adapter writes is not trusted: the harness reads it without following links and up to a size limit, and
+writes the raw output itself, with a record of what made it (`made`).
 """
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
+import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 import time
 import urllib.request
 import zipfile
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 import yaml
@@ -31,6 +39,7 @@ import yaml
 from . import CACHE, RUNNERS
 
 PYPI = "https://pypi.org/pypi/{name}/{version}/json"
+MAX_OUTPUT = 1 << 30  # bytes of one raw output (1 GiB); the largest real ones are about 20 MB
 
 
 def ids() -> list[str]:
@@ -45,6 +54,144 @@ def load(runner_id: str) -> dict:
     spec["id"] = runner_id
     spec["dir"] = path.parent
     return spec
+
+
+@contextmanager
+def locked(runner_id: str, cache: Path = CACHE) -> Iterator[None]:
+    """Hold the lock of a runner: one run of a runner at a time per cache, as two would share its environment and
+    its parts. Stops when another process holds it. The system releases the lock when its process ends, however it
+    ends, so the file that stays behind locks nothing."""
+    import fcntl  # not on Windows, where the commands that run nothing still work
+    path = cache / "locks" / f"{runner_id}.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit(f"{runner_id}: another run of this runner is in progress ({path})") from None
+        yield
+
+
+# --- Raw outputs -------------------------------------------------------------------------------------------------
+
+class OutputError(ValueError):
+    """A raw output that is missing, that is not a plain file of a reasonable size, or that is not a JSON object."""
+
+
+def read_raw(path: Path, limit: int = MAX_OUTPUT) -> dict:
+    """A raw output, read from a place that a project's code can write to: a link is not followed, a pipe does not
+    block, and only a regular file of at most `limit` bytes is read."""
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+    except OSError as e:
+        why = "it is a symbolic link" if e.errno == errno.ELOOP else e.strerror
+        raise OutputError(f"{path}: the raw output cannot be read: {why}") from None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise OutputError(f"{path}: the raw output is not a regular file")
+        data = b""
+        if info.st_size <= limit:
+            with open(fd, "rb", closefd=False) as f:
+                data = f.read(limit + 1)  # it may have grown since
+        if max(info.st_size, len(data)) > limit:
+            raise OutputError(f"{path}: the raw output is larger than {limit:,} bytes")
+    finally:
+        os.close(fd)
+    try:
+        raw = json.loads(data.decode("utf-8"))
+    except (ValueError, RecursionError) as e:
+        raise OutputError(f"{path}: the raw output is not valid JSON ({e})") from None
+    if not isinstance(raw, dict):
+        raise OutputError(f"{path}: the raw output is not a JSON object")
+    return raw
+
+
+def write_file(path: Path, text: str) -> None:
+    """Write a file in one step, through a temporary file in the same folder: there is never half a file, and a
+    link at `path` is replaced, not followed."""
+    data = text.encode("utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix=f".{path.name}-", dir=path.parent)
+    try:
+        with open(fd, "wb") as f:
+            f.write(data)
+        os.chmod(name, 0o644)  # mkstemp makes files that only their owner can read
+        os.replace(name, path)
+    except BaseException:
+        os.unlink(name)
+        raise
+
+
+def _hash_folder(h, spec: dict, leave_out: tuple[str, ...] = ()) -> None:
+    """Add the names and the contents of the files of the runner's folder to a checksum."""
+    for path in sorted(p for p in spec["dir"].rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+        name = path.relative_to(spec["dir"]).as_posix()
+        if name not in leave_out:
+            h.update(name.encode() + b"\0" + path.read_bytes() + b"\0")
+
+
+def runner_record(spec: dict) -> dict:
+    """What a raw output records of its runner, from runner.yaml and the runner's folder as they are now: what is
+    run and how it is called, and one checksum of the other files (the adapter, the locked environment)."""
+    h = hashlib.sha256()
+    _hash_folder(h, spec, ("runner.yaml",))
+    record = {"version": str(spec.get("version", "")), "source": spec.get("source"),
+              "environment": spec.get("environment"), "command": spec.get("command") or spec.get("call"),
+              "files": h.hexdigest()}
+    return json.loads(json.dumps(record, default=str))  # as it is read back from a raw output
+
+
+def how_run(spec: dict, interpreter: str | None = None, container: bool = False) -> str:
+    """How an adapter is run: in a container of the runner's image (which its digest names), or on the machine
+    itself with an interpreter ("python" is that of the locked environment)."""
+    if container:
+        return f"container {spec['environment']['image']}"
+    if spec["environment"]["kind"] == "matlab":
+        return f"local {Path(interpreter or 'octave').name}"
+    return f"local {interpreter or 'python'}"
+
+
+def made_by(spec: dict, samples: list[dict], how: str) -> dict:
+    """The record that the harness puts in every raw output (`made`): the runner, how it was run, and the SHA-256 of
+    each input file, from the entries of the manifest that the adapter is given."""
+    return {"runner": runner_record(spec), "how": how, "samples": {s["id"]: s["sha256"] for s in samples}}
+
+
+def made_of(raw: dict) -> dict | None:
+    """The record of a raw output, or None where it has none (or something else under that name)."""
+    made = raw.get("made")
+    if (isinstance(made, dict) and isinstance(made.get("runner"), dict) and isinstance(made.get("how"), str)
+            and isinstance(made.get("samples"), dict)):
+        return made
+    return None
+
+
+def differing(recorded: dict, current: dict) -> list[str]:
+    """Which entries of two records of a runner differ (version, source, environment, command, files)."""
+    return [key for key in current if recorded.get(key) != current[key]]
+
+
+def some(ids: list[str], shown: int = 10) -> str:
+    """A list of ids for a message, cut after the first ones."""
+    return ", ".join(ids[:shown]) + (f" and {len(ids) - shown} more" if len(ids) > shown else "")
+
+
+def stamp(runner_id: str, inputs: Path, output: Path, interpreter: str) -> None:
+    """Add `made` to the raw output of a MATLAB runner whose interpreter was started outside `run`, as the Validation
+    workflow does through MathWorks' action. It says what is true only right after that run, in the same job."""
+    spec = load(runner_id)
+    if spec["environment"]["kind"] != "matlab":
+        raise SystemExit(f"{runner_id}: stamp is for MATLAB runners only; `run` records what made its output")
+    try:
+        raw = read_raw(output)
+    except OutputError as e:
+        raise SystemExit(f"{runner_id}: {e}") from None
+    write_file(output, json.dumps({**raw, "made": made_by(spec, _samples(inputs), how_run(spec, interpreter))}))
+
+
+def _samples(inputs: Path) -> list[dict]:
+    return json.loads((inputs / "manifest.json").read_text(encoding="utf-8"))["samples"]
 
 
 # --- Python environments ---------------------------------------------------------------------------------------
@@ -91,25 +238,38 @@ def lock(runner_id: str) -> Path:
     return path
 
 
+def _build_key(spec: dict) -> bytes:
+    """What an environment depends on besides its lock file when the project is built from its source: the commit and
+    the recipe. Empty for the other runners."""
+    recipe = spec["environment"].get("build")
+    return json.dumps([spec["source"]["commit"], recipe], sort_keys=True).encode() if recipe else b""
+
+
 def environment(runner_id: str, cache: Path = CACHE) -> Path:
-    """A local virtual environment with exactly the locked packages (made once per lock file). Returns its
-    interpreter."""
+    """A local virtual environment with exactly the locked packages (made once per lock file and, for a project that
+    is built, commit and recipe). Returns its interpreter. The file `installed`, written last, says that it is
+    complete: a folder without it (an installation that failed or was cut off, or one made before this file was
+    written) is removed and made again."""
     spec = load(runner_id)
     env = spec["environment"]
     if env["kind"] != "python":
         raise SystemExit(f"{runner_id}: a {env['kind']} environment is set up by the Validation workflow "
                          f"(see validation/README.md)")
     req = spec["dir"] / env["requirements"]
-    digest = hashlib.sha256(req.read_bytes()).hexdigest()[:12]
+    digest = hashlib.sha256(req.read_bytes() + _build_key(spec)).hexdigest()[:12]
     where = cache / "envs" / f"{runner_id}-{digest}"
     python = where / "bin" / "python"
-    if not python.exists():
+    done = where / "installed"
+    if not done.exists():
+        if where.exists():
+            shutil.rmtree(where)
         subprocess.run([_python(env["python"]), "-m", "venv", str(where)], check=True)
         subprocess.run([str(where / "bin" / "pip"), "install", "-q", "--no-deps", "--only-binary=:all:",
                         "--require-hashes", "-r", str(req)], check=True)
         if env.get("build"):
             wheel = build(spec, cache)
             subprocess.run([str(where / "bin" / "pip"), "install", "-q", "--no-deps", str(wheel)], check=True)
+        done.write_text(digest + "\n", encoding="utf-8")
     return python
 
 
@@ -132,14 +292,18 @@ def checkout(spec: dict, cache: Path = CACHE) -> Path:
 
 def build(spec: dict, cache: Path = CACHE) -> Path:
     """Build a project that is not published as a package, from its source at the pinned commit, with the pinned
-    tools (in their own virtual environment); return the wheel."""
+    tools (in their own virtual environment, complete once it has its file `installed`); return the wheel."""
     recipe = spec["environment"]["build"]
     src = checkout(spec, cache)
     tools = cache / "envs" / f"{spec['id']}-build"
-    if not (tools / "bin" / "python").exists():
+    done = tools / "installed"
+    if not done.exists():
+        if tools.exists():
+            shutil.rmtree(tools)
         subprocess.run([sys.executable, "-m", "venv", str(tools)], check=True)
         subprocess.run([str(tools / "bin" / "pip"), "install", "-q", "--only-binary=:all:", *recipe["tools"]],
                        check=True)
+        done.write_text("\n".join(recipe["tools"]) + "\n", encoding="utf-8")
     dist = src / "dist"
     if dist.exists():
         shutil.rmtree(dist)
@@ -163,31 +327,54 @@ def run(runner_id: str, inputs: Path, output: Path, interpreter: str | None = No
         blocks: list[str] | None = None, parts: bool = False) -> None:
     """Start the adapter in the runner's environment, with a clean set of environment variables: no tokens or
     other secrets of the calling process reach the project's code. With `jobs` > 1, with `blocks` (only these
-    metrics of the runner) or with `parts`, the inputs are run in parts (see `run_in_parts`)."""
+    metrics of the runner) or with `parts`, the inputs are run in parts (see `run_in_parts`). The caller holds the
+    runner's lock (`locked`)."""
     if jobs > 1 or blocks or parts:
         run_in_parts(runner_id, inputs, output, interpreter, container=container, jobs=max(jobs, 1),
                      chunk_seconds=chunk_seconds, blocks=blocks)
         return
-    spec = load(runner_id)
+    try:
+        run_whole(load(runner_id), inputs, output, interpreter, container=container)
+    except OutputError as e:
+        raise SystemExit(f"{runner_id}: {e}") from None
+
+
+def run_whole(spec: dict, inputs: Path, output: Path, interpreter: str | None = None, *,
+              container: bool = False) -> None:
+    """Run the adapter once on all of the inputs, and write its output with `made`, the harness's record of what made
+    it. The record is taken before the project's code starts; one that the adapter wrote is discarded."""
     if container:
-        run_in_container(spec, inputs, output)
-        return
-    if spec["environment"]["kind"] == "matlab":
-        # MATLAB or GNU Octave, as given (matlab -batch, octave --eval).
-        exe = interpreter or "octave"
-        call = matlab_call(spec, inputs, output)
-        command = ([exe, "--no-gui", "--norc", "--quiet", "--eval", call] if "octave" in Path(exe).name
-                   else [exe, "-batch", call])
-    else:
-        if interpreter is None:
-            interpreter = str(environment(runner_id))
-        source = str(checkout(spec).resolve()) if uses_source(spec) else ""
-        command = [*(part.format(interpreter=interpreter, source=source) for part in spec["command"]),
-                   str(inputs.resolve()), str(output.resolve())]
-    keep = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "TMPDIR") if k in os.environ}
-    keep.update(CLEAN_ENV)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(command, cwd=spec["dir"], env=keep, check=True)
+        check_container(spec)
+    made = made_by(spec, _samples(inputs), how_run(spec, interpreter, container))
+    raw = run_in_container(spec, inputs) if container else run_locally(spec, inputs, output.parent, interpreter)
+    write_file(output, json.dumps({**raw, "made": made}))
+
+
+def run_locally(spec: dict, inputs: Path, beside: Path, interpreter: str | None = None) -> dict:
+    """Run the adapter on the machine itself, with a clean set of environment variables; return what it wrote (to a
+    temporary folder in `beside`)."""
+    beside.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=f".{spec['id']}-out-", dir=beside))
+    output = work / "raw.json"
+    try:
+        if spec["environment"]["kind"] == "matlab":
+            # MATLAB or GNU Octave, as given (matlab -batch, octave --eval).
+            exe = interpreter or "octave"
+            call = matlab_call(spec, inputs, output)
+            command = ([exe, "--no-gui", "--norc", "--quiet", "--eval", call] if "octave" in Path(exe).name
+                       else [exe, "-batch", call])
+        else:
+            if interpreter is None:
+                interpreter = str(environment(spec["id"]))
+            source = str(checkout(spec).resolve()) if uses_source(spec) else ""
+            command = [*(part.format(interpreter=interpreter, source=source) for part in spec["command"]),
+                       str(inputs.resolve()), str(output.resolve())]
+        keep = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "TMPDIR") if k in os.environ}
+        keep.update(CLEAN_ENV)
+        subprocess.run(command, cwd=spec["dir"], env=keep, check=True)
+        return read_raw(output)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 # --- Runs in parts -----------------------------------------------------------------------------------------------
@@ -209,12 +396,13 @@ def chunks(samples: list[dict], seconds: float) -> list[list[dict]]:
     return [members for _, members in parts]
 
 
-def _fingerprint(spec: dict, members: list[dict]) -> str:
-    """What names the output of one part: the runner's folder (runner.yaml, the adapter, the locked environment)
-    and the inputs of the part. A part whose output is already there under this name is not run again."""
+def _fingerprint(spec: dict, members: list[dict], how: str) -> str:
+    """What names the output of one part: the runner's folder (runner.yaml, the adapter, the locked environment),
+    how it is run (`how_run`) and the inputs of the part. A part whose output is already there under this name is
+    not run again."""
     h = hashlib.sha256()
-    for path in sorted(p for p in spec["dir"].rglob("*") if p.is_file() and "__pycache__" not in p.parts):
-        h.update(path.relative_to(spec["dir"]).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    _hash_folder(h, spec)
+    h.update(how.encode() + b"\0")
     for s in members:
         h.update(json.dumps({k: s.get(k) for k in ("id", "sha256", "field", "skip", "metrics")},
                             sort_keys=True).encode())
@@ -228,9 +416,20 @@ def only_blocks(members: list[dict], every: list[str], blocks: list[str]) -> lis
 
 
 def merge(parts: list[dict]) -> dict:
-    """The raw outputs of the parts of one run as one raw output. The parts must come from the same environment."""
+    """The raw outputs of the parts of one run as one raw output. The parts must come from the same environment and
+    from the same runner, run in the same way; the inputs that they record are put together."""
     merged: dict = {"values": {}, "errors": {}}
     for raw in parts:
+        made = made_of(raw)
+        if made is None:
+            raise SystemExit("a part of the run does not say what made it")
+        if "made" not in merged:
+            merged["made"] = {**made, "samples": dict(made["samples"])}
+        else:
+            for key, what in (("runner", "runner"), ("how", "way of running it")):
+                if merged["made"][key] != made[key]:
+                    raise SystemExit(f"the parts of the run differ in their {what}; start the run again")
+            merged["made"]["samples"].update(made["samples"])
         for key in ("runtime", "platform", "packages"):
             if key in merged and merged[key] != raw.get(key):
                 raise SystemExit(f"the parts of the run differ in their {key}")
@@ -241,6 +440,29 @@ def merge(parts: list[dict]) -> dict:
             for metric, by_sample in (raw.get(key) or {}).items():
                 merged[key].setdefault(metric, {}).update(by_sample)
     return merged
+
+
+def _raw_to_add_to(path: Path, made: dict, blocks: list[str]) -> dict | None:
+    """The raw output that some metrics are added to (--blocks), or None when there is none. Stops when it was not
+    made by the same runner, in the same way and from the same input files as the new values (`made`)."""
+    if not path.exists():
+        return None
+    before = read_raw(path)
+    old = made_of(before)
+    if old is None:
+        problems = ["it does not say what made it"]
+    else:
+        problems = [f"the runner's {key} is another one" for key in differing(old["runner"], made["runner"])]
+        if old["how"] != made["how"]:
+            problems.append(f"it was run as {old['how']!r}, not as {made['how']!r}")
+        changed = sorted(s for s in old["samples"].keys() & made["samples"].keys()
+                         if old["samples"][s] != made["samples"][s])
+        if changed:
+            problems.append(f"the input files of these samples are other ones: {some(changed)}")
+    if problems:
+        raise SystemExit(f"{path}: {', '.join(blocks)} cannot be added to this raw output: {'; '.join(problems)}. "
+                         "Run every metric again (without --blocks)")
+    return before
 
 
 def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | None = None, *,
@@ -255,31 +477,43 @@ def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | 
     With `blocks`, only these metrics of the runner are run (the manifest of each part lists them for its samples),
     and their values take the place of those in the raw output that is already there, which keeps its other
     metrics: a metric is added to a runner without running the others again. Both must come from the same
-    environment."""
+    environment, the same runner run in the same way, and the same input files."""
     spec = load(runner_id)
+    if container:
+        check_container(spec)
     manifest = json.loads((inputs / "manifest.json").read_text(encoding="utf-8"))
     if blocks:
         unknown = sorted(set(blocks) - set(spec["metrics"]))
         if unknown:
             raise SystemExit(f"{runner_id}: runner.yaml has no metric {', '.join(unknown)}")
         manifest = {**manifest, "samples": only_blocks(manifest["samples"], list(spec["metrics"]), blocks)}
+    how = how_run(spec, interpreter, container)
+    if blocks:  # refused before the run, which may take hours, and once more after it
+        try:
+            _raw_to_add_to(output, made_by(spec, manifest["samples"], how), blocks)
+        except OutputError as e:
+            raise SystemExit(f"{runner_id}: {e}") from None
     parts_dir = output.parent / f"{runner_id}.parts"
     parts_dir.mkdir(parents=True, exist_ok=True)
     if not container and spec["environment"]["kind"] == "python" and interpreter is None:
-        interpreter = str(environment(runner_id))  # made once, before the parts start
+        environment(runner_id)  # made once, before the parts start
     elif container:
         container_environment(spec)
     if spec["environment"]["kind"] == "matlab" or uses_source(spec):
         checkout(spec)
     todo = []
     for members in chunks(manifest["samples"], chunk_seconds):
-        name = _fingerprint(spec, members)
+        name = _fingerprint(spec, members, how)
         todo.append((name, members, parts_dir / f"{name}.json"))
 
     def one(part: tuple[str, list[dict], Path]) -> float:
         name, members, target = part
         if target.exists():
-            return 0.0
+            try:
+                if made_of(read_raw(target)) == made_by(spec, members, how):
+                    return 0.0
+            except OutputError:
+                pass  # not one that the harness wrote: run it again
         folder = parts_dir / f"{name}.inputs"
         if folder.exists():
             shutil.rmtree(folder)
@@ -290,12 +524,9 @@ def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | 
             except OSError:
                 shutil.copyfile(inputs / s["file"], folder / s["file"])
         (folder / "manifest.json").write_text(json.dumps({**manifest, "samples": members}), encoding="utf-8")
-        partial = parts_dir / f"{name}.partial.json"
         started = time.monotonic()
         try:
-            run(runner_id, folder, partial, interpreter, container=container)
-            json.loads(partial.read_text(encoding="utf-8"))  # a part that was cut off is not kept
-            partial.replace(target)
+            run_whole(spec, folder, target, interpreter, container=container)
         finally:
             shutil.rmtree(folder, ignore_errors=True)
         return time.monotonic() - started
@@ -306,7 +537,7 @@ def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | 
         for part, future in futures:
             try:
                 seconds = future.result()
-            except (subprocess.CalledProcessError, OSError, ValueError) as e:
+            except (subprocess.CalledProcessError, OSError, ValueError) as e:  # OutputError is a ValueError
                 failed.append(f"{', '.join(s['id'] for s in part[1])}: {e}")
                 continue
             if seconds:
@@ -316,10 +547,13 @@ def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | 
     if failed:
         raise SystemExit(f"{runner_id}: {len(failed)} of {len(todo)} parts failed; the others are kept, so the "
                          "run can be started again:\n  " + "\n  ".join(failed))
-    merged = merge([json.loads(target.read_text(encoding="utf-8")) for _, _, target in todo])
-    if blocks and output.exists():
+    try:
+        merged = merge([read_raw(target) for _, _, target in todo])
+        before = _raw_to_add_to(output, merged["made"], blocks) if blocks else None
+    except OutputError as e:
+        raise SystemExit(f"{runner_id}: {e}") from None
+    if before is not None:
         # The other metrics stay as they are in the raw output; these ones are replaced.
-        before = json.loads(output.read_text(encoding="utf-8"))
         for key in ("runtime", "packages"):
             if before.get(key) != merged.get(key):
                 raise SystemExit(f"{runner_id}: the raw output that is there was made with another {key}; run "
@@ -327,8 +561,8 @@ def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | 
         for key in ("values", "errors"):
             kept = {m: x for m, x in (before.get(key) or {}).items() if m not in blocks}
             merged[key] = {**kept, **{m: x for m, x in merged[key].items() if m in blocks}}
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(merged), encoding="utf-8")
+        merged["made"]["samples"] = {**before["made"]["samples"], **merged["made"]["samples"]}
+    write_file(output, json.dumps(merged))
 
 
 def _quoted(path: Path) -> str:
@@ -402,11 +636,12 @@ def image(ref: str) -> str:
 
 def container_environment(spec: dict, cache: Path = CACHE) -> tuple[str, Path]:
     """The runner's image and a virtual environment with exactly the locked packages, made in a container of that
-    image (once per lock file and image). Installing wheels runs none of their code."""
+    image (once per lock file and image and, for a project that is built, commit and recipe). Installing wheels runs
+    none of their code. The file `installed`, written last, says that it is complete."""
     env = spec["environment"]
     ref = image(env["image"])
     req = spec["dir"] / env["requirements"]
-    digest = hashlib.sha256(req.read_bytes() + env["image"].encode()).hexdigest()[:12]
+    digest = hashlib.sha256(req.read_bytes() + env["image"].encode() + _build_key(spec)).hexdigest()[:12]
     where = (cache / "containers" / f"{spec['id']}-{digest}").resolve()
     venv = where / "venv"
     done = where / "installed"
@@ -420,7 +655,8 @@ def container_environment(spec: dict, cache: Path = CACHE) -> tuple[str, Path]:
         if env.get("build"):
             wheel = container_build(spec, cache)
             mounts += ["-v", f"{wheel.parent}:/wheel:ro"]
-            steps.append(f"/venv/bin/pip install -q --disable-pip-version-check --no-deps /wheel/{wheel.name}")
+            inside = shlex.quote(f"/wheel/{wheel.name}")  # the build chose the name
+            steps.append(f"/venv/bin/pip install -q --disable-pip-version-check --no-deps {inside}")
         _docker("run", "--rm", *_downloads(), *mounts, ref, "sh", "-c", " && ".join(steps))
         done.write_text(ref + "\n", encoding="utf-8")
     return ref, venv
@@ -455,34 +691,50 @@ def _binaries(recipe: dict, cache: Path) -> Path:
 def container_build(spec: dict, cache: Path = CACHE) -> Path:
     """Build a project that is not published as a package from its source at the pinned commit, in a container of
     the build image with the pinned tools; return the wheel. The build has network access, to fetch the locked
-    dependencies; the checkout it starts from is only read."""
+    dependencies; the checkout it starts from is only read. The wheel is in the folder `wheel`; the file `built`
+    beside it, out of reach of the build and written last, says that it is complete: a folder without it (a build
+    that was cut off, or one made before this file was written) is removed and built again."""
     recipe = spec["environment"]["build"]
     src = checkout(spec, cache).resolve()
-    out = (cache / "containers" / f"{spec['id']}-wheel-{spec['source']['commit'][:12]}").resolve()
-    wheels = sorted(out.glob("*.whl"))
-    if len(wheels) == 1:
-        return wheels[0]
-    if out.exists():
-        shutil.rmtree(out)
+    key = hashlib.sha256(_build_key(spec)).hexdigest()[:12]
+    where = (cache / "containers" / f"{spec['id']}-wheel-{key}").resolve()
+    out = where / "wheel"
+    done = where / "built"
+    if done.exists():
+        return _only_wheel(spec, out)
+    if where.exists():
+        shutil.rmtree(where)
     out.mkdir(parents=True)
     tools = _binaries(recipe, cache)
     command = " ".join(part.format(out="/out") for part in recipe["command"])
     _docker("run", "--rm", *_downloads(), "-v", f"{src}:/source:ro", "-v", f"{tools}:/tools:ro",
             "-v", f"{out}:/out", image(recipe["image"]),
             "sh", "-c", f"cp -r /source /build && cd /build && PATH=/tools:$PATH {command}")
-    wheels = sorted(out.glob("*.whl"))
+    wheel = _only_wheel(spec, out)
+    done.write_text(wheel.name + "\n", encoding="utf-8")
+    return wheel
+
+
+def _only_wheel(spec: dict, folder: Path) -> Path:
+    """The one wheel that a build left in its folder."""
+    wheels = sorted(p for p in folder.glob("*.whl") if p.is_file() and not p.is_symlink())
     if len(wheels) != 1:
         raise SystemExit(f"{spec['id']}: the build left {len(wheels)} wheels")
     return wheels[0]
 
 
-def run_in_container(spec: dict, inputs: Path, output: Path, cache: Path = CACHE) -> None:
-    """Run the adapter in a locked container: the inputs and the runner's folder read-only, an empty folder for
-    its output, no network."""
-    env = spec["environment"]
-    if env["kind"] != "python":
-        raise SystemExit(f"{spec['id']}: a {env['kind']} runner is run in the Validation workflow or with "
+def check_container(spec: dict) -> None:
+    """Stops for a runner that cannot run in a container (MATLAB)."""
+    kind = spec["environment"]["kind"]
+    if kind != "python":
+        raise SystemExit(f"{spec['id']}: a {kind} runner is run in the Validation workflow or with "
                          f"--interpreter (see validation/README.md)")
+
+
+def run_in_container(spec: dict, inputs: Path, cache: Path = CACHE) -> dict:
+    """Run the adapter in a locked container: the inputs and the runner's folder read-only, an empty folder for
+    its output, no network. Return what it wrote."""
+    check_container(spec)
     ref, venv = container_environment(spec, cache)
     work = Path(tempfile.mkdtemp(prefix=f"{spec['id']}-out-"))
     try:
@@ -495,7 +747,6 @@ def run_in_container(spec: dict, inputs: Path, output: Path, cache: Path = CACHE
         command = [part.format(interpreter="/venv/bin/python", source="/source") for part in spec["command"]]
         _docker("run", "--rm", *LOCKED, *variables, *mounts, "-w", "/runner", ref, *command, "/inputs",
                 "/out/raw.json")
-        output.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(work / "raw.json", output)
+        return read_raw(work / "raw.json")
     finally:
         shutil.rmtree(work, ignore_errors=True)

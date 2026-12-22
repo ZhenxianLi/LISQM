@@ -28,6 +28,15 @@ try:
 except ImportError:  # the site's own requirements do not include the harness
     np = None
 
+PINNED = "python:3.13-slim@sha256:" + "0" * 64  # an image that no test pulls
+
+
+def with_made(raw: dict, manifest: dict, runner_id: str = "mosqito", how: str = "local python") -> dict:
+    """A raw output with the record that the harness adds when it runs the runner as it is now on these inputs."""
+    from lisqm_validation import runners
+    return {**raw, "made": runners.made_by(runners.load(runner_id), manifest["samples"], how)}
+
+
 NEEDS = "the harness needs NumPy and SciPy (pip install -r validation/requirements.txt)"
 
 
@@ -143,6 +152,117 @@ class CollectTest(unittest.TestCase):
                                           "errors": {"loudness-zwicker": {}}}, manifest)
         self.assertEqual(set(out), {"sharpness"})
 
+    def test_errors_and_good_quantities_are_kept(self) -> None:
+        from lisqm_validation import collect
+        manifest = {"samples": [{"id": "a", "duration": 1.0, "skip": [0, 0]}]}
+
+        def results(values: dict, errors: dict) -> dict:
+            return collect.results("mosqito", {"values": values, "errors": errors}, manifest, {})
+
+        # A metric that has only errors, whether or not `values` names it.
+        for values in ({}, {"sharpness": {}}):
+            out = results(values, {"sharpness": {"a": {"S": "ValueError: x"}}})
+            self.assertEqual(out["sharpness"]["values"], {})
+            self.assertEqual(out["sharpness"]["errors"], {"a": "S: ValueError: x"})
+        with self.assertRaises(SystemExit):
+            results({}, {"no-such-metric": {"a": "an error"}})
+        # One bad quantity leaves the others, and stands after the adapter's own error.
+        nan = "N: not a finite number: 'nan'"
+        given = {"loudness-zwicker": {"a": {"N": float("nan"), "N_t": [1.0, 2.0, 3.0]}}}
+        out = results(given, {})["loudness-zwicker"]
+        self.assertEqual((out["values"], out["errors"]), ({"a": {"N5": 2.9, "N50": 2.0, "Nmax": 3.0}}, {"a": nan}))
+        out = results(given, {"loudness-zwicker": {"a": {"X": "own"}}})["loudness-zwicker"]
+        self.assertEqual(out["errors"], {"a": f"X: own; {nan}"})
+        out = results(given, {"loudness-zwicker": {"a": "long " * 100}})["loudness-zwicker"]
+        self.assertTrue(out["errors"]["a"].endswith(nan))
+        self.assertLessEqual(len(out["errors"]["a"]), collect.MAX_TEXT)
+        # A series that is too long is refused, not cut.
+        with mock.patch.object(collect, "MAX_SERIES", 3):
+            out = results({"loudness-zwicker": {"a": {"N_t": [1, 2, 3]}}}, {})["loudness-zwicker"]
+            self.assertEqual(out["errors"], {})
+            out = results({"loudness-zwicker": {"a": {"N": 1.0, "N_t": [1, 2, 3, 4]}}}, {})["loudness-zwicker"]
+        self.assertEqual(out["values"], {"a": {"N": 1.0}})
+        self.assertIn("N5: a time series of more than 3 values", out["errors"]["a"])
+        with self.assertRaisesRegex(ValueError, "a time series of more than 200,000 values"):
+            collect.derive("loudness-zwicker", {"N_t": [0] * (collect.MAX_SERIES + 1)})
+        # Without a good quantity, the sample has no values; an unknown quantity stops collect, good or bad.
+        out = results({"sharpness": {"a": {"S": float("inf")}}}, {})["sharpness"]
+        self.assertEqual((out["values"], list(out["errors"])), ({}, ["a"]))
+        for value in (1.0, float("nan")):
+            with self.assertRaisesRegex(SystemExit, "not in settings.yaml"):
+                results({"sharpness": {"a": {"other": value}}}, {})
+        # The series counts where both are given, whichever is bad.
+        for direct, series, expected in ((float("nan"), [1.0, 2.0], {"FS": 1.5}), (9.0, [], {})):
+            problems: dict[str, str] = {}
+            out = collect.derive("fluctuation-strength-osses", {"FS": direct, "FS_t": series}, None, problems)
+            self.assertEqual((out, list(problems)), (expected, [] if expected else ["FS"]))
+
+    def test_only_what_the_runner_made_from_these_inputs_is_collected(self) -> None:
+        from lisqm_validation import collect, runners
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(ROOT / "validation" / "runners" / "mosqito", root / "runners" / "mosqito",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            data = root / "data"
+            data.mkdir()
+            manifest = {"set_sha256": "set", "fs": 48000, "format": "f", "samples": [
+                {"id": s, "sha256": f"sha of {s}", "duration": 1.0, "level": 40.0, "skip": [0, 0]}
+                for s in ("sine-1k-40", "white-60")]}
+            good = with_made({"values": {"sharpness": {"sine-1k-40": {"S": 1.0}}}}, manifest)
+            (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            out = data / "results" / "mosqito.json"
+
+            def check(raw: dict, message: str) -> None:
+                """collect refuses the raw output and writes nothing; compare says the same."""
+                (root / "raw.json").write_text(json.dumps(raw), encoding="utf-8")
+                before = out.read_bytes(), (data / "inputs.json").read_bytes()
+                with self.assertRaisesRegex(SystemExit, message):
+                    collect.collect("mosqito", root / "raw.json", root / "manifest.json")
+                self.assertEqual((out.read_bytes(), (data / "inputs.json").read_bytes()), before)
+                report, same = collect.compare("mosqito", root / "raw.json", root / "manifest.json", 1.0)
+                self.assertFalse(same)
+                self.assertRegex(report, message)
+
+            entries = collect.blocks()
+            with mock.patch.object(collect, "DATA", data), mock.patch.object(runners, "RUNNERS", root / "runners"), \
+                    mock.patch.object(collect, "blocks", return_value=entries), \
+                    mock.patch.object(collect, "harness_commit", return_value="commit"):
+                (root / "raw.json").write_text(json.dumps(good), encoding="utf-8")
+                self.assertEqual(collect.collect("mosqito", root / "raw.json", root / "manifest.json"), out)
+                result = json.loads(out.read_text(encoding="utf-8"))
+                self.assertEqual((result["version"], result["inputs"]), ("1.2.1", "set"))
+                self.assertNotIn("made", result)
+                self.assertTrue(collect.compare("mosqito", root / "raw.json", root / "manifest.json", 0.0)[1])
+
+                made = good["made"]
+                check({"values": good["values"]}, "does not say what made it")
+                check({**good, "made": {**made, "runner": {**made["runner"], "version": "1.2.0"}}},
+                      r"another version of the runner \(1.2.0, now 1.2.1\)")
+                for key in ("source", "environment", "command"):
+                    check({**good, "made": {**made, "runner": {**made["runner"], key: "x"}}}, f"another {key} of")
+                check({**good, "made": {**made, "samples": {**made["samples"], "sine-1k-40": "other"}}},
+                      "computed from other input files: sine-1k-40")
+                check({**good, "made": {**made, "samples": {}},
+                       "errors": {"sharpness": {"white-60": "an error"}}}, "other input files: sine-1k-40, white-60")
+                check({**good, "values": []} | {"errors": {"sharpness": [1]}}, "its errors are not listed per metric")
+                with (root / "runners" / "mosqito" / "run.py").open("a", encoding="utf-8") as f:
+                    f.write("# changed\n")
+                check(good, "other files in the runner's folder")
+                # Samples without a value or an error, and those no longer in the inputs, are not checked.
+                raw = with_made(good, manifest)
+                raw["made"]["samples"] = {"sine-1k-40": "sha of sine-1k-40", "white-60": "other", "gone": "x"}
+                raw["values"]["sharpness"]["gone"] = {"S": 2.0}
+                (root / "raw.json").write_text(json.dumps(raw), encoding="utf-8")
+                with mock.patch("sys.stderr"):
+                    collect.collect("mosqito", root / "raw.json", root / "manifest.json")
+                # A manifest that cannot be recorded stops collect before it writes anything.
+                (root / "manifest.json").write_text(json.dumps({**manifest, "fs": None, "samples": [
+                    {k: v for k, v in s.items() if k != "level"} for s in manifest["samples"]]}), encoding="utf-8")
+                out.unlink()
+                with mock.patch("sys.stderr"), self.assertRaises(KeyError):
+                    collect.collect("mosqito", root / "raw.json", root / "manifest.json")
+                self.assertFalse(out.exists())
+
 
 @unittest.skipIf(np is None, NEEDS)
 class SamplesTest(unittest.TestCase):
@@ -220,11 +340,12 @@ class CompareTest(unittest.TestCase):
             (data / "results").mkdir(parents=True)
             shutil.copy(ROOT / "data" / "validation" / "settings.yaml", data / "settings.yaml")
             ids = ("sine-1k-40", "iso-532-1-ts03")
-            manifest = {"set_sha256": "set", "samples": [{"id": s, "duration": 1.0, "skip": [0, 0]} for s in ids]}
+            manifest = {"set_sha256": "set", "samples": [{"id": s, "sha256": f"sha of {s}", "duration": 1.0,
+                                                          "skip": [0, 0]} for s in ids]}
             (Path(tmp) / "manifest.json").write_text(json.dumps(manifest))
             raw = {"values": {"loudness-zwicker": {s: {"N": 1.00001} for s in ids},
                               "sharpness": {s: {"S": 1.5} for s in ids}}}
-            (Path(tmp) / "raw.json").write_text(json.dumps(raw))
+            (Path(tmp) / "raw.json").write_text(json.dumps(with_made(raw, manifest)))
             published = {"inputs": "set", "metrics": {
                 "loudness-zwicker": {"values": {s: {"N": 1.0} for s in ids}},
                 "sharpness": {"values": {s: {"S": 1.5} for s in ids}}}}
@@ -247,6 +368,10 @@ class CompareTest(unittest.TestCase):
                 report, same = compare(1e-6)
                 self.assertFalse(same)
                 self.assertIn("some values differ by more than 1e-06 (relative)", report)
+                (Path(tmp) / "raw.json").write_text(json.dumps(raw))
+                report, same = compare(1e-4)
+                self.assertFalse(same)  # the same values, but nothing says what made them
+                self.assertIn("does not say what made it", report)
             self.assertEqual(sorted(p.name for p in Path(tmp).rglob("*")), before)
 
 
@@ -268,14 +393,23 @@ class PartsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             (folder / "runner.yaml").write_text("project: x\n", encoding="utf-8")
-            spec = {"dir": folder}
+            spec = {"dir": folder, "environment": {"kind": "python", "image": PINNED}}
+            here = runners.how_run(spec)
             a = {"id": "a", "sha256": "1", "field": "free", "skip": [0, 0]}
-            name = runners._fingerprint(spec, [a])
-            self.assertEqual(name, runners._fingerprint(spec, [dict(a)]))
-            self.assertNotEqual(name, runners._fingerprint(spec, [{**a, "sha256": "2"}]))
-            self.assertNotEqual(name, runners._fingerprint(spec, [{**a, "metrics": ["sharpness"]}]))
+            name = runners._fingerprint(spec, [a], here)
+            self.assertEqual(name, runners._fingerprint(spec, [dict(a)], here))
+            self.assertNotEqual(name, runners._fingerprint(spec, [{**a, "sha256": "2"}], here))
+            self.assertNotEqual(name, runners._fingerprint(spec, [{**a, "metrics": ["sharpness"]}], here))
+            # How it is run: in a container or not, with which interpreter.
+            matlab = {"environment": {"kind": "matlab"}}
+            how = [here, runners.how_run(spec, container=True), runners.how_run(spec, "/opt/python"),
+                   runners.how_run(matlab), runners.how_run(matlab, "/opt/bin/matlab")]
+            self.assertEqual(how, ["local python", f"container {PINNED}", "local /opt/python", "local octave",
+                                   "local matlab"])
+            self.assertEqual(runners.how_run(matlab, "/usr/bin/octave"), "local octave")
+            self.assertEqual(len({runners._fingerprint(spec, [a], h) for h in how}), len(how))
             (folder / "runner.yaml").write_text("project: y\n", encoding="utf-8")
-            self.assertNotEqual(name, runners._fingerprint(spec, [a]))
+            self.assertNotEqual(name, runners._fingerprint(spec, [a], here))
 
     def test_only_some_metrics_of_a_runner(self) -> None:
         from lisqm_validation import runners
@@ -286,8 +420,11 @@ class PartsTest(unittest.TestCase):
     def test_the_parts_become_one_raw_output(self) -> None:
         from lisqm_validation import runners
         env = {"runtime": "Python 3.13.1", "platform": "Linux", "packages": {"x": "1"}}
-        one = {**env, "values": {"sharpness": {"a": {"S": 1.0}}}, "errors": {"sharpness": {}}}
-        two = {**env, "date": "2026-12-22", "values": {"sharpness": {"b": {"S": 2.0}}},
+        def made(sample: str) -> dict:
+            return {"runner": {"version": "1"}, "how": "local python", "samples": {sample: f"sha of {sample}"}}
+
+        one = {**env, "made": made("a"), "values": {"sharpness": {"a": {"S": 1.0}}}, "errors": {"sharpness": {}}}
+        two = {**env, "made": made("b"), "date": "2026-12-22", "values": {"sharpness": {"b": {"S": 2.0}}},
                "errors": {"sharpness": {"c": {"S": "ValueError: x"}}}}
         merged = runners.merge([one, two])
         self.assertEqual(merged["values"], {"sharpness": {"a": {"S": 1.0}, "b": {"S": 2.0}}})
@@ -295,6 +432,11 @@ class PartsTest(unittest.TestCase):
         self.assertEqual((merged["runtime"], merged["date"]), ("Python 3.13.1", "2026-12-22"))
         with self.assertRaises(SystemExit):
             runners.merge([one, {**two, "packages": {"x": "2"}}])
+        self.assertEqual(merged["made"], {**made("a"), "samples": {"a": "sha of a", "b": "sha of b"}})
+        self.assertEqual(one["made"], made("a"))  # the parts stay as they are
+        for bad in ({**made("b"), "runner": {"version": "2"}}, {**made("b"), "how": "local octave"}, None, "x"):
+            with self.assertRaises(SystemExit, msg=repr(bad)):
+                runners.merge([one, {**two, "made": bad}])
 
     def test_a_run_in_parts(self) -> None:
         """A failed part writes no raw output and keeps the others, which are not run again; with blocks, only
@@ -311,11 +453,11 @@ class PartsTest(unittest.TestCase):
                 (inputs / s["file"]).write_bytes(b"")
             (inputs / "manifest.json").write_text(json.dumps({"samples": samples}), encoding="utf-8")
             every = ["loudness-zwicker", "sharpness"]
-            spec = {"id": "x", "dir": root / "runner", "environment": {"kind": "python"},
-                    "command": ["{interpreter}"], "metrics": {m: {} for m in every}}
+            spec = {"id": "x", "dir": root / "runner", "environment": {"kind": "python", "image": PINNED},
+                    "version": "1", "command": ["{interpreter}"], "metrics": {m: {} for m in every}}
             calls, fail, state = [], set(), {"stamp": 1, "runtime": "r"}
 
-            def adapter(runner_id, folder, output, interpreter=None, **_) -> None:
+            def adapter(_spec, folder, _beside, _interpreter=None) -> dict:
                 manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
                 ids = [s["id"] for s in manifest["samples"]]
                 calls.append(ids)
@@ -323,11 +465,11 @@ class PartsTest(unittest.TestCase):
                     raise subprocess.CalledProcessError(1, "adapter")
                 values = {m: {s["id"]: {"v": state["stamp"]} for s in manifest["samples"]
                               if m in s.get("metrics", every)} for m in every}
-                output.write_text(json.dumps({"runtime": state["runtime"], "platform": "p", "packages": {},
-                                              "values": values, "errors": {}}), encoding="utf-8")
+                return {"runtime": state["runtime"], "platform": "p", "packages": {}, "values": values, "errors": {}}
 
             raw = root / "raw" / "x.json"
-            with mock.patch.object(runners, "load", return_value=spec), mock.patch.object(runners, "run", adapter), \
+            with mock.patch.object(runners, "load", return_value=spec), \
+                    mock.patch.object(runners, "run_locally", adapter), \
                     mock.patch("builtins.print"):
                 fail.add("b")
                 with self.assertRaises(SystemExit):
@@ -346,11 +488,57 @@ class PartsTest(unittest.TestCase):
                                           "sharpness": {i: {"v": 2} for i in "abc"}})
                 with self.assertRaises(SystemExit):
                     runners.run_in_parts("x", inputs, raw, "python", blocks=["no-such-metric"])
+                before = raw.read_text(encoding="utf-8")
+                self.assertEqual(json.loads(before)["made"],
+                                 {"runner": runners.runner_record(spec), "how": "local python",
+                                  "samples": {i: i for i in "abc"}})
+
+                def refused(message: str, blocks: tuple[str, ...] = ("loudness-zwicker",), **options) -> None:
+                    """Adding a metric is refused, and the raw output stays as it was."""
+                    was = raw.read_text(encoding="utf-8")
+                    with self.assertRaisesRegex(SystemExit, message):
+                        runners.run_in_parts("x", inputs, raw, options.pop("interpreter", "python"), jobs=2,
+                                             blocks=list(blocks), **options)
+                    self.assertEqual(raw.read_text(encoding="utf-8"), was)
+
+                done = len(calls)
+                refused("run as 'local python', not as 'local other'", interpreter="other")
+                with mock.patch.dict(spec, version="2"):
+                    refused("the runner's version is another one.*Run every metric again")
+                (root / "runner" / "run.py").write_text("x = 1\n", encoding="utf-8")
+                refused("the runner's files is another one")
+                (root / "runner" / "run.py").unlink()
+                record = json.loads(before)
+                raw.write_text(json.dumps({k: v for k, v in record.items() if k != "made"}), encoding="utf-8")
+                refused("does not say what made it")
+                record["made"]["samples"]["b"] = "another file"
+                raw.write_text(json.dumps(record), encoding="utf-8")
+                refused("input files of these samples are other ones: b")
+                self.assertEqual(len(calls), done)  # each was refused before anything ran
+                record["made"]["samples"] = {"a": "a", "removed": "since"}
+                raw.write_text(json.dumps(record), encoding="utf-8")
                 state["runtime"] = "another"
-                (root / "runner" / "runner.yaml").write_text("project: x\nversion: 2\n", encoding="utf-8")
-                with self.assertRaises(SystemExit):
-                    runners.run_in_parts("x", inputs, raw, "python", jobs=2, blocks=["sharpness"])
-                self.assertEqual(json.loads(raw.read_text(encoding="utf-8"))["values"], values)
+                refused("made with another runtime")
+                state["runtime"] = "r"
+                shutil.rmtree(raw.parent / "x.parts")
+                runners.run_in_parts("x", inputs, raw, "python", jobs=2, blocks=["loudness-zwicker"])
+                self.assertEqual(json.loads(raw.read_text(encoding="utf-8"))["made"]["samples"],
+                                 {"a": "a", "b": "b", "c": "c", "removed": "since"})
+                # A kept part that does not say what made it is run again.
+                part = next((raw.parent / "x.parts").glob("*.json"))
+                part.write_text("{}", encoding="utf-8")
+                done = len(calls)
+                runners.run_in_parts("x", inputs, raw, "python", jobs=2, blocks=["loudness-zwicker"])
+                self.assertEqual(len(calls), done + 1)
+
+    def test_a_matlab_runner_has_no_container(self) -> None:
+        from lisqm_validation import runners
+        with tempfile.TemporaryDirectory() as tmp:
+            for options in ({}, {"jobs": 2}, {"parts": True}, {"blocks": ["sharpness"]}):
+                with self.assertRaisesRegex(SystemExit, "sqat: a matlab runner is run in the Validation workflow"):
+                    runners.run("sqat", Path(tmp) / "inputs", Path(tmp) / "raw" / "sqat.json", container=True,
+                                **options)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_one_job_runs_in_parts_when_asked(self) -> None:
         """Several jobs, some metrics only, or `parts` (a runner that names its jobs): the run is made in parts."""
@@ -366,6 +554,236 @@ class PartsTest(unittest.TestCase):
                     with self.assertRaisesRegex(SystemExit, "in one piece"):
                         runners.run("x", Path("inputs"), Path("raw.json"), **options)
                     parts.assert_not_called()
+
+
+class RawOutputTest(unittest.TestCase):
+    """What an adapter writes is not trusted: how the harness reads it, and what it records of the run. Docker and the
+    interpreters are replaced by functions. Needs no NumPy."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.inputs = self.root / "inputs"
+        self.inputs.mkdir()
+        (self.inputs / "manifest.json").write_text(json.dumps({"samples": [{"id": "a", "sha256": "sha of a"}]}),
+                                                   encoding="utf-8")
+        self.raw = self.root / "raw" / "x.json"
+
+    def spec(self, **environment: str) -> dict:
+        folder = self.root / "runner"
+        folder.mkdir(exist_ok=True)
+        (folder / "runner.yaml").write_text("project: x\n", encoding="utf-8")
+        (folder / "run.py").write_text("x = 1\n", encoding="utf-8")
+        (folder / "requirements.txt").write_text("x==1\n", encoding="utf-8")
+        return {"id": "x", "dir": folder, "version": "1.0", "source": {"package": "pypi:x==1.0"},
+                "environment": {"kind": "python", "python": "3.13", "image": PINNED,
+                                "requirements": "requirements.txt", **environment},
+                "command": ["{interpreter}", "-I", "run.py"], "metrics": {"sharpness": {}}}
+
+    def test_only_a_regular_file_of_a_reasonable_size_is_read(self) -> None:
+        from lisqm_validation import runners
+        good = self.root / "good.json"
+        good.write_text('{"values": {}}', encoding="utf-8")
+        self.assertEqual(runners.read_raw(good), {"values": {}})
+        self.assertEqual(runners.read_raw(good, limit=14), {"values": {}})
+        with self.assertRaisesRegex(runners.OutputError, "larger than 13 bytes"):
+            runners.read_raw(good, limit=13)
+        (self.root / "link.json").symlink_to(good)
+        os.mkfifo(self.root / "pipe.json")
+        (self.root / "folder.json").mkdir()
+        (self.root / "list.json").write_text("[]", encoding="utf-8")
+        (self.root / "half.json").write_text('{"values": ', encoding="utf-8")
+        (self.root / "deep.json").write_text("[" * 200_000, encoding="utf-8")
+        for name, message in (("link", "symbolic link"), ("pipe", "not a regular file"),
+                              ("folder", "not a regular file"), ("list", "not a JSON object"),
+                              ("half", "not valid JSON"), ("deep", "not valid JSON"), ("none", "cannot be read")):
+            with self.assertRaisesRegex(runners.OutputError, message, msg=name):
+                runners.read_raw(self.root / f"{name}.json")
+
+    def test_a_file_is_written_in_one_step(self) -> None:
+        from lisqm_validation import runners
+        other = self.root / "other"
+        other.write_text("kept", encoding="utf-8")
+        self.raw.parent.mkdir()
+        self.raw.symlink_to(other)
+        runners.write_file(self.raw, "new")
+        self.assertFalse(self.raw.is_symlink())
+        self.assertEqual((self.raw.read_text(encoding="utf-8"), other.read_text(encoding="utf-8")), ("new", "kept"))
+        with self.assertRaises(UnicodeEncodeError):
+            runners.write_file(self.raw, "\ud800")
+        self.assertEqual([(p.name, p.read_text(encoding="utf-8")) for p in self.raw.parent.iterdir()],
+                         [("x.json", "new")])
+
+    def in_container(self, write) -> dict:
+        """A run in a container, where `write` stands for the adapter: it is given the output file on the host."""
+        from lisqm_validation import runners
+
+        def docker(*args: str, **_) -> None:
+            self.assertEqual(args[-2:], ("/inputs", "/out/raw.json"))
+            out = next(a for a in args if a.endswith(":/out"))
+            write(Path(out.removesuffix(":/out")) / "raw.json")
+
+        with mock.patch.object(runners, "load", return_value=self.spec()), \
+                mock.patch.object(runners, "container_environment", return_value=("ref", self.root / "venv")), \
+                mock.patch.object(runners, "_docker", docker):
+            runners.run("x", self.inputs, self.raw, container=True)
+        return json.loads(self.raw.read_text(encoding="utf-8"))
+
+    def test_the_harness_records_what_made_an_output(self) -> None:
+        from lisqm_validation import runners
+        text = json.dumps({"runtime": "r", "values": {}, "made": {"runner": {}, "how": "a lie", "samples": {}}})
+        raw = self.in_container(lambda out: out.write_text(text, encoding="utf-8"))
+        spec = self.spec()
+        digest = hashlib.sha256(b"requirements.txt\0x==1\n\0run.py\0x = 1\n\0").hexdigest()
+        self.assertEqual(raw, {"runtime": "r", "values": {}, "made": {
+            "runner": {"version": "1.0", "source": spec["source"], "environment": spec["environment"],
+                       "command": spec["command"], "files": digest},
+            "how": f"container {PINNED}", "samples": {"a": "sha of a"}}})
+
+        def interpreter(command: list[str], **_) -> None:
+            self.assertEqual(command[:4], ["/opt/python", "-I", "run.py", str(self.inputs.resolve())])
+            Path(command[-1]).write_text(text, encoding="utf-8")
+
+        with mock.patch.object(runners, "load", return_value=spec), \
+                mock.patch.object(runners.subprocess, "run", interpreter):
+            runners.run("x", self.inputs, self.raw, "/opt/python")
+        local = json.loads(self.raw.read_text(encoding="utf-8"))
+        self.assertEqual(local["made"], {**raw["made"], "how": "local /opt/python"})
+        self.assertEqual([p.name for p in self.raw.parent.iterdir()], ["x.json"])  # nothing temporary is left
+
+    def test_a_link_written_by_a_container_is_not_followed(self) -> None:
+        secret = self.root / "secret.json"
+        secret.write_text('{"secret": 1}', encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "x: .*symbolic link"):
+            self.in_container(lambda out: out.symlink_to(secret))
+        with self.assertRaisesRegex(SystemExit, "x: .*cannot be read"):
+            self.in_container(lambda out: None)
+        self.assertFalse(self.raw.exists())
+
+    def test_a_part_with_a_bad_output_fails(self) -> None:
+        from lisqm_validation import runners
+        manifest = {"samples": [{"id": "a", "file": "a.wav", "sha256": "sha of a", "duration": 1}]}
+        (self.inputs / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        (self.inputs / "a.wav").write_bytes(b"")
+        with mock.patch.object(runners, "load", return_value=self.spec()), \
+                mock.patch.object(runners.subprocess, "run", lambda command, **_: Path(command[-1]).mkdir()), \
+                self.assertRaisesRegex(SystemExit, "1 of 1 parts failed(.|\n)*a: .*not a regular file"):
+            runners.run_in_parts("x", self.inputs, self.raw, "/opt/python")
+        self.assertFalse(self.raw.exists())
+
+    def test_stamp_records_what_made_an_output_of_matlab(self) -> None:
+        from lisqm_validation import runners
+        self.raw.parent.mkdir()
+        self.raw.write_text(json.dumps({"runtime": "MATLAB", "made": "a lie"}), encoding="utf-8")
+        run_py = runpy.run_path(str(ROOT / "validation" / "run.py"), run_name="lisqm_run")
+
+        def stamp(*more: str) -> None:
+            with mock.patch.object(sys, "argv", ["run.py", "stamp", *more, "--inputs", str(self.inputs), "--raw",
+                                                 str(self.raw)]), mock.patch("builtins.print"):
+                run_py["main"]()
+
+        stamp("sqat", "--interpreter", "matlab")
+        self.assertEqual(json.loads(self.raw.read_text(encoding="utf-8")), {
+            "runtime": "MATLAB", "made": {"runner": runners.runner_record(runners.load("sqat")), "how": "local matlab",
+                                          "samples": {"a": "sha of a"}}})
+        with self.assertRaisesRegex(SystemExit, "for MATLAB runners only"):
+            stamp("mosqito", "--interpreter", "matlab")
+        with self.assertRaisesRegex(SystemExit, "--interpreter"):
+            stamp("sqat")
+        good = self.raw.rename(self.root / "good.json")
+        self.raw.symlink_to(good)
+        with self.assertRaisesRegex(SystemExit, "symbolic link"):
+            stamp("sqat", "--interpreter", "matlab")
+
+    def test_one_run_of_a_runner_at_a_time(self) -> None:
+        from lisqm_validation import runners
+        with runners.locked("x", self.root):
+            with self.assertRaisesRegex(SystemExit, "x: another run of this runner is in progress .*x.lock"):
+                with runners.locked("x", self.root):
+                    self.fail("the lock was given twice")
+            with runners.locked("y", self.root):
+                pass  # another runner may run
+        with self.assertRaises(ValueError), runners.locked("x", self.root):
+            raise ValueError
+        with runners.locked("x", self.root):
+            pass  # released, also after a failure
+
+    def test_the_commands_hold_the_lock_around_a_run(self) -> None:
+        from lisqm_validation import runners
+        run_py = runpy.run_path(str(ROOT / "validation" / "run.py"), run_name="lisqm_run")
+        seen = []
+
+        def run(runner_id: str, *_, **__) -> None:
+            with self.assertRaisesRegex(SystemExit, "another run"), locked(runner_id):
+                self.fail("the lock was not held")
+            seen.append(runner_id)
+
+        def locked(runner_id: str):
+            return original(runner_id, self.root)
+
+        original = runners.locked
+        with mock.patch.object(runners, "locked", locked), mock.patch.object(runners, "run", run), \
+                mock.patch("builtins.print"), \
+                mock.patch.object(sys, "argv", ["run.py", "run", "mosqito", "sqat", "--raw", str(self.root)]):
+            run_py["main"]()
+        self.assertEqual(seen, ["mosqito", "sqat"])
+
+    def test_an_environment_without_its_marker_is_made_again(self) -> None:
+        from lisqm_validation import runners
+        commands: list[list[str]] = []
+        fail = {"pip"}
+
+        def run(command: list[str], **_) -> None:
+            commands.append(command)
+            if command[1:3] == ["-m", "venv"]:
+                (Path(command[3]) / "bin").mkdir(parents=True)
+                (Path(command[3]) / "bin" / "python").write_text("", encoding="utf-8")
+            elif fail:
+                raise subprocess.CalledProcessError(1, "pip")
+
+        with mock.patch.object(runners, "load", return_value=self.spec()), \
+                mock.patch.object(runners, "_python", return_value="python"), \
+                mock.patch.object(runners.subprocess, "run", run):
+            with self.assertRaises(subprocess.CalledProcessError):
+                runners.environment("x", self.root)
+            fail.clear()
+            where = next((self.root / "envs").iterdir())
+            (where / "left over").write_text("", encoding="utf-8")
+            python = runners.environment("x", self.root)
+            self.assertEqual(python, where / "bin" / "python")
+            self.assertEqual(sorted(p.name for p in where.iterdir()), ["bin", "installed"])
+            self.assertEqual(len(commands), 4)
+            runners.environment("x", self.root)
+            self.assertEqual(len(commands), 4)  # complete: used as it is
+
+    def test_a_build_without_its_marker_is_made_again(self) -> None:
+        from lisqm_validation import runners
+        spec = self.spec(build={"image": PINNED, "tools": [], "command": ["build", "{out}"]})
+        spec["source"] = {"git": "https://example.invalid/x", "commit": "1" * 40}
+        builds = []
+
+        def docker(*args: str, **_) -> None:
+            builds.append(args)
+            out = Path(next(a for a in args if a.endswith(":/out")).removesuffix(":/out"))
+            self.assertEqual(list(out.iterdir()), [])
+            (out / "x-1.0-py3-none-any.whl").write_bytes(b"half" if len(builds) == 1 else b"whole")
+            if len(builds) == 1:
+                raise subprocess.CalledProcessError(1, "docker")
+
+        with mock.patch.object(runners, "checkout", return_value=self.root), \
+                mock.patch.object(runners, "image", return_value="ref"), mock.patch.object(runners, "_docker", docker):
+            with self.assertRaises(subprocess.CalledProcessError):
+                runners.container_build(spec, self.root)
+            wheel = runners.container_build(spec, self.root)
+            self.assertEqual(wheel.read_bytes(), b"whole")
+            self.assertEqual(runners.container_build(spec, self.root), wheel)
+            self.assertEqual(len(builds), 2)
+            # Another commit is another build, and another environment, even with the same lock file.
+            key = runners._build_key(spec)
+            spec["source"]["commit"] = "2" * 40
+            self.assertNotEqual(runners._build_key(spec), key)
+            self.assertNotEqual(runners.container_build(spec, self.root).parent, wheel.parent)
 
 
 class Anything(float):

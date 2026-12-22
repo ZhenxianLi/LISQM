@@ -8,14 +8,17 @@
     python validation/run.py run mosqito --container # the same in locked containers, as the workflow does
     python validation/run.py run mosqito --container --jobs 4   # in parts, four at a time; can be started again
     python validation/run.py run sqat --interpreter octave   # a MATLAB runner, in GNU Octave
+    python validation/run.py stamp sqat --interpreter matlab   # record what made an output of MATLAB (workflow only)
     python validation/run.py compare mosqito         # its values against the published ones; writes nothing
     python validation/run.py collect mosqito         # check its output, write data/validation/results/
     python validation/run.py all                     # prepare, run and collect every Python runner
     python validation/run.py status                  # runners behind the latest release of their project
 
-The harness needs NumPy, SciPy and PyYAML (validation/requirements.txt); `list`, `matrix`, `matlab`, `lock`, `run`
-and `status` need only PyYAML. It never imports the code of a listed project: each runner runs in its own
-environment, started with a clean set of environment variables.
+The harness needs NumPy, SciPy and PyYAML (validation/requirements.txt); `list`, `matrix`, `matlab`, `stamp`,
+`lock`, `run` and `status` need only PyYAML. `run` and `all` make one run of a runner at a time per cache: a second
+run of the same runner stops. `stamp` is only for a MATLAB runner that was started outside `run`, right after it and in the same
+job; `run` records by itself what made its output. The harness never imports the code of a listed project: each runner
+runs in its own environment, started with a clean set of environment variables.
 """
 
 from __future__ import annotations
@@ -50,7 +53,7 @@ def manifest_path(inputs: Path) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["sounds", "prepare", "lock", "run", "collect", "compare", "all", "list",
-                                            "matrix", "matlab", "status"])
+                                            "matrix", "matlab", "stamp", "status"])
     parser.add_argument("runner", nargs="*", help="runner ids (default: every runner)")
     parser.add_argument("--inputs", type=Path, default=CACHE / "inputs", help="prepared inputs")
     parser.add_argument("--raw", type=Path, default=CACHE / "raw",
@@ -92,6 +95,13 @@ def main() -> None:
         call = runners.matlab_call(spec, args.inputs, raw_output(args.raw, spec["id"], chosen))
         print(f"release={spec['environment']['release']}")
         print(f"command=cd('{spec['dir'].resolve()}'); {call}")
+    if args.command == "stamp":
+        # The Validation workflow, after its MATLAB step: the record that `run` adds to the outputs it makes.
+        if len(chosen) != 1 or not args.interpreter:
+            raise SystemExit("stamp: give the id of one MATLAB runner and --interpreter, which ran it")
+        raw = raw_output(args.raw, chosen[0], chosen)
+        runners.stamp(chosen[0], manifest_path(args.inputs).parent, raw, args.interpreter)
+        print(f"{chosen[0]}: {raw} says what made it")
     if args.command == "status":
         report = status.report()
         if args.report:
@@ -118,9 +128,10 @@ def main() -> None:
                 continue
             raw = raw_output(args.raw, r, chosen)
             named = runners.load(r).get("jobs")  # a runner that names its jobs runs in parts, also one at a time
-            runners.run(r, args.inputs, raw, args.interpreter, container=args.container,
-                        jobs=args.jobs or int(named or 1), chunk_seconds=args.chunk_seconds, blocks=args.blocks,
-                        parts=args.parts or bool(named))
+            with runners.locked(r):
+                runners.run(r, args.inputs, raw, args.interpreter, container=args.container,
+                            jobs=args.jobs or int(named or 1), chunk_seconds=args.chunk_seconds, blocks=args.blocks,
+                            parts=args.parts or bool(named))
             print(f"{r}: raw output in {raw}")
     if args.command in ("collect", "all"):
         from lisqm_validation import collect
