@@ -8,7 +8,7 @@
     python validation/run.py run mosqito --container # the same in locked containers, as the workflow does
     python validation/run.py run mosqito --container --jobs 4   # in parts, four at a time; can be started again
     python validation/run.py run sqat --interpreter octave   # a MATLAB runner, in GNU Octave
-    python validation/run.py stamp sqat --interpreter matlab   # record what made an output of MATLAB (workflow only)
+    python validation/run.py stamp sqat --interpreter matlab   # record what made MATLAB's output (workflow only)
     python validation/run.py compare mosqito         # its values against the published ones; writes nothing
     python validation/run.py collect mosqito         # check its output, write data/validation/results/
     python validation/run.py all                     # prepare, run and collect every Python runner
@@ -16,9 +16,9 @@
 
 The harness needs NumPy, SciPy and PyYAML (validation/requirements.txt); `list`, `matrix`, `matlab`, `stamp`,
 `lock`, `run` and `status` need only PyYAML. `run` and `all` make one run of a runner at a time per cache: a second
-run of the same runner stops. `stamp` is only for a MATLAB runner that was started outside `run`, right after it and in the same
-job; `run` records by itself what made its output. The harness never imports the code of a listed project: each runner
-runs in its own environment, started with a clean set of environment variables.
+run of the same runner stops. `stamp` is only for a MATLAB runner that was started outside `run`, right after it
+and in the same job; `run` records by itself what made its output. The harness never imports the code of a listed
+project: each runner runs in its own environment, started with a clean set of environment variables.
 """
 
 from __future__ import annotations

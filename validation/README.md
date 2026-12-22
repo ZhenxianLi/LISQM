@@ -52,42 +52,44 @@ different editions are not compared with each other.
    everywhere; `prepare` stops if they are no longer what their parameters make. The checksum of the whole set
    (`set_sha256`) names it; `metrics` is not part of it, as it changes no value.
 2. **Run** (`runners.py`): each runner's adapter reads the inputs, calls the project as `runner.yaml` lists, and
-   writes the raw values as JSON (below). It runs in the runner's own environment, with a clean set of
-   environment variables. The harness then writes the raw output and records in it what made it (`made`): the
-   version, source, environment and command of `runner.yaml`, a checksum of the other files of the runner's folder,
-   how it was run (in a container of which image, or on the machine with which interpreter), and the SHA-256 of
-   each input file. One run of a runner is made at a time: `run` holds a lock (`.cache/validation/locks/`), and a
-   second run of the same runner stops. With `--jobs N` the inputs are split into parts of at most 60 s of sound
-   (`--chunk-seconds`), the longest samples first, and N parts run at a time, each in its own process or container.
-   The outputs of the parts are kept in `<runner>.parts/` beside the raw output, named by a checksum of the
-   runner's folder, of how it is run and of the part's inputs: a run that is started again runs only the parts that
-   are missing. When a part fails, the others are kept and no raw output is written. Without `--jobs`, a runner runs as many parts
-   at a time as its `runner.yaml` says (`jobs`, for the runners that take hours: `jobs: 1` is one part at a time,
-   where a part needs much memory; without `jobs` the whole set runs in one process), which is how the Validation
-   workflow runs it. `--parts` runs in parts with one job. `--blocks <id> …` runs only these entries of
-   `runner.yaml` and replaces only them in the raw output, which must come from the same runtime and packages, the
-   same runner run in the same way, and the same input files; otherwise every metric is run again.
+   writes the raw values as JSON (below). It runs in the runner's own environment, with a clean set of environment
+   variables. The harness then writes the raw output and records in it what made it (`made`): the version, source,
+   environment and command of `runner.yaml`, a checksum of the other files of the runner's folder, how it was run
+   (in a container of which image, or on the machine with which interpreter), and the SHA-256 of each input file.
+   One run of a runner is made at a time: `run` holds a lock (`.cache/validation/locks/`), and a second run of the
+   same runner stops. With `--jobs N` the inputs are split into parts of at most 60 s of sound (`--chunk-seconds`),
+   the longest samples first, and N parts run at a time, each in its own process or container. The outputs of the
+   parts are kept in `<runner>.parts/` beside the raw output, named by a checksum of the runner's folder, of how it
+   is run and of the part's inputs: a run that is started again runs only the parts that are missing. When a part
+   fails, the others are kept and no raw output is written. Without `--jobs`, a runner runs as many parts at a time
+   as its `runner.yaml` says (`jobs`, for the runners that take hours: `jobs: 1` is one part at a time, where a
+   part needs much memory; without `jobs` the whole set runs in one process), which is how the Validation workflow
+   runs it. `--parts` runs in parts with one job. `--blocks <id> …` runs only these entries of `runner.yaml` and
+   replaces only them in the raw output: the metrics of a runner can be run a few at a time, or one of them again.
+   The raw output that is there must come from the same runtime and packages, the same runner run in the same way
+   (so the adapter and the locked environment must not have changed in between), and the same input files;
+   otherwise every metric is run again.
 3. **Collect** (`collect.py`, no project code): the raw output is read as JSON. It is refused, and nothing is
    written, when it does not say what made it (`made`), when the runner has changed since (`runner.yaml` or another
    file of its folder), or when a sample was computed from another input file than the current one. Then only what
-   the settings ask for is kept: known metrics, samples and quantities, finite numbers, short plain texts for errors and versions. The
-   values and errors of a metric are left out for the samples that are not run for it (`metrics` of the sample, or
-   else of its source, in `samples.yaml`), and those of samples that are not in the inputs: when samples are
-   removed from `samples.yaml`, `prepare` and `collect` again from the same raw output, as the files that remain
-   are the same. A metric of the runner that has no value and no error in the raw output was not run (a run of
-   some entries only, `--blocks`) and is left out of the results. A quantity with a `from` rule in `settings.yaml`
-   is computed by LISQM from the time series that the rule names, the same way for every implementation:
-   its mean, its largest value or a percentile, with or without the skipped edges of a sample (N5, N50 and Nmax from the loudness-time series; K and K5 from the
-   tonality-time series; the roughness after Daniel and Weber as the mean of its frames). Every other quantity is
-   taken as the implementation returns it. A value that is not a finite number, or a time series that is empty or
-   has more than 200,000 values, is recorded as an error of the quantities it concerns; the other quantities of the
-   sample are kept. The values are rounded to six significant digits. The result is written
-   to `data/validation/results/<runner>.json`, and
+   the settings ask for is kept: known metrics, samples and quantities, finite numbers, short plain texts for
+   errors and versions. The values and errors of a metric are left out for the samples that are not run for it
+   (`metrics` of the sample, or else of its source, in `samples.yaml`), and those of samples that are not in the
+   inputs: when samples are removed from `samples.yaml`, `prepare` and `collect` again from the same raw output, as
+   the files that remain are the same. A metric of the runner that has no value and no error in the raw output was
+   not run (a run of some entries only, `--blocks`) and is left out of the results. A quantity with a `from` rule
+   in `settings.yaml` is computed by LISQM from the time series that the rule names, the same way for every
+   implementation: its mean, its largest value or a percentile, with or without the skipped edges of a sample (N5,
+   N50 and Nmax from the loudness-time series; K and K5 from the tonality-time series; the roughness after Daniel
+   and Weber as the mean of its frames). Every other quantity is taken as the implementation returns it. A value
+   that is not a finite number, or a time series that is empty or has more than 200,000 values, is recorded as an
+   error of the quantities it concerns; the other quantities of the sample are kept. The values are rounded to six
+   significant digits. The result is written to `data/validation/results/<runner>.json`, and
    `data/validation/inputs.json` records the inputs it was computed from. Its `date` is the day of the run: the
    `date` that the raw output gives, else the day (UTC) on which the raw file was last modified (after a run with
-   `--blocks`, the day on which those metrics were added). Its `harness` is
-   the commit of the harness that made it, so `collect` refuses to run while `validation/` or `data/validation/`
-   has changes that are not committed, apart from the two files it writes.
+   `--blocks`, the day on which those metrics were added). Its `harness` is the commit of the harness that made it,
+   so `collect` refuses to run while `validation/` or `data/validation/` has changes that are not committed, apart
+   from the two files it writes.
 4. **Compare** (`scripts/pmi/validation.py`, when the site is built): for each sample, the values of all
    implementations, their median and each value's difference from it; for each pair of implementations, the
    typical and the largest difference over the samples (in per cent of the mean of the two values). Results
@@ -154,8 +156,8 @@ lists them (`metrics`).
 A call that fails is recorded under `errors`, and the others go on. An adapter may also write `date`, the day of
 the run (UTC, `YYYY-MM-DD`); without it, `collect` takes the day on which the file was last modified.
 
-The harness adds the key `made` to the raw output (*How a run is made*, step 2). An adapter must not write it: what it
-writes there is discarded.
+The harness adds the key `made` to the raw output (*How a run is made*, step 2). An adapter must not write it:
+what it writes there is discarded.
 
 ```json
 "made": {
@@ -186,9 +188,9 @@ python validation/run.py status                          # runners behind their 
 python validation/run.py lock mosqito                    # lock a Python runner's environment again
 ```
 
-`stamp` is only for the Validation workflow, which starts MATLAB through MathWorks' action and not through `run`: it
-adds `made` to the raw output, right after MATLAB and in the same job. It cannot tell what made an older output, so it
-is never used on one. `run` does the same by itself.
+`stamp` is only for the Validation workflow, which starts MATLAB through MathWorks' action and not through `run`:
+it adds `made` to the raw output, right after MATLAB and in the same job. It cannot tell what made an older output,
+so it is never used on one. `run` does the same by itself.
 
 Everything downloaded or made locally stays in `.cache/validation/` (ignored by git).
 
@@ -263,15 +265,14 @@ python validation/run.py compare sqat
    SQAT runs outside a container: `run sqat --interpreter octave` fetches SQAT at the pinned commit and runs the
    adapter in GNU Octave on the machine itself; with `--interpreter matlab`, in MATLAB.
 3. `compare <runner>` derives the values from the raw output as `collect` does, and compares them with
-   `data/validation/results/<runner>.json`. A raw output that another version of the runner or other input files made
-   is not compared: it says what differs, and exits with 1. For each metric and quantity it prints how many
-   samples were compared,
-   the largest relative difference (the difference divided by the larger of the two values) with its sample, and
-   the samples that have values on one side only. It writes nothing. It exits with 0 when every value agrees
-   within the tolerance (`--tolerance`, a relative difference, 1e-6 unless given) and no sample has values on one
-   side only, and with 1 otherwise. The values are compared as they are published, rounded to six significant
-   digits: a run on another machine may differ in the last digit, which `--tolerance 1e-5` allows. `--raw` names
-   another raw output (a file, or the folder of `<runner>.json`), `--inputs` other prepared inputs.
+   `data/validation/results/<runner>.json`. A raw output that another version of the runner or other input files
+   made is not compared: it says what differs, and exits with 1. For each metric and quantity it prints how many
+   samples were compared, the largest relative difference (the difference divided by the larger of the two values)
+   with its sample, and the samples that have values on one side only. It writes nothing. It exits with 0 when
+   every value agrees within the tolerance (`--tolerance`, a relative difference, 1e-6 unless given) and no sample
+   has values on one side only, and with 1 otherwise. The values are compared as they are published, rounded to six
+   significant digits: a run on another machine may differ in the last digit, which `--tolerance 1e-5` allows.
+   `--raw` names another raw output (a file, or the folder of `<runner>.json`), `--inputs` other prepared inputs.
 
 Then, for the maintainers only:
 

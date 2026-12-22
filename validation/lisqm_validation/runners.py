@@ -476,8 +476,9 @@ def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | 
 
     With `blocks`, only these metrics of the runner are run (the manifest of each part lists them for its samples),
     and their values take the place of those in the raw output that is already there, which keeps its other
-    metrics: a metric is added to a runner without running the others again. Both must come from the same
-    environment, the same runner run in the same way, and the same input files."""
+    metrics: the metrics of a runner are run a few at a time, or one of them again. Both must come from the same
+    environment, the same runner run in the same way (the same adapter and locked packages), and the same input
+    files."""
     spec = load(runner_id)
     if container:
         check_container(spec)
