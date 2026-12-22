@@ -51,7 +51,7 @@
             return;
           }
           var show = (!want || row.cells[0].textContent.toLowerCase().indexOf(want) >= 0)
-            && (!only.checked || row.hasAttribute('data-marked'));
+            && (!only || !only.checked || row.hasAttribute('data-marked'));
           row.classList.toggle('filtered-out', !show);
           if (show) classShown = catShown = true;
         });
@@ -59,7 +59,7 @@
       });
     };
     needle.addEventListener('input', apply);
-    only.addEventListener('change', apply);
+    if (only) only.addEventListener('change', apply);
     filter.hidden = false;
   }
 

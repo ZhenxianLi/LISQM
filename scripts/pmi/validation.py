@@ -179,6 +179,15 @@ def check(index) -> list[str]:
     for s in samples.values():
         if "outside" in s and not (isinstance(s["outside"], str) and s["outside"].strip()):
             add(f"data/validation/samples.yaml: {s.get('id')}: outside must say which range the sample lies outside")
+        if "outside_of" in s:
+            of = s["outside_of"]
+            if "outside" not in s or not (isinstance(of, list) and of):
+                add(f"data/validation/samples.yaml: {s.get('id')}: outside_of is a list of metric ids, beside outside")
+            else:
+                for mid in of:
+                    if mid not in run_metrics:
+                        add(f"data/validation/samples.yaml: {s.get('id')}: outside_of names {mid!r}, which "
+                            "settings.yaml does not run")
     for k in v["samples"].get("classes") or []:
         for c in k.get("categories") or []:
             if not isinstance(c.get("stationary", True), bool):
@@ -330,6 +339,12 @@ def allowed(s: dict, metric: str) -> bool:
     return not limit or metric in limit
 
 
+def outside(s: dict, r: dict) -> str:
+    """Why a sample lies outside the range of the method of a comparison (empty when it does not): what the sample
+    says, for the metrics it says it for (all when it names none)."""
+    return s["_outside"] if not s["_outside_of"] or r["metric"]["id"] in s["_outside_of"] else ""
+
+
 def enrich(index) -> None:
     """Derived fields: index.runs (by block: the id of an entry of settings.yaml), and on each project its runs
     (p['_runs']) and on each row the run of its code (impl['_run'])."""
@@ -355,6 +370,7 @@ def enrich(index) -> None:
         # Outside the range of the methods (a tone beyond their bands), or not a stationary sound, which the
         # stationary methods are not meant for: shown with the values, which are compared all the same.
         s["_outside"] = s.get("outside", "")
+        s["_outside_of"] = set(s.get("outside_of") or [])
         s["_stationary"] = s["_category"].get("stationary", True)
     # Results computed from another set of inputs than the current one are not compared (they are listed apart).
     current = (v["inputs"] or {}).get("set_sha256")
@@ -495,7 +511,7 @@ def chart_data(index, mid: str) -> dict:
         # Samples are marked in the charts by the class of what they are, not by where they come from. `outside`:
         # beyond the range of the method; `moving`: not a stationary sound (for the stationary quantities).
         "samples": [{"id": s["id"], "title": s["title"], "group": s["_category"]["_class"]["id"],
-                     "category": s["_category"]["name"], **({"outside": 1} if s["_outside"] else {}),
+                     "category": s["_category"]["name"], **({"outside": 1} if outside(s, r) else {}),
                      **({} if s["_stationary"] else {"moving": 1})} for s in r["samples"]],
         "quantities": [{"id": q["id"], "name": q["name"], "unit": q["unit"],
                         **({"stationary": 1} if q.get("stationary") else {})} for q in r["quantities"]],

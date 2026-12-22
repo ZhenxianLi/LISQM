@@ -160,11 +160,11 @@ def uses_source(spec: dict) -> bool:
 
 def run(runner_id: str, inputs: Path, output: Path, interpreter: str | None = None, *,
         container: bool = False, jobs: int = 1, chunk_seconds: float = 60.0,
-        blocks: list[str] | None = None) -> None:
+        blocks: list[str] | None = None, parts: bool = False) -> None:
     """Start the adapter in the runner's environment, with a clean set of environment variables: no tokens or
-    other secrets of the calling process reach the project's code. With `jobs` > 1, or with `blocks` (only these
-    metrics of the runner), the inputs are run in parts (see `run_in_parts`)."""
-    if jobs > 1 or blocks:
+    other secrets of the calling process reach the project's code. With `jobs` > 1, with `blocks` (only these
+    metrics of the runner) or with `parts`, the inputs are run in parts (see `run_in_parts`)."""
+    if jobs > 1 or blocks or parts:
         run_in_parts(runner_id, inputs, output, interpreter, container=container, jobs=max(jobs, 1),
                      chunk_seconds=chunk_seconds, blocks=blocks)
         return

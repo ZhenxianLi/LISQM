@@ -348,6 +348,21 @@ class PartsTest(unittest.TestCase):
                     runners.run_in_parts("x", inputs, raw, "python", jobs=2, blocks=["sharpness"])
                 self.assertEqual(json.loads(raw.read_text(encoding="utf-8"))["values"], values)
 
+    def test_one_job_runs_in_parts_when_asked(self) -> None:
+        """Several jobs, some metrics only, or `parts` (a runner that names its jobs): the run is made in parts."""
+        from lisqm_validation import runners
+        for options, in_parts in (({"jobs": 2}, True), ({"blocks": ["sharpness"]}, True),
+                                  ({"jobs": 1, "parts": True}, True), ({"jobs": 1}, False)):
+            with mock.patch.object(runners, "run_in_parts") as parts, \
+                    mock.patch.object(runners, "load", side_effect=SystemExit("in one piece")):
+                if in_parts:
+                    runners.run("x", Path("inputs"), Path("raw.json"), **options)
+                    self.assertEqual(parts.call_args.kwargs["jobs"], options.get("jobs", 1), options)
+                else:
+                    with self.assertRaisesRegex(SystemExit, "in one piece"):
+                        runners.run("x", Path("inputs"), Path("raw.json"), **options)
+                    parts.assert_not_called()
+
 
 class Anything(float):
     """Stands for whatever a project's function returns: a number that has every attribute and item."""

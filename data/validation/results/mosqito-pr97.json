@@ -11,7 +11,7 @@
  "environment_kind": "python",
  "date": "2026-12-11",
  "inputs": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
- "harness": "7467e302ed5be0adb4e2a1c0f14427dff2f4cb2f",
+ "harness": "6184511cac292451c003ca0e7c899837abce748f",
  "run": "",
  "environment": {
   "runtime": "Python 3.13.18",

@@ -23,7 +23,8 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff, fmt_seconds, fmt_value,
                        follows_what, in_unit, not_run, published_intro, series_note,
                        is_preview, marked_count, origins_line, preview_version, run_environment, run_errors,
-                       run_method, run_name, run_octave, run_reading, run_related, sample_source_short,
+                       run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
+                       run_short, sample_source_short,
                        spread_line, spread_short, worst_sample)
 from . import relations as RL
 from . import validation as V
@@ -726,7 +727,8 @@ def run_line(index: Index, i: dict, named: bool = False) -> str:
     if run["errors"]:
         bits.append(f"No value for {run_errors(r, run)}.")
     return (f"**Run by {index.site['name']}{what}{preview}:** {' '.join(bits)} "
-            f"[Results and charts]({absolute(index, run_path(run['block']))}).")
+            f"[{'Results and charts' if len(r['runs']) > 1 else 'Every value'}]"
+            f"({absolute(index, run_path(run['block']))}).")
 
 
 def _runs_section(index: Index, rs: list[dict]) -> list[str]:
@@ -739,6 +741,10 @@ def _runs_section(index: Index, rs: list[dict]) -> list[str]:
         text = (f"{site} ran {plural(n, 'implementation')} of {r['reference']['label']} on the same "
                 f"{plural(len(r['samples']), 'sound sample')}, on {long_date(r['date'])}, with the same settings. "
                 f"{spread_short(r)} {check_short(r)}").strip()
+        if n == 1:
+            text = (f"{site} ran one implementation of {r['reference']['label']} on "
+                    f"{plural(len(r['samples']), 'sound sample')}, on {long_date(r['date'])}. "
+                    f"{check_short(r)}").strip()
         if len(rs) > 1:
             lines += [f"### {r['reference']['label']}", ""]
         lines += [text, ""]
@@ -752,7 +758,8 @@ def _runs_section(index: Index, rs: list[dict]) -> list[str]:
             lines += [f"{_namer(index)(r['runs'][0]['project'])} {r['runs'][0]['result']['version']} is the only "
                       "implementation of this edition that has been run, so its values are shown without a "
                       "comparison.", ""]
-        lines += [f"[Every value, the charts and the settings]({absolute(index, run_path(r['id']))})", ""]
+        lines += [f"[Every value{', the charts' if len(r['runs']) > 1 else ''} and the settings]"
+                  f"({absolute(index, run_path(r['id']))})", ""]
     return lines
 
 
@@ -767,8 +774,8 @@ def _runs_hub(index: Index) -> list[str]:
         here = absolute(index, run_path(mid))
         rows.append([_metric_link(index, r["metric"]), r["reference"]["label"],
                      ", ".join(f"{name(run['project'])} {run['result']['version']}" for run in r["runs"]),
-                     " ".join(x for x in (spread_short(r), check_short(r)) if x),
-                     f"[Values and charts]({here}) · [CSV]({absolute(index, f'validation/{mid}.csv')}) · "
+                     run_short(r),
+                     f"[{run_links_label(r)}]({here}) · [CSV]({absolute(index, f'validation/{mid}.csv')}) · "
                      f"[JSON]({absolute(index, f'validation/{mid}.json')})"])
     lines += _table(["Metric", "Edition", "Implementations run", "In short", "Results"], rows)
     lines += ["", run_reading(index), ""]
@@ -897,12 +904,11 @@ def run_page(index: Index, mid: str) -> str:
     label = r["reference"]["label"]
     preview = f"Preview of version {preview_version(index)} · " if is_preview(index) else ""
     samples = absolute(index, SAMPLES_PAGE)
+    single = len(r["runs"]) == 1  # one implementation: its values are listed, with nothing to compare them with
     lines = [f"# {r['name']}: results of {site}'s runs", "", _header(index, run_path(mid)), "",
              f"*{preview}{label} · run on {long_date(r['date'])} · {plural(len(r['runs']), 'implementation')} · "
              f"{plural(len(r['samples']), 'sound sample')}*", "",
-             f"{site} ran {plural(len(r['runs']), 'implementation')} of {m['name']} ({label}) on the same "
-             f"{plural(len(r['samples']), 'sound sample')}, with the same settings. {spread_short(r)} "
-             f"{check_short(r)}".strip(), "",
+             f"{run_lead(r, site)} {check_short(r)}".strip(), "",
              "## Summary", "",
              f"**How to read the numbers.** {run_reading(index, r)} What each project reports about its own validation "
              f"is on the [page of the metric]({absolute(index, metric_path(m))}#validation).", ""]
@@ -937,9 +943,11 @@ def run_page(index: Index, mid: str) -> str:
 
     differences = r["spec"].get("differences") or []
     if differences:
-        lines += ["## Before you compare the numbers", "", "What the code of the implementations does differently, "
-                  f"as their code and documentation show. {site} gives these as facts; it has not tested whether "
-                  "they explain the differences above.", ""]
+        lines += (["## What the code does", "", f"As its code and documentation show. {site} gives these as facts.",
+                   ""] if single else
+                  ["## Before you compare the numbers", "", "What the code of the implementations does differently, "
+                   f"as their code and documentation show. {site} gives these as facts; it has not tested whether "
+                   "they explain the differences above.", ""])
         lines += [f"- {oneline(x)}" for x in differences] + [""]
         origins = origins_line(r, name)
         if origins:
@@ -992,8 +1000,9 @@ def run_page(index: Index, mid: str) -> str:
             lines += [("Lying within a tolerance of the standard is one check of its annex, not a test of "
                        "conformance." if kind == "standard" else "The definition of a unit gives no tolerance."), ""]
 
-    lines += ["## Values", "", "For each sample: the median of all the implementations, then each value with its "
-              "difference from the median.", ""]
+    lines += ["## Values", "", "The value that the implementation returned for each sample." if single else
+              "For each sample: the median of all the implementations, then each value with its difference from the "
+              "median.", ""]
     for q in r["quantities"]:
         lines += [f"### {q['name']}{in_unit(q)}", ""]
         if q.get("text"):
@@ -1001,16 +1010,19 @@ def run_page(index: Index, mid: str) -> str:
         rows = []
         for s in r["samples"]:
             values = r["table"][q["id"]].get(s["id"], {})
-            flag = " (outside the range of the method)" if s["_outside"] else ""
-            row = [s["title"] + flag, fmt_value(r["median"][q["id"]].get(s["id"]))]
+            flag = " (outside the range of the method)" if V.outside(s, r) else ""
+            row = [s["title"] + flag] + ([] if single else [fmt_value(r["median"][q["id"]].get(s["id"]))])
             for run in r["runs"]:
                 rid = run["result"]["runner"]
-                if rid in values:
+                if rid in values and single:
+                    row.append(fmt_value(values[rid]))
+                elif rid in values:
                     row.append(f"{fmt_value(values[rid])} ({fmt_diff(r['diff'][q['id']][s['id']].get(rid))})")
                 else:
                     row.append("no value" if s["id"] in run["errors"] else "—")
             rows.append(row)
-        lines += _table(["Sample", "Median"] + [run_name(run) for run in r["runs"]], rows) + [""]
+        lines += _table(["Sample"] + ([] if single else ["Median"]) + [run_name(run) for run in r["runs"]],
+                        rows) + [""]
 
     errors = [(run, sid, msg) for run in r["runs"] for sid, msg in run["errors"].items()]
     if errors:
@@ -1020,7 +1032,7 @@ def run_page(index: Index, mid: str) -> str:
                   "check of the output.", ""]
         lines += [f"- {run_name(run)}, {titles.get(sid, sid)}: `{msg}`" for run, sid, msg in errors] + [""]
 
-    lines += ["## How each implementation was called", ""]
+    lines += ["## How the implementation was called" if single else "## How each implementation was called", ""]
     rows = []
     for run in r["runs"]:
         res = run["result"]
@@ -1034,7 +1046,8 @@ def run_page(index: Index, mid: str) -> str:
     lines += _table(["Implementation", "Run in", "Calls", "Code"], rows) + [""]
     series = series_note(r, site)
     lines += [f"`signal` is the input in pascals, `fs` its sampling rate (48 kHz) and `field` the sound field.{series}",
-              "", f"Maintain one of these projects? If a call, a version or a setting is wrong, please say so: "
+              "", f"Maintain {'this project' if single else 'one of these projects'}? If a call, a version or a "
+              "setting is wrong, please say so: "
               f"[suggest a correction on GitHub]({repo}/issues/new?template=validation-correction.yml&title="
               f"{quote('Validation correction: ' + r['name'])}&page={quote(absolute(index, run_path(mid)), safe='')})"
               " (you need a GitHub account). Everything sent this "

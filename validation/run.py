@@ -60,8 +60,10 @@ def main() -> None:
                         help="install and run in locked containers (Docker), as the Validation workflow does")
     parser.add_argument("--only", nargs="*", help="prepare only these samples")
     parser.add_argument("--jobs", type=int,
-                        help="run: this many parts of the inputs at a time (default: `jobs` of runner.yaml, else 1; "
-                             "a run in parts can be started again)")
+                        help="run: this many parts of the inputs at a time (default: `jobs` of runner.yaml, else the "
+                             "whole set in one piece; a run in parts can be started again)")
+    parser.add_argument("--parts", action="store_true",
+                        help="run: in parts with one job too (one part at a time, where a part needs much memory)")
     parser.add_argument("--chunk-seconds", type=float, default=60.0,
                         help="run --jobs: the most sound in one part, in seconds (default 60)")
     parser.add_argument("--blocks", nargs="*",
@@ -115,9 +117,10 @@ def main() -> None:
                 print(f"{r}: skipped here ({runners.load(r)['environment']['kind']} runs in the workflow)")
                 continue
             raw = raw_output(args.raw, r, chosen)
-            jobs = args.jobs or int(runners.load(r).get("jobs") or 1)
-            runners.run(r, args.inputs, raw, args.interpreter, container=args.container, jobs=jobs,
-                        chunk_seconds=args.chunk_seconds, blocks=args.blocks)
+            named = runners.load(r).get("jobs")  # a runner that names its jobs runs in parts, also one at a time
+            runners.run(r, args.inputs, raw, args.interpreter, container=args.container,
+                        jobs=args.jobs or int(named or 1), chunk_seconds=args.chunk_seconds, blocks=args.blocks,
+                        parts=args.parts or bool(named))
             print(f"{r}: raw output in {raw}")
     if args.command in ("collect", "all"):
         from lisqm_validation import collect

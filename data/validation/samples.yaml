@@ -450,6 +450,7 @@ samples:
     outside: >-
       20 Hz lies below the lowest third-octave band of ISO 532-1 (25 Hz), so the value depends on how much of the
       tone each implementation's band filters let through.
+    outside_of: [loudness-zwicker, sharpness, psychoacoustic-annoyance]
     make: {signal: sine, frequency: 20, level: 90, duration: 2}
   - id: sine-16k-60
     category: pure-tones
@@ -458,6 +459,7 @@ samples:
     outside: >-
       16 kHz lies above the highest third-octave band of ISO 532-1 (12.5 kHz), so the value depends on how much of
       the tone each implementation's band filters let through.
+    outside_of: [loudness-zwicker, sharpness, psychoacoustic-annoyance]
     make: {signal: sine, frequency: 16000, level: 60, duration: 2}
   - id: pink-100
     category: noises

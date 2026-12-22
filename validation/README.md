@@ -58,8 +58,9 @@ different editions are not compared with each other.
    The outputs of the parts are kept in `<runner>.parts/` beside the raw output, named by a checksum of the
    runner's folder and of the part's inputs: a run that is started again runs only the parts that are missing. When
    a part fails, the others are kept and no raw output is written. Without `--jobs`, a runner runs as many parts
-   at a time as its `runner.yaml` says (`jobs`, for the runners that take hours; otherwise the whole set in one
-   process), which is how the Validation workflow runs it. `--blocks <id> …` runs only these entries of
+   at a time as its `runner.yaml` says (`jobs`, for the runners that take hours: `jobs: 1` is one part at a time,
+   where a part needs much memory; without `jobs` the whole set runs in one process), which is how the Validation
+   workflow runs it. `--parts` runs in parts with one job. `--blocks <id> …` runs only these entries of
    `runner.yaml` and replaces only them in the raw output, which must come from the same runtime and packages.
 3. **Collect** (`collect.py`, no project code): the raw output is read as JSON and only what the settings ask for is
    kept: known metrics, samples and quantities, finite numbers, short plain texts for errors and versions. The

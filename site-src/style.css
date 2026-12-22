@@ -2152,6 +2152,12 @@ table.run-values thead th + th {
   text-align: right;
 }
 
+/* One implementation: its value beside the sample, not at the far edge of the page. */
+table.run-values.single {
+  width: auto;
+  min-width: min(100%, 36rem);
+}
+
 table.run-values tbody th[scope="row"] {
   font-weight: 400;
   text-align: left;

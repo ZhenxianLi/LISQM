@@ -382,6 +382,8 @@ samples:
     note: markdown                            # optional: why it is in the set
     outside: plain text                       # optional: why it lies outside the range of the methods (a tone
                                               # beyond their bands); compared all the same, and marked
+    outside_of: [loudness-zwicker, sharpness] # optional: the metrics whose methods this holds for (all when not
+                                              # given); the sample is marked in the results of these only
     metrics: [loudness-zwicker]               # optional: as for a source, for this sample alone
     same_as:                                  # optional: a standard's signal or unit it has the parameters of
       - reference: iso-532-1-2017             #   an id of references.yaml

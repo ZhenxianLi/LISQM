@@ -63,7 +63,7 @@ class RunsTest(unittest.TestCase):
             self.assertEqual(len(ids), len(set(ids)), mid)
             for run in r["runs"]:
                 self.assertIs(run["row"]["_run"], run, f"{mid}: the project's row knows its run")
-                self.assertIn(mid, [x["metric"]["id"] for x in run["project"]["_runs"]])
+                self.assertIn(mid, [x["block"] for x in run["project"]["_runs"]])
             for q in r["quantities"]:
                 for (a, b), x in r["pairs"][q["id"]].items():
                     # Both directions: the same differences with the other sign, the same counts.
@@ -188,6 +188,14 @@ class RunsTest(unittest.TestCase):
         page = (self.site / "validation" / "loudness-zwicker.html").read_text(encoding="utf-8")
         row = page.split(f'id="v-N-{outside[0]["id"]}"', 1)[1].split("</tr>", 1)[0]
         self.assertIn("outside the range of the method", row)
+        # A sample says which metrics its range holds for: in the results of another metric it is not marked.
+        other = self.index.runs["tonality-aures"]
+        self.assertNotIn("tonality-aures", outside[0]["_outside_of"])
+        self.assertTrue(V.outside(outside[0], r))
+        self.assertFalse(V.outside(outside[0], other))
+        page = (self.site / "validation" / "tonality-aures.html").read_text(encoding="utf-8")
+        row = page.split(f'id="v-K-{outside[0]["id"]}"', 1)[1].split("</tr>", 1)[0]
+        self.assertNotIn("outside the range of the method", row)
         # In the charts only sounds that are not stationary are drawn hollow (for a stationary quantity).
         self.assertIn("</svg>not a stationary sound</span>", page)
         iso = [s["id"] for s in self.index.validation["samples"]["samples"] if s["source"] == "iso-532-1"]
@@ -249,12 +257,16 @@ class RunsTest(unittest.TestCase):
             text = text.replace("    metrics: [loudness-zwicker]\n", "    metrics: []\n", 1)
             text = text.replace("    category: pure-tones\n", "    category: pure-tones\n    metrics: [no-such-metric]\n"
                                 "    outside: ''\n", 1)
+            self.assertIn("    outside_of: [loudness-zwicker, sharpness, psychoacoustic-annoyance]\n", text)
+            text = text.replace("    outside_of: [loudness-zwicker, sharpness, psychoacoustic-annoyance]\n",
+                                "    outside_of: [no-such-metric]\n", 1)
             text = text.replace("stationary: false}", "stationary: no-thanks}", 1)
             path.write_text(text, encoding="utf-8")
             problems = "\n".join(Index(root).validate())
         for expected in ("source iso-532-1: metrics must be a list of metric ids",
                          "metrics names 'no-such-metric', which settings.yaml does not run",
-                         "outside must say which range", "stationary must be true or false"):
+                         "outside must say which range", "outside_of names 'no-such-metric'",
+                         "stationary must be true or false"):
             self.assertIn(expected, problems)
 
     def test_no_personal_email_in_validation_data(self) -> None:
@@ -333,10 +345,18 @@ class RunsTest(unittest.TestCase):
         for mid, r in self.index.runs.items():
             page = (self.site / "validation" / f"{mid}.html").read_text(encoding="utf-8")
             self.assertTrue((self.site / "validation" / f"{mid}.md").exists())
-            data = json.loads(re.search(r'<script type="application/json" id="run-data">(.*?)</script>', page,
-                                        re.S).group(1))
-            self.assertEqual([x["id"] for x in data["runners"]], r["ids"])
-            self.assertEqual(data["values"], r["table"])
+            found = re.search(r'<script type="application/json" id="run-data">(.*?)</script>', page, re.S)
+            if len(r["runs"]) == 1:
+                # One implementation: its values are listed, with no charts, no median and no differences.
+                self.assertIsNone(found, mid)
+                self.assertNotIn('<h2 id="compare">', page)
+                self.assertNotIn('class="med"', page)
+                self.assertIn("No other implementation of this edition was run", page)
+            else:
+                data = json.loads(found.group(1))
+                self.assertEqual([x["id"] for x in data["runners"]], r["ids"])
+                self.assertEqual(data["values"], r["table"])
+                self.assertIn('<h2 id="compare">', page)
             self.assertIn("validation.js?v=", page)
             for run in r["runs"]:  # every implementation in the table of pairs, once against each other
                 rid = run["result"]["runner"]
@@ -369,18 +389,21 @@ class RunsTest(unittest.TestCase):
     def test_runs_follow_what_the_projects_report(self) -> None:
         """On a metric page, each run comes after the project's own statement, set apart; a metric that LISQM has
         not run still says so."""
-        for mid, r in self.index.runs.items():
+        by_metric: dict[str, list[dict]] = {}  # a metric that is run in several editions has one entry for each
+        for r in self.index.runs.values():
+            by_metric.setdefault(r["metric"]["id"], []).append(r)
+        for mid, entries in by_metric.items():
             page = (self.site / "metrics" / f"{mid}.html").read_text(encoding="utf-8")
             self.assertNotIn("has not run the code", page)
-            self.assertEqual(page.count('<div class="lisqm-run">'), len(r["runs"]), mid)
+            self.assertEqual(page.count('<div class="lisqm-run">'), sum(len(r["runs"]) for r in entries), mid)
             self.assertIn('<h2 id="runs">', page)
             preview = " (preview)" if describe.is_preview(self.index) else ""
-            for run in r["runs"]:
+            for run in (run for r in entries for run in r["runs"]):
                 project = (self.site / "projects" / f"{run['project']['id']}.html").read_text(encoding="utf-8")
                 self.assertIn('<div class="lisqm-run">', project)
                 md = (self.site / "metrics" / f"{mid}.md").read_text(encoding="utf-8")
                 self.assertIn(f"**Run by {self.index.site['name']}{preview}:**", md)
-        others = [m for m in self.index.metrics if m["id"] not in self.index.runs and m["_all_impls"]]
+        others = [m for m in self.index.metrics if m["id"] not in by_metric and m["_all_impls"]]
         page = (self.site / "metrics" / f"{others[0]['id']}.html").read_text(encoding="utf-8")
         self.assertIn("has not run the code", page)
         self.assertNotIn('<div class="lisqm-run">', page)

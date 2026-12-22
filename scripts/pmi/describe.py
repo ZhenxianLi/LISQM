@@ -10,6 +10,7 @@ import math
 import re
 from typing import Callable
 
+from . import validation as RUNS
 from .data import GROUPS as GROUPS_TEXT, REF_STATUS, STATUS_ORDER, VALIDATION, Index, impl_rank, only_new
 from .paths import BIBTEX, LANGUAGES, MAP, METRICS, PROJECTS, md_twin
 from .text import esc, join_words, long_date, month, plural
@@ -921,10 +922,10 @@ def fmt_seconds(d: float) -> str:
     return f"{text} s"
 
 
-def sample_flag(s: dict, q: dict | None = None) -> str:
-    """Why the values of a sample need care (empty when they need none): it lies outside the range of the method,
-    or, for a quantity of a stationary method, it is not a stationary sound."""
-    if s.get("_outside"):
+def sample_flag(s: dict, q: dict | None = None, r: dict | None = None) -> str:
+    """Why the values of a sample need care (empty when they need none): it lies outside the range of the method
+    (of the comparison r, when given), or, for a quantity of a stationary method, it is not a stationary sound."""
+    if s.get("_outside") and (r is None or RUNS.outside(s, r)):
         return "outside the range of the method"
     if q is not None and q.get("stationary") and not s.get("_stationary", True):
         return "not a stationary sound"
@@ -935,7 +936,7 @@ def worst_sample(r: dict, x: dict, q: dict) -> str:
     """The sample of a largest difference, with why its values need care: "Sine, 16 kHz, 60 dB SPL: outside the
     range of the method"."""
     s = next((s for s in r["samples"] if s["id"] == x["worst"]), {"title": x["worst"]})
-    flag = sample_flag(s, q)
+    flag = sample_flag(s, q, r)
     return s["title"] + (f": {flag}" if flag else "")
 
 
@@ -974,6 +975,19 @@ def spread_short(r: dict) -> str:
     if not bits:
         return ""
     return "The values of " + bits[0].replace(" ", " lie ", 1) + "".join(f"; those of {b}" for b in bits[1:]) + "."
+
+
+def run_short(r: dict) -> str:
+    """A comparison in short, for the list of results: how far apart the values lie and the check of a standard's
+    tolerances; with one implementation, that its values are not compared."""
+    if len(r["runs"]) == 1:
+        return " ".join(x for x in ("One implementation, so its values are not compared.", check_short(r)) if x)
+    return " ".join(x for x in (spread_short(r), check_short(r)) if x)
+
+
+def run_links_label(r: dict) -> str:
+    """The words of the link to a results page: its charts compare several implementations."""
+    return "Values" if len(r["runs"]) == 1 else "Values and charts"
 
 
 def check_short(r: dict) -> str:
@@ -1040,8 +1054,9 @@ def origins_line(r: dict, name: Fmt, t: Esc = str) -> str:
             if run["row"] and run["row"].get("_derived")]
     if not bits:
         return ""
-    return ("Where the code comes from, as the projects state: " + "; ".join(bits) + ". Implementations that share "
-            "code tend to agree, and the median leans towards them.")
+    return ("Where the code comes from, as the projects state: " + "; ".join(bits) + "."
+            + (" Implementations that share code tend to agree, and the median leans towards them."
+               if len(r["runs"]) > 1 else ""))
 
 
 def run_errors(r: dict, run: dict) -> str:
@@ -1108,6 +1123,18 @@ def published_intro(r: dict) -> str:
             "of the median.")
 
 
+def run_lead(r: dict, site: str) -> str:
+    """The first sentences of a results page (plain text): what was run and, with several implementations, how far
+    apart their values lie."""
+    what = f"{r['metric']['name']} ({r['reference']['label']})"
+    samples = plural(len(r["samples"]), "sound sample")
+    if len(r["runs"]) == 1:
+        return (f"{site} ran one implementation of {what} on {samples}: {run_name(r['runs'][0])}. No other "
+                "implementation of this edition was run, so its values are not compared with any other.")
+    return (f"{site} ran {plural(len(r['runs']), 'implementation')} of {what} on the same {samples}, with the same "
+            f"settings. {spread_short(r)}").strip()
+
+
 def run_reading(index: Index, r: dict | None = None) -> str:
     """How to read the comparison of one metric, or of every metric run when r is None (inline Markdown)."""
     runs = [r] if r else list((index.runs or {}).values())
@@ -1126,6 +1153,10 @@ def run_reading(index: Index, r: dict | None = None) -> str:
                  " The values published with some samples, among them the reference values of a standard for its "
                  "own test signals, are compared apart." if "standard" in kinds else
                  " The values published with some samples are compared apart.")
+    if r and len(r["runs"]) == 1:
+        return ("One implementation of this edition was run. Its values are listed as it returned them, with the "
+                "settings below, and are not compared with any other: a value by itself does not show that the "
+                f"implementation follows {follows}.{published}")
     return ("Each value is compared with the median of the implementations for the same sample, in per cent of the "
             "median, and every two implementations with each other, in per cent of the mean of their two values. "
             "Typical is the median over the samples, and the largest difference names its sample. Differences are "

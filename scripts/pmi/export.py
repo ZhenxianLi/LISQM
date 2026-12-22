@@ -7,6 +7,7 @@ import json
 import re
 from xml.sax.saxutils import escape as xml_escape
 
+from . import validation as V
 from .data import ACCESS, GROUPS, IMPL_STATUS_LONG, KINDS, STANDING, VALIDATION_LONG, Index, update_anchor
 from .describe import coverage
 from .paths import (ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS, UPDATES,
@@ -386,7 +387,7 @@ def run_json(index: Index, mid: str) -> str:
         } for run in r["runs"]],
         "samples": [{"id": s["id"], "title": s["title"], "class": s["_category"]["_class"]["id"],
                      "category": s["category"], "sample_source": s["source"],
-                     **({"outside": s["_outside"]} if s["_outside"] else {}),
+                     **({"outside": V.outside(s, r)} if V.outside(s, r) else {}),
                      **({} if s["_stationary"] else {"stationary": False})} for s in r["samples"]],
         "values": r["table"],
         "median": {q: {s: _sig(x, 10) for s, x in by.items()} for q, by in r["median"].items()},
