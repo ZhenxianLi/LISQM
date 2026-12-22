@@ -1,0 +1,45 @@
+# torch_amt, run by LISQM (validation/README.md). The adapter run.py calls the models below on every input.
+project: torch-amt
+version: 0.2.0
+source:
+  package: pypi:torch-amt==0.2.0
+  url: https://pypi.org/project/torch-amt/0.2.0/
+environment:
+  kind: python
+  # torch-amt 0.2.0 requires Python 3.14 or newer.
+  python: "3.14"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.14-slim-bookworm@sha256:4d84f2ac464feeb211ba2fdc3e8766446938404b01ab71b16171404119d20b85
+  direct: [torch-amt==0.2.0, torch==2.11.0, torchaudio==2.11.0]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  loudness-moore-glasberg-time-varying--glasberg-moore-2002:
+    reference: glasberg-moore-2002
+    calls:
+      LTL_t: Glasberg2002(fs=32000, return_stages=True)(signal32[None])[0][0]
+      STL_t: Glasberg2002(fs=32000, return_stages=True)(signal32[None])[1]["stl"][0]
+  loudness-moore-glasberg-time-varying--moore-2016:
+    reference: moore-2016
+    calls:
+      LTL_t: 'Moore2016(fs=32000, outer_middle_ear_kwargs={"field_type": field})(torch.stack([signal32, signal32])[None])[1][0]'
+      STL_t: 'Moore2016(fs=32000, outer_middle_ear_kwargs={"field_type": field})(torch.stack([signal32, signal32])[None])[0][0]'
+notes:
+  - The signal is passed in Pa as a float32 tensor, the precision of the models' defaults; a new model is made for
+    every signal, so no state of the temporal integration is carried from one signal to the next. Each model is
+    run once per signal, and both keys are taken from that run.
+  - Both models are made for 32 kHz. Moore2016 accepts no other rate, and the documentation of Glasberg2002's
+    first stage (MultiResolutionFFT) says that other rates may give incorrect results. Neither resamples itself;
+    the documentation of Moore2016 asks the user to resample with
+    torchaudio.functional.resample(audio, fs_orig, 32000), which the adapter does for both (signal32).
+  - Glasberg2002 returns the long-term loudness and, among its stages, the short-term loudness, frame by frame. It
+    has no sound-field setting and no binaural stage. The signal is passed as a batch of one (1 x samples), the
+    form of the examples in its documentation; for a signal without the batch dimension, a form that the
+    documentation also names, version 0.2.0 raises an IndexError.
+  - Moore2016 is binaural; it is given the same signal at both ears (shape 1 x 2 x samples) and returns the sum of
+    the loudness of the two ears, with the outer ear for the sample's sound field (free or diffuse).
+  - The CPU is used, with one thread. PyTorch's wheel for Linux on PyPI depends on NVIDIA's CUDA packages, which are
+    installed but not used.
+  - torch-amt 0.2.0 asks for torch>=2.0.0 and torchaudio>=2.0.0. With PyTorch 2.16.0, the newest release, it
+    cannot be imported (module 'torch.jit' has no attribute 'script'); the runner uses PyTorch 2.11.0, with the
+    torchaudio release that goes with it (2.11.0; torchaudio 2.11.1 does not load with it).

@@ -1,0 +1,43 @@
+# LoudnessModel (Python translation of the Cambridge MATLAB code of the TVL2018 model), run by LISQM
+# (validation/README.md). The project has no package and no release: run.py imports tvl2018.py and
+# transfer_functions.py from a checkout of the repository at the commit below, and calls the functions below on
+# every input.
+project: loudnessmodel
+version: "commit 8370c86"
+source:
+  git: https://github.com/MalcolmSlaney/LoudnessModel
+  ref: main
+  commit: 8370c866f66157b91a74e49d19441759556c7f77
+  url: https://github.com/MalcolmSlaney/LoudnessModel/tree/8370c866f66157b91a74e49d19441759556c7f77
+environment:
+  kind: python
+  python: "3.12"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+  direct: [numpy==1.26.3, scipy==1.11.4]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py", "{source}"]
+metrics:
+  loudness-moore-glasberg-time-varying--moore-2018:
+    reference: moore-2018
+    calls:
+      LTL_t: compute_loudness(numpy.column_stack((x, x)), db_max, transfer_functions.ff_32000, 32000)[2]
+      STL_t: compute_loudness(numpy.column_stack((x, x)), db_max, transfer_functions.ff_32000, 32000)[1]
+notes:
+  - >-
+    The transfer functions of the outer and middle ear are given only for 32 kHz, and compute_loudness takes a
+    signal at that rate ("Recommended 32000"). Each input (48 kHz) is read with the project's own function
+    read_and_resample, which resamples a file to 32 kHz with SciPy's FFT-based resample: x in the calls is that
+    signal, given as the left and the right ear (the same signal at both ears). The results are the binaural
+    long-term and short-term loudness, one value per millisecond.
+  - >-
+    db_max is the level of a sinusoid with a peak amplitude of 1. The inputs are in pascals, so it is the level
+    of a sinusoid of 1 Pa peak: 20*log10(1/(sqrt(2)*2e-5)) = 90.97 dB SPL. For a diffuse field the calls take
+    transfer_functions.df_32000.
+  - >-
+    The dependencies are those of the project's requirements.txt that tvl2018.py imports, at the versions it
+    pins (NumPy 1.26.3, SciPy 1.11.4); they have no wheels for Python 3.13, so the runner uses Python 3.12. JAX,
+    matplotlib and absl-py are only used by the JAX version and the tests, which are not run.
+  - >-
+    compute_loudness computes the spectra of the 1-ms frames in a multiprocessing Pool with one process per
+    processor core; it has no setting to turn this off.
