@@ -417,18 +417,21 @@ class RunnersTest(unittest.TestCase):
     def test_runners_name_their_versions(self) -> None:
         from lisqm_validation import runners
         settings = yaml.safe_load((ROOT / "data" / "validation" / "settings.yaml").read_text(encoding="utf-8"))
-        metrics = {m["metric"]: m["reference"] for m in settings["metrics"]}
+        # A runner names what it runs by the entries of settings.yaml: a metric in one edition each.
+        blocks = {m.get("id") or m["metric"]: m for m in settings["metrics"]}
         index = load()
         pinned = r"^[a-z0-9./-]+:[\w.-]+@sha256:[0-9a-f]{64}$"
         for rid in runners.ids():
             spec = runners.load(rid)
             self.assertIn(spec["project"], index.project, rid)
             self.assertTrue(str(spec["version"]), rid)
-            for mid, m in spec["metrics"].items():
-                self.assertEqual(m["reference"], metrics[mid], f"{rid}: {mid}")
+            for bid, m in spec["metrics"].items():
+                self.assertIn(bid, blocks, f"{rid}: {bid} is not in settings.yaml")
+                self.assertEqual(m["reference"], blocks[bid]["reference"], f"{rid}: {bid}")
                 rows = [i for i in index.project[spec["project"]]["implements"]
-                        if i["metric"] == mid and i["reference"] == m["reference"]]
-                self.assertTrue(rows, f"{rid}: the project has no row for {mid}")
+                        if i["metric"] == blocks[bid]["metric"] and i["reference"] == m["reference"]]
+                self.assertTrue(rows, f"{rid}: the project has no row for {bid}")
+                self.assertTrue(m.get("calls"), f"{rid}: {bid} names no call")
             env = spec["environment"]
             if env["kind"] == "python":
                 self.assertRegex(env["image"], pinned, rid)

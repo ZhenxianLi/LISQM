@@ -11,7 +11,19 @@ from importlib import metadata
 
 import numpy as np
 
-from metasona import sharpness_din45692, stationary_loudness, time_varying_loudness, tonality_aures
+from metasona import (ecma_tonal_analysis, roughness_daniel_weber, roughness_ecma, sharpness_din45692,
+                      stationary_loudness, time_varying_loudness, tonality_aures)
+
+_TONAL = {}  # ecma_tonal_analysis of the current sample, by sound field: loudness and tonality come from one analysis
+
+
+def tonal_analysis(x, fs, field):
+    """ecma_tonal_analysis(x, fs, sound_field=field), computed once per sample for ECMA-418-2 loudness and tonality,
+    as MetaSona's documentation advises when both are needed (loudness_ecma and tonality_ecma each call it)."""
+    if field not in _TONAL:
+        _TONAL[field] = ecma_tonal_analysis(x, fs, sound_field=field)
+    return _TONAL[field]
+
 
 CALLS = {
     "loudness-zwicker": {
@@ -24,6 +36,18 @@ CALLS = {
     },
     "tonality-aures": {
         "K_t": lambda x, fs, field: tonality_aures(x, fs, sound_field=field).tonality,
+    },
+    "roughness-daniel-weber": {
+        "R_t": lambda x, fs, field: roughness_daniel_weber(x, fs).roughness_asper,
+    },
+    "loudness-ecma-418-2": {
+        "N": lambda x, fs, field: tonal_analysis(x, fs, field).loudness.mean_loudness_sone,
+    },
+    "roughness-ecma-418-2": {
+        "R": lambda x, fs, field: roughness_ecma(x, fs, sound_field=field).roughness_90_asper,
+    },
+    "tonality-ecma-418-2": {
+        "T": lambda x, fs, field: tonal_analysis(x, fs, field).tonality.mean_tonality_tu,
     },
 }
 
@@ -62,6 +86,7 @@ def main(inputs, output):
     errors = {m: {} for m in CALLS}
     for sample in manifest["samples"]:
         fs, x = read(f"{inputs}/{sample['file']}")
+        _TONAL.clear()
         for metric, calls in CALLS.items():
             if "metrics" in sample and metric not in sample["metrics"]:
                 continue  # the manifest limits the metrics that this sample is run for

@@ -26,3 +26,27 @@ metrics:
     reference: aures-1985-euphony
     calls:
       K_t: tonality_aures(signal, fs, sound_field=field).tonality
+  roughness-daniel-weber:
+    reference: daniel-weber-1997
+    calls:
+      # Frames of 200 ms every 100 ms (every complete frame from the start); time_skip_s keeps its default, 0 s.
+      R_t: roughness_daniel_weber(signal, fs).roughness_asper
+  loudness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel. ecma_tonal_analysis is computed once per sample for loudness and tonality (loudness_ecma and
+      # tonality_ecma return its .loudness and .tonality). The single value is MetaSona's power mean of the loudness
+      # over time, leaving out the first 304 ms (frames 0 to 56).
+      N: ecma_tonal_analysis(signal, fs, sound_field=field).loudness.mean_loudness_sone
+  roughness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel. The single value is MetaSona's 90th percentile of the roughness over time (50 Hz), leaving out
+      # the first 320 ms; the optional entropy weighting is not applied.
+      R: roughness_ecma(signal, fs, sound_field=field).roughness_90_asper
+  tonality-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # The single value is MetaSona's mean of the tonality over time, leaving out the first 304 ms and the values
+      # of 0.02 tu_HMS or less.
+      T: ecma_tonal_analysis(signal, fs, sound_field=field).tonality.mean_tonality_tu

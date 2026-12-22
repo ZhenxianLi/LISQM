@@ -15,6 +15,7 @@ import re
 
 from .data import Index
 from .describe import faq
+from .text import plural
 from .paths import ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS, UPDATES, VALIDATION_PAGE, \
     metric_path, project_path, run_path
 
@@ -78,7 +79,7 @@ def search_index(index: Index, lang_codes: dict, about_sections: list, language_
         add("Page", title, url, words=[words])
     # The results of LISQM's own runs, one page per metric.
     for mid, r in index.runs.items():
-        add("Page", f"{r['metric']['name']}: results of {index.site['name']}'s runs", run_path(mid),
-            f"{len(r['runs'])} implementations · {r['reference']['label']}",
+        add("Page", f"{r['name']}: results of {index.site['name']}'s runs", run_path(mid),
+            f"{plural(len(r['runs']), 'implementation')} · {r['reference']['label']}",
             ["validation results comparison values", *(run["project"]["name"] for run in r["runs"])])
     return json.dumps(entries, ensure_ascii=False, separators=(",", ":"))

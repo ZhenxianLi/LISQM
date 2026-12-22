@@ -32,6 +32,7 @@ metrics:
       - id: N5
         name: N5
         unit: sone
+        from: {series: N_t, statistic: percentile, percentile: 95, skip_edges: true}
         text: >-
           Percentile loudness: the value exceeded 5 % of the time, from the time-varying loudness series (the 95th
           percentile, NumPy's linear interpolation). It covers the whole signal, except the silent edges that some
@@ -39,12 +40,14 @@ metrics:
       - id: N50
         name: N50
         unit: sone
+        from: {series: N_t, statistic: percentile, percentile: 50, skip_edges: true}
         text: >-
           The value exceeded 50 % of the time (the median of the time-varying loudness series), over the same part
           of the signal as N5.
       - id: Nmax
         name: Nmax
         unit: sone
+        from: {series: N_t, statistic: max}
         text: Maximum of the time-varying loudness series.
     # What the code of the implementations run does differently, as their code and documentation show. The results
     # page gives these facts with the differences; LISQM has not tested whether they explain them.
@@ -98,12 +101,14 @@ metrics:
         name: K
         unit: t.u.
         stationary: true
+        from: {series: K_t, statistic: mean}
         text: >-
           Tonality: the mean of the frame-wise values over the whole signal. Aures (1985) defines the model for
           stationary sounds.
       - id: K5
         name: K5
         unit: t.u.
+        from: {series: K_t, statistic: percentile, percentile: 95}
         text: >-
           The value exceeded 5 % of the time (the 95th percentile of the frame-wise values, NumPy's linear
           interpolation).
@@ -126,6 +131,347 @@ metrics:
         K and K5 are computed by LISQM from the tonality-time series of each implementation, the same way for all.
         The pull request to MoSQITo also gives a value of the whole signal (`tonality_aures_st`), which is not the
         mean of its frames and is not compared.
+  - metric: roughness-daniel-weber
+    reference: daniel-weber-1997
+    settings:
+      - Each implementation's roughness over time, with its defaults (frames of 200 ms).
+      - >-
+        R is computed by LISQM as the mean of the roughness-time series of each implementation over the whole
+        signal, the same way for all; a time skip that an implementation applies to its own single value is not
+        used.
+    quantities:
+      - id: R
+        name: R
+        unit: asper
+        from: {series: R_t, statistic: mean}
+        text: Roughness, the mean of the frame-wise values over the whole signal.
+  - metric: loudness-ecma-418-2
+    reference: ecma-418-2-ed4
+    settings:
+      - One channel, as one ear signal. No binaural combination of two channels.
+      - Free sound field.
+      - >-
+        The single value of the whole signal that each implementation returns for the 2025 edition, with its
+        defaults: the average of the loudness over time that the standard defines, which leaves out the start of the signal.
+    quantities:
+      - id: N
+        name: N
+        unit: sone_HMS
+        text: Loudness of the whole signal, as each implementation gives it.
+  - metric: loudness-ecma-418-2
+    id: loudness-ecma-418-2--ecma-418-2-ed2
+    reference: ecma-418-2-ed2
+    settings:
+      - One channel, as one ear signal. No binaural combination of two channels.
+      - Free sound field.
+      - >-
+        The single value of the whole signal that each implementation returns for the 2022 edition, with its
+        defaults: the average of the loudness over time that the standard defines, which leaves out the start of the signal.
+    quantities:
+      - id: N
+        name: N
+        unit: sone_HMS
+        text: Loudness of the whole signal, as each implementation gives it.
+  - metric: loudness-ecma-418-2
+    id: loudness-ecma-418-2--ecma-418-2-ed1
+    reference: ecma-418-2-ed1
+    settings:
+      - One channel, as one ear signal. No binaural combination of two channels.
+      - Free sound field.
+      - >-
+        The single value of the whole signal that each implementation returns for the 2020 edition, with its
+        defaults: the average of the loudness over time that the standard defines, which leaves out the start of the signal.
+    quantities:
+      - id: N
+        name: N
+        unit: sone_HMS
+        text: Loudness of the whole signal, as each implementation gives it.
+  - metric: roughness-ecma-418-2
+    reference: ecma-418-2-ed4
+    settings:
+      - One channel, as one ear signal. No binaural combination of two channels.
+      - Free sound field.
+      - >-
+        The single value of the whole signal that each implementation returns for the 2025 edition, with its
+        defaults: the 90th percentile of the roughness over time, which leaves out the start of the signal.
+    quantities:
+      - id: R
+        name: R
+        unit: asper_HMS
+        text: Roughness of the whole signal, as each implementation gives it.
+  - metric: roughness-ecma-418-2
+    id: roughness-ecma-418-2--ecma-418-2-ed2
+    reference: ecma-418-2-ed2
+    settings:
+      - One channel, as one ear signal. No binaural combination of two channels.
+      - Free sound field.
+      - >-
+        The single value of the whole signal that each implementation returns for the 2022 edition, with its
+        defaults: the 90th percentile of the roughness over time, which leaves out the start of the signal.
+    quantities:
+      - id: R
+        name: R
+        unit: asper_HMS
+        text: Roughness of the whole signal, as each implementation gives it.
+  - metric: tonality-ecma-418-2
+    reference: ecma-418-2-ed4
+    settings:
+      - One channel, as one ear signal. No binaural combination of two channels.
+      - Free sound field.
+      - >-
+        The single value of the whole signal that each implementation returns for the 2025 edition, with its
+        defaults: the average of the tonality over time, which leaves out the start of the signal and the values of 0.02 tu_HMS or less.
+    quantities:
+      - id: T
+        name: T
+        unit: tu_HMS
+        text: Tonality of the whole signal, as each implementation gives it.
+  - metric: fluctuation-strength-ecma-418-2
+    reference: ecma-418-2-ed4
+    settings:
+      - One channel, as one ear signal. No binaural combination of two channels.
+      - Free sound field.
+      - >-
+        The single value of the whole signal that each implementation returns for the 2025 edition, with its
+        defaults: the 90th percentile of the fluctuation strength over time.
+    quantities:
+      - id: FS
+        name: FS
+        unit: vacil_HMS
+        text: Fluctuation strength of the whole signal, as each implementation gives it.
+  - metric: fluctuation-strength-osses
+    reference: osses-2016
+    settings:
+      - >-
+        Fluctuation strength of the whole signal after the model of Osses et al. (2016), with each implementation's defaults. Where an implementation
+        analyses the signal in frames, FS is computed by LISQM as the mean of its values over time.
+    quantities:
+      - id: FS
+        name: FS
+        unit: vacil
+        from: {series: FS_t, statistic: mean}
+        text: Fluctuation strength of the whole signal.
+  - metric: fluctuation-strength-osses
+    id: fluctuation-strength-osses--fastl-zwicker-2007
+    reference: fastl-zwicker-2007
+    settings:
+      - >-
+        Fluctuation strength of the whole signal after the model in the book of Fastl and Zwicker (2007), with each implementation's defaults. Where an implementation
+        analyses the signal in frames, FS is computed by LISQM as the mean of its values over time.
+    quantities:
+      - id: FS
+        name: FS
+        unit: vacil
+        from: {series: FS_t, statistic: mean}
+        text: Fluctuation strength of the whole signal.
+  - metric: loudness-moore-glasberg
+    reference: iso-532-2-2017
+    settings:
+      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - Loudness of the whole signal as a stationary sound, with each implementation's defaults.
+    quantities:
+      - id: N
+        name: N
+        unit: sone
+        stationary: true
+        text: Loudness of the whole signal, both ears.
+  - metric: loudness-moore-glasberg
+    id: loudness-moore-glasberg--moore-1997
+    reference: moore-1997
+    settings:
+      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - Loudness of the whole signal as a stationary sound, with each implementation's defaults.
+    quantities:
+      - id: N
+        name: N
+        unit: sone
+        stationary: true
+        text: Loudness of the whole signal, both ears.
+  - metric: loudness-moore-glasberg
+    id: loudness-moore-glasberg--ansi-s3-4-2007
+    reference: ansi-s3-4-2007
+    settings:
+      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - Loudness of the whole signal as a stationary sound, with each implementation's defaults.
+    quantities:
+      - id: N
+        name: N
+        unit: sone
+        stationary: true
+        text: Loudness of the whole signal, both ears.
+  - metric: loudness-moore-glasberg
+    id: loudness-moore-glasberg--chen-2011
+    reference: chen-2011
+    settings:
+      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - Loudness of the whole signal as a stationary sound, with each implementation's defaults.
+    quantities:
+      - id: N
+        name: N
+        unit: sone
+        stationary: true
+        text: Loudness of the whole signal, both ears.
+  - metric: loudness-moore-glasberg-time-varying
+    reference: iso-532-3-2023
+    settings:
+      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - >-
+        Each implementation's short-term and long-term loudness over time, with its defaults. Their maxima are
+        computed by LISQM, the same way for all.
+    quantities:
+      - id: LTLmax
+        name: LTLmax
+        unit: sone
+        from: {series: LTL_t, statistic: max}
+        text: Maximum of the long-term loudness over time.
+      - id: STLmax
+        name: STLmax
+        unit: sone
+        from: {series: STL_t, statistic: max}
+        text: Maximum of the short-term loudness over time.
+  - metric: loudness-moore-glasberg-time-varying
+    id: loudness-moore-glasberg-time-varying--moore-2018
+    reference: moore-2018
+    settings:
+      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - >-
+        Each implementation's short-term and long-term loudness over time, with its defaults. Their maxima are
+        computed by LISQM, the same way for all.
+    quantities:
+      - id: LTLmax
+        name: LTLmax
+        unit: sone
+        from: {series: LTL_t, statistic: max}
+        text: Maximum of the long-term loudness over time.
+      - id: STLmax
+        name: STLmax
+        unit: sone
+        from: {series: STL_t, statistic: max}
+        text: Maximum of the short-term loudness over time.
+  - metric: loudness-moore-glasberg-time-varying
+    id: loudness-moore-glasberg-time-varying--moore-2016
+    reference: moore-2016
+    settings:
+      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - >-
+        Each implementation's short-term and long-term loudness over time, with its defaults. Their maxima are
+        computed by LISQM, the same way for all.
+    quantities:
+      - id: LTLmax
+        name: LTLmax
+        unit: sone
+        from: {series: LTL_t, statistic: max}
+        text: Maximum of the long-term loudness over time.
+      - id: STLmax
+        name: STLmax
+        unit: sone
+        from: {series: STL_t, statistic: max}
+        text: Maximum of the short-term loudness over time.
+  - metric: loudness-moore-glasberg-time-varying
+    id: loudness-moore-glasberg-time-varying--glasberg-moore-2002
+    reference: glasberg-moore-2002
+    settings:
+      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - >-
+        Each implementation's short-term and long-term loudness over time, with its defaults. Their maxima are
+        computed by LISQM, the same way for all.
+    quantities:
+      - id: LTLmax
+        name: LTLmax
+        unit: sone
+        from: {series: LTL_t, statistic: max}
+        text: Maximum of the long-term loudness over time.
+      - id: STLmax
+        name: STLmax
+        unit: sone
+        from: {series: STL_t, statistic: max}
+        text: Maximum of the short-term loudness over time.
+  - metric: psychoacoustic-annoyance
+    reference: zwicker-fastl-1999
+    settings:
+      - >-
+        Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
+        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
+    quantities:
+      - id: PA
+        name: PA
+        unit: ""
+        text: Psychoacoustic annoyance of the whole signal (a number without a unit).
+  - metric: psychoacoustic-annoyance
+    id: psychoacoustic-annoyance--widmann-1992
+    reference: widmann-1992
+    settings:
+      - >-
+        Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
+        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
+    quantities:
+      - id: PA
+        name: PA
+        unit: ""
+        text: Psychoacoustic annoyance of the whole signal (a number without a unit).
+  - metric: psychoacoustic-annoyance
+    id: psychoacoustic-annoyance--more-2010
+    reference: more-2010
+    settings:
+      - >-
+        Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
+        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
+    quantities:
+      - id: PA
+        name: PA
+        unit: ""
+        text: Psychoacoustic annoyance of the whole signal (a number without a unit).
+  - metric: psychoacoustic-annoyance
+    id: psychoacoustic-annoyance--di-2016
+    reference: di-2016
+    settings:
+      - >-
+        Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
+        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
+    quantities:
+      - id: PA
+        name: PA
+        unit: ""
+        text: Psychoacoustic annoyance of the whole signal (a number without a unit).
+
+# Why listed implementations whose code is available are not run (yet). The first entry that fits a row counts: its
+# `projects`, `metrics` and `references` (editions) limit what it holds for, and `via: true` means the rows that call
+# another listed project. The Validation page lists the rows under each text; a row that no entry fits is listed
+# as not run with no reason recorded.
+not_run:
+  - text: >-
+      Not computed from a sound: equal-loudness contours are levels over frequency, so there is no sound sample to
+      run them on.
+    metrics: [equal-loudness-contours]
+  - text: >-
+      These rows call another listed implementation when they run, and compute nothing of the metric themselves.
+      Such code is not run by itself.
+    via: true
+  - text: >-
+      Metrics whose results are levels in decibels. Their differences are read in decibels, not in per cent, and
+      that part of the comparison is not published yet.
+    metrics: [tone-to-noise-prominence-ratio, tonality-din-45681, tonal-audibility-iso-20065,
+              tonal-audibility-iso-1996-2, tonal-audibility-iec-61400-11, impulsiveness, epnl, aural-detectability]
+  - text: >-
+      Of SQAT, Zwicker loudness and sharpness are run, in GNU Octave. Its other models wait for a run in MATLAB by
+      the Validation workflow: Octave does not run all of them as they are (Aures tonality uses an option of `ifft`
+      that Octave does not have) and is much slower.
+    projects: [sqat]
+  - text: >-
+      MATLAB code that GNU Octave 8.4 does not run as it is. It waits for a run in MATLAB by the Validation
+      workflow.
+    projects: [fluctuation-strength-tue, js2251-iso532-3]
+  - text: >-
+      MATLAB code for which no runner is written yet. Runs in MATLAB are made by the Validation workflow.
+    projects: [aarae, amt, haw-specific-loudness, ita-toolbox, psysound3, rapid-loudness-sharpness,
+               refmap-psychoacoustics]
+  - text: >-
+      Julia packages, for which no runner is written yet.
+    projects: [psychoacousticmetrics-jl, zwickerloudness-jl]
+  - text: >-
+      Code in Rust, C#, C or C++, which needs an adapter in its own language. No runner is written yet.
+    projects: [deeuu-loudness, iso532-2-loudness, kirin-hypha, mosqito-net, soundpalette,
+               zwickerloudness-sourceforge]
 
 # How the values of different implementations are compared on the website.
 comparison:

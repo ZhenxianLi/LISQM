@@ -21,11 +21,12 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        silent_line, standing_sentence, stated_conventions, timeline, validation_also,
                        validation_groups, validation_label, version_label,
                        LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff, fmt_seconds, fmt_value,
-                       follows_what, published_intro, series_note,
+                       follows_what, in_unit, not_run, published_intro, series_note,
                        is_preview, marked_count, origins_line, preview_version, run_environment, run_errors,
                        run_method, run_name, run_octave, run_reading, run_related, sample_source_short,
                        spread_line, spread_short, worst_sample)
 from . import relations as RL
+from . import validation as V
 from .export import CSV_FIELDS
 from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS,
                     UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, run_path)
@@ -347,8 +348,8 @@ def metric_page(index: Index, m: dict) -> str:
     checked = m["_all_impls"]  # every row, also those computed by another project
     if checked:
         lines += _validation_section(index, checked, on_metric=True)
-    if m["id"] in index.runs:
-        lines += _runs_section(index, index.runs[m["id"]])
+    if any(r["metric"] is m for r in index.runs.values()):
+        lines += _runs_section(index, [r for r in index.runs.values() if r["metric"] is m])
     lines += _conventions(index, checked, m.get("conventions") or [], on_metric=True)
     lines += ["## References", ""] + _reference_list([index.ref[r] for r in m["references"]]) + [""]
     return "\n".join(lines)
@@ -399,9 +400,13 @@ def project_page(index: Index, p: dict) -> str:
         facts.append(("Paper", oneline(p["paper"]["citation"]) + (f" {link}" if link else "")))
     facts.append(("How to cite", how_to_cite(p)))
     if p["_runs"]:
+        groups: dict[tuple, list] = {}
+        for run in p["_runs"]:
+            groups.setdefault((run["result"]["version"], run["result"]["date"]), []).append(run)
         facts.append((f"Run by {index.site['name']}", "; ".join(
-            f"[{run['metric']['name']}]({absolute(index, run_path(run['metric']['id']))}): version "
-            f"{run['result']['version']}, {long_date(run['result']['date'])}" for run in p["_runs"])))
+            f"version {version}, {long_date(when)}: " + ", ".join(
+                f"[{index.runs[run['block']]['name']}]({absolute(index, run_path(run['block']))})" for run in runs)
+            for (version, when), runs in groups.items())))
     facts.append(("Entry checked", str(p["checked"])))
     lines += [f"- **{k}:** {v}" for k, v in facts] + [""]
 
@@ -694,7 +699,7 @@ def run_line(index: Index, i: dict, named: bool = False) -> str:
     """LISQM's run of the code of one row, set apart from what its project states: its differences from the median
     of all, its check against a standard's reference values, and what to keep in mind."""
     run = i["_run"]
-    r = index.runs[i["metric"]]
+    r = index.runs[run["block"]]
     name = _namer(index)
     what = f" ({i['_metric']['name']})" if named else ""
     preview = " (preview)" if is_preview(index) else ""
@@ -721,22 +726,34 @@ def run_line(index: Index, i: dict, named: bool = False) -> str:
     if run["errors"]:
         bits.append(f"No value for {run_errors(r, run)}.")
     return (f"**Run by {index.site['name']}{what}{preview}:** {' '.join(bits)} "
-            f"[Results and charts]({absolute(index, run_path(i['metric']))}).")
+            f"[Results and charts]({absolute(index, run_path(run['block']))}).")
 
 
-def _runs_section(index: Index, r: dict) -> list[str]:
-    """Markdown twin of the metric page's section on LISQM's runs."""
+def _runs_section(index: Index, rs: list[dict]) -> list[str]:
+    """Markdown twin of the metric page's section on LISQM's runs: one part per edition that was run."""
     site = index.site["name"]
     preview = " (preview)" if is_preview(index) else ""
-    text = (f"{site} ran {plural(len(r['runs']), 'implementation')} of {r['reference']['label']} on the same "
-            f"{plural(len(r['samples']), 'sound sample')}, on {long_date(r['date'])}, with the same settings. "
-            f"{spread_short(r)} {check_short(r)}").strip()
-    return ([f"## Run by {site}{preview}", "", text, "",
-             f"**Each implementation against the median of all**, over {plural(len(r['samples']), 'sample')}:", ""]
-            + _against_median(index, r)
-            + ["Neither the median nor any implementation is a reference value: agreement shows that implementations "
-               f"compute the same numbers, not that any of them follows {follows_what(r)}.", "",
-               f"[Every value, the charts and the settings]({absolute(index, run_path(r['metric']['id']))})", ""])
+    lines = [f"## Run by {site}{preview}", ""]
+    for r in rs:
+        n = len(r["runs"])
+        text = (f"{site} ran {plural(n, 'implementation')} of {r['reference']['label']} on the same "
+                f"{plural(len(r['samples']), 'sound sample')}, on {long_date(r['date'])}, with the same settings. "
+                f"{spread_short(r)} {check_short(r)}").strip()
+        if len(rs) > 1:
+            lines += [f"### {r['reference']['label']}", ""]
+        lines += [text, ""]
+        if n > 1:
+            lines += [f"**Each implementation against the median of all**, over {plural(len(r['samples']), 'sample')}:",
+                      ""]
+            lines += _against_median(index, r)
+            lines += ["Neither the median nor any implementation is a reference value: agreement shows that "
+                      f"implementations compute the same numbers, not that any of them follows {follows_what(r)}.", ""]
+        else:
+            lines += [f"{_namer(index)(r['runs'][0]['project'])} {r['runs'][0]['result']['version']} is the only "
+                      "implementation of this edition that has been run, so its values are shown without a "
+                      "comparison.", ""]
+        lines += [f"[Every value, the charts and the settings]({absolute(index, run_path(r['id']))})", ""]
+    return lines
 
 
 def _runs_hub(index: Index) -> list[str]:
@@ -757,24 +774,21 @@ def _runs_hub(index: Index) -> list[str]:
     lines += ["", run_reading(index), ""]
 
     lines += ["## Not run yet", ""]
-    items = []
-    for r in index.runs.values():
-        m = r["metric"]
-        missing = dedupe([i for i in m["_impls"] if i["reference"] == r["spec"]["reference"]
-                          and i["status"] == "available" and not i.get("_run")])
-        if missing:
-            items.append(f"- {_metric_link(index, m)}, {r['reference']['label']}: "
-                         + join_words(list(dict.fromkeys(name(i["_project"]) for i in missing))) + ".")
-    if items:
-        lines += ["Released implementations of the same editions that have not been run yet:", ""] + items + [""]
+    waiting, unexplained = not_run(index)
+    if waiting or unexplained:
+        lines += [f"Listed implementations that {index.site['name']} has not run, and why. A row is counted here when "
+                  "its code is available and no run of it is shown above.", ""]
+        for text, rows in waiting:
+            lines += [oneline(text), ""] + [f"- {name(p)}: {'; '.join(names)}." for p, names in rows] + [""]
+        if unexplained:
+            lines += ["Not run yet, with no reason recorded:", ""]
+            lines += [f"- {name(p)}: {'; '.join(names)}." for p, names in unexplained] + [""]
     if v.get("stale"):
         lines += ["Run on an earlier set of samples, so not compared until they are run again: "
                   + join_words([f"{index.project[x['project']]['name']} {x['version']}" for x in v["stale"]
                                 if x.get("project") in index.project]) + ".", ""]
-    others = [m for m in index.metrics if m["id"] not in index.runs]
-    lines += [f"No implementation of the other {plural(len(others), 'metric')} of the list has been run yet. A runner "
-              f"for a listed project is welcome: see [validation/README.md]({repo}/blob/main/validation/README.md).",
-              ""]
+    lines += [f"A runner for a listed project is welcome: see [validation/README.md]({repo}/blob/main/validation/"
+              "README.md).", ""]
 
     samples = v["samples"].get("samples") or []
     page = absolute(index, SAMPLES_PAGE)
@@ -796,9 +810,11 @@ def _runs_hub(index: Index) -> list[str]:
     lines += [f"- {oneline(x)}" for x in settings.get("input") or []] + [""]
     for spec in settings.get("metrics") or []:
         m = index.metric[spec["metric"]]
+        if V.block_id(spec) not in index.runs:
+            continue  # nothing has been run against this edition yet
         lines += [f"### {m['name']}, {index.ref[spec['reference']]['label']}", ""]
         lines += [f"- {oneline(x)}" for x in spec.get("settings") or []] + [""]
-        lines += [f"- **{q['name']}** ({q['unit']}): {oneline(q['text'])}" for q in spec.get("quantities") or []]
+        lines += [f"- **{q['name']}**{in_unit(q)}: {oneline(q['text'])}" for q in spec.get("quantities") or []]
         lines += [""]
     lines += ["### How the values are compared", ""]
     lines += [f"- {oneline(x)}" for x in settings.get("comparison") or []] + [""]
@@ -881,7 +897,7 @@ def run_page(index: Index, mid: str) -> str:
     label = r["reference"]["label"]
     preview = f"Preview of version {preview_version(index)} · " if is_preview(index) else ""
     samples = absolute(index, SAMPLES_PAGE)
-    lines = [f"# {m['name']}: results of {site}'s runs", "", _header(index, run_path(mid)), "",
+    lines = [f"# {r['name']}: results of {site}'s runs", "", _header(index, run_path(mid)), "",
              f"*{preview}{label} · run on {long_date(r['date'])} · {plural(len(r['runs']), 'implementation')} · "
              f"{plural(len(r['samples']), 'sound sample')}*", "",
              f"{site} ran {plural(len(r['runs']), 'implementation')} of {m['name']} ({label}) on the same "
@@ -969,7 +985,7 @@ def run_page(index: Index, mid: str) -> str:
                         row.append(fmt_diff(x["_diff"][rid]) + (", outside" if x["_within"].get(rid) is False else "")
                                    if rid in x["_diff"] else "—")
                     rows.append(row)
-                lines += [f"**{q['name']}** ({q['unit']}): each value as its difference from the "
+                lines += [f"**{q['name']}**{in_unit(q)}: each value as its difference from the "
                           + ("reference value" if kind == "standard" else "defined value") + ".", ""]
                 lines += _table(["Sample", "Reference" if kind == "standard" else "Defined"]
                                 + [run_name(run) for run in r["runs"]], rows) + [""]
@@ -979,7 +995,7 @@ def run_page(index: Index, mid: str) -> str:
     lines += ["## Values", "", "For each sample: the median of all the implementations, then each value with its "
               "difference from the median.", ""]
     for q in r["quantities"]:
-        lines += [f"### {q['name']} ({q['unit']})", ""]
+        lines += [f"### {q['name']}{in_unit(q)}", ""]
         if q.get("text"):
             lines += [oneline(q["text"]), ""]
         rows = []
@@ -1016,11 +1032,11 @@ def run_page(index: Index, mid: str) -> str:
                      "; ".join(f"{call_label(k)}: `{c}`" for k, c in run["calls"].items()),
                      f"[runner]({repo}/tree/main/validation/runners/{res['runner']})"])
     lines += _table(["Implementation", "Run in", "Calls", "Code"], rows) + [""]
-    series = series_note(mid, site)
+    series = series_note(r, site)
     lines += [f"`signal` is the input in pascals, `fs` its sampling rate (48 kHz) and `field` the sound field.{series}",
               "", f"Maintain one of these projects? If a call, a version or a setting is wrong, please say so: "
               f"[suggest a correction on GitHub]({repo}/issues/new?template=validation-correction.yml&title="
-              f"{quote('Validation correction: ' + m['name'])}&page={quote(absolute(index, run_path(mid)), safe='')})"
+              f"{quote('Validation correction: ' + r['name'])}&page={quote(absolute(index, run_path(mid)), safe='')})"
               " (you need a GitHub account). Everything sent this "
               "way is public.", ""]
     lines += ["## Settings", ""] + [f"- {oneline(x)}" for x in r["spec"].get("settings") or []] + [""]
@@ -1305,8 +1321,9 @@ def llms_txt(index: Index) -> str:
                  "of the implementations on the same sound samples"
                  + (f" (a preview of version {planned})" if (index.validation.get("settings") or {}).get("status")
                     == "preview" else "") + "; ideas and sound samples are welcome"]
-                + [f"- [{r['metric']['name']}: results of {site['name']}'s runs]"
-                   f"({site['base_url']}{md_twin(run_path(mid))}): {len(r['runs'])} implementations, every value; "
+                + [f"- [{r['name']}: results of {site['name']}'s runs]"
+                   f"({site['base_url']}{md_twin(run_path(mid))}): {plural(len(r['runs']), 'implementation')}, "
+                   "every value; "
                    f"also as [CSV]({site['base_url']}validation/{mid}.csv) and "
                    f"[JSON]({site['base_url']}validation/{mid}.json)"
                    for mid, r in index.runs.items()]

@@ -794,6 +794,11 @@ def validation_guide(index: Index) -> tuple[str, str, list[tuple[str, str, str, 
 # ---------------------------------------------------------------------------------------------- LISQM's own runs
 # The results of data/validation/ (scripts/pmi/validation.py), in words shared by the HTML pages and their twins.
 
+def in_unit(q: dict, sep: str = " ") -> str:
+    """The unit of a quantity in brackets after its name (" (sone)"), or nothing for a number without a unit."""
+    return f"{sep}({q['unit']})" if q.get("unit") else ""
+
+
 def fmt_value(x: float | None) -> str:
     """A value to four significant digits (0.9982, 4.010, 16.23, 123.4)."""
     if x is None:
@@ -861,21 +866,50 @@ def call_label(key: str) -> str:
     return key[:-2] + "(t)" if key.endswith("_t") else key
 
 
-# The time series that runners return, and the quantities that LISQM computes from them (collect.derive).
-SERIES = {
-    "loudness-zwicker": ("N(t) is the loudness-time series", "N5, N50 and Nmax"),
-    "tonality-aures": ("K(t) is the series of the frame-wise tonality", "K and K5"),
-}
+def series_note(r: dict, site: str) -> str:
+    """The sentence under the calls of a block whose runners return time series (empty for the others), with a
+    leading space: " N(t) is the time series from which N5, N50 and Nmax are computed by LISQM the same way for
+    every implementation." The quantities and their series come from settings.yaml (`from`)."""
+    by_series: dict[str, list[str]] = {}
+    for q in r["quantities"]:
+        if q.get("from"):
+            by_series.setdefault(q["from"]["series"], []).append(q["name"])
+    return "".join(
+        f" {call_label(series)} is the time series from which {join_words(names)} "
+        f"{'is' if len(names) == 1 else 'are'} computed by {site} the same way for every implementation."
+        for series, names in by_series.items())
 
 
-def series_note(mid: str, site: str) -> str:
-    """The sentence under the calls of a metric that returns a time series (empty for the others), with a leading
-    space: " N(t) is the loudness-time series, from which N5, N50 and Nmax are computed by LISQM the same way for
-    every implementation."."""
-    if mid not in SERIES:
-        return ""
-    what, derived = SERIES[mid]
-    return f" {what}, from which {derived} are computed by {site} the same way for every implementation."
+def not_run(index: Index) -> tuple[list[tuple[str, list[tuple[dict, list[str]]]]], list[tuple[dict, list[str]]]]:
+    """The rows of the list whose code is available and that LISQM has not run: grouped by the reason that
+    settings.yaml gives (`not_run`: a text, and the projects, metrics and editions that it holds for, or `via` for
+    the rows that call another listed project; the first entry that fits a row counts), as (text, [(project, [what
+    is not run])]) in the order of the entries, and the rows that no entry explains, as [(project, [what is not
+    run])]. A row is named by its metric and edition, and by its first function where the project has several rows
+    for them."""
+    entries = (index.validation.get("settings") or {}).get("not_run") or []
+    found: list[dict[str, tuple[dict, list[str]]]] = [{} for _ in entries]
+    rest: dict[str, tuple[dict, list[str]]] = {}
+    for p in index.projects:
+        rows = [i for i in p["_impls"] if i.get("status") == "available" and not i.get("_run")]
+        for i in rows:
+            twins = [j for j in p["_impls"] if j["metric"] == i["metric"] and j["reference"] == i["reference"]]
+            name = f"{i['_metric']['name']}, {i['_ref']['label']}"
+            functions = i.get("functions") or []
+            name += f" (`{functions[0]}`)" if len(twins) > 1 and functions else ""
+            where = rest
+            for n, e in enumerate(entries):
+                if ((not e.get("projects") or p["id"] in e["projects"])
+                        and (not e.get("via") or i.get("via"))
+                        and (not e.get("metrics") or i["metric"] in e["metrics"])
+                        and (not e.get("references") or i["reference"] in e["references"])):
+                    where = found[n]
+                    break
+            names = where.setdefault(p["id"], (p, []))[1]
+            if name not in names:
+                names.append(name)
+    waiting = [(e["text"], list(found[n].values())) for n, e in enumerate(entries) if found[n]]
+    return waiting, list(rest.values())
 
 
 def fmt_seconds(d: float) -> str:
@@ -1078,10 +1112,11 @@ def run_reading(index: Index, r: dict | None = None) -> str:
     """How to read the comparison of one metric, or of every metric run when r is None (inline Markdown)."""
     runs = [r] if r else list((index.runs or {}).values())
     if r:
-        unit = f" {r['quantities'][0]['unit']}" if r["quantities"] else ""
+        unit = f" {r['quantities'][0]['unit']}" if r["quantities"] and r["quantities"][0]["unit"] else ""
     else:
-        units = list(dict.fromkeys(q["unit"] for x in runs for q in x["quantities"]))
-        unit = f" in the unit of the quantity ({', '.join(units)})" if units else ""
+        units = list(dict.fromkeys(q["unit"] for x in runs for q in x["quantities"] if q["unit"]))
+        unit = ("" if not units else " in the unit of the quantity" if len(units) > 3 else
+                f" in the unit of the quantity ({', '.join(units)})")
     follows = follows_what(*runs)
     # The kinds of the values published with the samples of these runs (a standard's, a unit's definition ...).
     kinds = {x["_source"].get("kind") for run in runs for rows in run.get("published", {}).values() for x in rows}

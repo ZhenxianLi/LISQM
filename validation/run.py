@@ -6,6 +6,7 @@
     python validation/run.py lock mosqito            # pin a Python runner's environment (requirements.txt)
     python validation/run.py run mosqito             # run one runner on the inputs: .cache/validation/raw/
     python validation/run.py run mosqito --container # the same in locked containers, as the workflow does
+    python validation/run.py run mosqito --container --jobs 4   # in parts, four at a time; can be started again
     python validation/run.py run sqat --interpreter octave   # a MATLAB runner, in GNU Octave
     python validation/run.py compare mosqito         # its values against the published ones; writes nothing
     python validation/run.py collect mosqito         # check its output, write data/validation/results/
@@ -58,6 +59,12 @@ def main() -> None:
     parser.add_argument("--container", action="store_true",
                         help="install and run in locked containers (Docker), as the Validation workflow does")
     parser.add_argument("--only", nargs="*", help="prepare only these samples")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="run: this many parts of the inputs at a time (a run in parts can be started again)")
+    parser.add_argument("--chunk-seconds", type=float, default=60.0,
+                        help="run --jobs: the most sound in one part, in seconds (default 60)")
+    parser.add_argument("--blocks", nargs="*",
+                        help="run: only these metrics of the runner; the raw output keeps its other metrics")
     parser.add_argument("--report", type=Path, help="status: write the report to this Markdown file")
     parser.add_argument("--tolerance", type=float, default=1e-6,
                         help="compare: the relative difference up to which two values agree (default 1e-6)")
@@ -107,7 +114,8 @@ def main() -> None:
                 print(f"{r}: skipped here ({runners.load(r)['environment']['kind']} runs in the workflow)")
                 continue
             raw = raw_output(args.raw, r, chosen)
-            runners.run(r, args.inputs, raw, args.interpreter, container=args.container)
+            runners.run(r, args.inputs, raw, args.interpreter, container=args.container, jobs=args.jobs,
+                        chunk_seconds=args.chunk_seconds, blocks=args.blocks)
             print(f"{r}: raw output in {raw}")
     if args.command in ("collect", "all"):
         from lisqm_validation import collect

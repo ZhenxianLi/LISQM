@@ -2,10 +2,15 @@
 
 This is the only step that writes to the repository, and it runs none of the project's code: it reads a JSON file,
 accepts only what the settings ask for (known metrics, samples and quantities, finite numbers, short texts), and
-derives the statistics that LISQM computes the same way for every implementation (N5, N50 and Nmax from a
-loudness-time series, K and K5 from a tonality-time series). Anything else in the file is refused, so a runner cannot put more than numbers on the website.
-The values of a metric are left out for the samples that are not run for it (`metrics` in samples.yaml), and the
-values of samples that are not in the inputs (removed from samples.yaml since the run) are left out too.
+derives the statistics that LISQM computes the same way for every implementation, as settings.yaml says for each
+quantity (`from`: N5, N50 and Nmax from a loudness-time series, K and K5 from a tonality-time series, R from a
+roughness-time series ...). Anything else in the file is refused, so a runner cannot put more than numbers on the
+website. The values of a metric are left out for the samples that are not run for it (`metrics` in samples.yaml),
+and the values of samples that are not in the inputs (removed from samples.yaml since the run) are left out too.
+
+A metric that is run in more than one edition has one entry per edition in settings.yaml, each with an `id` of its
+own: the raw output, runner.yaml and the results name the entry by that id (by the metric's id where the entry has
+none).
 
 The results name the commit of the harness that made them, so collect refuses to run while validation/ or
 data/validation/ has changes that are not committed, apart from the files it writes itself. `compare` derives the
@@ -29,16 +34,13 @@ import yaml
 from . import DATA, ROOT
 from . import runners
 from .prepare import allowed_metrics, load_samples
+from .settings import blocks
+from .settings import load as settings  # noqa: F401 - also used by the tests
 
 MAX_SERIES = 200_000  # values in one time series
 MAX_TEXT = 300  # characters of an error message or a package version
 SAFE = re.compile(r"[^\w .,:;=+\-()\[\]/'\"<>%*!?#@]")
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
-
-
-def settings() -> dict:
-    with open(DATA / "settings.yaml", encoding="utf-8") as f:
-        return yaml.safe_load(f)
 
 
 def _text(value: object) -> str:
@@ -57,37 +59,57 @@ def _round(x: float, digits: int = 6) -> float:
     return 0.0 if x == 0 else round(x, digits - 1 - int(math.floor(math.log10(abs(x)))))
 
 
-def derive(metric: str, raw: dict, sample: dict | None = None) -> dict[str, float]:
-    """The reported quantities of one sample from the raw values of a runner. `sample` is the sample's entry in
-    the manifest: the seconds it skips at the start and at the end (silent edges) are left out of the percentiles
-    (N5, N50), as the reference values of ISO 532-1 Annex B leave them out. The series is taken to span the whole
-    input evenly."""
+def _series(value: object) -> np.ndarray:
+    if not isinstance(value, list):
+        raise ValueError("a time series must be a list of numbers")
+    return np.asarray([_number(v) for v in value[:MAX_SERIES]], dtype=float)
+
+
+def _statistic(series: np.ndarray, rule: dict, sample: dict | None) -> float:
+    """One statistic of a time series, as the quantity's `from` says: `statistic` mean, max or percentile (with
+    `percentile`, NumPy's linear interpolation). With `skip_edges`, the seconds that the sample skips at its start
+    and at its end (silent edges) are left out first; the series is taken to span the whole input evenly."""
+    if series.size == 0:
+        raise ValueError(f"empty time series {rule['series']} (the signal may be shorter than a frame)")
+    kept = series
+    if rule.get("skip_edges"):
+        start, end = (sample or {}).get("skip", [0, 0])
+        duration = (sample or {}).get("duration") or 0
+        if (start or end) and duration > 0:
+            per_second = series.size / duration
+            kept = series[int(round(start * per_second)):series.size - int(round(end * per_second))]
+            if kept.size == 0:
+                raise ValueError(f"no value of {rule['series']} outside the skipped edges")
+    kind = rule.get("statistic", "mean")
+    if kind == "mean":
+        return float(kept.mean())
+    if kind == "max":
+        return float(kept.max())
+    if kind == "percentile":
+        return float(np.percentile(kept, float(rule["percentile"])))
+    raise ValueError(f"unknown statistic {kind!r}")
+
+
+def derive(block: dict | str, raw: dict, sample: dict | None = None) -> dict[str, float]:
+    """The reported quantities of one sample from the raw values of a runner, for one entry of settings.yaml (or
+    its id). A quantity with `from` is computed by LISQM from the time series that it names, the same way for every
+    implementation; `sample` is the sample's entry in the manifest (its skipped edges and its duration, for the
+    statistics that leave the edges out, as the reference values of ISO 532-1 Annex B leave them out). A quantity
+    that the raw values give directly is taken as it is; where they give both, the series counts. Keys that the
+    entry does not name are returned as they are, for the caller to refuse."""
+    if isinstance(block, str):
+        block = blocks()[block]
+    rules = {q["id"]: q["from"] for q in block["quantities"] if q.get("from")}
+    names = {rule["series"] for rule in rules.values()}
     out: dict[str, float] = {}
     for key, value in raw.items():
-        if key == "N_t" and metric == "loudness-zwicker":
-            series = np.asarray([_number(v) for v in value[:MAX_SERIES]], dtype=float)
-            if series.size == 0:
-                raise ValueError("empty loudness-time series")
-            start, end = (sample or {}).get("skip", [0, 0])
-            duration = (sample or {}).get("duration") or 0
-            kept = series
-            if (start or end) and duration > 0:
-                per_second = series.size / duration
-                kept = series[int(round(start * per_second)):series.size - int(round(end * per_second))]
-                if kept.size == 0:
-                    raise ValueError("no loudness values outside the skipped edges")
-            out["N5"] = float(np.percentile(kept, 95))
-            out["N50"] = float(np.percentile(kept, 50))
-            out["Nmax"] = float(series.max())
-        elif key == "K_t" and metric == "tonality-aures":
-            # The frame-wise tonality: its mean over the whole signal (K) and the value exceeded 5 % of the time.
-            series = np.asarray([_number(v) for v in value[:MAX_SERIES]], dtype=float)
-            if series.size == 0:
-                raise ValueError("no tonality frame (the signal may be shorter than a frame)")
-            out["K"] = float(series.mean())
-            out["K5"] = float(np.percentile(series, 95))
-        else:
+        if key not in names:
             out[key] = _number(value)
+    for name in names & set(raw):
+        series = _series(raw[name])
+        for quantity, rule in rules.items():
+            if rule["series"] == name:
+                out[quantity] = _statistic(series, rule, sample)
     return out
 
 
@@ -100,25 +122,30 @@ def results(runner_id: str, raw: dict, manifest: dict, allowed: dict[str, list[s
     same values for the samples that remain."""
     spec = runners.load(runner_id)
     samples = {s["id"]: s for s in manifest["samples"]}
-    wanted = {m["metric"]: {q["id"] for q in m["quantities"]} for m in settings()["metrics"]}
+    entries = blocks()
+    wanted = {block: {q["id"] for q in m["quantities"]} for block, m in entries.items()}
     if allowed is None:
         allowed = allowed_metrics(load_samples())
 
-    def run_for(sample: str, metric: str) -> bool:
-        return allowed.get(sample) is None or metric in allowed[sample]
+    def run_for(sample: str, block: str) -> bool:
+        # samples.yaml limits a sample by metric: every edition of the metric that is run is then allowed.
+        return allowed.get(sample) is None or entries[block]["metric"] in allowed[sample]
 
     metrics: dict[str, dict] = {}
     for metric, by_sample in (raw.get("values") or {}).items():
         if metric not in wanted or metric not in spec["metrics"]:
             raise SystemExit(f"{runner_id}: metric {metric!r} is not in settings.yaml or runner.yaml")
+        if spec["metrics"][metric]["reference"] != entries[metric]["reference"]:
+            raise SystemExit(f"{runner_id}: {metric} is run against {entries[metric]['reference']}, but runner.yaml "
+                             f"names {spec['metrics'][metric]['reference']}")
         values: dict[str, dict] = {}
         errors: dict[str, str] = {}
         for sample, quantities in by_sample.items():
             if sample not in samples or not run_for(sample, metric):
                 continue
             try:
-                derived = derive(metric, quantities, samples[sample])
-            except (ValueError, TypeError) as e:
+                derived = derive(entries[metric], quantities, samples[sample])
+            except (ValueError, TypeError, KeyError) as e:
                 errors[sample] = _text(e)
                 continue
             unknown = set(derived) - wanted[metric]

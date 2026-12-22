@@ -9,6 +9,10 @@ typical difference (the median over the samples), its largest difference (with t
 samples on which the difference is marked. Values published with some samples (data/validation/published.yaml: a
 standard's reference values, the definitions of units, values computed by a dataset's authors) are compared apart:
 they are not part of the median.
+
+A metric is run against one edition or against several: each entry of settings.yaml (`metrics`) is one metric in
+one edition, named by its `id` (the metric's id where it gives none), and compared by itself. Here such an entry is
+called a block: index.runs holds one comparison per block that has results.
 """
 
 from __future__ import annotations
@@ -40,6 +44,11 @@ def categories(samples_file: dict) -> dict[str, dict]:
         for c in k.get("categories") or []:
             out[c.get("id")] = {**c, "_class": k, "_order": len(out)}
     return out
+
+
+def block_id(spec: dict) -> str:
+    """The id of an entry of settings.yaml: its own, or that of its metric."""
+    return spec.get("id") or spec.get("metric")
 
 
 def _yaml(path: Path) -> Any:
@@ -124,14 +133,36 @@ def check(index) -> list[str]:
             if not same.get("text"):
                 add(f"{where}: same_as needs a text")
     quantities: dict[str, set[str]] = {}
+    blocks: dict[str, dict] = {}
+    editions: set[tuple[str, str]] = set()
     for m in v["settings"].get("metrics") or []:
-        where = f"data/validation/settings.yaml: {m.get('metric')}"
+        bid = block_id(m)
+        where = f"data/validation/settings.yaml: {bid}"
         if m.get("metric") not in index.metric:
             add(f"{where}: unknown metric")
             continue
         if m.get("reference") not in (index.metric[m["metric"]].get("references") or []):
             add(f"{where}: reference {m.get('reference')!r} is not listed under the metric")
-        quantities[m["metric"]] = {q.get("id") for q in m.get("quantities") or []}
+        if bid in blocks:
+            add(f"{where}: this id is given twice (a metric that is run in several editions needs an id for each "
+                "but one)")
+        if bid != m["metric"] and bid in index.metric:
+            add(f"{where}: the id of an entry cannot be the id of another metric")
+        if (m["metric"], m.get("reference")) in editions:
+            add(f"{where}: {m['metric']} is run against {m.get('reference')} twice")
+        editions.add((m["metric"], m.get("reference")))
+        blocks[bid] = m
+        quantities[bid] = {q.get("id") for q in m.get("quantities") or []}
+        for q in m.get("quantities") or []:
+            rule = q.get("from")
+            if rule is None:
+                continue
+            if not (isinstance(rule, dict) and isinstance(rule.get("series"), str)
+                    and rule.get("statistic", "mean") in ("mean", "max", "percentile")):
+                add(f"{where} {q.get('id')}: from needs a series and a statistic (mean, max or percentile)")
+            elif rule.get("statistic") == "percentile" and not isinstance(rule.get("percentile"), (int, float)):
+                add(f"{where} {q.get('id')}: a percentile statistic needs its percentile")
+    run_metrics = {m["metric"] for m in blocks.values()}
     # Which metrics a source or a sample is run for (all when not given), sounds outside the range of a method,
     # categories of sounds that are not stationary, and quantities computed by a stationary method.
     limited = [(f"data/validation/samples.yaml: source {g.get('id')}", g) for g in v["samples"].get("sources") or []]
@@ -143,7 +174,7 @@ def check(index) -> list[str]:
                 add(f"{where}: metrics must be a list of metric ids (leave it out for all)")
             else:
                 for mid in ms:
-                    if mid not in quantities:
+                    if mid not in run_metrics:
                         add(f"{where}: metrics names {mid!r}, which settings.yaml does not run")
     for s in samples.values():
         if "outside" in s and not (isinstance(s["outside"], str) and s["outside"].strip()):
@@ -155,9 +186,21 @@ def check(index) -> list[str]:
     for m in v["settings"].get("metrics") or []:
         for q in m.get("quantities") or []:
             if not isinstance(q.get("stationary", False), bool):
-                add(f"data/validation/settings.yaml: {m.get('metric')} {q.get('id')}: stationary must be true or false")
+                add(f"data/validation/settings.yaml: {block_id(m)} {q.get('id')}: stationary must be true or false")
         if not all(isinstance(t, str) and t.strip() for t in m.get("differences") or []):
-            add(f"data/validation/settings.yaml: {m.get('metric')}: each of the differences is a text")
+            add(f"data/validation/settings.yaml: {block_id(m)}: each of the differences is a text")
+    # Why listed implementations are not run: a text, and what it holds for.
+    for n, e in enumerate(v["settings"].get("not_run") or [], 1):
+        where = f"data/validation/settings.yaml: not_run, entry {n}"
+        if not (isinstance(e, dict) and isinstance(e.get("text"), str) and e["text"].strip()):
+            add(f"{where}: an entry needs a text")
+            continue
+        for key, known in (("projects", index.project), ("metrics", index.metric), ("references", index.ref)):
+            for x in e.get(key) or []:
+                if x not in known:
+                    add(f"{where}: {key} names {x!r}, which the list does not have")
+        if set(e) - {"text", "projects", "metrics", "references", "via"}:
+            add(f"{where}: unknown field {', '.join(sorted(set(e) - {'text', 'projects', 'metrics', 'references', 'via'}))}")
     for same in (s.get("same_as") or [] for s in samples.values()):
         for x in same:
             if x.get("sample") and x["sample"] not in samples:
@@ -204,10 +247,13 @@ def check(index) -> list[str]:
             if mid not in quantities:
                 add(f"{where}: metric {mid!r} is not in settings.yaml")
                 continue
+            if res.get("reference") != blocks[mid].get("reference"):
+                add(f"{where}: {mid} is run against {blocks[mid].get('reference')}, not {res.get('reference')}")
             rows = [i for i in index.project[r["project"]].get("implements") or []
-                    if i["metric"] == mid and i["reference"] == res.get("reference")]
+                    if i["metric"] == blocks[mid]["metric"] and i["reference"] == res.get("reference")]
             if not rows:
-                add(f"{where}: {r['project']} has no row for {mid} ({res.get('reference')}) in its project file")
+                add(f"{where}: {r['project']} has no row for {blocks[mid]['metric']} ({res.get('reference')}) in "
+                    "its project file")
             for sample, values in (res.get("values") or {}).items():
                 if sample not in samples:
                     add(f"{where}: {mid}: unknown sample {sample!r}")
@@ -285,8 +331,8 @@ def allowed(s: dict, metric: str) -> bool:
 
 
 def enrich(index) -> None:
-    """Derived fields: index.runs (by metric id), and on each project its runs (p['_runs']) and on each row the run
-    of its code (impl['_run'])."""
+    """Derived fields: index.runs (by block: the id of an entry of settings.yaml), and on each project its runs
+    (p['_runs']) and on each row the run of its code (impl['_run'])."""
     index.runs = {}
     for p in index.projects:
         p["_runs"] = []
@@ -315,18 +361,19 @@ def enrich(index) -> None:
     v["stale"] = [r for r in v["results"] if current and r.get("inputs") != current]
     for spec in v["settings"].get("metrics") or []:
         m = index.metric[spec["metric"]]
+        bid = block_id(spec)
         runs = []
         for r in v["results"]:
             if r in v["stale"]:
                 continue
-            res = (r.get("metrics") or {}).get(m["id"])
+            res = (r.get("metrics") or {}).get(bid)
             if not res:
                 continue
             p = index.project[r["project"]]
             row = next((i for i in p["_impls"] if i["metric"] == m["id"] and i["reference"] == res["reference"]), None)
             # Only the samples that are run for this metric (the results may hold others from earlier runs).
             ok = {s["id"] for s in samples if allowed(s, m["id"])}
-            runs.append({"result": r, "project": p, "row": row,
+            runs.append({"result": r, "project": p, "row": row, "block": bid,
                          "values": {k: x for k, x in (res.get("values") or {}).items() if k in ok},
                          "errors": {k: x for k, x in (res.get("errors") or {}).items() if k in ok},
                          "calls": res.get("calls") or {}})
@@ -397,7 +444,7 @@ def enrich(index) -> None:
         published: dict[str, list[dict]] = {}
         used_ids = {s["id"]: s for s in used}
         for x in (v.get("published") or {}).get("values") or []:
-            if x["metric"] != m["id"] or x["sample"] not in used_ids:
+            if x["metric"] != bid or x["sample"] not in used_ids:
                 continue
             values = table.get(x["quantity"], {}).get(x["sample"], {})
             entry = {**x, "_sample": used_ids[x["sample"]], "_source": sources.get(x["source"], {}),
@@ -425,17 +472,22 @@ def enrich(index) -> None:
             for by_run in by_q.values():
                 for c in by_run.values():
                     c.update({k: y for k, y in (summed(c.pop("found")) or {}).items() if k in ("max", "gap", "worst")})
-        index.runs[m["id"]] = {"metric": m, "spec": spec, "reference": index.ref.get(spec["reference"]),
+        index.runs[bid] = {"id": bid, "metric": m, "spec": spec, "reference": index.ref.get(spec["reference"]),
                                "runs": runs, "ids": ids, "samples": used, "quantities": quantities,
                                "table": table, "median": median, "diff": diff, "gap": gap, "pairs": pairs,
                                "spread": spread, "published": published, "checks": checks,
                                "sources": sources,
                                "by_id": {run["result"]["runner"]: run for run in runs},
                                "date": max(run["result"]["date"] for run in runs)}
+    # A metric that is run in several editions: its blocks are named with their edition.
+    for r in index.runs.values():
+        r["several"] = sum(x["metric"] is r["metric"] for x in index.runs.values()) > 1
+        r["name"] = r["metric"]["name"] + (f", {r['reference']['label']}" if r["several"] and r["reference"]
+                                           else "")
 
 
 def chart_data(index, mid: str) -> dict:
-    """What the comparison charts of a metric's results page read: compact, numbers only."""
+    """What the comparison charts of a results page (one block) read: compact, numbers only."""
     r = index.runs[mid]
     return {
         "runners": [{"id": run["result"]["runner"], "name": run["project"]["name"],

@@ -20,8 +20,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -130,9 +132,16 @@ def checkout(spec: dict, cache: Path = CACHE) -> Path:
 
 def build(spec: dict, cache: Path = CACHE) -> Path:
     """Build a project that is not published as a package, from its source at the pinned commit, with the pinned
-    tools (in their own virtual environment); return the wheel."""
+    tools (in their own virtual environment); return the wheel. A recipe's `overlay` names a folder of the runner
+    that is copied into the checkout first: a small binding that makes a library of another language callable from
+    the adapter."""
     recipe = spec["environment"]["build"]
     src = checkout(spec, cache)
+    if recipe.get("overlay"):
+        target = src / _overlay(spec).name
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(_overlay(spec), target)
     tools = cache / "envs" / f"{spec['id']}-build"
     if not (tools / "bin" / "python").exists():
         subprocess.run([sys.executable, "-m", "venv", str(tools)], check=True)
@@ -149,10 +158,32 @@ def build(spec: dict, cache: Path = CACHE) -> Path:
     return wheels[0]
 
 
+def _overlay(spec: dict) -> Path:
+    """The folder of the runner that its build recipe copies into the checkout (a plain name, inside the runner)."""
+    name = str(spec["environment"]["build"]["overlay"])
+    folder = spec["dir"] / name
+    if "/" in name or name.startswith(".") or not folder.is_dir():
+        raise SystemExit(f"{spec['id']}: overlay must name a folder of the runner")
+    return folder
+
+
+def uses_source(spec: dict) -> bool:
+    """Whether a Python runner's command names {source}: the project is then run from a checkout of its source at
+    the pinned commit (a project that is not published as a package and needs no build), which the adapter adds to
+    its import path."""
+    return any("{source}" in part for part in spec.get("command") or [])
+
+
 def run(runner_id: str, inputs: Path, output: Path, interpreter: str | None = None, *,
-        container: bool = False) -> None:
+        container: bool = False, jobs: int = 1, chunk_seconds: float = 60.0,
+        blocks: list[str] | None = None) -> None:
     """Start the adapter in the runner's environment, with a clean set of environment variables: no tokens or
-    other secrets of the calling process reach the project's code."""
+    other secrets of the calling process reach the project's code. With `jobs` > 1, or with `blocks` (only these
+    metrics of the runner), the inputs are run in parts (see `run_in_parts`)."""
+    if jobs > 1 or blocks:
+        run_in_parts(runner_id, inputs, output, interpreter, container=container, jobs=max(jobs, 1),
+                     chunk_seconds=chunk_seconds, blocks=blocks)
+        return
     spec = load(runner_id)
     if container:
         run_in_container(spec, inputs, output)
@@ -166,12 +197,154 @@ def run(runner_id: str, inputs: Path, output: Path, interpreter: str | None = No
     else:
         if interpreter is None:
             interpreter = str(environment(runner_id))
-        command = [*(part.format(interpreter=interpreter) for part in spec["command"]), str(inputs.resolve()),
-                   str(output.resolve())]
+        source = str(checkout(spec).resolve()) if uses_source(spec) else ""
+        command = [*(part.format(interpreter=interpreter, source=source) for part in spec["command"]),
+                   str(inputs.resolve()), str(output.resolve())]
     keep = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "TMPDIR") if k in os.environ}
     keep.update(CLEAN_ENV)
     output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(command, cwd=spec["dir"], env=keep, check=True)
+
+
+# --- Runs in parts -----------------------------------------------------------------------------------------------
+
+def chunks(samples: list[dict], seconds: float) -> list[list[dict]]:
+    """The samples of a manifest dealt into parts of at most `seconds` of sound each (a longer sample is a part of
+    its own): the longest first, each into the first part that still has room. The same samples always give the
+    same parts."""
+    parts: list[tuple[float, list[dict]]] = []
+    for s in sorted(samples, key=lambda s: (-float(s.get("duration") or 0), s["id"])):
+        d = float(s.get("duration") or 0)
+        for n, (total, members) in enumerate(parts):
+            if total + d <= seconds:
+                members.append(s)
+                parts[n] = (total + d, members)
+                break
+        else:
+            parts.append((d, [s]))
+    return [members for _, members in parts]
+
+
+def _fingerprint(spec: dict, members: list[dict]) -> str:
+    """What names the output of one part: the runner's folder (runner.yaml, the adapter, the locked environment)
+    and the inputs of the part. A part whose output is already there under this name is not run again."""
+    h = hashlib.sha256()
+    for path in sorted(p for p in spec["dir"].rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+        h.update(path.relative_to(spec["dir"]).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    for s in members:
+        h.update(json.dumps({k: s.get(k) for k in ("id", "sha256", "field", "skip", "metrics")},
+                            sort_keys=True).encode())
+    return h.hexdigest()[:16]
+
+
+def only_blocks(members: list[dict], every: list[str], blocks: list[str]) -> list[dict]:
+    """The samples of a part with their `metrics` limited to `blocks` (of the runner's metrics, `every`): an adapter
+    runs a sample only for the metrics that its entry lists."""
+    return [{**s, "metrics": [m for m in s.get("metrics", every) if m in blocks]} for s in members]
+
+
+def merge(parts: list[dict]) -> dict:
+    """The raw outputs of the parts of one run as one raw output. The parts must come from the same environment."""
+    merged: dict = {"values": {}, "errors": {}}
+    for raw in parts:
+        for key in ("runtime", "platform", "packages"):
+            if key in merged and merged[key] != raw.get(key):
+                raise SystemExit(f"the parts of the run differ in their {key}")
+            merged[key] = raw.get(key)
+        if "date" in raw:
+            merged["date"] = max(str(raw["date"]), merged.get("date", ""))
+        for key in ("values", "errors"):
+            for metric, by_sample in (raw.get(key) or {}).items():
+                merged[key].setdefault(metric, {}).update(by_sample)
+    return merged
+
+
+def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | None = None, *,
+                 container: bool = False, jobs: int = 2, chunk_seconds: float = 60.0,
+                 blocks: list[str] | None = None) -> None:
+    """Run the adapter on the inputs in parts, `jobs` of them at a time, and write their outputs as one raw output.
+    Each part is a folder with its own manifest and links to its files, and its output is kept beside the raw
+    output (<runner>.parts/), named after the runner's folder and the inputs of the part: when a run is started
+    again after it was interrupted, or after a part failed, the parts that are done are not run again. The values
+    are those of a run in one piece, as an adapter treats each sample by itself.
+
+    With `blocks`, only these metrics of the runner are run (the manifest of each part lists them for its samples),
+    and their values take the place of those in the raw output that is already there, which keeps its other
+    metrics: a metric is added to a runner without running the others again. Both must come from the same
+    environment."""
+    spec = load(runner_id)
+    manifest = json.loads((inputs / "manifest.json").read_text(encoding="utf-8"))
+    if blocks:
+        unknown = sorted(set(blocks) - set(spec["metrics"]))
+        if unknown:
+            raise SystemExit(f"{runner_id}: runner.yaml has no metric {', '.join(unknown)}")
+        manifest = {**manifest, "samples": only_blocks(manifest["samples"], list(spec["metrics"]), blocks)}
+    parts_dir = output.parent / f"{runner_id}.parts"
+    parts_dir.mkdir(parents=True, exist_ok=True)
+    if not container and spec["environment"]["kind"] == "python" and interpreter is None:
+        interpreter = str(environment(runner_id))  # made once, before the parts start
+    elif container:
+        container_environment(spec)
+    if spec["environment"]["kind"] == "matlab" or uses_source(spec):
+        checkout(spec)
+    todo = []
+    for members in chunks(manifest["samples"], chunk_seconds):
+        name = _fingerprint(spec, members)
+        todo.append((name, members, parts_dir / f"{name}.json"))
+
+    def one(part: tuple[str, list[dict], Path]) -> float:
+        name, members, target = part
+        if target.exists():
+            return 0.0
+        folder = parts_dir / f"{name}.inputs"
+        if folder.exists():
+            shutil.rmtree(folder)
+        folder.mkdir(parents=True)
+        for s in members:
+            try:
+                os.link(inputs / s["file"], folder / s["file"])
+            except OSError:
+                shutil.copyfile(inputs / s["file"], folder / s["file"])
+        (folder / "manifest.json").write_text(json.dumps({**manifest, "samples": members}), encoding="utf-8")
+        partial = parts_dir / f"{name}.partial.json"
+        started = time.monotonic()
+        try:
+            run(runner_id, folder, partial, interpreter, container=container)
+            json.loads(partial.read_text(encoding="utf-8"))  # a part that was cut off is not kept
+            partial.replace(target)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+        return time.monotonic() - started
+
+    failed = []
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = [(part, pool.submit(one, part)) for part in todo]
+        for part, future in futures:
+            try:
+                seconds = future.result()
+            except (subprocess.CalledProcessError, OSError, ValueError) as e:
+                failed.append(f"{', '.join(s['id'] for s in part[1])}: {e}")
+                continue
+            if seconds:
+                sound = sum(float(s.get("duration") or 0) for s in part[1])
+                print(f"{runner_id}: part {part[0]} ({len(part[1])} samples, {sound:.0f} s of sound) in "
+                      f"{seconds:.0f} s", flush=True)
+    if failed:
+        raise SystemExit(f"{runner_id}: {len(failed)} of {len(todo)} parts failed; the others are kept, so the "
+                         "run can be started again:\n  " + "\n  ".join(failed))
+    merged = merge([json.loads(target.read_text(encoding="utf-8")) for _, _, target in todo])
+    if blocks and output.exists():
+        # The other metrics stay as they are in the raw output; these ones are replaced.
+        before = json.loads(output.read_text(encoding="utf-8"))
+        for key in ("runtime", "packages"):
+            if before.get(key) != merged.get(key):
+                raise SystemExit(f"{runner_id}: the raw output that is there was made with another {key}; run "
+                                 "every metric again (without --blocks)")
+        for key in ("values", "errors"):
+            kept = {m: x for m, x in (before.get(key) or {}).items() if m not in blocks}
+            merged[key] = {**kept, **{m: x for m, x in merged[key].items() if m in blocks}}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(merged), encoding="utf-8")
 
 
 def _quoted(path: Path) -> str:
@@ -301,7 +474,13 @@ def container_build(spec: dict, cache: Path = CACHE) -> Path:
     dependencies; the checkout it starts from is only read."""
     recipe = spec["environment"]["build"]
     src = checkout(spec, cache).resolve()
-    out = (cache / "containers" / f"{spec['id']}-wheel-{spec['source']['commit'][:12]}").resolve()
+    recipe_digest = ""
+    if recipe.get("overlay"):  # a wheel is built again when the binding changes
+        h = hashlib.sha256()
+        for path in sorted(x for x in _overlay(spec).rglob("*") if x.is_file()):
+            h.update(path.relative_to(spec["dir"]).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+        recipe_digest = "-" + h.hexdigest()[:8]
+    out = (cache / "containers" / f"{spec['id']}-wheel-{spec['source']['commit'][:12]}{recipe_digest}").resolve()
     wheels = sorted(out.glob("*.whl"))
     if len(wheels) == 1:
         return wheels[0]
@@ -310,9 +489,14 @@ def container_build(spec: dict, cache: Path = CACHE) -> Path:
     out.mkdir(parents=True)
     tools = _binaries(recipe, cache)
     command = " ".join(part.format(out="/out") for part in recipe["command"])
-    _docker("run", "--rm", *_downloads(), "-v", f"{src}:/source:ro", "-v", f"{tools}:/tools:ro",
-            "-v", f"{out}:/out", image(recipe["image"]),
-            "sh", "-c", f"cp -r /source /build && cd /build && PATH=/tools:$PATH {command}")
+    mounts = ["-v", f"{src}:/source:ro", "-v", f"{tools}:/tools:ro", "-v", f"{out}:/out"]
+    copy = "cp -r /source /build"
+    if recipe.get("overlay"):
+        name = _overlay(spec).name
+        mounts += ["-v", f"{_overlay(spec).resolve()}:/overlay:ro"]
+        copy += f" && rm -rf /build/{name} && cp -r /overlay /build/{name}"
+    _docker("run", "--rm", *_downloads(), *mounts, image(recipe["image"]),
+            "sh", "-c", f"{copy} && cd /build && PATH=/tools:$PATH {command}")
     wheels = sorted(out.glob("*.whl"))
     if len(wheels) != 1:
         raise SystemExit(f"{spec['id']}: the build left {len(wheels)} wheels")
@@ -332,8 +516,10 @@ def run_in_container(spec: dict, inputs: Path, output: Path, cache: Path = CACHE
         os.chmod(work, 0o777)  # written by the container's unprivileged user
         mounts = ["-v", f"{inputs.resolve()}:/inputs:ro", "-v", f"{spec['dir'].resolve()}:/runner:ro",
                   "-v", f"{venv}:/venv:ro", "-v", f"{work}:/out"]
+        if uses_source(spec):  # the project's source at the pinned commit, read-only
+            mounts += ["-v", f"{checkout(spec, cache).resolve()}:/source:ro"]
         variables = [x for k, v in CLEAN_ENV.items() for x in ("-e", f"{k}={v}")]
-        command = [part.format(interpreter="/venv/bin/python") for part in spec["command"]]
+        command = [part.format(interpreter="/venv/bin/python", source="/source") for part in spec["command"]]
         _docker("run", "--rm", *LOCKED, *variables, *mounts, "-w", "/runner", ref, *command, "/inputs",
                 "/out/raw.json")
         output.parent.mkdir(parents=True, exist_ok=True)

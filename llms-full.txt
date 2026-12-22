@@ -2292,7 +2292,7 @@ MATLAB toolbox for sound quality analysis that bundles most psychoacoustic metri
 - **AI assistance:** disclosed — At v2.0, header comments in 44 files (24 of them in the graphical interface) say that changes or code written from August to October 2026 were assisted by Claude (Anthropic) and verified by the authors; 132 commits carry AI co-author trailers. Neither the README nor the v2.0 release notes have an AI statement.
 - **Paper:** Felix Greco, G., Merino-Martínez, R., Osses, A., & Langer, S. C. (2023). SQAT: a MATLAB-based toolbox for quantitative sound quality analysis. *Proceedings of INTER-NOISE 2023*, Chiba, Japan. https://doi.org/10.3397/IN_2023_1075
 - **How to cite:** The README asks for the toolbox itself: Felix Greco, G., Merino-Martínez, R., Osses, A., & Lotinga, M. J. B. (2026). *SQAT: a sound quality analysis toolbox for MATLAB*. Zenodo. It recommends citing the specific version used, since results differ between releases; each release has its own DOI (for v2.0, `citation.cff` gives 10.5281/zenodo.23387628). The paper above describes the first release. Software DOI: [10.5281/zenodo.7934709](https://doi.org/10.5281/zenodo.7934709). The repository has a [CITATION.cff](https://github.com/ggrecow/SQAT/blob/main/citation.cff) file. Name the version or commit you used.
-- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version v2.0, 9 December 2026; [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html): version v2.0, 9 December 2026
+- **Run by LISQM:** version v2.0, 9 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html)
 - **Entry checked:** 2026-10-19
 
 ## What it implements
@@ -2464,7 +2464,7 @@ Python library for sound quality metrics: ISO 532-1 loudness, DIN 45692 sharpnes
 - **AI assistance:** not stated
 - **Paper:** San Millán-Castillo, R., Latorre-Iglesias, E., Glesser, M., Wanty, S., Jiménez-Caminero, D., & Álvarez-Jimeno, J. M. (2021). MOSQITO: an open-source and free toolbox for sound quality metrics in the industry and education. *INTER-NOISE 2021*, INCE Conference Proceedings 263(5), 1164–1175. https://doi.org/10.3397/IN-2021-1767
 - **How to cite:** Cite the paper above. Software DOI: [10.5281/zenodo.11026796](https://doi.org/10.5281/zenodo.11026796). The repository has a [CITATION.cff](https://github.com/Eomys/MoSQITo/blob/master/CITATION.cff) file. Name the version or commit you used.
-- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version 1.2.1, 9 December 2026; [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html): version 1.2.1, 9 December 2026; [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html): version PR #97, 11 December 2026
+- **Run by LISQM:** version 1.2.1, 9 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html); version PR #97, 11 December 2026: [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html)
 - **Entry checked:** 2026-10-08
 
 ## What it implements
@@ -3335,7 +3335,7 @@ C library with a typed Python interface and prebuilt wheels, written to make rep
 - **Maintainers:** Jiahua Zhang
 - **AI assistance:** disclosed — README and NOTICE state that it was developed with assistance from OpenAI Codex.
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
-- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version 0.2.2, 11 December 2026; [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html): version 0.2.2, 11 December 2026; [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html): version 0.2.2, 11 December 2026
+- **Run by LISQM:** version 0.2.2, 11 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html)
 - **Entry checked:** 2026-10-08
 
 ## What it implements
@@ -3875,7 +3875,7 @@ Python acoustics library (formerly PyOctaveBand) that added a large psychoacoust
 - **Maintainers:** José M. Requena Plens
 - **AI assistance:** disclosed — The draft paper (`paper/paper.md`) has an AI usage disclosure: language models drafted code, tests and documentation from the author's clause-by-clause readings, under the author's direction and review. 34 commits from July 2026 contain Claude Code session links.
 - **How to cite:** Software DOI: [10.5281/zenodo.21215280](https://doi.org/10.5281/zenodo.21215280). The repository has a [CITATION.cff](https://github.com/jmrplens/phonometry/blob/main/CITATION.cff) file. Name the version or commit you used.
-- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version 4.0.1, 9 December 2026; [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html): version 4.0.1, 9 December 2026
+- **Run by LISQM:** version 4.0.1, 9 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html)
 - **Entry checked:** 2026-11-01
 
 ## What it implements
@@ -4422,7 +4422,7 @@ Rust engine for ISO 532-1:2017 Zwicker loudness, formerly iso532-1-rs: stationar
 - **Maintainers:** cclin99
 - **AI assistance:** disclosed — The README describes "An AI-assisted Rust engine" developed "through human-directed AI collaboration"; all 103 commits up to 2026-12-02 carry co-author lines naming Claude or GPT models.
 - **How to cite:** The repository has a [CITATION.cff](https://github.com/cclin99/soneflow-rs/blob/main/CITATION.cff) file. Name the version or commit you used.
-- **Run by LISQM:** [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html): version 0.4.0, 9 December 2026
+- **Run by LISQM:** version 0.4.0, 9 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html)
 - **Entry checked:** 2026-12-02
 
 ## What it implements

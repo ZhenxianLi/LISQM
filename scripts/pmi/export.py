@@ -357,13 +357,14 @@ def _status(index: Index) -> dict:
 
 
 def run_json(index: Index, mid: str) -> str:
-    """Every value of LISQM's runs of one metric, with what is needed to read it: the implementations (version,
-    source, environment, calls, date, harness), the samples, the quantities, the medians and the differences from
-    them."""
+    """Every value of LISQM's runs of one metric in one edition, with what is needed to read it: the
+    implementations (version, source, environment, calls, date, harness), the samples, the quantities, the medians
+    and the differences from them. `mid` is the id of the block: the metric's id for its main edition."""
     r = index.runs[mid]
     inputs = index.validation.get("inputs") or {}
     out = {
-        "metric": mid,
+        "id": mid,
+        "metric": r["metric"]["id"],
         "reference": r["spec"]["reference"],
         "date": r["date"],
         **_status(index),

@@ -411,7 +411,7 @@
           function (t) { return fmtTick(t, scale.step); });
     hover(s, points);
     if (flagKey) flagKey.hidden = !flags;
-    summary.textContent = quantity[q].name + ' (' + unit + '): each mark is one sound sample, at the difference of '
+    summary.textContent = quantity[q].name + (unit ? ' (' + unit + ')' : '') + ': each mark is one sound sample, at the difference of '
       + 'an implementation’s value from ' + name(x) + (x === MEDIAN ? ', in per cent of the median.' :
       ', in per cent of the mean of the two values.')
       + (worst ? ' Largest: ' + name(worst.k) + ', ' + fmtDiff(worst.d) + ' (' + worst.s.title + ').' : '');
@@ -475,15 +475,15 @@
       mark(s1, px, py, p.s, q);
       p1.push({ x: px, y: py, lines: lines(p) });
     });
-    xAxis(s1, vs, nx, m.t + plotH, m.l, m.l + w1, (x === MEDIAN ? 'Mean of ' + name(y) + ' and the median ('
-          : 'Mean of the two (') + unit + ')', fmtV);
+    xAxis(s1, vs, nx, m.t + plotH, m.l, m.l + w1, (x === MEDIAN ? 'Mean of ' + name(y) + ' and the median'
+          : 'Mean of the two') + (unit ? ' (' + unit + ')' : ''), fmtV);
     yAxis(s1, ds, ny, m.l, m.t, m.t + plotH, 'Difference (%)', function (t) { return fmtTick(t, ds.step); });
     hover(s1, p1);
 
     // The values against each other, with the line y = x.
     var s2 = svg(side, plot + m.t + m.b, name(y) + ' against ' + name(x) + ', ' + quantity[q].name);
     var mx = mapper(vs, m.l, m.l + plot), my = mapper(vs, m.t + plot, m.t);
-    text(s2, m.l, 14, 'The values (' + unit + ')', 'chart-title');
+    text(s2, m.l, 14, 'The values' + (unit ? ' (' + unit + ')' : ''), 'chart-title');
     var g2 = el('g', { 'class': 'grid' }, s2);
     vs.ticks.forEach(function (t) {
       el('line', { x1: mx(t), x2: mx(t), y1: m.t, y2: m.t + plot, 'class': 'gridline' }, g2);
@@ -502,7 +502,7 @@
 
     var worst = pts.reduce(function (w, p) { return Math.abs(p.d) > Math.abs(w.d) ? p : w; });
     var marked = pts.filter(function (p) { return p.lv > 0; }).length;
-    summary.textContent = quantity[q].name + ' (' + unit + '), ' + pts.length + ' sound samples: ' + name(y)
+    summary.textContent = quantity[q].name + (unit ? ' (' + unit + ')' : '') + ', ' + pts.length + ' sound samples: ' + name(y)
       + ' differs from ' + name(x) + ' typically by ' + fmtDiff(median(pts.map(function (p) { return p.d; })))
       + ', at most by ' + fmtDiff(worst.d) + ' (' + worst.s.title + '), ' + per + '; '
       + (marked ? marked + (marked === 1 ? ' sample' : ' samples') + ' marked.' : 'no sample marked.');

@@ -1,0 +1,42 @@
+# sottek-hearing-model, run by LISQM (validation/README.md). The adapter run.py calls the functions below on every
+# input.
+project: sottek-hearing-model
+version: 0.1.14
+source:
+  package: pypi:sottek-hearing-model==0.1.14
+  url: https://pypi.org/project/sottek-hearing-model/0.1.14/
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [sottek-hearing-model==0.1.14]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py"]
+notes: >-
+  Nothing beyond the package's declared dependencies (bottleneck, matplotlib, numpy, PyQt6, SciPy, tqdm) is needed.
+  The sound field "free" is passed as soundfield="free_frontal", "diffuse" as soundfield="diffuse". The progress
+  bars are turned off (wait_bar=False) and the package's parallel processing too (parallel_cores=1). The functions
+  refuse signals of 300 ms or less. Fluctuation strength (shm_fluctuation_ecma) is only on the project's main
+  branch, not in release 0.1.14, and is not run.
+metrics:
+  loudness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel (mono input, so no binaural combination). tonality is the result of the call of
+      # tonality-ecma-418-2 below, computed once per sample: the README gives shm_loudness_ecma_from_comp for
+      # loudness when tonality is also computed (shm_loudness_ecma calls shm_tonality_ecma itself). The single
+      # value is the power mean of the loudness over time, leaving out the first 57 blocks at 187.5 Hz (304 ms).
+      N: shm_loudness_ecma_from_comp(tonality["spec_tonal_loudness"], tonality["spec_noise_loudness"])["loudness_powavg"][0]
+  roughness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel. The single value is the 90th percentile (numpy.percentile, linear interpolation) of the
+      # roughness over time (50 Hz), leaving out the first 16 values (320 ms).
+      R: shm_roughness_ecma(signal, fs, axis=0, soundfield=soundfield, wait_bar=False, parallel_cores=1)["roughness90pc"][0]
+  tonality-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel. The single value is the mean of the tonality over time, leaving out the first 57 blocks at
+      # 187.5 Hz (304 ms) and the values of 0.02 tu_HMS or less.
+      T: shm_tonality_ecma(signal, fs, axis=0, soundfield=soundfield, wait_bar=False, parallel_cores=1)["tonality_avg"][0]

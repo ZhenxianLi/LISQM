@@ -3,8 +3,9 @@
 For each sample: read LISQM's own signal from validation/sounds/, or download the file (checked against its
 SHA-256), take the named channel, scale it to pascals with its calibration, resample it to 48 kHz, and write it as a
 32-bit float WAV file. A manifest (manifest.json) lists the files with their SHA-256, the sound field of each sample,
-the seconds left out of its percentiles at its edges and, where they are limited, the metrics it is run for, so that
-every result names the exact inputs it was computed from. Downloaded files are only read as audio, never executed.
+the seconds left out of its percentiles at its edges and, where they are limited, the metrics it is run for (the ids
+of their entries in settings.yaml), so that every result names the exact inputs it was computed from. Downloaded
+files are only read as audio, never executed.
 
 `write_sounds` makes LISQM's own signals from their parameters (signals.py) and writes them to validation/sounds/,
 where they are kept in the repository; `check_sounds` tells whether the kept files are still what the parameters
@@ -30,6 +31,7 @@ from scipy.io import wavfile
 from scipy.signal import resample_poly
 
 from . import CACHE, DATA, FS, ROOT
+from . import settings
 from .signals import P_REF, make
 
 USER_AGENT = "LISQM-validation (+https://github.com/ZhenxianLi/LISQM)"
@@ -177,6 +179,7 @@ def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> di
     """Write every input and the manifest into out; return the manifest."""
     spec = load_samples()
     allowed = allowed_metrics(spec)
+    run = settings.load()
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -202,7 +205,9 @@ def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> di
             "level": round(20 * math.log10(rms / P_REF), 2) if rms > 0 else None,
             "field": sample.get("field", "free"),
             "skip": sample.get("skip", [0, 0]),
-            **({"metrics": list(allowed[sample["id"]])} if allowed[sample["id"]] is not None else {}),
+            # The entries of settings.yaml that the sample is run for, where samples.yaml limits its metrics.
+            **({"metrics": settings.of_metrics(allowed[sample["id"]], run)} if allowed[sample["id"]] is not None
+               else {}),
         })
     manifest = {
         "prepared": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
