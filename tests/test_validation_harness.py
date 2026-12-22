@@ -138,6 +138,10 @@ class CollectTest(unittest.TestCase):
                                           "errors": {"sharpness": {"other": "an error"}}}, manifest)
         self.assertEqual(out["sharpness"]["values"], {"sine-1k-40": {"S": 1.5}})
         self.assertEqual(out["sharpness"]["errors"], {})
+        # A metric that the raw output names without a value or an error was not run (--blocks): it is left out.
+        out = collect.results("mosqito", {"values": {"sharpness": {"sine-1k-40": {"S": 1.5}}, "loudness-zwicker": {}},
+                                          "errors": {"loudness-zwicker": {}}}, manifest)
+        self.assertEqual(set(out), {"sharpness"})
 
 
 @unittest.skipIf(np is None, NEEDS)

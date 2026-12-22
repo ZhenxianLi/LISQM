@@ -119,7 +119,8 @@ def results(runner_id: str, raw: dict, manifest: dict, allowed: dict[str, list[s
     failed. Stops at anything the settings do not ask for. The values and errors of a metric are left out for the
     samples that are not run for it; `allowed` gives the metrics of each sample (by default from samples.yaml).
     Samples that are not in the manifest are left out: a run on an earlier, larger set of the same files gives the
-    same values for the samples that remain."""
+    same values for the samples that remain. A metric without a value or an error for any sample was not run, and
+    is left out."""
     spec = runners.load(runner_id)
     samples = {s["id"]: s for s in manifest["samples"]}
     entries = blocks()
@@ -157,6 +158,8 @@ def results(runner_id: str, raw: dict, manifest: dict, allowed: dict[str, list[s
                 if isinstance(message, dict):
                     message = "; ".join(f"{k}: {v}" for k, v in message.items())
                 errors[sample] = _text(message)
+        if not values and not errors:
+            continue  # not run: the raw output of a run of some metrics only (--blocks) names the others, empty
         metrics[metric] = {
             "reference": spec["metrics"][metric]["reference"],
             "calls": {k: _text(v) for k, v in spec["metrics"][metric]["calls"].items()},

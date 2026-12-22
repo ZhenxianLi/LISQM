@@ -67,7 +67,8 @@ different editions are not compared with each other.
    values and errors of a metric are left out for the samples that are not run for it (`metrics` of the sample, or
    else of its source, in `samples.yaml`), and those of samples that are not in the inputs: when samples are
    removed from `samples.yaml`, `prepare` and `collect` again from the same raw output, as the files that remain
-   are the same. A quantity with a `from` rule in `settings.yaml` is computed by LISQM from the time series that
+   are the same. A metric of the runner that has no value and no error in the raw output was not run (a run of
+   some entries only, `--blocks`) and is left out of the results. A quantity with a `from` rule in `settings.yaml` is computed by LISQM from the time series that
    the rule names, the same way for every implementation: its mean, its largest value or a percentile, with or
    without the skipped edges of a sample (N5, N50 and Nmax from the loudness-time series; K and K5 from the
    tonality-time series; the roughness after Daniel and Weber as the mean of its frames). Every other quantity is
