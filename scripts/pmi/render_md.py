@@ -22,13 +22,15 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        validation_groups, validation_label, version_label,
                        LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff, fmt_seconds, fmt_value,
                        follows_what, in_unit, not_run, published_intro, series_note,
-                       is_preview, marked_count, origins_line, preview_version, run_environment, run_errors,
+                       is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
+                       run_environment, run_errors,
                        run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
+                       samples_run,
                        run_short, sample_source_short,
                        spread_line, spread_short, worst_sample)
 from . import relations as RL
 from . import validation as V
-from .export import CSV_FIELDS
+from .export import csv_fields
 from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS,
                     UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, run_path)
 from .text import first_sentence, join_words, long_date, month, oneline, plain, plural
@@ -704,18 +706,19 @@ def run_line(index: Index, i: dict, named: bool = False) -> str:
     name = _namer(index)
     what = f" ({i['_metric']['name']})" if named else ""
     preview = " (preview)" if is_preview(index) else ""
-    n = len(run["values"]) + len(run["errors"])
+    n = samples_run(run)
     bits = [f"{long_date(run['result']['date'])}, {run_name(run)}, {plural(n, 'sound sample')}."]
     qs = [q for q in r["quantities"] if run["summary"].get(q["id"])]
     if len(r["runs"]) < 2 or not qs:
-        bits.append("No other implementation has been run yet, so there is nothing to compare with.")
+        bits.append(nothing_to_compare(r))
     else:
         parts = []
         for q in qs:
             x = run["summary"][q["id"]]
             text = f"{q['name']} typically {fmt_diff(x['typical'])}, at most {fmt_diff(x['max'])}"
             if x["marked"]:
-                text += f" ({worst_sample(r, x, q)}; {marked_count(x, of=True)} samples marked)"
+                where = f"{worst_sample(r, x, q)}; " if x["max"] else ""
+                text += f" ({where}{marked_count(x, of=True)} samples marked)"
             parts.append(text)
         bits.append(f"From the median of {plural(len(r['runs']), 'implementation')}: " + "; ".join(parts) + ".")
     bits += check_lines(r, run)
@@ -1019,7 +1022,8 @@ def run_page(index: Index, mid: str) -> str:
                 if rid in values and single:
                     row.append(fmt_value(values[rid]))
                 elif rid in values:
-                    row.append(f"{fmt_value(values[rid])} ({fmt_diff(r['diff'][q['id']][s['id']].get(rid))})")
+                    d = r["diff"][q["id"]].get(s["id"], {}).get(rid)
+                    row.append(fmt_value(values[rid]) + (f" ({fmt_diff(d)})" if d is not None else ""))
                 else:
                     row.append("no value" if s["id"] in run["errors"] else "—")
             rows.append(row)
@@ -1061,7 +1065,7 @@ def run_page(index: Index, mid: str) -> str:
               f"[Every value (JSON)]({absolute(index, f'validation/{mid}.json')}) · "
               f"[The sound samples (CSV)]({absolute(index, 'validation/samples.csv')}) · "
               f"[The results of each runner]({repo}/tree/main/data/validation/results)", ""]
-    lines += [f"- `{k}`: {t}" for k, t in CSV_FIELDS] + [""]
+    lines += [f"- `{k}`: {t}" for k, t in csv_fields(r)] + [""]
     inputs = index.validation.get("inputs") or {}
     cite = (f"{site} {index.site.get('version', '')}"
             + (f" (preview of {preview_version(index)})" if is_preview(index) else "")

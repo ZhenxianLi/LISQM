@@ -812,9 +812,12 @@ def fmt_value(x: float | None) -> str:
 
 def fmt_diff(d: float | None, sign: bool = True) -> str:
     """A difference in per cent, with a true minus sign and a no-break space before the sign of per cent, so that
-    the number and the sign stay on one line: "+0.27 %", "−1.64 %", "0.00 %" (below 0.005 %)."""
+    the number and the sign stay on one line: "+0.27 %", "−1.64 %", "0.00 %" (below 0.005 %). "from 0" for a
+    value that is not 0 against a median of 0, which has no difference in per cent (an infinite one)."""
     if d is None:
         return "—"
+    if math.isinf(d):
+        return "from 0"
     if abs(d) < 0.005:
         return "0.00\u00a0%"
     text = f"{abs(d):.2f}\u00a0%"
@@ -940,6 +943,19 @@ def worst_sample(r: dict, x: dict, q: dict) -> str:
     return s["title"] + (f": {flag}" if flag else "")
 
 
+def samples_run(run: dict) -> int:
+    """How many samples an implementation was run on: a sample can have a value for one quantity and an error for
+    another."""
+    return len(set(run["values"]) | set(run["errors"]))
+
+
+def nothing_to_compare(r: dict) -> str:
+    """What the run of a single implementation says instead of its differences; a metric that is run in several
+    editions has other implementations, of other editions."""
+    return (f"No other implementation{' of this edition' if r['several'] else ''} has been run yet, so there is "
+            "nothing to compare with.")
+
+
 def marked_count(x: dict, of: bool = False) -> str:
     """How many samples a comparison marks: "15 marked" ("15 of 324 marked"), "1 strongly"."""
     text = f"{x['marked']} of {x['n']}" if of else str(x["marked"])
@@ -954,8 +970,9 @@ def spread_line(r: dict, q: dict) -> str:
         return ""
     marked = (f"marked on {x['marked']} of {plural(x['n'], 'sample')}"
               + (f", {x['strong']} strongly" if x["strong"] else "")) if x["marked"] else "none marked"
+    where = f" ({worst_sample(r, x, q)})" if x["worst"] else ""
     return (f"{q['name']}: typically {fmt_diff(x['typical'], sign=False)}, at most "
-            f"{fmt_diff(x['max'], sign=False)} ({worst_sample(r, x, q)}); {marked}")
+            f"{fmt_diff(x['max'], sign=False)}{where}; {marked}")
 
 
 def spread_short(r: dict) -> str:
@@ -969,7 +986,7 @@ def spread_short(r: dict) -> str:
     bits = [f"{n} typically {fmt_diff(x['typical'], sign=False)} apart, at most {fmt_diff(x['max'], sign=False)}"
             for n, x in marked]
     if calm:
-        top = max(abs(x["max"]) for _, x in calm)
+        top = max((abs(x["max"]) for _, x in calm if x["max"] is not None), default=None)
         bits.append(f"{join_words([n for n, _ in calm])} at most {fmt_diff(top, sign=False)}"
                     + ("" if marked else " apart"))
     if not bits:
@@ -1025,7 +1042,7 @@ def check_lines(r: dict, run: dict | None = None) -> list[str]:
             found = [c for rid, c in by_run.items() if run is None or rid == run["result"]["runner"]]
             if not found:
                 continue
-            worst = max(found, key=lambda c: abs(c["max"]))
+            worst = max(found, key=lambda c: abs(c["max"] or 0))
             n = max(c["n"] for c in found)
             tol = max(c["tolerance"] for c in found)
             if tol:
@@ -1081,11 +1098,12 @@ def runs_intro(index: Index) -> str:
 def runs_byline(index: Index, preview: bool = True) -> str:
     """When the runs were made, of what and on how many samples; with `preview`, first that they are a preview of
     the version that brings them."""
-    runs = index.runs
+    runs = index.runs  # one entry per metric and edition: a metric that is run in several editions counts once
+    n_metrics = len({r["metric"]["id"] for r in runs.values()})
     n_impl = len({run["result"]["runner"] for r in runs.values() for run in r["runs"]})
     n_samples = len({s["id"] for r in runs.values() for s in r["samples"]})
     date = max(r["date"] for r in runs.values())
-    text = (f"run on {long_date(date)}: {plural(n_impl, 'implementation')} of {plural(len(runs), 'metric')} on "
+    text = (f"run on {long_date(date)}: {plural(n_impl, 'implementation')} of {plural(n_metrics, 'metric')} on "
             f"{plural(n_samples, 'sound sample')}")
     if preview and is_preview(index):
         return f"Preview of version {preview_version(index)}, {text}"
@@ -1158,11 +1176,15 @@ def run_reading(index: Index, r: dict | None = None) -> str:
         return ("One implementation of this edition was run. Its values are listed as it returned them, with the "
                 "settings below, and are not compared with any other: a value by itself does not show that the "
                 f"implementation follows {follows}.{published}")
+    zero = ("" if not r else
+            " Where the median of a sample is 0, a value that is not 0 has no difference in per cent (“from 0” in "
+            "the tables): it is marked by its difference in the unit alone, the typical difference counts it as "
+            "larger than any other, and the largest difference leaves it out.")
     return ("Each value is compared with the median of the implementations for the same sample, in per cent of the "
             "median, and every two implementations with each other, in per cent of the mean of their two values. "
             "Typical is the median over the samples, and the largest difference names its sample. Differences are "
             "marked from 1\u00a0%, and more strongly from 5\u00a0%, when the values also differ by at least 0.01 or 0.1"
-            f"{unit}{'' if unit.endswith('.') else '.'} Neither the median nor any implementation is a reference "
+            f"{unit}{'' if unit.endswith('.') else '.'}{zero} Neither the median nor any implementation is a reference "
             "value: agreement shows that implementations compute the same numbers, not that any of them follows "
             f"{follows}, and where implementations share code the median leans towards them.{published}")
 

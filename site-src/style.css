@@ -1957,6 +1957,11 @@ dl.validation dd .lisqm-run {
   margin: .3rem 0;
 }
 
+/* Its table scrolls sideways where the screen is narrower than its columns. */
+.lisqm-run .table-wrap {
+  margin: .25rem 0 .4rem;
+}
+
 .lisqm-run .run-head {
   font-family: var(--sans);
   font-size: .85rem;
@@ -1971,7 +1976,7 @@ dl.validation dd .lisqm-run {
 /* Its numbers in a small table: a column per quantity. */
 table.run-box {
   width: auto;
-  margin: .25rem 0 .4rem;
+  margin: 0;
   font-size: .88rem;
   background: transparent;
 }

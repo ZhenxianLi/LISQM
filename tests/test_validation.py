@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "validation"))
 
 import build  # noqa: E402
-from pmi import describe  # noqa: E402
+from pmi import describe, export, render_html, render_md  # noqa: E402
 from pmi import validation as V  # noqa: E402
 from pmi.data import Index, load  # noqa: E402
 
@@ -68,15 +68,22 @@ class RunsTest(unittest.TestCase):
                 for (a, b), x in r["pairs"][q["id"]].items():
                     # Both directions: the same differences with the other sign, the same counts.
                     y = r["pairs"][q["id"]][(b, a)]
-                    self.assertAlmostEqual(y["typical"], -x["typical"])
-                    self.assertAlmostEqual(y["max"], -x["max"])
-                    self.assertEqual((y["n"], y["marked"], y["strong"], y["worst"]),
-                                     (x["n"], x["marked"], x["strong"], x["worst"]))
-                    self.assertGreaterEqual(abs(x["max"]), abs(x["typical"]))
+                    for key in ("typical", "max", "gap"):
+                        self.assertEqual(y[key], None if x[key] is None else -x[key])
+                    self.assertEqual((y["n"], y["marked"], y["strong"], y["worst"], y["zero"]),
+                                     (x["n"], x["marked"], x["strong"], x["worst"], x["zero"]))
+                    if not x["zero"]:
+                        self.assertGreaterEqual(abs(x["max"]), abs(x["typical"]))
+                    both = [v for v in r["table"][q["id"]].values() if a in v and b in v]
+                    self.assertEqual(x["n"], len(both))  # also the samples on which both give 0
                     self.assertLessEqual(x["strong"], x["marked"])
                     self.assertLessEqual(x["marked"], x["n"])
                     self.assertLessEqual(x["n"], len(r["samples"]))
                 for sid, values in r["table"][q["id"]].items():
+                    if len(values) < 2:  # a single value is not compared with itself
+                        for found in (r["median"], r["diff"], r["gap"]):
+                            self.assertNotIn(sid, found[q["id"]])
+                        continue
                     med = r["median"][q["id"]][sid]
                     self.assertLessEqual(min(values.values()), med)
                     self.assertGreaterEqual(max(values.values()), med)
@@ -121,8 +128,9 @@ class RunsTest(unittest.TestCase):
                     if "low" in x:
                         self.assertEqual(x["_within"][rid], x["low"] <= y <= x["high"])
                 # not part of the median
-                self.assertEqual(r["median"][x["quantity"]][x["sample"]],
-                                 statistics.median(r["table"][x["quantity"]][x["sample"]].values()))
+                values = r["table"][x["quantity"]][x["sample"]].values()
+                self.assertEqual(r["median"][x["quantity"]].get(x["sample"]),
+                                 statistics.median(values) if len(values) > 1 else None)
 
     def test_check_finds_bad_published_values(self) -> None:
         tmp, root = copy_data()
@@ -311,7 +319,12 @@ class RunsTest(unittest.TestCase):
         it is marked from 1 % (and 0.01 in the unit) and strongly from 5 % (and 0.1 in the unit)."""
         self.assertAlmostEqual(V.pair_percent(1.0, 1.1), -V.pair_percent(1.1, 1.0))
         self.assertAlmostEqual(V.pair_percent(1.0, 1.1), 100 * 0.1 / 1.05)
-        self.assertIsNone(V.pair_percent(0.0, 0.0))
+        self.assertEqual(V.percent(1.5, 1.0), 50.0)
+        # Two zeros agree; another value against 0 has no difference in per cent, but is one all the same.
+        self.assertEqual((V.percent(0.0, 0.0), V.pair_percent(0.0, 0.0), V.percent(0, 0.0)), (0.0, 0.0, 0.0))
+        self.assertEqual((V.percent(0.5, 0.0), V.percent(-0.5, 0.0)), (math.inf, -math.inf))
+        self.assertEqual((V.pair_percent(-1.0, 1.0), V.pair_percent(1.0, -1.0)), (math.inf, -math.inf))
+        self.assertEqual([V.level(math.inf, g) for g in (0.009, 0.01, -0.09, 0.1)], [0, 1, 1, 2])
         self.assertEqual(V.level(0.9), 0)
         self.assertEqual(V.level(-1.2), 1)
         self.assertEqual(V.level(6.0), 2)
@@ -321,10 +334,129 @@ class RunsTest(unittest.TestCase):
         x = V.summed([(0.5, 0.01, "a"), (-2.0, -0.05, "b"), (1.5, 0.2, "c")])
         self.assertEqual((x["n"], x["typical"], x["max"], x["worst"], x["marked"], x["strong"]),
                          (3, 0.5, -2.0, "b", 2, 0))
+        self.assertEqual(x["zero"], 0)
+
+    def test_summed_with_differences_from_zero(self) -> None:
+        """Infinite differences are counted and marked, take part in the median, and are not the largest."""
+        inf = math.inf
+        x = V.summed([(0.0, 0.0, "a"), (2.0, 0.05, "b"), (inf, 0.5, "c"), (inf, 0.001, "d"), (0.5, 0.1, "e")])
+        self.assertEqual(x, {"n": 5, "typical": 2.0, "max": 2.0, "gap": 0.05, "worst": "b", "marked": 2,
+                             "strong": 1, "zero": 2})
+        only = V.summed([(inf, 0.5, "a"), (-inf, -0.02, "b")])
+        self.assertEqual(only, {"n": 2, "typical": None, "max": None, "gap": None, "worst": None, "marked": 2,
+                                "strong": 1, "zero": 2})
+        self.assertEqual(V.turned(only), only)
+        self.assertIsNone(V.summed([(0.0, 0.0, "a"), (inf, 0.5, "b")])["typical"])
+        self.assertIsNone(V.summed([]))
+        for cell in (render_html._summary_cell(only), render_md._summary(only)):
+            self.assertIn("—", cell)
+            self.assertIn("2, 1 strongly", cell)
+            self.assertNotIn("inf", cell)
+
+    def test_a_median_of_zero_and_a_single_value(self) -> None:
+        """On the pages and in the files: a value against a median of 0 is "from 0" and marked; a sample with one
+        value has no median and no difference; a sample with a value and an error counts once."""
+        tmp, root = copy_data()
+        with tmp:
+            mid = "tonality-aures"
+            for path in (root / "data" / "validation" / "results").glob("*.json"):
+                result = json.loads(path.read_text(encoding="utf-8"))
+                if mid not in result["metrics"]:
+                    continue
+                values = result["metrics"][mid]["values"]
+                first = result["runner"] == "mosqito-pr97"
+                values["sine-8k-60"] = {"K": 0.67774 if first else 0.0, "K5": 0.0}
+                if first:
+                    values["sine-1k-60"] = {"K": 0.5}
+                    result["metrics"][mid].setdefault("errors", {})["sine-1k-60"] = "K5: not a number"
+                else:
+                    values.pop("sine-1k-60", None)
+                path.write_text(json.dumps(result), encoding="utf-8")
+            index = load(root)
+            r = index.runs[mid]
+            run = r["by_id"]["mosqito-pr97"]
+            self.assertEqual(r["diff"]["K"]["sine-8k-60"]["mosqito-pr97"], math.inf)
+            self.assertGreaterEqual(run["summary"]["K"]["zero"], 1)
+            self.assertEqual(describe.samples_run(run), len(run["values"]))
+            self.assertIn("sine-1k-60", run["errors"])
+            for box in (render_html._run_box(index, "projects/mosqito.html", run["row"]),
+                        render_md.run_line(index, run["row"])):
+                self.assertIn(f"{len(run['values'])} sound samples", box)
+
+            page = render_html.run_page(index, mid)
+            row = page.split('id="v-K-sine-8k-60"', 1)[1].split("</tr>", 1)[0]
+            self.assertTrue(row.startswith(' data-marked="1">'))
+            self.assertIn('<span class="diff d5">from 0</span>', row)
+            row = page.split('id="v-K-sine-1k-60"', 1)[1].split("</tr>", 1)[0]
+            self.assertTrue(row.startswith(">"))
+            self.assertIn('<td class="med">—</td>', row)
+            self.assertNotIn("%", row)
+            title = {s["id"]: s["title"] for s in r["samples"]}
+            md = render_md.run_page(index, mid)
+            self.assertIn(f"| {title['sine-8k-60']} | 0 | 0.6777 (from 0) | 0 (0.00 %) |", md)
+            self.assertIn(f"| {title['sine-1k-60']} | — | 0.5000 | — | — |", md)
+            for text in (page, md):
+                self.assertIn("Where the median of a sample is 0,", text)
+                self.assertIn("empty (null in the JSON file) where the median is 0", text)
+
+            data = json.loads(export.run_json(index, mid), parse_constant=self.fail)
+            self.assertIsNone(data["difference_percent"]["K"]["sine-8k-60"]["mosqito-pr97"])
+            self.assertEqual(data["difference_percent"]["K"]["sine-8k-60"]["metasona"], 0)
+            self.assertNotIn("sine-1k-60", data["median"]["K"])
+            rows = {(x["sample"], x["quantity"], x["implementation"]): x
+                    for x in csv.DictReader(io.StringIO(export.run_csv(index, mid)))}
+            x = rows[("sine-8k-60", "K", "mosqito-pr97")]
+            self.assertEqual((x["value"], x["median"], x["difference_percent"]), ("0.67774", "0.0", ""))
+            x = rows[("sine-1k-60", "K", "mosqito-pr97")]
+            self.assertEqual((x["value"], x["median"], x["difference_percent"]), ("0.5", "", ""))
+
+    def test_one_implementation_is_not_compared_in_the_files(self) -> None:
+        single = [mid for mid, r in self.index.runs.items() if len(r["runs"]) == 1]
+        self.assertTrue(single)
+        for mid, r in self.index.runs.items():
+            folder = self.site / "validation"
+            data = json.loads((folder / f"{mid}.json").read_text(encoding="utf-8"), parse_constant=self.fail)
+            text = (folder / f"{mid}.csv").read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("sample,class,category,sample_source,quantity,unit,implementation,"
+                                            "version,value,error,median,difference_percent\n"), mid)
+            pages = [(folder / f"{mid}{end}").read_text(encoding="utf-8") for end in (".html", ".md")]
+            if mid not in single:
+                self.assertTrue(data["comparison"], mid)
+                continue
+            self.assertEqual(data["comparison"], [], mid)
+            for q in r["quantities"]:
+                self.assertEqual((data["median"][q["id"]], data["difference_percent"][q["id"]]), ({}, {}), mid)
+            for row in csv.DictReader(io.StringIO(text)):
+                self.assertEqual((row["median"], row["difference_percent"]), ("", ""), mid)
+            for page in pages:
+                self.assertIn("Empty here: the values of a single implementation are not compared.", page)
+                self.assertNotIn("in per cent of the median", page)
+
+    def test_the_byline_counts_metrics(self) -> None:
+        """A metric that is run in several editions counts once."""
+        metrics = {r["metric"]["id"] for r in self.index.runs.values()}
+        self.assertLess(len(metrics), len(self.index.runs))
+        self.assertIn(f" of {len(metrics)} metrics on ", describe.runs_byline(self.index))
+
+    def test_a_run_with_nothing_to_compare_with(self) -> None:
+        """The box of a single implementation says whether it is the only one, or the only one of its edition."""
+        seen = set()
+        for r in self.index.runs.values():
+            if len(r["runs"]) > 1:
+                continue
+            seen.add(r["several"])
+            text = ("No other implementation of this edition has been run yet, so there is nothing to compare with."
+                    if r["several"] else
+                    "No other implementation has been run yet, so there is nothing to compare with.")
+            row = r["runs"][0]["row"]
+            self.assertIn(text, render_html._run_box(self.index, "projects/x.html", row))
+            self.assertIn(text, render_md.run_line(self.index, row))
+        self.assertEqual(seen, {True, False})
 
     def test_texts(self) -> None:
         self.assertEqual(describe.fmt_diff(-1.6449), "−1.64\u00a0%")
         self.assertEqual(describe.fmt_diff(0.004), "0.00\u00a0%")
+        self.assertEqual([describe.fmt_diff(d) for d in (math.inf, -math.inf, None)], ["from 0", "from 0", "—"])
         self.assertEqual(describe.fmt_value(0.99816), "0.9982")
         self.assertEqual(describe.fmt_value(16.2292), "16.23")
         self.assertEqual(describe.fmt_seconds(0.25), "0.25 s")

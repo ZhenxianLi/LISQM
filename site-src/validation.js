@@ -117,13 +117,23 @@
   }
 
   // The difference of b from a: in per cent of the median when a is the median, else of the mean of the two (so
-  // that a pair has one difference, whichever way round), as on the rest of the page.
+  // that a pair has one difference, whichever way round), as on the rest of the page. Equal values: 0, also two
+  // zeros. Another value than 0 against a median (or a mean) of 0: infinite, counted and marked but not drawn.
   function difference(a, b, x) {
-    if (x === MEDIAN) return a ? 100 * (b - a) / a : null;
-    return a + b ? 200 * (b - a) / (a + b) : null;
+    if (a === b) return 0;
+    var of = x === MEDIAN ? a : (a + b) / 2;
+    return of ? 100 * (b - a) / of : (b > a ? Infinity : -Infinity);
   }
 
-  // How strongly a difference is marked: 0, 1 or 2 (from MARKS and FLOORS in the unit, as the tables).
+  // The sentence that says how many differences are not drawn (empty for none).
+  function notDrawn(n, x) {
+    if (!n) return '';
+    return ' Not drawn: ' + n + (n === 1 ? ' value' : ' values') + ' where the '
+      + (x === MEDIAN ? 'median' : 'mean of the two') + ' is 0.';
+  }
+
+  // How strongly a difference is marked: 0, 1 or 2 (from MARKS and FLOORS in the unit, as the tables; an infinite
+  // difference by FLOORS alone).
   function level(d, gap) {
     var g = Math.abs(gap), a = Math.abs(d);
     return a >= MARKS[1] && g >= FLOORS[1] ? 2 : a >= MARKS[0] && g >= FLOORS[0] ? 1 : 0;
@@ -144,6 +154,7 @@
   }
 
   function fmtDiff(d, sign) {
+    if (!isFinite(d)) return '—';
     if (Math.abs(d) < 0.005) return '0.00\u00a0%';
     var text = Math.abs(d).toFixed(2) + '\u00a0%';
     return sign === false ? text : (d > 0 ? '+' : '−') + text;
@@ -169,10 +180,13 @@
     lo = Math.min(lo, -2);
     hi = Math.max(hi, 2);
     var want = Math.max(3, Math.floor(length / (room || 80)));
-    var steps = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
-    var step = steps[steps.length - 1];
-    for (var i = 0; i < steps.length; i++) {
-      if ((hi - lo) / steps[i] <= want) { step = steps[i]; break; }
+    // Steps of 1, 2, 2.5 and 5 in every decade, from 0.5 on: the first that gives no more ticks than there is room for.
+    var step = 0.5;
+    for (var e = -1; (hi - lo) / step > want; e++) {
+      for (var i = 0; i < 4 && (hi - lo) / step > want; i++) {
+        var next = [1, 2, 2.5, 5][i] * Math.pow(10, e);
+        if (next > step) step = next;
+      }
     }
     lo = step * Math.floor(lo / step - 1e-9);
     hi = step * Math.ceil(hi / step + 1e-9);
@@ -329,30 +343,34 @@
   // of samples, the names in a gutter on the left and the number of marked samples on the right.
   function strip(q, x) {
     var unit = quantity[q].unit;
-    var rows = [], lo = 0, hi = 0, worst = null, flags = 0;
+    var rows = [], lo = 0, hi = 0, worst = null, flags = 0, left0 = 0;
     data.runners.forEach(function (r) {
       if (r.id === x) return;
-      var dots = [], count = 0;
+      var dots = [], count = 0, n = 0;
       data.samples.forEach(function (s) {
         var a = value(q, s.id, x), b = value(q, s.id, r.id);
         if (a === null || b === null) return;
         var d = difference(a, b, x);
-        if (d === null) return;
         var lv = level(d, b - a);
+        n += 1;
         count += lv > 0;
+        if (!isFinite(d)) { left0 += 1; return; }
         lo = Math.min(lo, d); hi = Math.max(hi, d);
         flags += flagged(s, q);
         var p = { s: s, a: a, b: b, d: d, k: r.id, lv: lv };
         if (!worst || Math.abs(d) > Math.abs(worst.d)) worst = p;
         dots.push(p);
       });
-      rows.push({ k: r.id, dots: dots, count: count });
+      rows.push({ k: r.id, dots: dots, count: count, n: n });
     });
     var W = Math.max(280, box.clientWidth), wide = W >= 640;
-    var gutter = wide ? Math.min(190, Math.round(W * 0.22)) : 0, right = wide ? 112 : 14;
+    // The labels of the ticks need more room where the differences have many digits: between the ticks, and on a
+    // narrow screen at the right edge, where the last label ends.
+    var digits = String(Math.round(Math.max(-lo, hi))).length;
+    var gutter = wide ? Math.min(190, Math.round(W * 0.22)) : 0, right = wide ? 112 : Math.max(14, 4 * digits + 6);
     var lane = 11, head = wide ? 0 : 20, rowH = head + 12 + lanes * lane + 6, top = 18, left = 8;
     var x0 = left + gutter, x1 = W - right;
-    var scale = diffScale(lo, hi, x1 - x0, wide ? 80 : 60);
+    var scale = diffScale(lo, hi, x1 - x0, Math.max(wide ? 80 : 60, 8 * (digits + 1) + 16));
     var H = top + rows.length * rowH + 44;
     var s = svg(W, H, 'Differences of ' + quantity[q].name + ' from ' + name(x) + ', by implementation');
     var map = mapper(scale, x0, x1);
@@ -370,14 +388,14 @@
     rows.forEach(function (row, n) {
       var y0 = top + n * rowH;
       if (n) el('line', { x1: left, x2: W - 8, y1: y0, y2: y0, 'class': 'row-rule' }, s);
-      var counted = row.dots.length ? (row.count ? row.count + ' of ' + row.dots.length + ' marked' : 'none marked') : '';
+      var counted = row.n ? (row.count ? row.count + ' of ' + row.n + ' marked' : 'none marked') : '';
       if (wide) {
         text(s, left, y0 + 12 + (lanes * lane) / 2 + 4, name(row.k), 'row-label');
         if (counted) text(s, W - 8, y0 + 12 + (lanes * lane) / 2 + 4, counted, 'row-count', 'end');
       } else {
         text(s, left, y0 + 15, name(row.k) + (counted ? ' · ' + counted : ''), 'row-label');
       }
-      if (!row.dots.length) text(s, x0 + 4, y0 + head + 12 + lane, 'no value', 'row-none');
+      if (!row.dots.length) text(s, x0 + 4, y0 + head + 12 + lane, row.n ? 'not drawn' : 'no value', 'row-none');
       row.dots.forEach(function (p) {
         var gi = groupIndex.hasOwnProperty(p.s.group) ? Math.min(groupIndex[p.s.group], lanes - 1) : lanes - 1;
         var px = map(p.d), py = y0 + head + 12 + gi * lane + lane / 2;
@@ -414,7 +432,8 @@
     summary.textContent = quantity[q].name + (unit ? ' (' + unit + ')' : '') + ': each mark is one sound sample, at the difference of '
       + 'an implementation’s value from ' + name(x) + (x === MEDIAN ? ', in per cent of the median.' :
       ', in per cent of the mean of the two values.')
-      + (worst ? ' Largest: ' + name(worst.k) + ', ' + fmtDiff(worst.d) + ' (' + worst.s.title + ').' : '');
+      + (worst ? ' Largest: ' + name(worst.k) + ', ' + fmtDiff(worst.d) + ' (' + worst.s.title + ').' : '')
+      + notDrawn(left0, x);
     return [s];
   }
 
@@ -422,18 +441,20 @@
   // values) first, then the values against each other.
   function pair(q, x, y) {
     var unit = quantity[q].unit;
-    var pts = [], flags = 0;
+    var pts = [], all = [], flags = 0, marked = 0;
     data.samples.forEach(function (s) {
       var a = value(q, s.id, x), b = value(q, s.id, y);
       if (a === null || b === null) return;
       var d = difference(a, b, x);
-      if (d === null) return;
+      all.push(d);
+      marked += level(d, b - a) > 0;
+      if (!isFinite(d)) return;
       flags += flagged(s, q);
-      pts.push({ s: s, a: a, b: b, d: d, mean: (a + b) / 2, lv: level(d, b - a) });
+      pts.push({ s: s, a: a, b: b, d: d, mean: (a + b) / 2 });
     });
     if (flagKey) flagKey.hidden = !flags;
     if (!pts.length) {
-      summary.textContent = 'No sample has a value from both.';
+      summary.textContent = all.length ? 'No difference to draw.' + notDrawn(all.length, x) : 'No sample has a value from both.';
       return [];
     }
     var W = Math.max(280, box.clientWidth);
@@ -447,7 +468,14 @@
       return [p.s.title, p.s.category, why(p.s, q), name(x) + ': ' + fmtValue(p.a) + ' ' + unit,
               name(y) + ': ' + fmtValue(p.b) + ' ' + unit, 'Difference: ' + fmtDiff(p.d)];
     };
-    var vs = valueScale(pts.map(function (p) { return p.a; }).concat(pts.map(function (p) { return p.b; })));
+    // Two zeros have no place on a logarithmic axis: they are counted, and drawn only where the axes are linear.
+    var scaleOf = function (list) {
+      return valueScale(list.map(function (p) { return p.a; }).concat(list.map(function (p) { return p.b; })));
+    };
+    var positive = pts.filter(function (p) { return p.a !== 0 || p.b !== 0; });
+    var vs = scaleOf(positive.length ? positive : pts);
+    if (!vs.log) vs = scaleOf(pts);
+    var drawn = vs.log ? positive : pts, zeros = pts.length - drawn.length;
     // Tick labels: two digits on a logarithmic axis, else as many decimals as the step has (0, 0.5, 1).
     var fmtV = function (t) {
       return vs.log ? String(+t.toPrecision(2))
@@ -470,7 +498,7 @@
                    'class': Math.abs(t) < ds.step / 1000 ? 'zero' : 'gridline' }, g1);
     });
     var p1 = [];
-    pts.forEach(function (p) {
+    drawn.forEach(function (p) {
       var px = nx(p.mean), py = ny(p.d);
       mark(s1, px, py, p.s, q);
       p1.push({ x: px, y: py, lines: lines(p) });
@@ -491,7 +519,7 @@
     });
     el('line', { x1: mx(vs.lo), y1: my(vs.lo), x2: mx(vs.hi), y2: my(vs.hi), 'class': 'diagonal' }, s2);
     var p2 = [];
-    pts.forEach(function (p) {
+    drawn.forEach(function (p) {
       var px = mx(p.a), py = my(p.b);
       mark(s2, px, py, p.s, q);
       p2.push({ x: px, y: py, lines: lines(p) });
@@ -501,11 +529,13 @@
     hover(s2, p2);
 
     var worst = pts.reduce(function (w, p) { return Math.abs(p.d) > Math.abs(w.d) ? p : w; });
-    var marked = pts.filter(function (p) { return p.lv > 0; }).length;
-    summary.textContent = quantity[q].name + (unit ? ' (' + unit + ')' : '') + ', ' + pts.length + ' sound samples: ' + name(y)
-      + ' differs from ' + name(x) + ' typically by ' + fmtDiff(median(pts.map(function (p) { return p.d; })))
+    summary.textContent = quantity[q].name + (unit ? ' (' + unit + ')' : '') + ', ' + all.length + ' sound samples: ' + name(y)
+      + ' differs from ' + name(x) + ' typically by ' + fmtDiff(median(all))
       + ', at most by ' + fmtDiff(worst.d) + ' (' + worst.s.title + '), ' + per + '; '
-      + (marked ? marked + (marked === 1 ? ' sample' : ' samples') + ' marked.' : 'no sample marked.');
+      + (marked ? marked + (marked === 1 ? ' sample' : ' samples') + ' marked.' : 'no sample marked.')
+      + notDrawn(all.length - pts.length, x)
+      + (zeros ? ' Not on the logarithmic axes: ' + zeros + (zeros === 1 ? ' sample' : ' samples')
+         + ' where both values are 0.' : '');
     return [s1, s2];
   }
 
@@ -529,12 +559,26 @@
     if (selY.value !== keep) selY.value = 'all';
   }
 
+  // A label that reaches over the edge of its chart (the band's, a tick's or the largest difference's, where the
+  // mark is at the edge) is moved in. Measured once the chart is on the page.
+  function fit(c) {
+    var W = +c.getAttribute('width');
+    Array.prototype.slice.call(c.querySelectorAll('text')).forEach(function (t) {
+      if (t.hasAttribute('transform')) return;
+      var b;
+      try { b = t.getBBox(); } catch (e) { return; }
+      if (!b.width || b.width > W - 2) return;
+      var shift = b.x < 1 ? 1 - b.x : b.x + b.width > W - 1 ? W - 1 - b.x - b.width : 0;
+      if (shift) t.setAttribute('x', +t.getAttribute('x') + shift);
+    });
+  }
+
   function draw() {
     hide();
     Array.prototype.slice.call(box.querySelectorAll('svg')).forEach(function (s) { s.remove(); });
     var charts = selY.value === 'all' ? strip(selQ.value, selX.value) : pair(selQ.value, selX.value, selY.value);
     box.classList.toggle('pair', selY.value !== 'all');
-    charts.forEach(function (c) { box.insertBefore(c, tip); });
+    charts.forEach(function (c) { box.insertBefore(c, tip); fit(c); });
   }
 
   // A pair in the summary tables opens here.

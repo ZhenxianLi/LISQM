@@ -704,7 +704,9 @@ comparison:
   - >-
     A difference is marked from 1 %, and more strongly from 5 %, when the two values also differ by at least 0.01
     (from 1 %) or 0.1 (from 5 %) in the unit of the quantity: differences between very small values, or those that
-    rounding of the output makes, are not marked.
+    rounding of the output makes, are not marked. Two values of 0 agree. A value that is not 0 has no difference
+    in per cent from a median of 0: it is marked by its difference in the unit alone, the typical difference counts
+    it as larger than any other, and the largest difference leaves it out.
   - >-
     Agreement shows that implementations compute the same numbers, not that any of them follows the standard. Code
     ported or adapted from another implementation that was run is marked, as their agreement is not an independent

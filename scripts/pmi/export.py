@@ -4,6 +4,7 @@ LISQM's own runs (validation/<metric>.json and .csv) and their sound samples (va
 from __future__ import annotations
 
 import json
+import math
 import re
 from xml.sax.saxutils import escape as xml_escape
 
@@ -337,15 +338,26 @@ CSV_FIELDS = [
     ("implementation, version", "The implementation that was run (the id of its runner) and the version run."),
     ("value", "The number the implementation returned, as it returned it; empty when it returned none."),
     ("error", "Why there is no value: the error the code raised, or what LISQM's check of the output found."),
-    ("median", "The median of the values of all the implementations for the sample (to 10 significant digits)."),
+    ("median", "The median of the values of all the implementations for the sample (to 10 significant digits); "
+               "empty for a sample with one value."),
     ("difference_percent", "The value's difference from the median, in per cent of the median (to 6 significant "
-                           "digits)."),
+                           "digits); empty (null in the JSON file) where the median is 0 and the value is not, and "
+                           "empty for a sample with one value."),
 ]
 
 
+def csv_fields(r: dict) -> list[tuple[str, str]]:
+    """The columns as the results page of a block describes them: with one implementation there is no median."""
+    if len(r["runs"]) > 1:
+        return CSV_FIELDS
+    return ([(k, t) for k, t in CSV_FIELDS if k not in ("median", "difference_percent")]
+            + [("median, difference_percent", "Empty here: the values of a single implementation are not compared.")])
+
+
 def _sig(x: float | None, digits: int) -> float | None:
-    """A number to so many significant digits, without the noise of binary fractions."""
-    return None if x is None else float(f"{x:.{digits}g}")
+    """A number to so many significant digits, without the noise of binary fractions; None for an infinite
+    difference (from a median of 0), which JSON and the tables have no number for."""
+    return None if x is None or not math.isfinite(x) else float(f"{x:.{digits}g}")
 
 
 def _status(index: Index) -> dict:
@@ -375,7 +387,8 @@ def run_json(index: Index, mid: str) -> str:
                  + absolute(index, run_path(mid))),
         "inputs": inputs.get("set_sha256", ""),
         "settings": r["spec"].get("settings") or [],
-        "comparison": (index.validation["settings"].get("comparison") or []),
+        # How the values are compared: nothing to say with one implementation.
+        "comparison": (index.validation["settings"].get("comparison") or []) if len(r["runs"]) > 1 else [],
         "quantities": [{k: q[k] for k in ("id", "name", "unit", "text", "stationary") if k in q}
                        for q in r["quantities"]],
         "implementations": [{
@@ -402,7 +415,7 @@ def run_json(index: Index, mid: str) -> str:
                        **({"within": x["_within"]} if x["_within"] else {})}
                       for q in r["quantities"] for x in r["published"].get(q["id"], [])],
     }
-    return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
+    return json.dumps(out, ensure_ascii=False, indent=1, allow_nan=False) + "\n"
 
 
 def _csv(cells: list) -> str:

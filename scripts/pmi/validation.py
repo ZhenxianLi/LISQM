@@ -6,9 +6,10 @@ against the list data, and compared: for each sample every value against the med
 that returned one, and every two implementations sample by sample (their difference in per cent of the mean of
 the two values, so that a pair has one difference, whichever way round). Each comparison is summed up by its
 typical difference (the median over the samples), its largest difference (with the sample) and the number of
-samples on which the difference is marked. Values published with some samples (data/validation/published.yaml: a
-standard's reference values, the definitions of units, values computed by a dataset's authors) are compared apart:
-they are not part of the median.
+samples on which the difference is marked. A value that is not 0 against a median of 0 has no difference in per
+cent: it is kept as an infinite one, marked by its difference in the unit alone. Values published with some
+samples (data/validation/published.yaml: a standard's reference values, the definitions of units, values computed
+by a dataset's authors) are compared apart: they are not part of the median.
 
 A metric is run against one edition or against several: each entry of settings.yaml (`metrics`) is one metric in
 one edition, named by its `id` (the metric's id where it gives none), and compared by itself. Here such an entry is
@@ -300,19 +301,31 @@ def relation(index, a: str, b: str, mid: str) -> tuple[str, dict | None] | None:
     return ("shared", index.project[shared[0]]) if shared else None
 
 
-def percent(value: float, reference: float) -> float | None:
-    return None if not reference else 100.0 * (value - reference) / reference
+def percent(value: float, reference: float) -> float:
+    """The difference of a value from a reference in per cent of the reference: 0 for equal values (also for two
+    zeros), infinite, with the sign of the difference, for another value than 0 against a reference of 0."""
+    if value == reference:
+        return 0.0
+    if not reference:
+        return math.copysign(math.inf, value - reference)
+    return 100.0 * (value - reference) / reference
 
 
-def pair_percent(a: float, b: float) -> float | None:
-    """The difference of b from a in per cent of their mean: the same size, with the other sign, either way round."""
+def pair_percent(a: float, b: float) -> float:
+    """The difference of b from a in per cent of their mean: the same size, with the other sign, either way round.
+    0 for equal values, infinite where the mean is 0 and the values differ."""
+    if a == b:
+        return 0.0
     mean = (a + b) / 2
-    return None if not mean else 100.0 * (b - a) / mean
+    if not mean:
+        return math.copysign(math.inf, b - a)
+    return 100.0 * (b - a) / mean
 
 
 def level(d: float | None, gap: float | None = None) -> int:
     """How strongly a difference in per cent is marked: 0, 1 (from MARKS[0] and FLOORS[0] in the unit) or 2 (from
-    MARKS[1] and FLOORS[1]). `gap` is the difference in the unit of the quantity; None does not limit."""
+    MARKS[1] and FLOORS[1]). `gap` is the difference in the unit of the quantity; None does not limit. An infinite
+    difference (from a median of 0) is marked by the floors alone."""
     if d is None:
         return 0
     g = float("inf") if gap is None else abs(gap)
@@ -322,14 +335,24 @@ def level(d: float | None, gap: float | None = None) -> int:
 def summed(found: list[tuple[float, float, str]]) -> dict | None:
     """A comparison over the samples, from (difference in per cent, difference in the unit, sample id) for each:
     the typical difference (the median), the largest (signed, with its difference in the unit and its sample), how
-    many samples were compared and on how many the difference is marked (`marked`) or marked strongly (`strong`)."""
+    many samples were compared, on how many the difference is marked (`marked`) or marked strongly (`strong`), and
+    on how many it is infinite (`zero`: from a median of 0). Infinite differences count everywhere but in the
+    largest, which is the largest finite one (`max`, `gap` and `worst` are None when there is none); `typical` is
+    None when the median is not a finite number."""
     if not found:
         return None
-    worst = max(found, key=lambda x: (abs(x[0]), x[2]))
+    typical = statistics.median(d for d, _, _ in found)
+    largest, gap, worst = max((x for x in found if math.isfinite(x[0])), key=lambda x: (abs(x[0]), x[2]),
+                              default=(None, None, None))
     levels = [level(d, g) for d, g, _ in found]
-    return {"n": len(found), "typical": statistics.median(d for d, _, _ in found), "max": worst[0],
-            "gap": worst[1], "worst": worst[2], "marked": sum(x >= 1 for x in levels),
-            "strong": sum(x >= 2 for x in levels)}
+    return {"n": len(found), "typical": typical if math.isfinite(typical) else None, "max": largest,
+            "gap": gap, "worst": worst, "marked": sum(x >= 1 for x in levels),
+            "strong": sum(x >= 2 for x in levels), "zero": sum(math.isinf(d) for d, _, _ in found)}
+
+
+def turned(x: dict) -> dict:
+    """The summary of a pair the other way round: the same differences with the other sign, the same counts."""
+    return {**x, **{k: None if x[k] is None else -x[k] for k in ("typical", "max", "gap")}}
 
 
 def allowed(s: dict, metric: str) -> bool:
@@ -415,9 +438,11 @@ def enrich(index) -> None:
                 if not values:
                     continue
                 table[qid][s["id"]] = values
+                if len(values) < 2:
+                    continue  # a median needs two values: a single one would be compared with itself
                 med = statistics.median(values.values())
                 median[qid][s["id"]] = med
-                diff[qid][s["id"]] = {k: d for k, x in values.items() if (d := percent(x, med)) is not None}
+                diff[qid][s["id"]] = {k: percent(x, med) for k, x in values.items()}
                 gap[qid][s["id"]] = {k: x - med for k, x in values.items()}
         # Every two implementations, sample by sample: pairs[q][(a, b)] sums up the difference of b from a (in per
         # cent of their mean) over the samples that both returned a value for; (b, a) holds the same, signs turned.
@@ -429,15 +454,15 @@ def enrich(index) -> None:
             pairs[qid] = {}
             for n, a in enumerate(ids):
                 for b in ids[n + 1:]:
-                    found = [(d, values[b] - values[a], sid) for sid, values in table[qid].items()
-                             if a in values and b in values and (d := pair_percent(values[a], values[b])) is not None]
+                    found = [(pair_percent(values[a], values[b]), values[b] - values[a], sid)
+                             for sid, values in table[qid].items() if a in values and b in values]
                     x = summed(found)
                     if x:
                         pairs[qid][(a, b)] = x
-                        pairs[qid][(b, a)] = {**x, "typical": -x["typical"], "max": -x["max"], "gap": -x["gap"]}
-            found = [(d, max(values.values()) - min(values.values()), sid) for sid, values in table[qid].items()
-                     if len(values) > 1
-                     and (d := pair_percent(min(values.values()), max(values.values()))) is not None]
+                        pairs[qid][(b, a)] = turned(x)
+            found = [(pair_percent(min(values.values()), max(values.values())),
+                      max(values.values()) - min(values.values()), sid)
+                     for sid, values in table[qid].items() if len(values) > 1]
             spread[qid] = summed(found)
         for run in runs:
             rid = run["result"]["runner"]
@@ -445,8 +470,7 @@ def enrich(index) -> None:
             run["summary"] = {}
             for q in quantities:
                 qid = q["id"]
-                x = summed([(d[rid], gap[qid][sid][rid], sid) for sid, d in diff[qid].items()
-                            if rid in d and len(table[qid][sid]) > 1])
+                x = summed([(d[rid], gap[qid][sid][rid], sid) for sid, d in diff[qid].items() if rid in d])
                 if x:
                     run["summary"][qid] = x
             # Code ported from, or to, another implementation that was run: their agreement is not independent.
@@ -464,7 +488,7 @@ def enrich(index) -> None:
                 continue
             values = table.get(x["quantity"], {}).get(x["sample"], {})
             entry = {**x, "_sample": used_ids[x["sample"]], "_source": sources.get(x["source"], {}),
-                     "_diff": {k: d for k, y in values.items() if (d := percent(y, x["value"])) is not None},
+                     "_diff": {k: percent(y, x["value"]) for k, y in values.items()},
                      "_gap": {k: y - x["value"] for k, y in values.items()},
                      "_median": median.get(x["quantity"], {}).get(x["sample"]),
                      "_within": ({k: x["low"] <= y <= x["high"] for k, y in values.items()} if "low" in x else {})}

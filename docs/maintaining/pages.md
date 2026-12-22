@@ -267,6 +267,10 @@ Built by `run_page()`, one per metric and edition that was run (`<id>` is the id
   size either way round): typical and largest, signed, and how many marked. A cell of the pairs opens that pair in
   the charts. Differences are marked from 1 % and at least 0.01 in the unit, strongly from 5 % and at least 0.1,
   in rose (`--diff`); the grey band of ±1 % in the charts is not a tolerance.
+  Two zeros agree (0.00 %). A value that is not 0 against a median of 0 shows "from 0": marked by its difference in
+  the unit alone, counted among the marked samples, left out of the largest difference, null in the JSON and not
+  drawn in the charts, nor are two zeros on logarithmic axes (the line under the charts says how many). A sample
+  with one value has no median and no difference.
 - **Before you compare the numbers**: the `differences` of the metric in `settings.yaml` (sourced facts, no
   causes that LISQM has not tested) and where the code of each implementation comes from.
 - **Compare** (`site-src/validation.js`, JavaScript only; the tables hold the same numbers): a quantity, one

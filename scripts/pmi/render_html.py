@@ -28,13 +28,15 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
                        time_bins, timeline, validation_also, validation_groups, validation_label,
                        LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff, fmt_seconds, fmt_value,
                        follows_what, in_unit, not_run, published_intro, series_note,
-                       is_preview, marked_count, origins_line, preview_version, run_environment, run_errors,
+                       is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
+                       run_environment, run_errors,
                        run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
+                       samples_run,
                        run_short, runs_byline, same_as,
                        sample_flag, sample_source_short, spread_line, spread_short, worst_sample)
 from . import relations as RL
 from . import validation as V
-from .export import CSV_FIELDS
+from .export import csv_fields
 from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS,
                     UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, relative, run_path)
 from .text import blocks, esc, first_sentence, inline, join_words, long_date, month, plain, plural
@@ -1905,14 +1907,14 @@ def _run_box(index: Index, path: str, i: dict, named: bool = False) -> str:
     r = index.runs[run["block"]]
     site = esc(index.site["name"])
     what = f" ({esc(i['_metric']['name'])})" if named else ""
-    n = len(run["values"]) + len(run["errors"])
+    n = samples_run(run)
     head = (f'<p class="run-head"><strong>Run by {site}{what}</strong> {_preview_tag(index, short=True)}'
             f'<span class="sep">·</span> {esc(long_date(run["result"]["date"]))} <span class="sep">·</span> '
             f'{esc(run_name(run))} <span class="sep">·</span> {plural(n, "sound sample")}</p>')
     body = []
     qs = [q for q in r["quantities"] if run["summary"].get(q["id"])]
     if len(r["runs"]) < 2 or not qs:
-        body.append("<p>No other implementation has been run yet, so there is nothing to compare with.</p>")
+        body.append(f"<p>{esc(nothing_to_compare(r))}</p>")
     else:
         unit = qs[0]["unit"]
         lines = [("Typical difference", lambda x: _diff_cell(x["typical"])),
@@ -1924,10 +1926,11 @@ def _run_box(index: Index, path: str, i: dict, named: bool = False) -> str:
                        + "".join(f'<td>{cell(run["summary"][q["id"]])}</td>' for q in qs) + "</tr>"
                        for label, cell in lines)
         others = len(r["runs"]) - 1
-        body.append(f'<table class="run-box"><thead><tr><th scope="col">From the median of '
-                    f'{plural(others + 1, "implementation")}</th>{thead}</tr></thead><tbody>{rows}</tbody></table>')
+        body.append(f'<div class="table-wrap"><table class="run-box"><thead><tr><th scope="col">From the median of '
+                    f'{plural(others + 1, "implementation")}</th>{thead}</tr></thead><tbody>{rows}</tbody></table>'
+                    "</div>")
         worst = [f'{esc(q["name"])}: {esc(worst_sample(r, run["summary"][q["id"]], q))}' for q in qs
-                 if run["summary"][q["id"]]["marked"]]
+                 if run["summary"][q["id"]]["marked"] and run["summary"][q["id"]]["max"]]
         if worst:
             body.append(f"<p>Largest difference of {'; of '.join(worst)}.</p>")
     notes = [esc(x) for x in check_lines(r, run)]
@@ -2278,8 +2281,8 @@ def _values_table(path: str, r: dict, q: dict) -> tuple[str, int]:
             if rid in values and single:
                 cells.append(f'<td><span class="val">{esc(fmt_value(values[rid]))}</span></td>')
             elif rid in values:
-                d = r["diff"][q["id"]][s["id"]].get(rid)
-                gap = r["gap"][q["id"]][s["id"]].get(rid)
+                d = r["diff"][q["id"]].get(s["id"], {}).get(rid)
+                gap = r["gap"][q["id"]].get(s["id"], {}).get(rid)
                 level = max(level, V.level(d, gap))
                 cells.append(f'<td><span class="val">{esc(fmt_value(values[rid]))}</span> '
                              f'{_diff_cell(d, gap, empty="<span class=diff></span>")}</td>')
@@ -2501,7 +2504,7 @@ def run_page(index: Index, mid: str) -> str:
                  f'<a href="{repo}/tree/main/data/validation/results">The results of each runner</a> in the '
                  "repository, with the version of every package used.</p>")
     parts.append('<dl class="fields small">' + "".join(f"<dt><code>{esc(k)}</code></dt><dd>{esc(t)}</dd>"
-                                                       for k, t in CSV_FIELDS) + "</dl>")
+                                                       for k, t in csv_fields(r)) + "</dl>")
     harness = sorted({run["result"].get("harness", "") for run in r["runs"]} - {""})
     cite = (f"{index.site['name']} {index.site.get('version', '')}"
             + (f" (preview of {preview_version(index)})" if is_preview(index) else "")
