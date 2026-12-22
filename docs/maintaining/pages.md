@@ -98,14 +98,15 @@ Built by `metric_page()` from the metric in `data/metrics.yaml`, its editions in
 - **How they were validated**: as reported by each project. The owner's own check (`maintainer_check`) appears
   apart, under the project's first entry. Under each implementation that LISQM ran, a box *Run by LISQM*, set
   apart from what the project reports (with the tag "preview" until 0.7): the date, the version and the number of
-  samples, then a small table of its differences from the median of all, per quantity: typical and largest (signed),
-  and on how many samples they are marked; the sample of the largest, its check against a standard's reference
+  samples it was run on, then a small table of its differences from the median of all, per quantity: typical and
+  largest (signed), and on how many samples they are marked (the Markdown twin gives them of the samples compared);
+  the sample of the largest (and how many more have that size), its check against a standard's reference
   values, whether its code is related to another one run, and a note when MATLAB code was run in GNU Octave; with a
   link to the results page. Where no implementation was run, the section says that LISQM has not run the code.
 - **Run by LISQM**, when the metric was run: in two sentences how far apart the values lie and the check against the
   standard's reference values ("one check, not a test of conformance"); a table of each implementation against the
-  median (typical, largest, how many marked); that neither the median nor any implementation is a reference value;
-  links to the results page and the Validation page.
+  median (typical, largest, how many marked of the samples compared); that neither the median nor any implementation
+  is a reference value; links to the results page and the Validation page.
 - **Before you compare numbers**: the metric's `conventions`, then the projects' (their rows' conventions, and the
   project conventions that hold for this metric; a project convention with `metrics` appears only on those pages).
 - **References**.
@@ -261,12 +262,17 @@ Built by `run_page()`, one per metric and edition that was run (`<id>` is the id
   "preview of 0.7", the edition, the date, the number of implementations and of samples; a lead with how far apart
   the values lie and the check against the standard, and a link to *How to read the numbers*. Below 64rem, a line
   of contents.
+- **How far apart the values lie**, in the lead, on the metric page and on the Validation page: one sentence
+  (`spread_short()`) that always gives the typical and the largest difference of every quantity.
 - **Summary**: how to read the numbers; how far apart the values lie per quantity (typical, largest with its
   sample, how many marked); the check against each published source with a tolerance; each implementation against
   the median, and every two implementations against each other ("B against A", in per cent of their mean, the same
-  size either way round): typical and largest, signed, and how many marked. A cell of the pairs opens that pair in
-  the charts. Differences are marked from 1 % and at least 0.01 in the unit, strongly from 5 % and at least 0.1,
-  in rose (`--diff`); the grey band of ±1 % in the charts is not a tolerance.
+  size either way round): typical and largest, signed, and how many marked of the samples compared ("68 of 196
+  marked"; the captions give no number of samples, as it differs between implementations). Where several samples
+  have the largest size, the first on the page is named "and 44 more samples", and the tables show "±200.00 %" when
+  they lie on both sides ([validation.md](validation.md#how-a-comparison-is-summed-up)). A cell of the pairs opens
+  that pair in the charts. Differences are marked from 1 % and at least 0.01 in the unit, strongly from 5 % and at
+  least 0.1, in rose (`--diff`); the grey band of ±1 % in the charts is not a tolerance.
   Two zeros agree (0.00 %). A value that is not 0 against a median of 0 shows "from 0": marked by its difference in
   the unit alone, counted among the marked samples, left out of the largest difference, null in the JSON and not
   drawn in the charts, nor are two zeros on logarithmic axes (the line under the charts says how many). A sample
@@ -284,11 +290,12 @@ Built by `run_page()`, one per metric and edition that was run (`<id>` is the id
 - **Reference and published values**: per source, a standard's reference values and the values that the definition
   of a unit gives, each implementation's difference from them (a cross outside a tolerance; "the standard gives no
   tolerance" where it gives none); then the values computed by the authors of a dataset, in a neutral table of the
-  published value, the median of the implementations and their ratio.
+  published value, the median of the implementations and their ratio (three significant digits).
 - **Values**: per quantity, folded (the first open), with a filter by sample and "only marked": the samples under
   their classes and categories (each linked to the samples page; flagged when outside the range of the method or,
   for a stationary quantity, not stationary), the median, and each implementation's value with its difference from
-  the median.
+  the median. The Markdown twin has no rows for the classes and categories: it gives the same flags in brackets
+  after the title of each sample. Values have four significant digits, differences two decimals.
 - **No value returned** (the messages), **How each implementation was called** (version, source, environment, the
   calls, the code; a link that opens the form `validation-correction.yml` with the page filled in), the settings of
   the metric, and **Data**: the CSV and JSON files, what their columns mean, how to cite the results, and the commit

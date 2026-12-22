@@ -20,13 +20,14 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        ref_status, release_text,
                        silent_line, standing_sentence, stated_conventions, timeline, validation_also,
                        validation_groups, validation_label, version_label,
-                       LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff, fmt_seconds, fmt_value,
+                       COMPARED_SAMPLES, LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff,
+                       fmt_largest, fmt_ratio, fmt_seconds, fmt_value,
                        follows_what, in_unit, not_run, published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
                        run_environment, run_errors,
                        run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
                        samples_run,
-                       run_short, sample_source_short,
+                       run_short, sample_flag, sample_source_short,
                        spread_line, spread_short, worst_sample)
 from . import relations as RL
 from . import validation as V
@@ -642,11 +643,12 @@ def validation_page(index: Index) -> str:
 
 
 def _summary(x: dict | None, sign: bool = True) -> str:
-    """Markdown twin of a cell of the summary tables: typical · largest, and how many samples are marked."""
+    """Markdown twin of a cell of the summary tables: typical · largest, and how many of the samples
+    compared are marked."""
     if not x:
         return "—"
-    text = f"{fmt_diff(x['typical'], sign)} · {fmt_diff(x['max'], sign)}"
-    return text + (f" ({marked_count(x)} marked)" if x["marked"] else "")
+    text = f"{fmt_diff(x['typical'], sign)} · {fmt_largest(x, sign)}"
+    return text + (f" ({marked_count(x)})" if x["marked"] else "")
 
 
 def _against_median(index: Index, r: dict) -> list[str]:
@@ -689,7 +691,7 @@ def _checks(index: Index, r: dict, sid: str) -> list[str]:
             if not c:
                 row.append("—")
                 continue
-            text = fmt_diff(c["max"])
+            text = fmt_largest(c)
             if c["tolerance"]:
                 outside = c["tolerance"] - c["within"]
                 text += ", all within the tolerance" if not outside else f", {outside} outside the tolerance"
@@ -715,10 +717,10 @@ def run_line(index: Index, i: dict, named: bool = False) -> str:
         parts = []
         for q in qs:
             x = run["summary"][q["id"]]
-            text = f"{q['name']} typically {fmt_diff(x['typical'])}, at most {fmt_diff(x['max'])}"
+            text = f"{q['name']} typically {fmt_diff(x['typical'])}, at most {fmt_largest(x)}"
             if x["marked"]:
                 where = f"{worst_sample(r, x, q)}; " if x["max"] else ""
-                text += f" ({where}{marked_count(x, of=True)} samples marked)"
+                text += f" ({where}{marked_count(x, 'samples')})"
             parts.append(text)
         bits.append(f"From the median of {plural(len(r['runs']), 'implementation')}: " + "; ".join(parts) + ".")
     bits += check_lines(r, run)
@@ -752,8 +754,7 @@ def _runs_section(index: Index, rs: list[dict]) -> list[str]:
             lines += [f"### {r['reference']['label']}", ""]
         lines += [text, ""]
         if n > 1:
-            lines += [f"**Each implementation against the median of all**, over {plural(len(r['samples']), 'sample')}:",
-                      ""]
+            lines += [f"**Each implementation against the median of all**, over {COMPARED_SAMPLES}:", ""]
             lines += _against_median(index, r)
             lines += ["Neither the median nor any implementation is a reference value: agreement shows that "
                       f"implementations compute the same numbers, not that any of them follows {follows_what(r)}.", ""]
@@ -935,7 +936,7 @@ def run_page(index: Index, mid: str) -> str:
     if len(r["runs"]) > 1:
         lines += ["### Each implementation against the median of all", "",
                   f"The typical and the largest difference of each implementation from the median, over "
-                  f"{plural(len(r['samples']), 'sample')}, and on how many samples it is marked.", ""]
+                  f"{COMPARED_SAMPLES}, and on how many of them it is marked.", ""]
         lines += _against_median(index, r)
         lines += ["### Every two implementations", "", "The difference of the first from the second, sample by "
                   "sample, in per cent of their mean: typical and largest.", ""]
@@ -981,7 +982,7 @@ def run_page(index: Index, mid: str) -> str:
 
             if kind == "dataset":
                 rows = [[sample(x), x["_q"]["name"], f"{x['value']:.6g}", fmt_value(x["_median"]),
-                         f"{x['value'] / x['_median']:.3g}" if x["_median"] else "—"] for x in by_source[sid]]
+                         fmt_ratio(x["value"], x["_median"])] for x in by_source[sid]]
                 lines += _table(["Sample", "Quantity", "Published", "Median of the implementations",
                                  "Published ÷ median"], rows) + [""]
                 continue
@@ -1015,8 +1016,9 @@ def run_page(index: Index, mid: str) -> str:
         rows = []
         for s in r["samples"]:
             values = r["table"][q["id"]].get(s["id"], {})
-            flag = " (outside the range of the method)" if V.outside(s, r) else ""
-            row = [s["title"] + flag] + ([] if single else [fmt_value(r["median"][q["id"]].get(s["id"]))])
+            flag = sample_flag(s, q, r)
+            row = [s["title"] + (f" ({flag})" if flag else "")]
+            row += ([] if single else [fmt_value(r["median"][q["id"]].get(s["id"]))])
             for run in r["runs"]:
                 rid = run["result"]["runner"]
                 if rid in values and single:

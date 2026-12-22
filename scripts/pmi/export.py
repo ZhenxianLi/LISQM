@@ -336,7 +336,9 @@ CSV_FIELDS = [
     ("sample_source", "Where the sample comes from: the id of its source in validation/samples.csv."),
     ("quantity, unit", "The quantity computed, and its unit."),
     ("implementation, version", "The implementation that was run (the id of its runner) and the version run."),
-    ("value", "The number the implementation returned, as it returned it; empty when it returned none."),
+    ("value", "The value as LISQM publishes it, with six significant digits: the number the implementation "
+              "returned, or the one LISQM computed from the series it returned (the settings say which); empty "
+              "when there is none."),
     ("error", "Why there is no value: the error the code raised, or what LISQM's check of the output found."),
     ("median", "The median of the values of all the implementations for the sample (to 10 significant digits); "
                "empty for a sample with one value."),

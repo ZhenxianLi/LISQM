@@ -17,6 +17,22 @@ pages say so.
 | Checking the outputs and writing `data/validation/results/` | `collect`, which runs no project code |
 | Comparing and showing the numbers | the build (`scripts/pmi/validation.py`) |
 
+## How a comparison is summed up
+
+`summed()` in `scripts/pmi/validation.py` sums up every comparison over its samples; `site-src/validation.js` does
+the same for the charts, so a change to one is made in both.
+
+- **Typical**: the median of the differences, taken with their signs.
+- **Largest**: sizes are compared rounded to 9 decimals, so that the noise of binary fractions does not choose. Of
+  several samples with the largest size, the first in the order of the page's samples is named; `ties` counts them
+  (the pages write "and 44 more samples"), and `both` says that they lie on both sides (the pages write "±").
+- **Counts**: `n` is the number of samples compared, which can be smaller than the number of samples on the page: a
+  sample with one value has no median, and an implementation has no value where it raised an error.
+- **Values** are written with four significant digits by `fmt_value()` in `scripts/pmi/describe.py` and by
+  `fmtValue()` in the script. Both round in decimal, from the number to 10 significant digits, a final 5 to the even
+  digit (11.555 is 11.56, 11.585 is 11.58). Ratios have three significant digits (`fmt_ratio()`). A test
+  compares the two.
+
 ## Running the workflow
 
 Actions → Validation → Run workflow, with the ids of the runners to run (empty: all). It prepares the inputs, runs

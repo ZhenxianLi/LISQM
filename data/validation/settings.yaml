@@ -765,14 +765,22 @@ comparison:
     Every two implementations are compared sample by sample, as the difference of one from the other in per cent
     of the mean of the two values, so that a pair has one difference, whichever way round.
   - >-
-    Each comparison is summed up by its typical difference (the median over the samples), its largest difference,
-    with the sample, and the number of samples on which the difference is marked.
+    Each comparison is summed up by its typical difference (the median over the samples, taken with the signs, so
+    that differences to both sides cancel), its largest difference, and the number of samples on which the
+    difference is marked.
+  - >-
+    How far apart the implementations are is computed for each sample that at least two of them returned a value
+    for: the difference between its largest and its smallest value, in per cent of the mean of these two. It is
+    summed up by its median over the samples and its largest value, with the sample.
   - >-
     A difference is marked from 1 %, and more strongly from 5 %, when the two values also differ by at least 0.01
     (from 1 %) or 0.1 (from 5 %) in the unit of the quantity: differences between very small values, or those that
     rounding of the output makes, are not marked. Two values of 0 agree. A value that is not 0 has no difference
     in per cent from a median of 0: it is marked by its difference in the unit alone, the typical difference counts
     it as larger than any other, and the largest difference leaves it out.
+  - >-
+    Values are published with six significant digits, and the differences are computed from the published values.
+    The tables show values with four significant digits and differences with two decimals.
   - >-
     Agreement shows that implementations compute the same numbers, not that any of them follows the standard. Code
     ported or adapted from another implementation that was run is marked, as their agreement is not an independent

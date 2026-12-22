@@ -11,6 +11,7 @@ import math
 import re
 import shutil
 import statistics
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -70,8 +71,8 @@ class RunsTest(unittest.TestCase):
                     y = r["pairs"][q["id"]][(b, a)]
                     for key in ("typical", "max", "gap"):
                         self.assertEqual(y[key], None if x[key] is None else -x[key])
-                    self.assertEqual((y["n"], y["marked"], y["strong"], y["worst"], y["zero"]),
-                                     (x["n"], x["marked"], x["strong"], x["worst"], x["zero"]))
+                    for key in ("n", "marked", "strong", "worst", "zero", "ties", "both"):
+                        self.assertEqual(y[key], x[key])
                     if not x["zero"]:
                         self.assertGreaterEqual(abs(x["max"]), abs(x["typical"]))
                     both = [v for v in r["table"][q["id"]].values() if a in v and b in v]
@@ -340,18 +341,167 @@ class RunsTest(unittest.TestCase):
         """Infinite differences are counted and marked, take part in the median, and are not the largest."""
         inf = math.inf
         x = V.summed([(0.0, 0.0, "a"), (2.0, 0.05, "b"), (inf, 0.5, "c"), (inf, 0.001, "d"), (0.5, 0.1, "e")])
-        self.assertEqual(x, {"n": 5, "typical": 2.0, "max": 2.0, "gap": 0.05, "worst": "b", "marked": 2,
-                             "strong": 1, "zero": 2})
+        self.assertEqual(x, {"n": 5, "typical": 2.0, "max": 2.0, "gap": 0.05, "worst": "b", "ties": 1,
+                             "both": False, "marked": 2, "strong": 1, "zero": 2})
         only = V.summed([(inf, 0.5, "a"), (-inf, -0.02, "b")])
-        self.assertEqual(only, {"n": 2, "typical": None, "max": None, "gap": None, "worst": None, "marked": 2,
-                                "strong": 1, "zero": 2})
+        self.assertEqual(only, {"n": 2, "typical": None, "max": None, "gap": None, "worst": None, "ties": 0,
+                                "both": False, "marked": 2, "strong": 1, "zero": 2})
         self.assertEqual(V.turned(only), only)
         self.assertIsNone(V.summed([(0.0, 0.0, "a"), (inf, 0.5, "b")])["typical"])
         self.assertIsNone(V.summed([]))
         for cell in (render_html._summary_cell(only), render_md._summary(only)):
             self.assertIn("—", cell)
-            self.assertIn("2, 1 strongly", cell)
+            self.assertIn("2 of 2 marked, 1 strongly", cell)
             self.assertNotIn("inf", cell)
+
+    def test_the_largest_difference_under_ties(self) -> None:
+        """Of several samples with the largest size (to 9 decimals) the first of the page is taken, whatever its id
+        and the noise of binary fractions; they are counted, and "±" says that they lie on both sides."""
+        found = [(1.0, 0.1, "x"), (200.0, 0.5, "m"), (-200.00000000000003, -0.6, "z"), (200.0, 0.7, "a")]
+        x = V.summed(found)
+        self.assertEqual((x["max"], x["gap"], x["worst"], x["ties"], x["both"]), (200.0, 0.5, "m", 3, True))
+        self.assertEqual(describe.fmt_largest(x), "±200.00\u00a0%")
+        self.assertEqual(describe.fmt_largest(x, sign=False), "200.00\u00a0%")
+        back = V.turned(x)
+        self.assertEqual((back["max"], back["worst"], back["ties"], back["both"]), (-200.0, "m", 3, True))
+        self.assertEqual(describe.fmt_largest(back), "±200.00\u00a0%")
+        one_side = V.summed([found[1], found[3]])
+        self.assertEqual((one_side["ties"], one_side["both"]), (2, False))
+        self.assertEqual(describe.fmt_largest(V.turned(one_side)), "−200.00\u00a0%")
+        alone = V.summed([(1.0, 0.1, "x"), (1.00000001, 0.1, "y")])
+        self.assertEqual((alone["worst"], alone["ties"], alone["both"]), ("y", 1, False))
+        for cell in (render_html._summary_cell(x), render_md._summary(x)):
+            self.assertIn("±200.00\u00a0%", cell)
+            self.assertIn("4 of 4 marked, 3 strongly", cell)
+        # The name of the sample, with why it needs care and how many more there are.
+        r = {"metric": {"id": "m"}, "samples": [
+            {"id": "m", "title": "Sine", "_outside": "", "_stationary": False},
+            {"id": "a", "title": "Tone", "_outside": "beyond the bands", "_outside_of": set()}]}
+        self.assertEqual(describe.worst_sample(r, x, {}), "Sine and 2 more samples")
+        self.assertEqual(describe.worst_sample(r, {"worst": "m", "ties": 2}, {"stationary": True}),
+                         "Sine: not a stationary sound, and 1 more sample")
+        self.assertEqual(describe.worst_sample(r, {"worst": "a", "ties": 1}, {}),
+                         "Tone: outside the range of the method")
+        # On every page: the first sample of the largest size, in the order of the page.
+        for mid, r in self.index.runs.items():
+            for q in r["quantities"]:
+                spread = r["spread"][q["id"]]
+                if not spread:
+                    continue
+                sizes = {}
+                for s in r["samples"]:
+                    values = r["table"][q["id"]].get(s["id"], {}).values()
+                    if len(values) > 1:
+                        sizes[s["id"]] = round(abs(V.pair_percent(min(values), max(values))), 9)
+                top = [sid for sid, size in sizes.items() if size == max(sizes.values())]
+                self.assertEqual((spread["worst"], spread["ties"]), (top[0], len(top)), mid)
+
+    def test_counts_are_those_of_the_samples_compared(self) -> None:
+        """The marks are given of the samples compared, not of all the samples of the page; the captions name no
+        number, as it differs between implementations."""
+        seen = 0
+        for mid, r in self.index.runs.items():
+            if len(r["runs"]) < 2:
+                continue
+            pages = [(self.site / "validation" / f"{mid}{end}").read_text(encoding="utf-8")
+                     for end in (".html", ".md")]
+            metric = [(self.site / "metrics" / f"{r['metric']['id']}{end}").read_text(encoding="utf-8")
+                      for end in (".html", ".md")]
+            for page in pages + metric:
+                self.assertIn("over the samples for which it and at least one other implementation returned a "
+                              "value", page)
+            for run in r["runs"]:
+                rid = run["result"]["runner"]
+                for q in r["quantities"]:
+                    x = run["summary"][q["id"]]
+                    rows = r["table"][q["id"]].values()
+                    self.assertEqual(x["n"], sum(rid in row and len(row) > 1 for row in rows))
+                    if x["marked"]:
+                        seen += x["n"] < len(r["samples"])
+                        for page in pages + metric:
+                            self.assertIn(f"{x['marked']} of {x['n']} marked", page)
+        self.assertTrue(seen, "an implementation with fewer samples than the page has marks")
+
+    def test_samples_without_a_value_are_named_in_the_order_of_the_page(self) -> None:
+        r = {"samples": [{"id": i, "title": i.upper()} for i in ("c", "a", "b", "d")]}
+        self.assertEqual(describe.run_errors(r, {"errors": {"a": "x", "b": "x", "c": "x"}}), "C, A, and B")
+        self.assertEqual(describe.run_errors(r, {"errors": dict.fromkeys("abcd", "x")}), "4 samples")
+
+    def test_the_markdown_values_carry_the_flags(self) -> None:
+        """The twin says of the same samples as the web page that they are outside the range of the method or, for a
+        stationary quantity, not stationary."""
+        seen = set()
+        for mid, r in self.index.runs.items():
+            md = (self.site / "validation" / f"{mid}.md").read_text(encoding="utf-8")
+            tables = md.split("\n## Values\n", 1)[1].split("\n## ", 1)[0].split("\n### ")[1:]
+            self.assertEqual(len(tables), len(r["quantities"]))
+            for q, table in zip(r["quantities"], tables):
+                rows = [line for line in table.split("\n") if line.startswith("|")][2:]
+                self.assertEqual(len(rows), len(r["samples"]))
+                for s, row in zip(r["samples"], rows):
+                    flags = [text for text, on in (
+                        ("outside the range of the method", V.outside(s, r)),
+                        ("not a stationary sound", q.get("stationary") and not s["_stationary"])) if on]
+                    self.assertLess(len(flags), 2, "a sample with both flags would show only the first")
+                    self.assertTrue(row.startswith(f"| {s['title']}{f' ({flags[0]})' if flags else ''} | "), row)
+                    seen.update(flags)
+        self.assertEqual(len(seen), 2)
+
+    def test_the_short_sentence_gives_both_differences(self) -> None:
+        """How far apart the values lie: the typical and the largest difference of every quantity, also where no
+        sample is marked."""
+        def spread(typical, largest):
+            return {"typical": typical, "max": largest, "marked": 0}
+        r = {"quantities": [{"id": x, "name": x} for x in "ABCD"],
+             "spread": {"A": spread(0.012, 1.71), "B": spread(0.0, 0.4), "C": None, "D": spread(None, 3.0)}}
+        self.assertEqual(describe.spread_short(r).replace("\u00a0", " "),
+                         "The values of A lie typically 0.01 % apart, at most 1.71 %; those of B typically 0.00 % "
+                         "apart, at most 0.40 %; those of D at most 3.00 % apart.")
+        self.assertEqual(describe.spread_short({"quantities": [], "spread": {}}), "")
+        for r in self.index.runs.values():
+            if len(r["runs"]) > 1:
+                self.assertEqual(describe.spread_short(r).count("typically"), len(r["quantities"]))
+
+    # Values, and how they are written: ties of the decimal number go to the even digit, and there are always four
+    # significant digits.
+    WRITTEN = {11.555: "11.56", 10.555: "10.56", 11.585: "11.58", 15.445: "15.44", 6.0295: "6.030",
+               0.99996: "1.000", 0.0999996: "0.1000", 123.45: "123.4", 1234.5: "1234", 0.00012345: "0.0001234",
+               0: "0", 1: "1.000", 9.9995: "10.00", 9999.6: "10000", 12345.6: "12346", 12.3450000000000006: "12.34",
+               -11.555: "-11.56", 1e-9: "0.000000001000", 1235.5: "1236"}
+
+    def test_values_are_rounded_in_decimal(self) -> None:
+        for x, text in self.WRITTEN.items():
+            self.assertEqual(describe.fmt_value(x), text, x)
+        self.assertEqual(describe.fmt_value(statistics.median([11.55, 11.56])), "11.56")  # 11.555, a median
+        self.assertEqual(describe.fmt_value(None), "—")
+        ratios = ((0.97, 1.0), (0.9716, 1.0), (1.0, 1.0), (1, 0), (1, None))
+        self.assertEqual([describe.fmt_ratio(*x) for x in ratios], ["0.970", "0.972", "1.00", "—", "—"])
+
+    @unittest.skipIf(shutil.which("node") is None, "needs Node.js")
+    def test_the_charts_write_values_as_the_tables_do(self) -> None:
+        script = (ROOT / "site-src" / "validation.js").read_text(encoding="utf-8")
+
+        def run(name: str, more: tuple[str, ...], call: str, data: object) -> list:
+            code = "".join(re.search(rf"^  function {n}\(.*?^  }}$", script, re.S | re.M).group(0) + "\n"
+                           for n in (name, *more))
+            out = subprocess.run(["node", "-e", f"{code}\nconst data = JSON.parse(require('fs').readFileSync(0));"
+                                  f"console.log(JSON.stringify(data.map(x => {call})));"],
+                                 input=json.dumps(data), capture_output=True, text=True, check=True)
+            return json.loads(out.stdout)
+
+        values = list(self.WRITTEN)
+        for r in self.index.runs.values():
+            for q in r["quantities"]:
+                values += [x for row in r["table"][q["id"]].values() for x in row.values()]
+                values += r["median"][q["id"]].values()
+        self.assertEqual(run("fmtValue", (), "fmtValue(x)", values), [describe.fmt_value(x) for x in values])
+        # The largest difference under ties, as validation.summed takes it.
+        lists = [[200.0, 1.0, -200.00000000000003], [-3.0, 200.00000000000003, 200.0], [0.0, 0.0], [1.0, -2.0]]
+        found = run("largest", ("fmtDiff", "fmtLargest"),
+                    "(w => [w.p.s, w.ties, w.both, fmtLargest(w)])(largest(x.map((d, s) => ({s, d}))))", lists)
+        for ds, got in zip(lists, found):
+            x = V.summed([(d, d, n) for n, d in enumerate(ds)])
+            self.assertEqual(got, [x["worst"], x["ties"], x["both"], describe.fmt_largest(x)])
 
     def test_a_median_of_zero_and_a_single_value(self) -> None:
         """On the pages and in the files: a value against a median of 0 is "from 0" and marked; a sample with one

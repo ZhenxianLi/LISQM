@@ -485,7 +485,10 @@ comparison: [markdown, …]                     # how the values are compared on
 
 The id of an entry (the metric's id, or its `id`) is what `runner.yaml`, the results, `published.yaml` and the pages
 `validation/<id>.html` use. A quantity without `from` is taken as each implementation returns it; where an
-implementation returns both the quantity and the series, the series counts. The first entry of `not_run` that
+implementation returns both the quantity and the series, the series counts. With `skip_edges`, the seconds of `skip`
+become positions in the series like this: the series is taken to cover the whole signal evenly, and of its n values
+round(start · n / duration) are left out at the start and round(end · n / duration) at the end (rounded to the
+nearest whole number, a half to the even one). The first entry of `not_run` that
 matches a row gives its reason; a row with the status available that was not run and that no entry matches is
 listed as not run yet, with no reason recorded.
 

@@ -147,10 +147,21 @@
     return who === MEDIAN ? 'the median of all' : runner[who].name + ' ' + runner[who].version;
   }
 
+  // A value to four significant digits, as in the tables (fmt_value in scripts/pmi/describe.py): rounded in decimal
+  // from the number to 10 significant digits, a final 5 to the even digit.
   function fmtValue(x) {
     if (x === 0) return '0';
-    var digits = Math.max(0, 3 - Math.floor(Math.log10(Math.abs(x))));
-    return x.toFixed(digits);
+    var parts = Math.abs(x).toExponential(9).split('e');
+    var all = parts[0].replace('.', ''), e = +parts[1];
+    var decimals = Math.max(0, 3 - e), keep = decimals + e + 1;
+    while (all.length <= keep) all += '0';
+    var rest = +('0.' + all.slice(keep)), n = +all.slice(0, keep);
+    if (rest > 0.5 || (rest === 0.5 && n % 2)) n += 1;
+    if (decimals && n === 10000) { n = 1000; decimals -= 1; }  // 0.99996 to 1.000, not 1.0000
+    var text = String(n);
+    while (text.length <= decimals) text = '0' + text;
+    var point = text.length - decimals;
+    return (x < 0 ? '-' : '') + text.slice(0, point) + (decimals ? '.' + text.slice(point) : '');
   }
 
   function fmtDiff(d, sign) {
@@ -158,6 +169,28 @@
     if (Math.abs(d) < 0.005) return '0.00\u00a0%';
     var text = Math.abs(d).toFixed(2) + '\u00a0%';
     return sign === false ? text : (d > 0 ? '+' : '−') + text;
+  }
+
+  // The largest of these differences ({s: sample, d: difference}, in the order of the samples), as the tables take
+  // it: sizes are compared to 9 decimals and the first of the largest size counts, with the number of samples of
+  // that size (`ties`) and whether they lie on both sides (`both`).
+  function largest(list) {
+    var best = null, size = -1;
+    list.forEach(function (p) {
+      var a = Math.round(Math.abs(p.d) * 1e9);
+      if (a > size) { size = a; best = { p: p, ties: 0, both: false }; }
+      if (a === size) { best.ties += 1; best.both = best.both || p.d * best.p.d < 0; }
+    });
+    return best;
+  }
+
+  function fmtLargest(w) {
+    return w.both && Math.abs(w.p.d) >= 0.005 ? '±' + fmtDiff(w.p.d, false) : fmtDiff(w.p.d);
+  }
+
+  function largestSample(w) {
+    var more = w.ties - 1;
+    return w.p.s.title + (more ? ' and ' + more + (more === 1 ? ' more sample' : ' more samples') : '');
   }
 
   function fmtTick(t, step) {
@@ -357,10 +390,11 @@
         if (!isFinite(d)) { left0 += 1; return; }
         lo = Math.min(lo, d); hi = Math.max(hi, d);
         flags += flagged(s, q);
-        var p = { s: s, a: a, b: b, d: d, k: r.id, lv: lv };
-        if (!worst || Math.abs(d) > Math.abs(worst.d)) worst = p;
+        var p = { s: s, a: a, b: b, d: d, k: r.id };
         dots.push(p);
       });
+      var w = largest(dots);
+      if (w && (!worst || Math.abs(w.p.d) - Math.abs(worst.p.d) > 1e-9)) worst = w;
       rows.push({ k: r.id, dots: dots, count: count, n: n });
     });
     var W = Math.max(280, box.clientWidth), wide = W >= 640;
@@ -414,14 +448,15 @@
     // The largest difference, named on the chart when it reaches the stronger mark in per cent.
     // On a narrow screen only the difference, beside the mark (the line under the chart names the sample): the
     // names of the implementations take the line above the marks.
-    if (worst && (worst.lv === 2 || Math.abs(worst.d) >= MARKS[1])) {
-      var toLeft = worst.x > (x0 + x1) / 2;
+    if (worst && Math.abs(worst.p.d) >= MARKS[1]) {
+      var at = worst.p, toLeft = at.x > (x0 + x1) / 2;
       if (wide) {
-        var lx = worst.x + (toLeft ? -10 : 10), ly = worst.y - 14;
-        el('line', { x1: worst.x + (toLeft ? -4 : 4), y1: worst.y - 3, x2: lx, y2: ly + 3, 'class': 'extreme-line' }, s);
-        text(s, lx + (toLeft ? -3 : 3), ly, worst.s.title + ': ' + fmtDiff(worst.d), 'extreme', toLeft ? 'end' : 'start');
+        var lx = at.x + (toLeft ? -10 : 10), ly = at.y - 14;
+        el('line', { x1: at.x + (toLeft ? -4 : 4), y1: at.y - 3, x2: lx, y2: ly + 3, 'class': 'extreme-line' }, s);
+        text(s, lx + (toLeft ? -3 : 3), ly, largestSample(worst) + ': ' + fmtLargest(worst), 'extreme',
+             toLeft ? 'end' : 'start');
       } else {
-        text(s, worst.x + (toLeft ? -7 : 7), worst.y + 4, fmtDiff(worst.d), 'extreme', toLeft ? 'end' : 'start');
+        text(s, at.x + (toLeft ? -7 : 7), at.y + 4, fmtLargest(worst), 'extreme', toLeft ? 'end' : 'start');
       }
     }
     xAxis(s, scale, map, top + rows.length * rowH, x0, x1,
@@ -432,7 +467,8 @@
     summary.textContent = quantity[q].name + (unit ? ' (' + unit + ')' : '') + ': each mark is one sound sample, at the difference of '
       + 'an implementation’s value from ' + name(x) + (x === MEDIAN ? ', in per cent of the median.' :
       ', in per cent of the mean of the two values.')
-      + (worst ? ' Largest: ' + name(worst.k) + ', ' + fmtDiff(worst.d) + ' (' + worst.s.title + ').' : '')
+      + (worst ? ' Largest: ' + name(worst.p.k) + ', ' + fmtLargest(worst) + ' (' + largestSample(worst) + ').'
+         : '')
       + notDrawn(left0, x);
     return [s];
   }
@@ -528,10 +564,10 @@
     yAxis(s2, vs, my, m.l, m.t, m.t + plot, name(y), fmtV);
     hover(s2, p2);
 
-    var worst = pts.reduce(function (w, p) { return Math.abs(p.d) > Math.abs(w.d) ? p : w; });
+    var worst = largest(pts);
     summary.textContent = quantity[q].name + (unit ? ' (' + unit + ')' : '') + ', ' + all.length + ' sound samples: ' + name(y)
       + ' differs from ' + name(x) + ' typically by ' + fmtDiff(median(all))
-      + ', at most by ' + fmtDiff(worst.d) + ' (' + worst.s.title + '), ' + per + '; '
+      + ', at most by ' + fmtLargest(worst) + ' (' + largestSample(worst) + '), ' + per + '; '
       + (marked ? marked + (marked === 1 ? ' sample' : ' samples') + ' marked.' : 'no sample marked.')
       + notDrawn(all.length - pts.length, x)
       + (zeros ? ' Not on the logarithmic axes: ' + zeros + (zeros === 1 ? ' sample' : ' samples')

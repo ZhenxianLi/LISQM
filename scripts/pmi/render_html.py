@@ -26,7 +26,8 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
                        licence_names, licence_terms, name_note,
                        only_related, ref_status, release_text, silent_line, standing_sentence, stated_conventions,
                        time_bins, timeline, validation_also, validation_groups, validation_label,
-                       LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff, fmt_seconds, fmt_value,
+                       COMPARED_SAMPLES, LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff,
+                       fmt_largest, fmt_ratio, fmt_seconds, fmt_value,
                        follows_what, in_unit, not_run, published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
                        run_environment, run_errors,
@@ -1806,6 +1807,11 @@ def _diff_cell(d: float | None, gap: float | None = None, sign: bool = True, emp
     return f'<span class="diff{_mark(d, gap)}">{esc(fmt_diff(d, sign))}</span>'
 
 
+def _largest_cell(x: dict, sign: bool = True) -> str:
+    """The largest difference of a comparison, marked as that of its sample."""
+    return f'<span class="diff{_mark(x["max"], x["gap"])}">{esc(fmt_largest(x, sign))}</span>'
+
+
 def _class_mark(n: int) -> str:
     """The mark of the n-th class of samples, as in the charts."""
     return (f'<svg class="class-mark g{min(n, 3) + 1}" viewBox="0 0 14 14" width="12" height="12" '
@@ -1813,16 +1819,16 @@ def _class_mark(n: int) -> str:
 
 
 def _summary_cell(x: dict | None, sign: bool = True, link: str = "") -> str:
-    """A comparison over the samples: typical and largest difference, then how many samples are marked. `link`
+    """A comparison over the samples: typical and largest difference, then how many of them are marked. `link`
     gives the attributes of a link around the two numbers."""
     if not x:
         return '<td class="empty">—</td>'
     text = (f'<span class="diff">{esc(fmt_diff(x["typical"], sign))}</span> <span class="sep">·</span> '
-            f'{_diff_cell(x["max"], x["gap"], sign)}')
+            f'{_largest_cell(x, sign)}')
     if link:
         text = f"<a {link}>{text}</a>"
     if x["marked"]:
-        text += f'<br><span class="small muted">{esc(marked_count(x))} marked</span>'
+        text += f'<br><span class="small muted">{esc(marked_count(x))}</span>'
     return f"<td>{text}</td>"
 
 
@@ -1886,7 +1892,7 @@ def _checks_table(path: str, r: dict, sid: str) -> str:
             if not c:
                 cells.append('<td class="empty">—</td>')
                 continue
-            text = _diff_cell(c["max"], c["gap"])
+            text = _largest_cell(c)
             if c["tolerance"]:
                 outside = c["tolerance"] - c["within"]
                 text += ('<br><span class="small">all within the tolerance</span>' if not outside else
@@ -1918,7 +1924,7 @@ def _run_box(index: Index, path: str, i: dict, named: bool = False) -> str:
     else:
         unit = qs[0]["unit"]
         lines = [("Typical difference", lambda x: _diff_cell(x["typical"])),
-                 ("Largest difference", lambda x: _diff_cell(x["max"], x["gap"])),
+                 ("Largest difference", _largest_cell),
                  (f"Samples from {V.MARKS[0]:g} % and {V.FLOORS[0]:g} {unit}".strip(), lambda x: str(x["marked"])),
                  (f"Samples from {V.MARKS[1]:g} % and {V.FLOORS[1]:g} {unit}".strip(), lambda x: str(x["strong"]))]
         thead = "".join(f'<th scope="col">{esc(q["name"])}</th>' for q in qs)
@@ -1967,7 +1973,7 @@ def _runs_section(index: Index, path: str, rs: list[dict]) -> str:
         if n > 1:
             parts += [
                 '<p class="table-caption small"><span class="q">Each implementation against the median of all</span>, '
-                f'over {plural(len(r["samples"]), "sample")}</p>',
+                f'over {COMPARED_SAMPLES}</p>',
                 _against_median(path, r),
                 '<p class="small muted">Neither the median nor any implementation is a reference value: agreement '
                 f"shows that implementations compute the same numbers, not that any of them follows {follows_what(r)}."
@@ -2196,7 +2202,7 @@ def _published_section(index: Index, path: str, r: dict) -> list[str]:
             body = []
             for x in by_source[sid]:
                 med = x["_median"]
-                ratio = f"{x['value'] / med:.3g}" if med else "—"
+                ratio = fmt_ratio(x["value"], med)
                 body.append(f'<tr>{title(x)}<td>{esc(x["_q"]["name"])}</td><td>{x["value"]:.6g}</td>'
                             f'<td class="med">{esc(fmt_value(med))}</td><td>{esc(ratio)}</td></tr>')
             parts.append('<div class="table-wrap"><table class="grid run-values run-published"><thead><tr>'
@@ -2362,7 +2368,7 @@ def run_page(index: Index, mid: str) -> str:
     if len(r["runs"]) > 1:
         parts.append('<h3 id="against-median">Each implementation against the median of all</h3>')
         parts.append(f"<p>The typical and the largest difference of each implementation from the median, over "
-                     f"{plural(len(r['samples']), 'sample')}, and on how many samples it is marked.</p>")
+                     f"{COMPARED_SAMPLES}, and on how many of them it is marked.</p>")
         parts.append(_against_median(path, r))
         parts.append('<h3 id="pairs">Every two implementations</h3>')
         parts.append("<p>The difference of the first from the second, sample by sample, in per cent of their mean: "

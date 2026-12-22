@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import re
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Callable
 
 from . import validation as RUNS
@@ -800,14 +801,31 @@ def in_unit(q: dict, sep: str = " ") -> str:
     return f"{sep}({q['unit']})" if q.get("unit") else ""
 
 
+def _significant(x: float, digits: int) -> str:
+    """A number that is not 0 to so many significant digits, with trailing zeros and every digit before the point.
+    Rounded in decimal, a final 5 to the even digit, from the number to 10 significant digits: what is rounded is
+    the number as it is published, not its binary fraction."""
+    d = Decimal(f"{x:.10g}")
+    decimals = max(0, digits - 1 - d.adjusted())
+    y = d.quantize(Decimal(1).scaleb(-decimals), ROUND_HALF_EVEN)
+    if decimals and y.adjusted() > d.adjusted():  # 0.99996 to 1.000, not 1.0000
+        y = y.quantize(Decimal(1).scaleb(1 - decimals))
+    return f"{y:f}"
+
+
 def fmt_value(x: float | None) -> str:
-    """A value to four significant digits (0.9982, 4.010, 16.23, 123.4)."""
+    """A value to four significant digits (0.9982, 1.000, 4.010, 16.23, 123.4), and "0" for 0. The charts write
+    values in the same way (fmtValue in site-src/validation.js)."""
     if x is None:
         return "—"
-    if x == 0:
-        return "0"
-    digits = max(0, 3 - int(math.floor(math.log10(abs(x)))))
-    return f"{x:.{digits}f}"
+    return _significant(x, 4) if x else "0"
+
+
+def fmt_ratio(value: float, reference: float | None) -> str:
+    """A ratio to three significant digits ("0.970", "1.00"), or a dash without a reference (or with one of 0)."""
+    if not reference:
+        return "—"
+    return _significant(value / reference, 3) if value else "0"
 
 
 def fmt_diff(d: float | None, sign: bool = True) -> str:
@@ -822,6 +840,15 @@ def fmt_diff(d: float | None, sign: bool = True) -> str:
         return "0.00\u00a0%"
     text = f"{abs(d):.2f}\u00a0%"
     return (("+" if d > 0 else "−") + text) if sign else text
+
+
+def fmt_largest(x: dict, sign: bool = True) -> str:
+    """The largest difference of a comparison (validation.summed), with its sign: "±200.00 %" where samples on
+    both sides have that size."""
+    d = x["max"]
+    if sign and x["both"] and abs(d) >= 0.005:
+        return "±" + fmt_diff(d, sign=False)
+    return fmt_diff(d, sign)
 
 
 def run_name(run: dict) -> str:
@@ -936,11 +963,13 @@ def sample_flag(s: dict, q: dict | None = None, r: dict | None = None) -> str:
 
 
 def worst_sample(r: dict, x: dict, q: dict) -> str:
-    """The sample of a largest difference, with why its values need care: "Sine, 16 kHz, 60 dB SPL: outside the
-    range of the method"."""
+    """The sample of a largest difference, with why its values need care ("Sine, 16 kHz, 60 dB SPL: outside the
+    range of the method"), and how many more samples have a difference of the same size ("Sine, 125 Hz, 60 dB SPL
+    and 44 more samples")."""
     s = next((s for s in r["samples"] if s["id"] == x["worst"]), {"title": x["worst"]})
     flag = sample_flag(s, q, r)
-    return s["title"] + (f": {flag}" if flag else "")
+    more = f"{',' if flag else ''} and {plural(x['ties'] - 1, 'more sample')}" if x["ties"] > 1 else ""
+    return s["title"] + (f": {flag}" if flag else "") + more
 
 
 def samples_run(run: dict) -> int:
@@ -956,10 +985,15 @@ def nothing_to_compare(r: dict) -> str:
             "nothing to compare with.")
 
 
-def marked_count(x: dict, of: bool = False) -> str:
-    """How many samples a comparison marks: "15 marked" ("15 of 324 marked"), "1 strongly"."""
-    text = f"{x['marked']} of {x['n']}" if of else str(x["marked"])
-    return text + (f", {x['strong']} strongly" if x["strong"] else "")
+def marked_count(x: dict, noun: str = "") -> str:
+    """How many of the samples compared are marked: "15 of 324 marked, 1 strongly"; with a noun, "15 of 324 samples
+    marked, 1 strongly"."""
+    return (f"{x['marked']} of {x['n']}{' ' + noun if noun else ''} marked"
+            + (f", {x['strong']} strongly" if x["strong"] else ""))
+
+
+# The samples that the summary of an implementation against the median counts (validation.enrich).
+COMPARED_SAMPLES = "the samples for which it and at least one other implementation returned a value"
 
 
 def spread_line(r: dict, q: dict) -> str:
@@ -976,22 +1010,21 @@ def spread_line(r: dict, q: dict) -> str:
 
 
 def spread_short(r: dict) -> str:
-    """How far apart the values of the implementations are, in one sentence: "The values of N lie typically 0.67 %
-    apart, at most 6.62 %; those of N5, N50 and Nmax at most 0.48 %." (empty with one implementation)."""
-    marked, calm = [], []
+    """How far apart the values of the implementations are, in one sentence, with the typical and the largest
+    difference of every quantity: "The values of N lie typically 0.67 % apart, at most 6.62 %; those of N5 typically
+    0.02 % apart, at most 0.48 %." (empty with one implementation)."""
+    bits = []
     for q in r["quantities"]:
         x = r["spread"].get(q["id"])
-        if x:
-            (marked if x["marked"] else calm).append((q["name"], x))
-    bits = [f"{n} typically {fmt_diff(x['typical'], sign=False)} apart, at most {fmt_diff(x['max'], sign=False)}"
-            for n, x in marked]
-    if calm:
-        top = max((abs(x["max"]) for _, x in calm if x["max"] is not None), default=None)
-        bits.append(f"{join_words([n for n, _ in calm])} at most {fmt_diff(top, sign=False)}"
-                    + ("" if marked else " apart"))
+        if not x or x["max"] is None:
+            continue
+        top = f"at most {fmt_diff(x['max'], sign=False)}"
+        bits.append((q["name"], f"{top} apart" if x["typical"] is None else
+                     f"typically {fmt_diff(x['typical'], sign=False)} apart, {top}"))
     if not bits:
         return ""
-    return "The values of " + bits[0].replace(" ", " lie ", 1) + "".join(f"; those of {b}" for b in bits[1:]) + "."
+    return (f"The values of {bits[0][0]} lie {bits[0][1]}"
+            + "".join(f"; those of {n} {text}" for n, text in bits[1:]) + ".")
 
 
 def run_short(r: dict) -> str:
@@ -1049,14 +1082,14 @@ def check_lines(r: dict, run: dict | None = None) -> list[str]:
                 outside = sum(c["tolerance"] - c["within"] for c in found)
                 every = "within the tolerance" if not outside else f"{outside} values outside the tolerance"
                 parts.append(f"{names[qid]} {every} on the {plural(tol, 'sample')} that have one (at most "
-                             f"{fmt_diff(worst['max'])})")
+                             f"{fmt_largest(worst)})")
             else:
-                free.append((names[qid], worst["max"], n))
+                free.append((names[qid], fmt_largest(worst), n))
         if free:
             if len(free) == 1 and free[0][2] == 1 and src.get("kind") == "definition":
-                parts.append(f"{free[0][0]} {fmt_diff(free[0][1])}")
+                parts.append(f"{free[0][0]} {free[0][1]}")
             else:
-                parts.append(join_words([f"{nm} at most {fmt_diff(d)} ({plural(n, test)})" for nm, d, n in free])
+                parts.append(join_words([f"{nm} at most {d} ({plural(n, test)})" for nm, d, n in free])
                              + (", for which no tolerance is given" if src.get("kind") == "standard" else ""))
         if parts:
             who = "" if run is not None else ("every implementation: " if len(r["runs"]) > 1 else "")
@@ -1077,12 +1110,10 @@ def origins_line(r: dict, name: Fmt, t: Esc = str) -> str:
 
 
 def run_errors(r: dict, run: dict) -> str:
-    """The samples for which an implementation returned no value: "Silence (digital zero)"."""
-    titles = {s["id"]: s["title"] for s in r["samples"]}
-    ids = list(run["errors"])
-    if len(ids) > 3:
-        return plural(len(ids), "sample")
-    return join_words([titles.get(sid, sid) for sid in ids])
+    """The samples for which an implementation returned no value, in the order of the page: "Silence (digital
+    zero)", or their number when there are more than three."""
+    titles = [s["title"] for s in r["samples"] if s["id"] in run["errors"]]
+    return join_words(titles) if len(titles) <= 3 else plural(len(titles), "sample")
 
 
 def runs_intro(index: Index) -> str:
@@ -1182,7 +1213,9 @@ def run_reading(index: Index, r: dict | None = None) -> str:
             "larger than any other, and the largest difference leaves it out.")
     return ("Each value is compared with the median of the implementations for the same sample, in per cent of the "
             "median, and every two implementations with each other, in per cent of the mean of their two values. "
-            "Typical is the median over the samples, and the largest difference names its sample. Differences are "
+            "The typical difference is the median over the samples, taken with the signs: it shows whether an "
+            "implementation lies above or below as a rule, and it is near 0 when its values lie on both sides, "
+            "however far. The largest difference and the number of marked samples show how far. Differences are "
             "marked from 1\u00a0%, and more strongly from 5\u00a0%, when the values also differ by at least 0.01 or 0.1"
             f"{unit}{'' if unit.endswith('.') else '.'}{zero} Neither the median nor any implementation is a reference "
             "value: agreement shows that implementations compute the same numbers, not that any of them follows "

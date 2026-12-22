@@ -5,11 +5,12 @@ The results are written by validation/run.py (collect); see validation/README.md
 against the list data, and compared: for each sample every value against the median of all the implementations
 that returned one, and every two implementations sample by sample (their difference in per cent of the mean of
 the two values, so that a pair has one difference, whichever way round). Each comparison is summed up by its
-typical difference (the median over the samples), its largest difference (with the sample) and the number of
-samples on which the difference is marked. A value that is not 0 against a median of 0 has no difference in per
-cent: it is kept as an infinite one, marked by its difference in the unit alone. Values published with some
-samples (data/validation/published.yaml: a standard's reference values, the definitions of units, values computed
-by a dataset's authors) are compared apart: they are not part of the median.
+typical difference (the median over the samples), its largest difference (with the sample, and how many samples
+have a difference of that size) and the number of samples on which the difference is marked. A value that is not 0
+against a median of 0 has no difference in per cent: it is kept as an infinite one, marked by its difference in
+the unit alone. Values published with some samples (data/validation/published.yaml: a standard's reference values,
+the definitions of units, values computed by a dataset's authors) are compared apart: they are not part of the
+median.
 
 A metric is run against one edition or against several: each entry of settings.yaml (`metrics`) is one metric in
 one edition, named by its `id` (the metric's id where it gives none), and compared by itself. Here such an entry is
@@ -333,25 +334,33 @@ def level(d: float | None, gap: float | None = None) -> int:
 
 
 def summed(found: list[tuple[float, float, str]]) -> dict | None:
-    """A comparison over the samples, from (difference in per cent, difference in the unit, sample id) for each:
-    the typical difference (the median), the largest (signed, with its difference in the unit and its sample), how
-    many samples were compared, on how many the difference is marked (`marked`) or marked strongly (`strong`), and
-    on how many it is infinite (`zero`: from a median of 0). Infinite differences count everywhere but in the
-    largest, which is the largest finite one (`max`, `gap` and `worst` are None when there is none); `typical` is
-    None when the median is not a finite number."""
+    """A comparison over the samples, from (difference in per cent, difference in the unit, sample id) for each, in
+    the order of the page's samples: the typical difference (the median), the largest (signed, with its difference
+    in the unit and its sample), how many samples were compared, on how many the difference is marked (`marked`) or
+    marked strongly (`strong`), and on how many it is infinite (`zero`: from a median of 0). Sizes are compared
+    rounded to 9 decimals, without the noise of binary fractions: of several samples with the largest size the
+    first is taken, `ties` says how many there are (1 when it is alone, 0 when there is none) and `both` whether
+    they lie on both sides. Infinite differences count everywhere but in the largest, which is the largest finite
+    one (`max`, `gap` and `worst` are None when there is none); `typical` is None when the median is not a finite
+    number."""
     if not found:
         return None
     typical = statistics.median(d for d, _, _ in found)
-    largest, gap, worst = max((x for x in found if math.isfinite(x[0])), key=lambda x: (abs(x[0]), x[2]),
-                              default=(None, None, None))
+    finite = [x for x in found if math.isfinite(x[0])]
+    size = max((round(abs(d), 9) for d, _, _ in finite), default=None)
+    top = [x for x in finite if round(abs(x[0]), 9) == size]
+    largest, gap, worst = top[0] if top else (None, None, None)
     levels = [level(d, g) for d, g, _ in found]
     return {"n": len(found), "typical": typical if math.isfinite(typical) else None, "max": largest,
-            "gap": gap, "worst": worst, "marked": sum(x >= 1 for x in levels),
+            "gap": gap, "worst": worst, "ties": len(top),
+            "both": any(d > 0 for d, _, _ in top) and any(d < 0 for d, _, _ in top),
+            "marked": sum(x >= 1 for x in levels),
             "strong": sum(x >= 2 for x in levels), "zero": sum(math.isinf(d) for d, _, _ in found)}
 
 
 def turned(x: dict) -> dict:
-    """The summary of a pair the other way round: the same differences with the other sign, the same counts."""
+    """The summary of a pair the other way round: the same differences with the other sign, the same counts and
+    the same sample (a largest difference that occurs on both sides does so either way round)."""
     return {**x, **{k: None if x[k] is None else -x[k] for k in ("typical", "max", "gap")}}
 
 
@@ -508,10 +517,12 @@ def enrich(index) -> None:
                     if rid in x["_within"]:
                         c["tolerance"] += 1
                         c["within"] += x["_within"][rid]
+        place = {s["id"]: n for n, s in enumerate(used)}
         for by_q in checks.values():
             for by_run in by_q.values():
                 for c in by_run.values():
-                    c.update({k: y for k, y in (summed(c.pop("found")) or {}).items() if k in ("max", "gap", "worst")})
+                    x = summed(sorted(c.pop("found"), key=lambda f: place[f[2]]))
+                    c.update({k: x[k] for k in ("max", "gap", "worst", "ties", "both")})
         index.runs[bid] = {"id": bid, "metric": m, "spec": spec, "reference": index.ref.get(spec["reference"]),
                                "runs": runs, "ids": ids, "samples": used, "quantities": quantities,
                                "table": table, "median": median, "diff": diff, "gap": gap, "pairs": pairs,
