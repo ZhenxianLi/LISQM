@@ -129,8 +129,9 @@ Projects whose code could not be opened, for example because the repository need
 - [Zwicker loudness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.md): 5 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.json)
 - [Sharpness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/sharpness.md): 4 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/sharpness.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/sharpness.json)
 - [Tonality (Aures): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonality-aures.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonality-aures.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonality-aures.json)
-- [Roughness (Daniel & Weber): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.json)
+- [Roughness (Daniel & Weber): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.json)
 - [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.json)
+- [Sottek Hearing Model loudness, ECMA-418-2:2022 (2nd ed.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.json)
 - [Sottek Hearing Model loudness, ECMA-418-2:2020 (1st ed.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.json)
 - [Sottek Hearing Model roughness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.json)
 - [Sottek Hearing Model tonality: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.json)
@@ -387,7 +388,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, ISO 532-1:2017: standard or paper data (outcome not stated)
   - Ported or adapted from BASIC program of DIN 45631 (Zwicker et al., 1991).
   - Validation scripts use the ISO 532-1 Annex B test signals; the documentation marks it as validated.
-  - **Run by LISQM (preview):** 9 December 2026, MoSQITo 1.2.1, 224 sound samples. From the median of 5 implementations: N typically −0.42 %, at most −6.41 % (Sine, 16 kHz, 60 dB SPL: outside the range of the method; 11 of 223 samples marked); N5 typically 0.00 %, at most +0.15 %; N50 typically 0.00 %, at most +0.15 %; Nmax typically 0.00 %, at most +0.15 %. ISO 532-1:2017, Annex B: N within the tolerance on the 5 samples that have one (at most +0.82 %); N5 at most −0.02 % (18 test signals) and Nmax at most 0.00 % (20 test signals), for which no tolerance is given. The sone: N +0.40 %. The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) and [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
+  - **Run by LISQM (preview):** 22 December 2026, MoSQITo 1.2.1, 224 sound samples. From the median of 5 implementations: N typically −0.42 %, at most −6.41 % (Sine, 16 kHz, 60 dB SPL: outside the range of the method; 11 of 223 samples marked); N5 typically 0.00 %, at most +0.15 %; N50 typically 0.00 %, at most +0.15 %; Nmax typically 0.00 %, at most +0.15 %. ISO 532-1:2017, Annex B: N within the tolerance on the 5 samples that have one (at most +0.82 %); N5 at most −0.02 % (18 test signals) and Nmax at most 0.00 % (20 test signals), for which no tolerance is given. The sone: N +0.40 %. The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) and [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html), ISO 532-1:2017: standard or paper data (time-varying signals only)
   - Ported or adapted from ISO 532-1 Annex A reference program.
   - A commit of 2017-12-11 says the code was verified with the time-varying test signals of Annex B.5; no check of the stationary method is stated.
@@ -789,6 +790,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - Checked against the ISO 226:2003 equal-loudness contours and against reference results from HEAD acoustics ArtemiS SUITE 15.7 (named in the source of SQAT's validation page) for a binaural recording of a train station.
 - **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, ECMA-418-2:2022 (2nd ed.): standard or paper data (outcome not stated)
   - Validation scripts compare with figures of the standard.
+  - **Run by LISQM (preview):** 22 December 2026, MoSQITo 1.2.1, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.html).
 - **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)**, ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signals and one recording); also compared with ArtemiS SUITE (HEAD acoustics)
   - Ported or adapted from [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (the author's own code).
   - Unit tests check the standard's calibration signals (1 kHz, 40 dB gives 1 sone_HMS).
@@ -832,6 +834,14 @@ LISQM ran one implementation of ECMA-418-2:2025 (4th ed.) on 200 sound samples, 
 [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 is the only implementation of this edition that has been run, so its values are shown without a comparison.
 
 [Every value and the settings](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html)
+
+### ECMA-418-2:2022 (2nd ed.)
+
+LISQM ran one implementation of ECMA-418-2:2022 (2nd ed.) on 200 sound samples, on 22 December 2026.
+
+**[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** 1.2.1 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+
+[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.html)
 
 ### ECMA-418-2:2020 (1st ed.)
 
@@ -947,7 +957,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - **Run by LISQM (preview):** 9 December 2026, SQAT v2.0, 200 sound samples. From the median of 4 implementations: S typically +0.61 %, at most +0.95 %. The acum: S +1.98 %. Run in GNU Octave 8.4.0, not in MATLAB. No value for Silence (digital zero). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, DIN 45692:2009: standard or paper data (outcome not stated)
   - Validation scripts use the DIN 45692 test signals; the documentation marks it as validated.
-  - **Run by LISQM (preview):** 9 December 2026, MoSQITo 1.2.1, 200 sound samples. From the median of 4 implementations: S typically −0.61 %, at most −1.88 % (Sine, 20 Hz, 90 dB SPL: outside the range of the method; 1 of 199 samples marked). The acum: S +0.31 %. No value for Silence (digital zero). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
+  - **Run by LISQM (preview):** 22 December 2026, MoSQITo 1.2.1, 200 sound samples. From the median of 4 implementations: S typically −0.61 %, at most −1.88 % (Sine, 20 Hz, 90 dB SPL: outside the range of the method; 1 of 199 samples marked). The acum: S +0.31 %. No value for Silence (digital zero). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html), DIN 45692:2009: not stated
   - **Run by LISQM (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 4 implementations: S typically +0.61 %, at most +1.17 %. The acum: S +1.98 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [Kirin Hypha](https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html), DIN 45692:2009: compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (its source)
@@ -1094,6 +1104,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - Checked against amplitude- and frequency-modulation dependences from the literature.
 - **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, Daniel & Weber (1997): standard or paper data (outcome not stated)
   - The documentation marks it as validated against reference data.
+  - **Run by LISQM (preview):** 22 December 2026, MoSQITo 1.2.1, 200 sound samples. From the median of 2 implementations: R typically +0.99 %, at most +20.84 % (Sine, 20 Hz, 90 dB SPL; 7 of 198 samples marked). The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html).
 - [AARAE](https://zhenxianli.github.io/LISQM/projects/aarae.html), Daniel & Weber (1997): not stated
   - Ported or adapted from [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (the author's own code).
 - [ITA-Toolbox](https://zhenxianli.github.io/LISQM/projects/ita-toolbox.html), Daniel & Weber (1997): standard or paper data (a code comment only)
@@ -1102,7 +1113,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - Ported or adapted from **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**. It was compared with the code it was ported from, which checks the port only.
   - The project says that detailed validation and reference comparisons are kept outside the repository; the results are not published.
   - The API documentation calls the function experimental and says normative validation remains open.
-  - **Run by LISQM (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. [Every value](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html).
+  - **Run by LISQM (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 2 implementations: R typically −0.99 %, at most −20.84 % (Sine, 20 Hz, 90 dB SPL; 7 of 198 samples marked). Its code was ported or adapted from that of **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html).
 - [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.html), Daniel & Weber (1997): compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (its source)
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**. It was compared with the code it was ported from, which checks the port only.
   - Every public function is compared with the output of Python MoSQITo for seven WAV files (three of them ISO 532-1 test signals), within 1 % (0.5 dB for levels); MoSQITo's unit tests are ported too.
@@ -1127,11 +1138,18 @@ Not stated by PsySound3, PsychoBox, and Soundscapy.
 
 ## Run by LISQM (preview)
 
-LISQM ran one implementation of Daniel & Weber (1997) on 200 sound samples, on 22 December 2026.
+LISQM ran 2 implementations of Daniel & Weber (1997) on the same 200 sound samples, on 22 December 2026, with the same settings. The values of R lie typically 2.18 % apart, at most 41.68 %.
 
-[MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+**Each implementation against the median of all**, over 200 samples:
 
-[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html)
+| Implementation | R (typical · largest) |
+|---|---|
+| **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** 1.2.1 | +0.99 % · +20.84 % (7 marked) |
+| [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 | −0.99 % · −20.84 % (7 marked) |
+
+Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the model.
+
+[Every value, the charts and the settings](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html)
 
 ## Before you compare numbers
 
@@ -2516,7 +2534,7 @@ Python library for sound quality metrics: ISO 532-1 loudness, DIN 45692 sharpnes
 - **AI assistance:** not stated
 - **Paper:** San Millán-Castillo, R., Latorre-Iglesias, E., Glesser, M., Wanty, S., Jiménez-Caminero, D., & Álvarez-Jimeno, J. M. (2021). MOSQITO: an open-source and free toolbox for sound quality metrics in the industry and education. *INTER-NOISE 2021*, INCE Conference Proceedings 263(5), 1164–1175. https://doi.org/10.3397/IN-2021-1767
 - **How to cite:** Cite the paper above. Software DOI: [10.5281/zenodo.11026796](https://doi.org/10.5281/zenodo.11026796). The repository has a [CITATION.cff](https://github.com/Eomys/MoSQITo/blob/master/CITATION.cff) file. Name the version or commit you used.
-- **Run by LISQM:** version 1.2.1, 9 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html); version PR #97, 11 December 2026: [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html)
+- **Run by LISQM:** version 1.2.1, 22 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Roughness (Daniel & Weber)](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html), [Sottek Hearing Model loudness, ECMA-418-2:2022 (2nd ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.html); version PR #97, 11 December 2026: [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html)
 - **Entry checked:** 2026-10-08
 
 ## What it implements
@@ -2540,14 +2558,16 @@ As reported by the project. Where LISQM has run the code itself, the result of i
 - [Zwicker loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html), ISO 532-1:2017: standard or paper data (outcome not stated)
   - Ported or adapted from BASIC program of DIN 45631 (Zwicker et al., 1991).
   - Validation scripts use the ISO 532-1 Annex B test signals; the documentation marks it as validated.
-  - **Run by LISQM (preview):** 9 December 2026, MoSQITo 1.2.1, 224 sound samples. From the median of 5 implementations: N typically −0.42 %, at most −6.41 % (Sine, 16 kHz, 60 dB SPL: outside the range of the method; 11 of 223 samples marked); N5 typically 0.00 %, at most +0.15 %; N50 typically 0.00 %, at most +0.15 %; Nmax typically 0.00 %, at most +0.15 %. ISO 532-1:2017, Annex B: N within the tolerance on the 5 samples that have one (at most +0.82 %); N5 at most −0.02 % (18 test signals) and Nmax at most 0.00 % (20 test signals), for which no tolerance is given. The sone: N +0.40 %. The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) and [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
+  - **Run by LISQM (preview):** 22 December 2026, MoSQITo 1.2.1, 224 sound samples. From the median of 5 implementations: N typically −0.42 %, at most −6.41 % (Sine, 16 kHz, 60 dB SPL: outside the range of the method; 11 of 223 samples marked); N5 typically 0.00 %, at most +0.15 %; N50 typically 0.00 %, at most +0.15 %; Nmax typically 0.00 %, at most +0.15 %. ISO 532-1:2017, Annex B: N within the tolerance on the 5 samples that have one (at most +0.82 %); N5 at most −0.02 % (18 test signals) and Nmax at most 0.00 % (20 test signals), for which no tolerance is given. The sone: N +0.40 %. The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) and [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [Sottek Hearing Model loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html), ECMA-418-2:2022 (2nd ed.): standard or paper data (outcome not stated)
   - Validation scripts compare with figures of the standard.
+  - **Run by LISQM (preview):** 22 December 2026, MoSQITo 1.2.1, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed2.html).
 - [Sharpness](https://zhenxianli.github.io/LISQM/metrics/sharpness.html), DIN 45692:2009: standard or paper data (outcome not stated)
   - Validation scripts use the DIN 45692 test signals; the documentation marks it as validated.
-  - **Run by LISQM (preview):** 9 December 2026, MoSQITo 1.2.1, 200 sound samples. From the median of 4 implementations: S typically −0.61 %, at most −1.88 % (Sine, 20 Hz, 90 dB SPL: outside the range of the method; 1 of 199 samples marked). The acum: S +0.31 %. No value for Silence (digital zero). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
+  - **Run by LISQM (preview):** 22 December 2026, MoSQITo 1.2.1, 200 sound samples. From the median of 4 implementations: S typically −0.61 %, at most −1.88 % (Sine, 20 Hz, 90 dB SPL: outside the range of the method; 1 of 199 samples marked). The acum: S +0.31 %. No value for Silence (digital zero). [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [Roughness (Daniel & Weber)](https://zhenxianli.github.io/LISQM/metrics/roughness-daniel-weber.html), Daniel & Weber (1997): standard or paper data (outcome not stated)
   - The documentation marks it as validated against reference data.
+  - **Run by LISQM (preview):** 22 December 2026, MoSQITo 1.2.1, 200 sound samples. From the median of 2 implementations: R typically +0.99 %, at most +20.84 % (Sine, 20 Hz, 90 dB SPL; 7 of 198 samples marked). The code of [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html).
 - [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html), ECMA-418-2:2022 (2nd ed.): standard or paper data; also compared with ArtemiS SUITE (HEAD acoustics)
   - A unit test checks the standard's reference signal (1 kHz tone, 100 % amplitude-modulated at 70 Hz, 60 dB), which should give 1 asper, within ±0.1 asper.
   - A validation script compares the specific roughness of amplitude-modulated tones (carriers from 125 Hz to 4 kHz, 65 dB) with values computed in HEAD acoustics ArtemiS SUITE, within ±10 %.
@@ -3423,7 +3443,7 @@ As reported by the project. Where LISQM has run the code itself, the result of i
   - Ported or adapted from **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**. It was compared with the code it was ported from, which checks the port only.
   - The project says that detailed validation and reference comparisons are kept outside the repository; the results are not published.
   - The API documentation calls the function experimental and says normative validation remains open.
-  - **Run by LISQM (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. [Every value](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html).
+  - **Run by LISQM (preview):** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 2 implementations: R typically −0.99 %, at most −20.84 % (Sine, 20 Hz, 90 dB SPL; 7 of 198 samples marked). Its code was ported or adapted from that of **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html).
 - [Tonality (Aures)](https://zhenxianli.github.io/LISQM/metrics/tonality-aures.html), Aures (1985b): compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (its source)
   - Ported or adapted from **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**. It was compared with the code it was ported from, which checks the port only.
   - The project calls its source-based Python comparisons "development checks, not an executed MATLAB/Octave validation"; exact agreement with MATLAB is not established.
