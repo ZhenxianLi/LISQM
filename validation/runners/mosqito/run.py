@@ -6,6 +6,7 @@ LATER (runner.yaml, `later`) are run only for the samples whose `metrics` in the
 """
 
 import json
+import multiprocessing
 import os
 import platform
 import resource
@@ -82,7 +83,7 @@ def plain(value):
 def limit_memory():
     """Let a call that needs more memory than there is (the container's limit, else the machine's) fail with a
     MemoryError, which is recorded for its sample, instead of the system ending the whole run: roughness_ecma needs
-    more than 8 GB for a sound of 20 s."""
+    8 GB for a sound of 19 s, and more for a longer one."""
     limit = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
     for path in ("memory.max", "memory/memory.limit_in_bytes"):  # control groups, version 2 and version 1
         try:
@@ -91,6 +92,40 @@ def limit_memory():
         except (OSError, ValueError):
             pass  # not this version, or no limit
     resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+
+
+def alone(call, x, fs, field):
+    """Make a call in a process of its own, a copy of this one: ("value", what it returned) or ("error", why there
+    is none). A call that ends for lack of memory leaves memory behind in its process, and the calls after it would
+    then fail where they need not (in a run in December 2026, a sound of 15 s after two longer ones). So every call
+    starts from the same state, and one that the system ends takes no other with it."""
+    receive, send = multiprocessing.Pipe(duplex=False)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    pid = os.fork()
+    if pid == 0:
+        status = 1
+        try:
+            receive.close()
+            try:
+                result = ("value", plain(call(x, fs, field)))
+            except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
+                result = ("error", f"{type(e).__name__}: {e}")
+            send.send(result)
+            status = 0
+        finally:
+            os._exit(status)  # the copy ends here, without the clean-up of the process that it was copied from
+    send.close()
+    try:
+        result = receive.recv()
+    except EOFError:
+        result = None
+    receive.close()
+    _, status = os.waitpid(pid, 0)
+    if result is None:
+        by = f" (ended by signal {os.WTERMSIG(status)})" if os.WIFSIGNALED(status) else ""
+        result = ("error", f"the call ended without a result{by}")
+    return result
 
 
 def main(inputs, output):
@@ -109,13 +144,11 @@ def main(inputs, output):
             values.setdefault(metric, {})
             errors.setdefault(metric, {})
             for quantity, call in calls.items():
-                try:
-                    # Each call gets its own copy: the ECMA-418-2 functions fade in the first 5 ms of the array
-                    # they are given in place, which would change the input of the calls after them.
-                    value = call(x.copy(), fs, sample.get("field", "free"))
-                    values[metric].setdefault(sample["id"], {})[quantity] = plain(value)
-                except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
-                    errors[metric].setdefault(sample["id"], {})[quantity] = f"{type(e).__name__}: {e}"
+                # In a process of its own, each call also has its own copy of the signal: the ECMA-418-2 functions
+                # fade in the first 5 ms of the array they are given in place, which would change the input of the
+                # calls after them.
+                kind, result = alone(call, x, fs, sample.get("field", "free"))
+                (values if kind == "value" else errors)[metric].setdefault(sample["id"], {})[quantity] = result
     packages = {d.metadata["Name"]: d.version for d in metadata.distributions()}
     with open(output, "w", encoding="utf-8") as f:
         json.dump({"runtime": f"Python {platform.python_version()}", "platform": platform.platform(),

@@ -13,6 +13,8 @@ environment:
   direct: [torch-amt==0.2.0, torch==2.11.0, torchaudio==2.11.0]
   requirements: requirements.txt
 command: ["{interpreter}", "-I", "run.py"]
+# Parts run at a time (validation/README.md).
+jobs: 2
 metrics:
   loudness-moore-glasberg-time-varying--glasberg-moore-2002:
     reference: glasberg-moore-2002

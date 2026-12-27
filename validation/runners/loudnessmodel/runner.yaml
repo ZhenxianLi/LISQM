@@ -17,6 +17,8 @@ environment:
   direct: [numpy==1.26.3, scipy==1.11.4]
   requirements: requirements.txt
 command: ["{interpreter}", "-I", "run.py", "{source}"]
+# One part at a time (validation/README.md): the project itself computes with one process per processor core.
+jobs: 1
 metrics:
   loudness-moore-glasberg-time-varying--moore-2018:
     reference: moore-2018

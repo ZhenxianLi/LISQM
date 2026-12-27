@@ -12,6 +12,9 @@ environment:
   direct: [mosqito==1.2.1, matplotlib]
   requirements: requirements.txt
 command: ["{interpreter}", "-I", "run.py"]
+# The memory of the container in GB, and one part at a time (validation/README.md): see the last note.
+memory: 14
+jobs: 1
 metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
@@ -50,9 +53,11 @@ later:
 notes:
   - MoSQITo 1.2.1 imports matplotlib without listing it among its dependencies, so the environment adds it.
   - >-
-    Each call is given its own copy of the signal, as loudness_ecma and roughness_ecma fade in the first 5 ms of the
-    array they are given in place.
+    Each call is made in a process of its own, with its own copy of the signal: loudness_ecma and roughness_ecma
+    fade in the first 5 ms of the array they are given in place, and a call that ends for lack of memory leaves
+    memory behind that the calls after it would then lack.
   - >-
-    roughness_ecma holds the envelopes of all blocks and bands in memory at once: a sound of 20 s needs more than the
-    8 GB of the container. The adapter limits its memory to that of the container, so that such a call is recorded
-    as an error and the others go on.
+    roughness_ecma holds the envelopes of all blocks and bands in memory at once: about 0.4 GB for each second of
+    sound, 8 GB for a sound of 19 s and 13.5 GB for the longest one (33 s), so the container has 14 GB (`memory`).
+    The adapter limits its memory to that of the container, so that a call that needs more is recorded as an error
+    and the others go on.

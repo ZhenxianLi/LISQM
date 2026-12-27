@@ -12,6 +12,8 @@ environment:
   direct: [metasona==0.2.2]
   requirements: requirements.txt
 command: ["{interpreter}", "-I", "run.py"]
+# Parts run at a time (validation/README.md).
+jobs: 2
 metrics:
   loudness-zwicker:
     reference: iso-532-1-2017

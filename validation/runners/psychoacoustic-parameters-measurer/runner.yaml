@@ -16,6 +16,8 @@ environment:
   direct: [numpy==1.23.5, scipy==1.15.3]
   requirements: requirements.txt
 command: ["{interpreter}", "-I", "run.py", "{source}"]
+# Parts run at a time (validation/README.md).
+jobs: 2
 metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
@@ -36,5 +38,5 @@ notes:
     (lines 34 and 35), which Python 3 refuses (TabError), so the module cannot be imported without changing it.
   - >-
     Fluctuation strength (FluctuationStrength.py) is not run. The project gives no call for a whole sound: its
-    script works on blocks of 100 ms from a microphone or a file, and detects one modulation frequency for all of
-    them. How to run it on a sound file is not settled.
+    script works on blocks of 100 ms from a microphone or a file, and detects one modulation frequency, from 0.2
+    to 64 Hz, in each of them. How to run it on a sound file is not settled.

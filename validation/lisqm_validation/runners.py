@@ -588,10 +588,13 @@ CLEAN_ENV = {"OMP_NUM_THREADS": "1", "MPLBACKEND": "Agg"}
 # from): used when Docker Hub refuses a pull, as it does when too many come from one address.
 MIRRORS = ("mirror.gcr.io/", "public.ecr.aws/docker/")
 # What the adapter may do in its container: read the inputs and the runner's folder, write its output, use
-# /tmp; no network, no capabilities, no new privileges, a bounded number of processes and memory.
+# /tmp; no network, no capabilities, no new privileges, a bounded number of processes (and memory: `memory`).
 LOCKED = ["--network", "none", "--read-only", "--tmpfs", "/tmp:rw,size=2g", "--cap-drop", "ALL",
-          "--security-opt", "no-new-privileges", "--pids-limit", "512", "--memory", "8g",
+          "--security-opt", "no-new-privileges", "--pids-limit", "512",
           "--user", "65534:65534", "-e", "HOME=/tmp", "-e", "MPLCONFIGDIR=/tmp"]
+# The memory of a container in GB, and the most that a runner.yaml can ask for: the machines of the Validation
+# workflow have 16.
+MEMORY, MOST_MEMORY = 8, 14
 
 
 def _docker(*args: str, **kwargs) -> subprocess.CompletedProcess:
@@ -732,10 +735,20 @@ def check_container(spec: dict) -> None:
                          f"--interpreter (see validation/README.md)")
 
 
+def memory(spec: dict) -> int:
+    """The memory of the runner's container, in GB: `memory` of runner.yaml, 8 when it gives none. It bounds the run
+    and changes no value, so it is not part of what a raw output records (`made`)."""
+    value = spec.get("memory", MEMORY)
+    if type(value) is not int or not 1 <= value <= MOST_MEMORY:
+        raise SystemExit(f"{spec['id']}: `memory` is a whole number of GB from 1 to {MOST_MEMORY}, not {value!r}")
+    return value
+
+
 def run_in_container(spec: dict, inputs: Path, cache: Path = CACHE) -> dict:
     """Run the adapter in a locked container: the inputs and the runner's folder read-only, an empty folder for
     its output, no network. Return what it wrote."""
     check_container(spec)
+    bound = ["--memory", f"{memory(spec)}g"]
     ref, venv = container_environment(spec, cache)
     work = Path(tempfile.mkdtemp(prefix=f"{spec['id']}-out-"))
     try:
@@ -746,7 +759,7 @@ def run_in_container(spec: dict, inputs: Path, cache: Path = CACHE) -> dict:
             mounts += ["-v", f"{checkout(spec, cache).resolve()}:/source:ro"]
         variables = [x for k, v in CLEAN_ENV.items() for x in ("-e", f"{k}={v}")]
         command = [part.format(interpreter="/venv/bin/python", source="/source") for part in spec["command"]]
-        _docker("run", "--rm", *LOCKED, *variables, *mounts, "-w", "/runner", ref, *command, "/inputs",
+        _docker("run", "--rm", *LOCKED, *bound, *variables, *mounts, "-w", "/runner", ref, *command, "/inputs",
                 "/out/raw.json")
         return read_raw(work / "raw.json")
     finally:

@@ -19,6 +19,8 @@ notes: >-
   bars are turned off (wait_bar=False) and the package's parallel processing too (parallel_cores=1). The functions
   refuse signals of 300 ms or less. Fluctuation strength (shm_fluctuation_ecma) is only on the project's main
   branch, not in release 0.1.14, and is not run.
+# One part at a time (validation/README.md): its longest samples need more than 6 GB each.
+jobs: 1
 metrics:
   loudness-ecma-418-2:
     reference: ecma-418-2-ed4

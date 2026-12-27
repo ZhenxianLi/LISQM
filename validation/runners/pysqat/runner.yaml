@@ -17,8 +17,11 @@ environment:
   direct: [numpy==2.3.5, scipy, matplotlib, soundfile]
   requirements: requirements.txt
 command: ["{interpreter}", "-I", "run.py", "{source}"]
+# Parts run at a time (validation/README.md); each needs less than 1 GB.
+jobs: 4
 # field is pySQAT's 0 (free field) or 1 (diffuse field), from the sample's sound field. Each function is given
-# time_skip 0 (its default where it has one), so that nothing is left out at the start of the signal.
+# time_skip 0 (its default where it has one), so that nothing is left out at the start of the signal; its stationary
+# loudness method leaves out the first sample all the same.
 metrics:
   loudness-zwicker:
     reference: iso-532-1-2017

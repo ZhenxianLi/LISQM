@@ -15,6 +15,8 @@ environment:
   direct: [torch==2.16.0]
   requirements: requirements.txt
 command: ["{interpreter}", "-I", "run.py", "{source}"]
+# Parts run at a time (validation/README.md).
+jobs: 2
 metrics:
   roughness-ecma-418-2:
     reference: ecma-418-2-ed4

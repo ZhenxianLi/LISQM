@@ -110,9 +110,10 @@ The projects' code is untrusted, and it runs only as described here.
   source at the pinned commit in a container of its build image (`environment.build`), with its build tools taken
   from archives checked against their SHA-256; the build fetches the locked dependencies of the project. The adapter then runs in a
   container with **no network**, a read-only file system, no capabilities, no new privileges, as an unprivileged
-  user, with at most 8 GB of memory, with the inputs and the runner's folder read-only and an empty folder for its
-  output. Where a project's function needs more memory than that for a long sound, the adapter lets the call fail
-  (a `MemoryError`), and it is recorded as an error for that sample.
+  user, with at most 8 GB of memory (or what `memory` in `runner.yaml` gives, up to 14 GB), with the inputs and the
+  runner's folder read-only and an empty folder for its output. Where a project's function needs more memory than
+  that for a long sound, the adapter lets the call fail (a `MemoryError`), and it is recorded as an error for that
+  sample.
 - **The output file** is not trusted either, in a container or outside: the harness reads it without following a
   link, and only when it is a regular file of at most 1 GiB; otherwise the run fails. The harness writes the raw
   output itself.
@@ -294,6 +295,9 @@ Then, for the maintainers only:
      its import path (in a container it is mounted read-only at `/source`).
    - `jobs` is the number of parts that a long run makes at a time (*How a run is made*, step 2); leave it out
      for a runner that takes minutes. A part may need several gigabytes of memory.
+   - `memory` is the memory of the runner's container in GB, a whole number up to 14 (the machines of the Validation
+     workflow have 16); leave it out where 8 GB are enough for the longest sample. An error for lack of memory is one
+     of LISQM's run, not of the project: raise `memory` before such an error is published.
    - `later` lists entries that the adapter can compute but that are not run yet (levels in decibels, which the
      comparison does not handle yet). The harness does not read it.
 2. Call the project's documented functions with the settings of `settings.yaml` (the sound field of each sample,

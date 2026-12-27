@@ -14,6 +14,9 @@ environment:
 # With an extra first argument --later (["{interpreter}", "-I", "run.py", "--later"]) the adapter also runs the
 # blocks under `later`.
 command: ["{interpreter}", "-I", "run.py"]
+# The memory of the container in GB, and one part at a time (validation/README.md): see the last note.
+memory: 14
+jobs: 1
 metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
@@ -28,7 +31,8 @@ metrics:
     reference: iso-532-2-2017
     calls:
       # One channel with the default presentation "binaural": the same sound at both ears, binaural loudness. The
-      # line spectrum of the whole signal (one Hann-windowed FFT), each line a component.
+      # line spectrum of the whole signal (one Hann-windowed FFT), each line from 20 Hz to 20 kHz within 100 dB of
+      # the strongest one a component.
       N: loudness_moore_glasberg(signal, fs, field=field).loudness
   loudness-moore-glasberg-time-varying:
     reference: iso-532-3-2023
@@ -61,8 +65,9 @@ metrics:
   fluctuation-strength-osses:
     reference: osses-2016
     calls:
-      # The model has no whole-signal mode: one value per frame of 2 s with 50 % overlap (one frame of the whole
-      # signal when it is shorter than 2 s), after resampling to 44.1 kHz; free field only (no field argument).
+      # One value per frame of 2 s with 50 % overlap (one frame of the whole signal when it is shorter than 2 s),
+      # after resampling to 44.1 kHz; free field only (no field argument). The function's own value of the whole
+      # signal is the median of the frames; LISQM takes their mean, as it does of every series.
       FS_t: fluctuation_strength(signal, fs).time_dependent
   psychoacoustic-annoyance:
     reference: zwicker-fastl-1999
@@ -92,5 +97,6 @@ notes:
     The Moore-Glasberg methods are called with one channel and the default presentation, which phonometry reads as
     the same sound at both ears.
   - >-
-    tonality_ecma and loudness_ecma need more than the 8 GB of the container for a sound of about 30 s. The adapter
-    limits its memory to that of the container, so that such a call is recorded as an error and the others go on.
+    tonality_ecma and loudness_ecma need more than 8 GB for a sound of about 30 s, so the container has 14 GB
+    (`memory`). The adapter limits its memory to that of the container, so that a call that needs more is recorded
+    as an error and the others go on.

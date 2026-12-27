@@ -40,6 +40,42 @@ def with_made(raw: dict, manifest: dict, runner_id: str = "mosqito", how: str = 
 NEEDS = "the harness needs NumPy and SciPy (pip install -r validation/requirements.txt)"
 
 
+@unittest.skipIf(np is None, NEEDS)
+class AdapterTest(unittest.TestCase):
+    """The adapters, without the projects they call."""
+
+    def test_mosqito_makes_every_call_in_a_process_of_its_own(self) -> None:
+        """A call that fails, or that the system ends, is an error of its own and leaves nothing behind."""
+        script = """if True:
+            import json, os, runpy, signal, sys, types
+            import numpy as np
+            sys.modules["mosqito"] = types.ModuleType("mosqito")
+            for name in ("loudness_ecma", "loudness_zwst", "loudness_zwtv", "pr_ecma_st", "roughness_dw",
+                         "roughness_ecma", "sharpness_din_st", "tnr_ecma_st"):
+                setattr(sys.modules["mosqito"], name, None)
+            alone = runpy.run_path(sys.argv[1], run_name="adapter")["alone"]
+
+            def fails(x, fs, field):
+                raise MemoryError("Unable to allocate 3 GiB")
+
+            def changes(x, fs, field):
+                x[:] = 0
+                return x
+
+            x = np.ones(3)
+            calls = [lambda x, fs, field: x * fs, fails, lambda *_: os.kill(os.getpid(), signal.SIGKILL),
+                     lambda *_: os._exit(0), changes, lambda x, fs, field: x.sum()]
+            print(json.dumps([alone(call, x, 2, "free") for call in calls]))
+            """
+        done = subprocess.run([sys.executable, "-c", script, str(ROOT / "validation/runners/mosqito/run.py")],
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout), [
+            ["value", [2.0, 2.0, 2.0]], ["error", "MemoryError: Unable to allocate 3 GiB"],
+            ["error", "the call ended without a result (ended by signal 9)"],
+            ["error", "the call ended without a result"], ["value", [0.0, 0.0, 0.0]], ["value", 3.0]])
+
+
 class CommandLineTest(unittest.TestCase):
     """validation/run.py. Needs no NumPy."""
 
@@ -629,6 +665,31 @@ class RawOutputTest(unittest.TestCase):
                 mock.patch.object(runners, "_docker", docker):
             runners.run("x", self.inputs, self.raw, container=True)
         return json.loads(self.raw.read_text(encoding="utf-8"))
+
+    def test_the_memory_of_a_container(self) -> None:
+        """8 GB, or what runner.yaml gives (`memory`, up to 14); it is not part of what an output records."""
+        from lisqm_validation import runners
+        seen = []
+
+        def docker(*args: str, **_) -> None:
+            seen.append(args[args.index("--memory") + 1])
+            out = next(a for a in args if a.endswith(":/out"))
+            (Path(out.removesuffix(":/out")) / "raw.json").write_text('{"values": {}}', encoding="utf-8")
+
+        made = []
+        for given in ({}, {"memory": 14}):
+            with mock.patch.object(runners, "load", return_value={**self.spec(), **given}), \
+                    mock.patch.object(runners, "container_environment", return_value=("ref", self.root / "venv")), \
+                    mock.patch.object(runners, "_docker", docker):
+                runners.run("x", self.inputs, self.raw, container=True)
+            made.append(json.loads(self.raw.read_text(encoding="utf-8"))["made"])
+        self.assertEqual(seen, ["8g", "14g"])
+        self.assertEqual(made[0], made[1])
+        for wrong in (0, 15, "14g", True, 9.5):
+            with self.assertRaisesRegex(SystemExit, "x: `memory` is a whole number of GB from 1 to 14", msg=wrong):
+                runners.memory({"id": "x", "memory": wrong})
+        for rid in runners.ids():
+            runners.memory(runners.load(rid))
 
     def test_the_harness_records_what_made_an_output(self) -> None:
         from lisqm_validation import runners
