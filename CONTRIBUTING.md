@@ -176,7 +176,8 @@ To have the scheduled job watch a standard that it does not cover yet, add a pat
   own README, documentation, release notes, changelog or package page, and the standards body's catalogue
   page. When a statement may change, link to a release, a tag or a commit.
 - **Claims, not tests.** `validation` records the evidence the project describes: `standard-data`,
-  `reference-code`, `cross-implementation`, `self-tests` or `not-stated`. The list does not run the code.
+  `reference-code`, `cross-implementation`, `self-tests` or `not-stated`. The list does not run the code for it:
+  LISQM's own runs are kept apart, in `data/validation/` ([validation/README.md](validation/README.md)).
   Name what it was compared with in `compared_with` whenever the project says so, so that readers see
   "compared with MoSQITo" rather than "another implementation". Record ports in `derived_from` or `based_on`
   only when the project or its code says so.

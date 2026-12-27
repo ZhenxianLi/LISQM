@@ -9,7 +9,8 @@ The essentials:
 
 - Change the data in `data/` (fields in [data/SCHEMA.md](data/SCHEMA.md)), never the generated files: the README
   tables, `CHANGELOG.md`, `llms.txt`, `llms-full.txt`, `data/index.json`, `site/`.
-- Every fact has a source. LISQM records what projects and standards bodies state; it does not run their code.
+- Every fact has a source. LISQM records what projects and standards bodies state; it runs their code only in its
+  own validation runs, whose results are kept apart ([docs/maintaining/validation.md](docs/maintaining/validation.md)).
 - Before committing: `python scripts/build.py --check`, `python -m unittest discover -s tests`, a full build, and a
   look at the changed pages.
 - Commit to `main` only, as the owner, with no co-author or other trailer naming an AI tool. Do not create tags or

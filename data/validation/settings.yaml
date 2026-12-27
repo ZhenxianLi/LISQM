@@ -420,20 +420,6 @@ metrics:
       - >-
         pySQAT is a Python port of SQAT v1.3. Its method 0 analyses the whole signal as one window
         ([`metrics_fluctuation.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_fluctuation.py#L127-L128)).
-  - metric: fluctuation-strength-osses
-    id: fluctuation-strength-osses--fastl-zwicker-2007
-    reference: fastl-zwicker-2007
-    settings:
-      - >-
-        Fluctuation strength of the whole signal after the model in the book of Fastl and Zwicker, with each
-        implementation's defaults. Where an implementation returns values over time, FS is computed by LISQM as
-        their mean.
-    quantities:
-      - id: FS
-        name: FS
-        unit: vacil
-        from: {series: FS_t, statistic: mean}
-        text: Fluctuation strength of the whole signal.
   - metric: loudness-moore-glasberg
     reference: iso-532-2-2017
     settings:
@@ -451,42 +437,6 @@ metrics:
         Fourier transform of the whole signal with a Hann window, each of its lines from 20 Hz to 20 kHz a
         component, without the lines more than 100 dB below the strongest
         ([`moore_glasberg.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg.py#L1328-L1367)).
-  - metric: loudness-moore-glasberg
-    id: loudness-moore-glasberg--moore-1997
-    reference: moore-1997
-    settings:
-      - The same signal at both ears (diotic), free sound field, frontal incidence.
-      - Loudness of the whole signal as a stationary sound, with each implementation's defaults.
-    quantities:
-      - id: N
-        name: N
-        unit: sone
-        stationary: true
-        text: Loudness of the whole signal, both ears.
-  - metric: loudness-moore-glasberg
-    id: loudness-moore-glasberg--ansi-s3-4-2007
-    reference: ansi-s3-4-2007
-    settings:
-      - The same signal at both ears (diotic), free sound field, frontal incidence.
-      - Loudness of the whole signal as a stationary sound, with each implementation's defaults.
-    quantities:
-      - id: N
-        name: N
-        unit: sone
-        stationary: true
-        text: Loudness of the whole signal, both ears.
-  - metric: loudness-moore-glasberg
-    id: loudness-moore-glasberg--chen-2011
-    reference: chen-2011
-    settings:
-      - The same signal at both ears (diotic), free sound field, frontal incidence.
-      - Loudness of the whole signal as a stationary sound, with each implementation's defaults.
-    quantities:
-      - id: N
-        name: N
-        unit: sone
-        stationary: true
-        text: Loudness of the whole signal, both ears.
   - metric: loudness-moore-glasberg-time-varying
     reference: iso-532-3-2023
     settings:
@@ -634,18 +584,6 @@ metrics:
         [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L462-L636)).
         Of a signal longer than 2 s it computes the fluctuation strength in windows of 2 s, of any other in one
         window.
-  - metric: psychoacoustic-annoyance
-    id: psychoacoustic-annoyance--widmann-1992
-    reference: widmann-1992
-    settings:
-      - >-
-        Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
-        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
-    quantities:
-      - id: PA
-        name: PA
-        unit: ""
-        text: Psychoacoustic annoyance of the whole signal (a number without a unit).
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--more-2010
     reference: more-2010

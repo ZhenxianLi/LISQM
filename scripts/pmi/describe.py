@@ -13,7 +13,7 @@ from typing import Callable
 
 from . import validation as RUNS
 from .data import GROUPS as GROUPS_TEXT, REF_STATUS, STATUS_ORDER, VALIDATION, Index, impl_rank, only_new
-from .paths import BIBTEX, LANGUAGES, MAP, METRICS, PROJECTS, md_twin
+from .paths import BIBTEX, LANGUAGES, MAP, METRICS, PROJECTS, VALIDATION_PAGE, md_twin
 from .text import esc, join_words, long_date, month, plural
 
 Fmt = Callable[[dict], str]
@@ -646,16 +646,27 @@ def faq(index: Index, name: Fmt, metric_link: Callable[[dict], str], t: Esc,
     qa.append(("What do established, newly released, developing and legacy mean?", groups))
     qa.append(("How are the entries checked?",
                "From each project's own README, documentation, release notes, licence file and package metadata, "
-               "with links to those sources. The list records what a project claims and does not run the code. "
+               f"with links to those sources. {claims_not_tests(index, page_link(VALIDATION_PAGE, 'Validation'))} "
                "Repository and package metadata are refreshed monthly, and a person reviews new findings."))
     qa.append(("Can I rely on a listed implementation in a report that an authority will check?",
                t(f"Being listed here is not a certification or an approval: {index.site['name']} records what each "
-                 "project states and has not run the code. For a report that an authority, a certification body or "
+                 "project states" + (", and its own runs compare the numbers of implementations; neither is a test "
+                 "of conformance" if index.runs else " and has not run the code")
+                 + ". For a report that an authority, a certification body or "
                  "a client will check, use the edition and method that the regulation or contract names, check the "
                  "implementation yourself with the test signals or reference data of that edition where it gives "
                  "them, and state the version or commit you used. Each metric page lists the editions and what each "
                  "project says about its validation.")))
     return qa
+
+
+def claims_not_tests(index: Index, page: str) -> str:
+    """That the entries record what the projects claim, and where LISQM's own runs of the code are (`page`: the link
+    to the Validation page)."""
+    if not index.runs:
+        return "The list records what a project claims and does not run the code."
+    return (f"The list records what a project claims. {index.site['name']}'s own runs of the implementations, on the "
+            f"same sound samples, are kept apart from it, on the {page} page.")
 
 
 def ai_guide(index: Index) -> tuple[str, list[tuple[str, str, list[str]]]]:
@@ -711,7 +722,11 @@ def ai_guide(index: Index) -> tuple[str, list[tuple[str, str, list[str]]]]:
             "are built for a particular use, such as real-time or streaming analysis.",
             "Say when a project is newly released or legacy, and when code is only on a main branch (unreleased) "
             "or in an open pull request (PR).",
-            "Validation is as stated by each project; the list does not run the code.",
+            "The validation of an entry is as stated by its project" + (
+                f". The results of {site['name']}'s own runs of the code are kept apart, on the "
+                f"[Validation]({base}{VALIDATION_PAGE}) page: say which of the two you quote. That implementations "
+                "agree does not show that they follow the standard." if index.runs else
+                "; the list does not run the code."),
             "Give the date of the data and link the metric or project page, so that the reader can check it.",
             f"When no open implementation of the current edition exists, say so: see the [gaps]({base}#gaps).",
         ]),

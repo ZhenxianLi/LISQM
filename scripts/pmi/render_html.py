@@ -18,7 +18,7 @@ from .data import (ACCESS, ACCESS_WORDS,
                    GROUP_NAMES, GROUPS, IMPL_STATUS, IMPL_STATUS_LONG, KINDS, PROJECT_KINDS, REGISTRIES,
                    VALIDATION, VALIDATION_LONG, VERIFICATION_META, Index, only_new, update_anchor)
 from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS, activity_text, ai_guide,
-                       by_language, coverage,
+                       by_language, claims_not_tests, coverage,
                        highlight_sentence, highlighted, validation_guide,
                        covers, current_statement, dedupe, dependence_note, derived_names, edition_state, faq,
                        how_to_cite,
@@ -1567,8 +1567,9 @@ def about_page(index: Index) -> str:
         f'are recorded, with the reason, in <a href="{repo}/blob/main/data/ignored.yaml">data/ignored.yaml</a>.</p>',
         '<h2 id="checks">How entries are checked</h2>',
         "<p>Each entry is written from the project's own README, documentation, release notes, licence file and "
-        "package metadata, and links to those sources. The list records what a project claims. It does not run "
-        "the code, and listing a project is not an endorsement.</p>",
+        "package metadata, and links to those sources. "
+        + claims_not_tests(index, f'<a href="{VALIDATION_PAGE}">Validation</a>')
+        + " Listing a project is not an endorsement.</p>",
         "<p>Every month a GitHub Action refreshes repository dates, releases and package versions, searches GitHub "
         "and package registries for new candidate projects, and checks the ISO and Ecma catalogues for new "
         "editions. Dates and versions are updated directly. New candidates and editions go into an issue, and a "

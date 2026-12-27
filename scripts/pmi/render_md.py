@@ -12,7 +12,7 @@ from .data import (ACCESS, ACCESS_WORDS,
                    GROUP_NAMES, GROUPS, IMPL_STATUS, IMPL_STATUS_LONG, KINDS, PROJECT_KINDS, REGISTRIES,
                    VALIDATION, VALIDATION_LONG, Index)
 from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS, activity_text, ai_guide,
-                       by_language, coverage, dedupe,
+                       by_language, claims_not_tests, coverage, dedupe,
                        highlight_sentence, highlighted, validation_guide,
                        covers, dependence_note, derived_names, edition_state, faq, how_to_cite, in_sentence, in_short,
                        introduce,
@@ -1217,8 +1217,9 @@ def about_page(index: Index) -> str:
               f"Reviewed exclusions are listed with reasons in {site['repository']}/blob/main/data/ignored.yaml.", ""]
     lines += ["## How entries are checked", "",
               "Each entry is written from the project's own README, documentation, release notes, licence file "
-              "and package metadata, with links to those sources. The list records what a project claims. It "
-              "does not run the code. Repository dates, releases and package versions are refreshed monthly "
+              "and package metadata, with links to those sources. "
+              + claims_not_tests(index, f"[Validation]({site['base_url']}{md_twin(VALIDATION_PAGE)})")
+              + " Repository dates, releases and package versions are refreshed monthly "
               "by a GitHub Action, which also searches for new candidate projects and watches the standards "
               "bodies for new editions. A person reviews the findings before anything is added.", ""]
     lines += ["## Status of an implementation", ""]

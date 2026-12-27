@@ -75,12 +75,10 @@ Before results are published for the first time, or when they change by more tha
   job of Review, which runs no model, starts the Validation workflow for those runners
   (`gh workflow run validation.yml -f runners="<ids>"`, which needs `actions: write`). The agent never runs a
   project's code itself; the numbers come only from the Validation workflow.
-- **Texts**: the README, `AGENTS.md`, `CONTRIBUTING.md`, `CITATION.cff`, `data/SCHEMA.md`, the Facts rule of
-  [README.md](README.md), and on the website About, the FAQ and For AI agents (`describe.py`, `render_html.py`,
-  `render_md.py`: "does not run the code") say that LISQM does not run the code of the projects; at the release
-  they say that it runs it only in its own validation runs, kept apart from what the projects report. The two issue
-  forms `validation-idea.yml` and `sound-sample.yml` say "planned for version 0.7", and the Updates page lists the
-  validation under "In the future" (`planned` in `data/site.yaml`).
+- **Announcements**: the `planned` item of `data/site.yaml` (the Updates page lists the validation under "In the
+  future") goes, and an entry of `data/updates.yaml` says what is new. The other texts (README, `CITATION.cff`,
+  About, the FAQ, For AI agents, the issue forms) already say that LISQM runs the implementations and keeps the
+  numbers apart from what the projects state.
 - **Preview**: remove `status: preview` from `data/validation/settings.yaml`; the tag "preview of 0.7", the
   "(preview)" of the run boxes and the `status` of the CSV and JSON files go with it. Whether the results of a
   release are kept frozen at a version, apart from later runs, is for the owner to decide.

@@ -214,25 +214,25 @@ pinned as described under *Running the code of others safely*.
 | `standards.iso.org` | The test signals of ISO 532-1 |
 | `raw.githubusercontent.com` | The sound files taken from the repositories of MoSQITo and phonometry |
 | `pypi.org`, `files.pythonhosted.org` | The packages of the harness and of the Python runners, and maturin, which builds soneflow |
-| `github.com` | The source of SQAT, of soneflow and of MoSQITo's pull request #97, at the commits that their `runner.yaml` names |
-| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.13-slim-bookworm` and, to build soneflow, `rust:1.97.0-slim-bookworm`; when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
+| `github.com` | The source of the projects that are not run from PyPI, among them SQAT, pySQAT and LoudnessModel, at the commits that their `runner.yaml` names (`source`) |
+| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.11-slim-bookworm` to `python:3.14-slim-bookworm`, whichever the `runner.yaml` names, and, to build soneflow, `rust:1.97.0-slim-bookworm`; when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
 | `index.crates.io`, `static.crates.io` | The Rust crates that soneflow's `Cargo.lock` lists |
 
 In their containers, the Python adapters themselves run without network.
 
-**Disk space**, measured after runs of the five runners:
+**Disk space**, measured after runs of every runner:
 
 | Folder | What it holds | Size |
 |---|---|---|
 | `.cache/validation/downloads/` | The downloaded archives and files | 374 MB |
-| `.cache/validation/inputs/` | The prepared inputs | 299 MB |
-| `.cache/validation/containers/` | The environments of the Python runners for the containers, with soneflow's build | 900 MB |
-| `.cache/validation/envs/` | The same as local virtual environments, when run without `--container` | 801 MB |
-| `.cache/validation/src/` | The source of SQAT (157 MB) and of soneflow (89 MB) | 246 MB |
-| `.cache/validation/raw/` | The raw outputs, about 15 MB per runner | 76 MB |
+| `.cache/validation/inputs/` | The prepared inputs | 195 MB |
+| `.cache/validation/containers/` | The environments of the Python runners for the containers: 5.7 GB for ecma418-torch and 5.0 GB for torch-amt, as PyTorch's packages for Linux bring those for NVIDIA's processors; 80 to 600 MB for each of the others | 13.6 GB |
+| `.cache/validation/src/` | The sources from GitHub, the largest of them pySQAT and soneflow | 0.9 GB |
+| `.cache/validation/raw/` | The raw outputs | 0.2 GB |
 
-Docker keeps the two images in its own folder, about 1.4 GB. A run of every runner, with containers, thus needs
-about 3.3 GB.
+Docker keeps the images in its own folder, about 190 MB for each version of Python and 1.3 GB for Rust. A run of
+every runner, with containers, thus needs about 17 GB; without the two that use PyTorch, about 7 GB. Without
+`--container`, the environments are in `.cache/validation/envs/` and take about as much.
 
 **Time**, measured on a Linux machine with four cores (Intel Xeon, 2.1 GHz), the Python runners in containers:
 

@@ -1,12 +1,12 @@
 name: Validation idea
-description: Share an idea for the independent validation planned for version 0.7.
+description: Share an idea for the independent validation, LISQM's own runs of the implementations.
 title: "Validation idea: "
 labels: ["validation"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping to plan the independent validation: every listed implementation run on the same
+        Thank you for helping with the independent validation: the listed implementations run on the same
         sound samples, with the same settings, and the numerical results published side by side. See the
         [Validation page](https://zhenxianli.github.io/LISQM/validation.html). Everything you write here is public.
 
@@ -15,7 +15,7 @@ body:
     attributes:
       label: Your idea
       description: >-
-        For example: which metrics and editions should come first, which signals to use, how to choose fair
+        For example: which metrics and editions should come next, which signals to add, how to choose fair
         settings, or how the results should be shown.
     validations:
       required: true

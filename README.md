@@ -39,15 +39,17 @@ For every open-source implementation it knows about, this list records:
   assistance**;
 - the **source** of every fact (README, documentation, release notes, package metadata).
 
-The list contains no metric code. It records what each project claims and does not run the code; listing a
-project is not an endorsement.
+The list contains no metric code. It records what each project claims; the numbers of LISQM's own runs of the
+implementations, on the same sound samples, are kept apart from it, on the
+[Validation page](https://zhenxianli.github.io/LISQM/validation.html). Listing a project is not an endorsement.
 
 ## Overview
 
 The website opens with a timeline: every standard edition and model paper in the year it appeared, with the
 projects that implement it. Its tabs list the metrics, the projects, the languages (which metrics can be computed
-in each language, and how each project is called from it), the standards, questions and answers with a message
-box, updates, and a page for AI agents. The table below is the short version: the current edition of each metric
+in each language, and how each project is called from it), the standards, the results of LISQM's own runs of the
+implementations, questions and answers with a message box, updates, and a page for AI agents. The table below is
+the short version: the current edition of each metric
 and the projects that implement it, by language. Within each language, established projects come first;
 projects marked *newly released* were first released less than about a year ago and are not yet seen to be
 widely used in the community, and *legacy* projects are archived or have had no commit for three years. Each metric

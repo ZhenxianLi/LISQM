@@ -10,7 +10,8 @@ abstract: >-
   noise level (EPNL) and aural detectability. Each implementation is listed under the standard edition or
   model paper it follows (for example ISO 532-1, ECMA-418-2 or DIN 45692), together with its licence,
   packages, release activity and the validation evidence the project itself states. The list consists of
-  data and a static website; it contains no metric code and does not run the listed software.
+  data and a static website and contains no metric code. LISQM also runs listed implementations on the same
+  sound samples and publishes the numbers side by side, apart from what the projects state.
 authors:
   - given-names: Zhenxian
     family-names: LI
