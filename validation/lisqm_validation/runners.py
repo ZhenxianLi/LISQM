@@ -20,6 +20,7 @@ import errno
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import stat
@@ -415,6 +416,19 @@ def only_blocks(members: list[dict], every: list[str], blocks: list[str]) -> lis
     return [{**s, "metrics": [m for m in s.get("metrics", every) if m in blocks]} for s in members]
 
 
+ENVIRONMENT = ("runtime", "platform", "packages")  # of a raw output, as the adapter reports them
+
+
+def common(key: str, a: object, b: object) -> object | None:
+    """What two outputs of one run have in common under a key of ENVIRONMENT, or None when they come from different
+    environments. Only the version of Linux in the platform may differ, as the machine can be updated between two
+    parts of a long run and no value depends on it; it is then left out: "Linux-6.18.44-x86_64-with-glibc2.36"
+    becomes "Linux-x86_64-with-glibc2.36"."""
+    if key == "platform":
+        a, b = (re.sub(r"^Linux-.*-([^-]+-with-)", r"Linux-\1", str(t)) for t in (a, b))
+    return a if a == b else None
+
+
 def merge(parts: list[dict]) -> dict:
     """The raw outputs of the parts of one run as one raw output. The parts must come from the same environment and
     from the same runner, run in the same way; the inputs that they record are put together."""
@@ -430,10 +444,13 @@ def merge(parts: list[dict]) -> dict:
                 if merged["made"][key] != made[key]:
                     raise SystemExit(f"the parts of the run differ in their {what}; start the run again")
             merged["made"]["samples"].update(made["samples"])
-        for key in ("runtime", "platform", "packages"):
-            if key in merged and merged[key] != raw.get(key):
-                raise SystemExit(f"the parts of the run differ in their {key}")
-            merged[key] = raw.get(key)
+        for key in ENVIRONMENT:
+            value = raw.get(key)
+            if key in merged and merged[key] != value:
+                value = common(key, merged[key], value)
+                if value is None:
+                    raise SystemExit(f"the parts of the run differ in their {key}")
+            merged[key] = value
         if "date" in raw:
             merged["date"] = max(str(raw["date"]), merged.get("date", ""))
         for key in ("values", "errors"):
@@ -555,10 +572,12 @@ def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | 
         raise SystemExit(f"{runner_id}: {e}") from None
     if before is not None:
         # The other metrics stay as they are in the raw output; these ones are replaced.
-        for key in ("runtime", "packages"):
+        for key in ENVIRONMENT:
             if before.get(key) != merged.get(key):
-                raise SystemExit(f"{runner_id}: the raw output that is there was made with another {key}; run "
-                                 "every metric again (without --blocks)")
+                merged[key] = common(key, before.get(key), merged.get(key))
+                if merged[key] is None:
+                    raise SystemExit(f"{runner_id}: the raw output that is there was made with another {key}; run "
+                                     "every metric again (without --blocks)")
         for key in ("values", "errors"):
             kept = {m: x for m, x in (before.get(key) or {}).items() if m not in blocks}
             merged[key] = {**kept, **{m: x for m, x in merged[key].items() if m in blocks}}

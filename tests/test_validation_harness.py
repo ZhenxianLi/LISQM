@@ -468,6 +468,16 @@ class PartsTest(unittest.TestCase):
         self.assertEqual((merged["runtime"], merged["date"]), ("Python 3.13.1", "2026-12-22"))
         with self.assertRaises(SystemExit):
             runners.merge([one, {**two, "packages": {"x": "2"}}])
+        # Only the version of Linux may differ (a machine that was updated between two parts), and is left out.
+        on = lambda text: {**two, "platform": text}  # noqa: E731
+        linux = "Linux-{}-{}-with-glibc2.36"
+        updated = [on(linux.format(v, "x86_64")) for v in ("6.18.44-fc-v4990", "6.18.44-fc-v5796", "6.18.44-fc-v4990")]
+        self.assertEqual(runners.merge(updated)["platform"], "Linux-x86_64-with-glibc2.36")
+        self.assertEqual(runners.merge(updated[:1])["platform"], updated[0]["platform"])
+        for other in (linux.format("6.18.44-fc-v4990", "aarch64"), "Linux-6.18.44-fc-v4990-x86_64-with-glibc2.39",
+                      "macOS-26.1-arm64-arm-64bit"):
+            with self.assertRaises(SystemExit, msg=other):
+                runners.merge([updated[0], on(other)])
         self.assertEqual(merged["made"], {**made("a"), "samples": {"a": "sha of a", "b": "sha of b"}})
         self.assertEqual(one["made"], made("a"))  # the parts stay as they are
         for bad in ({**made("b"), "runner": {"version": "2"}}, {**made("b"), "how": "local octave"}, None, "x"):
@@ -491,7 +501,7 @@ class PartsTest(unittest.TestCase):
             every = ["loudness-zwicker", "sharpness"]
             spec = {"id": "x", "dir": root / "runner", "environment": {"kind": "python", "image": PINNED},
                     "version": "1", "command": ["{interpreter}"], "metrics": {m: {} for m in every}}
-            calls, fail, state = [], set(), {"stamp": 1, "runtime": "r"}
+            calls, fail, state = [], set(), {"stamp": 1, "runtime": "r", "platform": "p"}
 
             def adapter(_spec, folder, _beside, _interpreter=None) -> dict:
                 manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
@@ -501,7 +511,8 @@ class PartsTest(unittest.TestCase):
                     raise subprocess.CalledProcessError(1, "adapter")
                 values = {m: {s["id"]: {"v": state["stamp"]} for s in manifest["samples"]
                               if m in s.get("metrics", every)} for m in every}
-                return {"runtime": state["runtime"], "platform": "p", "packages": {}, "values": values, "errors": {}}
+                return {"runtime": state["runtime"], "platform": state["platform"], "packages": {},
+                        "values": values, "errors": {}}
 
             raw = root / "raw" / "x.json"
             with mock.patch.object(runners, "load", return_value=spec), \
@@ -556,6 +567,10 @@ class PartsTest(unittest.TestCase):
                 state["runtime"] = "another"
                 refused("made with another runtime")
                 state["runtime"] = "r"
+                shutil.rmtree(raw.parent / "x.parts")
+                state["platform"] = "q"
+                refused("made with another platform")
+                state["platform"] = "p"
                 shutil.rmtree(raw.parent / "x.parts")
                 runners.run_in_parts("x", inputs, raw, "python", jobs=2, blocks=["loudness-zwicker"])
                 self.assertEqual(json.loads(raw.read_text(encoding="utf-8"))["made"]["samples"],

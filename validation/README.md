@@ -66,9 +66,10 @@ different editions are not compared with each other.
    part needs much memory; without `jobs` the whole set runs in one process), which is how the Validation workflow
    runs it. `--parts` runs in parts with one job. `--blocks <id> …` runs only these entries of `runner.yaml` and
    replaces only them in the raw output: the metrics of a runner can be run a few at a time, or one of them again.
-   The raw output that is there must come from the same runtime and packages, the same runner run in the same way
-   (so the adapter and the locked environment must not have changed in between), and the same input files;
-   otherwise every metric is run again.
+   The raw output that is there must come from the same runtime, platform and packages, the same runner run in the
+   same way (so the adapter and the locked environment must not have changed in between), and the same input files;
+   otherwise every metric is run again. The parts of a run must agree in the same way. Only the version of Linux may
+   differ, as a machine can be updated between two parts; the platform is then recorded without it.
 3. **Collect** (`collect.py`, no project code): the raw output is read as JSON. It is refused, and nothing is
    written, when it does not say what made it (`made`), when the runner has changed since (`runner.yaml` or another
    file of its folder), or when a sample was computed from another input file than the current one. Then only what
