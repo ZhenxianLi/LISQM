@@ -1194,10 +1194,20 @@ def published_intro(r: dict) -> str:
             + (" They are not part of the median." if len(r["runs"]) > 1 else ""))
 
 
+def run_subject(r: dict) -> str:
+    """The metric and the edition or the paper of a results page, within a sentence: "Zwicker loudness according to
+    ISO 532-1:2017", "roughness according to Daniel & Weber (1997)" (without the authors that the name gives)."""
+    name, label = r["metric"]["name"], r["reference"]["label"]
+    named = re.fullmatch(r"(.+) \((.+)\)", name)
+    if named and label.startswith(named[2]):
+        name = named[1]
+    return f"{in_sentence(name)} according to {label}"
+
+
 def run_lead(r: dict, site: str) -> str:
     """The first sentences of a results page (plain text): what was run and, with several implementations, how far
     apart their values lie."""
-    what = f"{r['metric']['name']} ({r['reference']['label']})"
+    what = run_subject(r)
     samples = plural(len(r["samples"]), "sound sample")
     if len(r["runs"]) == 1:
         return (f"{site} ran one implementation of {what} on {samples}: {run_name(r['runs'][0])}. No other "
