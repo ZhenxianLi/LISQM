@@ -355,9 +355,10 @@ class RunsTest(unittest.TestCase):
             self.assertNotIn("inf", cell)
 
     def test_the_largest_difference_under_ties(self) -> None:
-        """Of several samples with the largest size (to 9 decimals) the first of the page is taken, whatever its id
-        and the noise of binary fractions; they are counted, and "±" says that they lie on both sides."""
-        found = [(1.0, 0.1, "x"), (200.0, 0.5, "m"), (-200.00000000000003, -0.6, "z"), (200.0, 0.7, "a")]
+        """Of several samples with the largest size (to 9 decimals) the one farthest apart in the unit is taken, else
+        the first of the page, whatever its id and the noise of binary fractions; they are counted, and "±" says that
+        they lie on both sides."""
+        found = [(1.0, 0.1, "x"), (200.0, 0.5, "m"), (-200.00000000000003, -0.5, "z"), (200.0, 0.4, "a")]
         x = V.summed(found)
         self.assertEqual((x["max"], x["gap"], x["worst"], x["ties"], x["both"]), (200.0, 0.5, "m", 3, True))
         self.assertEqual(describe.fmt_largest(x), "±200.00\u00a0%")
@@ -368,6 +369,7 @@ class RunsTest(unittest.TestCase):
         one_side = V.summed([found[1], found[3]])
         self.assertEqual((one_side["ties"], one_side["both"]), (2, False))
         self.assertEqual(describe.fmt_largest(V.turned(one_side)), "−200.00\u00a0%")
+        self.assertEqual(V.summed([found[1], (-200.0, -0.6, "far")])["worst"], "far")
         alone = V.summed([(1.0, 0.1, "x"), (1.00000001, 0.1, "y")])
         self.assertEqual((alone["worst"], alone["ties"], alone["both"]), ("y", 1, False))
         for cell in (render_html._summary_cell(x), render_md._summary(x)):
@@ -382,19 +384,41 @@ class RunsTest(unittest.TestCase):
                          "Sine: not a stationary sound, and 1 more sample")
         self.assertEqual(describe.worst_sample(r, {"worst": "a", "ties": 1}, {}),
                          "Tone: outside the range of the method")
-        # On every page: the first sample of the largest size, in the order of the page.
+        # On every page: of the samples of the largest size, the one farthest apart in the unit, else the first.
         for mid, r in self.index.runs.items():
             for q in r["quantities"]:
                 spread = r["spread"][q["id"]]
                 if not spread:
                     continue
-                sizes = {}
+                sizes, gaps = {}, {}
                 for s in r["samples"]:
                     values = r["table"][q["id"]].get(s["id"], {}).values()
                     if len(values) > 1:
-                        sizes[s["id"]] = round(abs(V.pair_percent(min(values), max(values))), 9)
+                        size, gap = V.pair_percent(min(values), max(values)), max(values) - min(values)
+                        if size < 1 or gap >= 0.01:
+                            sizes[s["id"]], gaps[s["id"]] = round(size, 9), gap
                 top = [sid for sid, size in sizes.items() if size == max(sizes.values())]
-                self.assertEqual((spread["worst"], spread["ties"]), (top[0], len(top)), mid)
+                first = next(sid for sid in top if gaps[sid] == max(gaps[x] for x in top))
+                self.assertEqual((spread["worst"], spread["ties"]), (first, len(top)), mid)
+
+    def test_the_largest_difference_leaves_out_values_too_close_to_be_marked(self) -> None:
+        """0 and 0.0005 sone are 200 % apart, but not marked: they do not hide the largest difference that counts."""
+        close, small, marked = (200.0, 0.0005, "silence"), (0.9, 0.0001, "s"), (3.0, 0.02, "m")
+        x = V.summed([close, small, marked])
+        self.assertEqual((x["max"], x["worst"], x["ties"], x["marked"], x["n"]), (3.0, "m", 1, 1, 3))
+        self.assertEqual(V.summed([close, small])["max"], 0.9)
+        self.assertEqual(V.summed([close, (math.inf, 1.0, "z")])["max"], 200.0)  # there is no other
+        for r in self.index.runs.values():
+            for q in r["quantities"]:
+                x = r["spread"][q["id"]]
+                if x and x["marked"]:
+                    self.assertGreater(V.level(x["max"], x["gap"]), 0, (r["id"], q["id"]))
+
+    def test_samples_without_a_value_are_listed_in_the_order_of_the_page(self) -> None:
+        run = {"errors": {"a": "MemoryError", "b": "TypeError"}}
+        r = {"runs": [run], "samples": [{"id": "b", "title": "First"}, {"id": "c", "title": "Second"},
+                                        {"id": "a", "title": "Third"}]}
+        self.assertEqual(describe.error_rows(r), [(run, "First", "TypeError"), (run, "Third", "MemoryError")])
 
     def test_counts_are_those_of_the_samples_compared(self) -> None:
         """The marks are given of the samples compared, not of all the samples of the page; the captions name no
@@ -484,8 +508,9 @@ class RunsTest(unittest.TestCase):
         def run(name: str, more: tuple[str, ...], call: str, data: object) -> list:
             code = "".join(re.search(rf"^  function {n}\(.*?^  }}$", script, re.S | re.M).group(0) + "\n"
                            for n in (name, *more))
-            out = subprocess.run(["node", "-e", f"{code}\nconst data = JSON.parse(require('fs').readFileSync(0));"
-                                  f"console.log(JSON.stringify(data.map(x => {call})));"],
+            marks = f"const MARKS = {json.dumps(V.MARKS)}, FLOORS = {json.dumps(V.FLOORS)};\n"
+            out = subprocess.run(["node", "-e", f"{marks}{code}\nconst data = JSON.parse(require('fs')"
+                                  f".readFileSync(0)); console.log(JSON.stringify(data.map(x => {call})));"],
                                  input=json.dumps(data), capture_output=True, text=True, check=True)
             return json.loads(out.stdout)
 
@@ -495,12 +520,17 @@ class RunsTest(unittest.TestCase):
                 values += [x for row in r["table"][q["id"]].values() for x in row.values()]
                 values += r["median"][q["id"]].values()
         self.assertEqual(run("fmtValue", (), "fmtValue(x)", values), [describe.fmt_value(x) for x in values])
-        # The largest difference under ties, as validation.summed takes it.
-        lists = [[200.0, 1.0, -200.00000000000003], [-3.0, 200.00000000000003, 200.0], [0.0, 0.0], [1.0, -2.0]]
-        found = run("largest", ("fmtDiff", "fmtLargest"),
-                    "(w => [w.p.s, w.ties, w.both, fmtLargest(w)])(largest(x.map((d, s) => ({s, d}))))", lists)
-        for ds, got in zip(lists, found):
-            x = V.summed([(d, d, n) for n, d in enumerate(ds)])
+        # The largest difference, as validation.summed takes it, from (per cent, in the unit): under ties, and
+        # without those from 1 % that are not marked.
+        lists = [[(200.0, 0.5), (1.0, 0.1), (-200.00000000000003, -0.5)],
+                 [(-3.0, -3.0), (200.00000000000003, 0.2), (200.0, 0.3)], [(0.0, 0.0), (0.0, 0.0)],
+                 [(1.0, 0.1), (-2.0, -0.2)], [(200.0, 0.0005), (0.9, 0.0001), (-3.0, -0.02)],
+                 [(200.0, 0.0005), (0.9, 0.0001)], [(200.0, 0.0005), (-50.0, -0.001)]]
+        found = run("largest", ("level", "fmtDiff", "fmtLargest"),
+                    "(w => [w.p.s, w.ties, w.both, fmtLargest(w)])"
+                    "(largest(x.map(([d, gap], s) => ({s, d, a: 0, b: gap}))))", lists)
+        for rows, got in zip(lists, found):
+            x = V.summed([(d, gap, n) for n, (d, gap) in enumerate(rows)])
             self.assertEqual(got, [x["worst"], x["ties"], x["both"], describe.fmt_largest(x)])
 
     def test_a_median_of_zero_and_a_single_value(self) -> None:

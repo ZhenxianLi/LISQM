@@ -72,6 +72,13 @@ metrics:
         processing flow, constants, boundary behavior"
         ([THIRD_PARTY_NOTICES.md](https://github.com/cclin99/soneflow-rs/blob/5ea009e3617b202cb1d94a37df4715ee51b4ed36/THIRD_PARTY_NOTICES.md?plain=1#L7-L18)).
       - >-
+        PsychoacousticParametersMeasurer has no call for a whole sound: its script divides a file into blocks of 4800
+        samples (100 ms) and computes the loudness of each block by itself
+        ([`Main_WAV.py`](https://github.com/AndreaCastiella/PsychoacousticParametersMeasurer/blob/ff70605391ad5cdff4ee28c1189b1579f14eb8dd/Main_WAV.py#L142-L155)),
+        with band filters that start from rest in every call
+        ([`ThirdOctaveFilters.py`](https://github.com/AndreaCastiella/PsychoacousticParametersMeasurer/blob/ff70605391ad5cdff4ee28c1189b1579f14eb8dd/ThirdOctaveFilters.py#L325-L336)).
+        LISQM gives its functions the whole signal as one block.
+      - >-
         N5, N50 and Nmax are computed by LISQM from the loudness-time series of each implementation, the same way
         for all; the percentile functions of the projects themselves can give other values (they differ in how they
         interpolate and in what they leave out at the start).
@@ -775,7 +782,8 @@ comparison:
   - >-
     A difference is marked from 1 %, and more strongly from 5 %, when the two values also differ by at least 0.01
     (from 1 %) or 0.1 (from 5 %) in the unit of the quantity: differences between very small values, or those that
-    rounding of the output makes, are not marked. Two values of 0 agree. A value that is not 0 has no difference
+    rounding of the output makes, are not marked, and those from 1 % do not count as the largest difference (0 and
+    0.0005 sone are 200 % apart). Two values of 0 agree. A value that is not 0 has no difference
     in per cent from a median of 0: it is marked by its difference in the unit alone, the typical difference counts
     it as larger than any other, and the largest difference leaves it out.
   - >-

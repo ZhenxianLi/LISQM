@@ -1109,6 +1109,12 @@ def origins_line(r: dict, name: Fmt, t: Esc = str) -> str:
                if len(r["runs"]) > 1 else ""))
 
 
+def error_rows(r: dict) -> list[tuple[dict, str, str]]:
+    """The samples without a value and why, by implementation in the order of the page: (run, title, message)."""
+    return [(run, s["title"], run["errors"][s["id"]]) for run in r["runs"] for s in r["samples"]
+            if s["id"] in run["errors"]]
+
+
 def run_errors(r: dict, run: dict) -> str:
     """The samples for which an implementation returned no value, in the order of the page: "Silence (digital
     zero)", or their number when there are more than three."""
@@ -1217,7 +1223,9 @@ def run_reading(index: Index, r: dict | None = None) -> str:
             "implementation lies above or below as a rule, and it is near 0 when its values lie on both sides, "
             "however far. The largest difference and the number of marked samples show how far. Differences are "
             "marked from 1\u00a0%, and more strongly from 5\u00a0%, when the values also differ by at least 0.01 or 0.1"
-            f"{unit}{'' if unit.endswith('.') else '.'}{zero} Neither the median nor any implementation is a reference "
+            f"{unit}{'' if unit.endswith('.') else '.'} Those from 1\u00a0% that are not marked, between very small "
+            f"values, do not count as the largest difference.{zero} Neither the median nor any implementation is a "
+            "reference "
             "value: agreement shows that implementations compute the same numbers, not that any of them follows "
             f"{follows}, and where implementations share code the median leans towards them.{published}")
 

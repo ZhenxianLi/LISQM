@@ -2093,6 +2093,13 @@ table.summary td {
   white-space: nowrap;
 }
 
+/* "144 of 224 marked, 10 strongly" takes two lines, so that the quantities of a loudness fit beside each other. */
+table.summary td .count {
+  display: inline-block;
+  max-width: 7.9rem;
+  white-space: normal;
+}
+
 table.summary .sep {
   color: var(--faint);
 }
@@ -2358,6 +2365,8 @@ dl.quantities dd {
   display: inline-flex;
   gap: .45rem;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .compare-controls label > span {
@@ -2372,7 +2381,9 @@ dl.quantities dd {
   background: var(--bg);
   border: 1px solid var(--rule);
   border-radius: 3px;
-  max-width: 100%;
+  min-width: 0;
+  max-width: min(100%, 20rem);
+  text-overflow: ellipsis;
 }
 
 .compare-controls select:focus-visible,
@@ -2930,6 +2941,7 @@ dl.quantities dd {
 
   .compare-controls select {
     flex: 1;
+    max-width: none;
   }
 
   /* Coverage by language: the metric column stays in view. */

@@ -20,7 +20,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        ref_status, release_text,
                        silent_line, standing_sentence, stated_conventions, timeline, validation_also,
                        validation_groups, validation_label, version_label,
-                       COMPARED_SAMPLES, LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff,
+                       COMPARED_SAMPLES, LICENCE_WORDS, call_label, check_lines, check_short, error_rows, fmt_diff,
                        fmt_largest, fmt_ratio, fmt_seconds, fmt_value,
                        follows_what, in_unit, not_run, published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
@@ -1032,13 +1032,12 @@ def run_page(index: Index, mid: str) -> str:
         lines += _table(["Sample"] + ([] if single else ["Median"]) + [run_name(run) for run in r["runs"]],
                         rows) + [""]
 
-    errors = [(run, sid, msg) for run in r["runs"] for sid, msg in run["errors"].items()]
+    errors = error_rows(r)
     if errors:
-        titles = {s["id"]: s["title"] for s in r["samples"]}
         lines += ["## No value returned", "", "Where an implementation raised an error or returned something that is "
                   f"not a finite number, {site} records no value. The message is the error, or that of {site}'s "
                   "check of the output.", ""]
-        lines += [f"- {run_name(run)}, {titles.get(sid, sid)}: `{msg}`" for run, sid, msg in errors] + [""]
+        lines += [f"- {run_name(run)}, {title}: `{msg}`" for run, title, msg in errors] + [""]
 
     lines += ["## How the implementation was called" if single else "## How each implementation was called", ""]
     rows = []

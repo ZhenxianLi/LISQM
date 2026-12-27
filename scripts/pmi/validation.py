@@ -337,19 +337,21 @@ def summed(found: list[tuple[float, float, str]]) -> dict | None:
     """A comparison over the samples, from (difference in per cent, difference in the unit, sample id) for each, in
     the order of the page's samples: the typical difference (the median), the largest (signed, with its difference
     in the unit and its sample), how many samples were compared, on how many the difference is marked (`marked`) or
-    marked strongly (`strong`), and on how many it is infinite (`zero`: from a median of 0). Sizes are compared
-    rounded to 9 decimals, without the noise of binary fractions: of several samples with the largest size the
-    first is taken, `ties` says how many there are (1 when it is alone, 0 when there is none) and `both` whether
-    they lie on both sides. Infinite differences count everywhere but in the largest, which is the largest finite
-    one (`max`, `gap` and `worst` are None when there is none); `typical` is None when the median is not a finite
-    number."""
+    marked strongly (`strong`), and on how many it is infinite (`zero`: from a median of 0). The largest leaves out
+    the infinite differences, and those from 1 % between values too close in the unit to be marked (0 and 0.0005
+    sone are 200 % apart), unless there are no others; `max`, `gap` and `worst` are None when there is none. Sizes
+    are compared rounded to 9 decimals, without the noise of binary fractions: of several samples with the largest
+    size the one whose values lie farthest apart in the unit is taken, else the first; `ties` says how many there
+    are (1 when it is alone, 0 when there is none) and `both` whether they lie on both sides. `typical` is None when
+    the median is not a finite number."""
     if not found:
         return None
     typical = statistics.median(d for d, _, _ in found)
     finite = [x for x in found if math.isfinite(x[0])]
+    finite = [x for x in finite if abs(x[0]) < MARKS[0] or level(x[0], x[1])] or finite
     size = max((round(abs(d), 9) for d, _, _ in finite), default=None)
     top = [x for x in finite if round(abs(x[0]), 9) == size]
-    largest, gap, worst = top[0] if top else (None, None, None)
+    largest, gap, worst = max(top, key=lambda x: abs(x[1]), default=(None, None, None))
     levels = [level(d, g) for d, g, _ in found]
     return {"n": len(found), "typical": typical if math.isfinite(typical) else None, "max": largest,
             "gap": gap, "worst": worst, "ties": len(top),

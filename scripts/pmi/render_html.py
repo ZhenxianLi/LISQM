@@ -26,7 +26,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
                        licence_names, licence_terms, name_note,
                        only_related, ref_status, release_text, silent_line, standing_sentence, stated_conventions,
                        time_bins, timeline, validation_also, validation_groups, validation_label,
-                       COMPARED_SAMPLES, LICENCE_WORDS, call_label, check_lines, check_short, fmt_diff,
+                       COMPARED_SAMPLES, LICENCE_WORDS, call_label, check_lines, check_short, error_rows, fmt_diff,
                        fmt_largest, fmt_ratio, fmt_seconds, fmt_value,
                        follows_what, in_unit, not_run, published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
@@ -1828,7 +1828,7 @@ def _summary_cell(x: dict | None, sign: bool = True, link: str = "") -> str:
     if link:
         text = f"<a {link}>{text}</a>"
     if x["marked"]:
-        text += f'<br><span class="small muted">{esc(marked_count(x))}</span>'
+        text += f'<br><span class="small muted count">{esc(marked_count(x))}</span>'
     return f"<td>{text}</td>"
 
 
@@ -2318,7 +2318,7 @@ def run_page(index: Index, mid: str) -> str:
     site = esc(index.site["name"])
     repo = esc(index.site["repository"])
     label = r["reference"]["label"]
-    errors = [(run, sid, msg) for run in r["runs"] for sid, msg in run["errors"].items()]
+    errors = error_rows(r)
     differences = r["spec"].get("differences") or []
     single = len(r["runs"]) == 1  # one implementation: its values are listed, with nothing to compare them with
     before = "What the code does" if single else "Before you compare the numbers"
@@ -2459,13 +2459,12 @@ def run_page(index: Index, mid: str) -> str:
 
     # Errors
     if errors:
-        titles = {s["id"]: s["title"] for s in r["samples"]}
         parts.append('<h2 id="errors">No value returned</h2>')
         parts.append(f"<p>Where an implementation raised an error or returned something that is not a finite number, "
                      f"{site} records no value. The message is the error, or that of {site}'s check of the "
                      "output.</p>")
-        parts.append("<ul>" + "".join(f"<li>{esc(run_name(run))}, {esc(titles.get(sid, sid))}: "
-                                      f"<code>{esc(msg)}</code></li>" for run, sid, msg in errors) + "</ul>")
+        parts.append("<ul>" + "".join(f"<li>{esc(run_name(run))}, {esc(title)}: "
+                                      f"<code>{esc(msg)}</code></li>" for run, title, msg in errors) + "</ul>")
 
     # How each implementation was called
     parts.append(f'<h2 id="calls">{called}</h2>')

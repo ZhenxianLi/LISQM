@@ -268,9 +268,10 @@ Built by `run_page()`, one per metric and edition that was run (`<id>` is the id
   sample, how many marked); the check against each published source with a tolerance; each implementation against
   the median, and every two implementations against each other ("B against A", in per cent of their mean, the same
   size either way round): typical and largest, signed, and how many marked of the samples compared ("68 of 196
-  marked"; the captions give no number of samples, as it differs between implementations). Where several samples
-  have the largest size, the first on the page is named "and 44 more samples", and the tables show "±200.00 %" when
-  they lie on both sides ([validation.md](validation.md#how-a-comparison-is-summed-up)). A cell of the pairs opens
+  marked"; the captions give no number of samples, as it differs between implementations). Differences from 1 %
+  that are not marked do not count as the largest one; where several samples have the largest size, one is named "and
+  44 more samples", and the tables show "±200.00 %" when they lie on both sides
+  ([validation.md](validation.md#how-a-comparison-is-summed-up)). A cell of the pairs opens
   that pair in the charts. Differences are marked from 1 % and at least 0.01 in the unit, strongly from 5 % and at
   least 0.1, in rose (`--diff`); the grey band of ±1 % in the charts is not a tolerance.
   Two zeros agree (0.00 %). A value that is not 0 against a median of 0 shows "from 0": marked by its difference in

@@ -171,16 +171,24 @@
     return sign === false ? text : (d > 0 ? '+' : '−') + text;
   }
 
-  // The largest of these differences ({s: sample, d: difference}, in the order of the samples), as the tables take
-  // it: sizes are compared to 9 decimals and the first of the largest size counts, with the number of samples of
-  // that size (`ties`) and whether they lie on both sides (`both`).
+  // The largest of these differences ({s: sample, a and b: the values, d: difference}, in the order of the samples),
+  // as the tables take it (summed in scripts/pmi/validation.py): those from 1 % that are not marked, between values
+  // too close in the unit, are left out unless there are no others (`close`). Sizes are compared to 9 decimals; of
+  // the largest size the one farthest apart in the unit counts, else the first, with the number of samples of that
+  // size (`ties`) and whether they lie on both sides (`both`).
   function largest(list) {
-    var best = null, size = -1;
-    list.forEach(function (p) {
+    var told = list.filter(function (p) { return Math.abs(p.d) < MARKS[0] || level(p.d, p.b - p.a) > 0; });
+    var close = !told.length, best = null, size = -1, up = false, down = false;
+    (close ? list : told).forEach(function (p) {
       var a = Math.round(Math.abs(p.d) * 1e9);
-      if (a > size) { size = a; best = { p: p, ties: 0, both: false }; }
-      if (a === size) { best.ties += 1; best.both = best.both || p.d * best.p.d < 0; }
+      if (a < size) return;
+      if (a > size) { size = a; best = { p: p, ties: 0, close: close }; up = down = false; }
+      if (Math.abs(p.b - p.a) > Math.abs(best.p.b - best.p.a)) best.p = p;
+      best.ties += 1;
+      up = up || p.d > 0;
+      down = down || p.d < 0;
     });
+    if (best) best.both = up && down;
     return best;
   }
 
@@ -394,15 +402,34 @@
         dots.push(p);
       });
       var w = largest(dots);
-      if (w && (!worst || Math.abs(w.p.d) - Math.abs(worst.p.d) > 1e-9)) worst = w;
+      if (w && (!worst || worst.close && !w.close
+                || worst.close === w.close && Math.abs(w.p.d) - Math.abs(worst.p.d) > 1e-9)) worst = w;
       rows.push({ k: r.id, dots: dots, count: count, n: n });
     });
-    var W = Math.max(280, box.clientWidth), wide = W >= 640;
+    // The gutter is as wide as the longest name of an implementation (about 7.4 px a character), up to 0.28 of the
+    // width; a name that needs more takes the line above the marks, as every name does on a narrow screen.
+    var LETTER = 7.4, W = Math.max(280, box.clientWidth), left = 8;
+    var longest = rows.reduce(function (m, row) { return Math.max(m, runner[row.k].name.length); }, 0);
+    var need = Math.ceil(longest * LETTER) + 14;
+    var wide = W >= 640 && need <= Math.max(0.28 * W, Math.min(190, 0.22 * W));
     // The labels of the ticks need more room where the differences have many digits: between the ticks, and on a
     // narrow screen at the right edge, where the last label ends.
     var digits = String(Math.round(Math.max(-lo, hi))).length;
-    var gutter = wide ? Math.min(190, Math.round(W * 0.22)) : 0, right = wide ? 112 : Math.max(14, 4 * digits + 6);
-    var lane = 11, head = wide ? 0 : 20, rowH = head + 12 + lanes * lane + 6, top = 18, left = 8;
+    var gutter = wide ? Math.max(Math.min(190, Math.round(W * 0.22)), need) : 0;
+    var right = wide ? 112 : Math.max(14, 4 * digits + 6);
+    var counted = function (row) {
+      return row.n ? (row.count ? row.count + ' of ' + row.n + ' marked' : 'none marked') : '';
+    };
+    // The lines of a row's name: with the version where it fits; on a narrow screen with the count, or above it.
+    var fits = function (s, room) { return s.length * LETTER <= room; };
+    var labels = function (row) {
+      var full = name(row.k), short = runner[row.k].name;
+      if (wide) return fits(full, gutter - 4) ? [full] : [short, runner[row.k].version];
+      var one = full + (counted(row) ? ' · ' + counted(row) : '');
+      return fits(one, W - left) ? [one] : [fits(full, W - left) ? full : short, counted(row)];
+    };
+    var two = !wide && rows.some(function (row) { return labels(row).length > 1; });
+    var lane = 11, head = wide ? 0 : two ? 36 : 20, rowH = head + 12 + lanes * lane + 6, top = 18;
     var x0 = left + gutter, x1 = W - right;
     var scale = diffScale(lo, hi, x1 - x0, Math.max(wide ? 80 : 60, 8 * (digits + 1) + 16));
     var H = top + rows.length * rowH + 44;
@@ -422,13 +449,12 @@
     rows.forEach(function (row, n) {
       var y0 = top + n * rowH;
       if (n) el('line', { x1: left, x2: W - 8, y1: y0, y2: y0, 'class': 'row-rule' }, s);
-      var counted = row.n ? (row.count ? row.count + ' of ' + row.n + ' marked' : 'none marked') : '';
-      if (wide) {
-        text(s, left, y0 + 12 + (lanes * lane) / 2 + 4, name(row.k), 'row-label');
-        if (counted) text(s, W - 8, y0 + 12 + (lanes * lane) / 2 + 4, counted, 'row-count', 'end');
-      } else {
-        text(s, left, y0 + 15, name(row.k) + (counted ? ' · ' + counted : ''), 'row-label');
-      }
+      var label = labels(row), mid = y0 + 12 + (lanes * lane) / 2 + 4;
+      label.forEach(function (line, k) {
+        var y = wide ? mid + (label.length > 1 ? 16 * k - 8 : 0) : y0 + head - 5 - 16 * (label.length - 1 - k);
+        text(s, left, y, line, k ? 'row-count' : 'row-label');
+      });
+      if (wide && counted(row)) text(s, W - 8, mid, counted(row), 'row-count', 'end');
       if (!row.dots.length) text(s, x0 + 4, y0 + head + 12 + lane, row.n ? 'not drawn' : 'no value', 'row-none');
       row.dots.forEach(function (p) {
         var gi = groupIndex.hasOwnProperty(p.s.group) ? Math.min(groupIndex[p.s.group], lanes - 1) : lanes - 1;

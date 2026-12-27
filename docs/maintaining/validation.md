@@ -23,9 +23,11 @@ pages say so.
 the same for the charts, so a change to one is made in both.
 
 - **Typical**: the median of the differences, taken with their signs.
-- **Largest**: sizes are compared rounded to 9 decimals, so that the noise of binary fractions does not choose. Of
-  several samples with the largest size, the first in the order of the page's samples is named; `ties` counts them
-  (the pages write "and 44 more samples"), and `both` says that they lie on both sides (the pages write "±").
+- **Largest**: a difference from 1 % between values too close in the unit to be marked is left out, unless there is
+  no other: 0 and 0.0005 sone are 200 % apart. Sizes are compared rounded to 9 decimals, so that the noise of binary
+  fractions does not choose. Of several samples with the largest size, the one whose values lie farthest apart in
+  the unit is named, else the first in the order of the page's samples; `ties` counts them (the pages write "and 44
+  more samples"), and `both` says that they lie on both sides (the pages write "±").
 - **Counts**: `n` is the number of samples compared, which can be smaller than the number of samples on the page: a
   sample with one value has no median, and an implementation has no value where it raised an error.
 - **Values** are written with four significant digits by `fmt_value()` in `scripts/pmi/describe.py` and by
