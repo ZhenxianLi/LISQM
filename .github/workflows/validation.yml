@@ -103,12 +103,12 @@ jobs:
         id: matlab
         run: python validation/run.py matlab "$LISQM_RUNNER" --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw" >> "$GITHUB_OUTPUT"
 
-      - uses: matlab-actions/setup-matlab@v2
+      - uses: matlab-actions/setup-matlab@v3
         if: matrix.runner.kind == 'matlab'
         with:
           release: ${{ steps.matlab.outputs.release }}
 
-      - uses: matlab-actions/run-command@v2
+      - uses: matlab-actions/run-command@v3
         if: matrix.runner.kind == 'matlab'
         with:
           command: ${{ steps.matlab.outputs.command }}
@@ -161,7 +161,8 @@ jobs:
       - name: Check and collect the results
         id: collect
         # Only the runners of this run, each from its own artifact; collect reads JSON and runs no project code. It
-        # writes nothing when it refuses an output: the loop goes on, and the last step of the job fails.
+        # writes nothing when it refuses an output: the loop goes on, and the last step of the job fails. The
+        # download gives each artifact a folder of its own, but unpacks a single one into raw/ itself.
         env:
           RUNNERS: ${{ needs.prepare.outputs.runners }}
         run: |
@@ -171,10 +172,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           refused=""
           for id in $(echo "$RUNNERS" | jq -r '.[].id'); do
-            raw="$RUNNER_TEMP/raw/raw-$id/$id.json"
-            if [ ! -f "$raw" ]; then
+            raw="$RUNNER_TEMP/raw/raw-$id"
+            [ -d "$raw" ] || raw="$RUNNER_TEMP/raw"
+            if [ ! -f "$raw/$id.json" ]; then
               echo "- $id: no output (the run failed; see its job)" >> "$GITHUB_STEP_SUMMARY"
-            elif python validation/run.py collect "$id" --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw/raw-$id"; then
+            elif python validation/run.py collect "$id" --inputs "$RUNNER_TEMP/inputs" --raw "$raw"; then
               echo "- $id: collected" >> "$GITHUB_STEP_SUMMARY"
             else
               refused="$refused $id"
