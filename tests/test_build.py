@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build  # noqa: E402
 from pmi.data import GROUP_ORDER, KINDS, load, update_anchor  # noqa: E402
 from pmi.describe import timeline  # noqa: E402
-from pmi import describe, relations as RL, render_html  # noqa: E402
+from pmi import describe, export, relations as RL, render_html, render_md  # noqa: E402
 from pmi.text import blocks  # noqa: E402
 from pmi.render_html import LANG_CODES, _analytics  # noqa: E402
 
@@ -291,7 +291,7 @@ class BuildTest(unittest.TestCase):
         self.assertIn("<h1>Independent validation</h1>", html)
         # With LISQM's own runs (data/validation/) the page shows their results first; without them, the plan.
         self.assertIn('<h2 id="results">Results by metric</h2>', html)
-        self.assertIn("version 0.7", html)
+        self.assertEqual("preview of 0.7" in html, describe.is_preview(self.index))
         saved = self.index.runs
         self.index.runs = {}
         try:
@@ -310,16 +310,24 @@ class BuildTest(unittest.TestCase):
         self.assertIn("validation.md", (self.site / "llms.txt").read_text(encoding="utf-8"))
 
     def test_planned_work_is_on_the_updates_page_only(self) -> None:
-        updates = (self.site / "updates.html").read_text(encoding="utf-8")
+        saved = self.index.site.get("planned")
+        self.index.site["planned"] = [{"version": "9.1", "title": "A next step", "text": "It comes.",
+                                       "page": "validation.html"}]
+        try:
+            updates, md = render_html.updates_page(self.index), render_md.updates_page(self.index)
+            feed, changelog = export.atom_feed(self.index), render_md.changelog(self.index)
+            self.index.site["planned"] = []
+            nothing = render_html.updates_page(self.index) + render_md.updates_page(self.index)
+        finally:
+            self.index.site["planned"] = saved
         planned = updates[updates.index('<section class="message planned"'):]
         planned = planned[:planned.index("</section>")]
-        self.assertIn("Version 0.7: Independent validation of every listed implementation.", planned)
+        self.assertIn("Version 9.1: A next step.", planned)
         self.assertIn('href="validation.html"', planned)
         self.assertLess(updates.index('id="planned"'), updates.index('<section class="update"'))
-        self.assertIn("## In the future", (self.site / "updates.md").read_text(encoding="utf-8"))
-        for name in ("feed.xml",):
-            self.assertNotIn("In the future", (self.site / name).read_text(encoding="utf-8"))
-        self.assertNotIn("In the future", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+        self.assertIn("## In the future", md)
+        for text in (feed, changelog, nothing):
+            self.assertNotIn("In the future", text)
 
     def test_planned_items_are_checked(self) -> None:
         saved = self.index.site.get("planned")

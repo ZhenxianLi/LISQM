@@ -677,7 +677,7 @@ class RunsTest(unittest.TestCase):
                                  (len(r["runs"]) - 1) * len(r["quantities"]), f"{mid} {rid}")
             exported = json.loads((self.site / "validation" / f"{mid}.json").read_text(encoding="utf-8"))
             self.assertEqual(exported["values"], r["table"])
-            self.assertEqual(exported["status"].startswith("preview"), describe.is_preview(self.index))
+            self.assertEqual(exported.get("status", "").startswith("preview"), describe.is_preview(self.index))
             rows = list(csv.DictReader(io.StringIO((self.site / "validation" / f"{mid}.csv").read_text())))
             errors = sum(1 for q in r["quantities"] for s in r["samples"] for run in r["runs"]
                          if run["result"]["runner"] not in r["table"][q["id"]].get(s["id"], {})
