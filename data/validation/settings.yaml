@@ -396,19 +396,25 @@ metrics:
     reference: osses-2016
     settings:
       - >-
-        Fluctuation strength of the whole signal, with each implementation's defaults. The implementations do not
-        analyse the signal in the same way: phonometry in frames of 2 s with 50 % overlap, pySQAT in one window of
-        the whole signal (its method for stationary sounds).
-      - >-
-        Where an implementation returns values over time, FS is computed by LISQM as their mean.
+        Fluctuation strength in frames of 2 s, the length that the authors of the model use, with each
+        implementation's defaults otherwise. The frames overlap by 50 % in phonometry and by 90 % in pySQAT (its
+        method for time-varying sounds). A signal of up to 2 s is one frame.
+      - FS is computed by LISQM as the mean of the frames.
       - The functions have no setting for the sound field.
     quantities:
       - id: FS
         name: FS
         unit: vacil
         from: {series: FS_t, statistic: mean}
-        text: Fluctuation strength of the whole signal.
+        text: Fluctuation strength, the mean of the frames of the whole signal.
     differences:
+      - >-
+        phonometry 4.1.0 names in its documentation what it does differently from the paper: an overlap of 50 %
+        instead of 90 %, a Hann window instead of raised-cosine ramps of 50 ms, and thresholds relative to the
+        largest component instead of the absolute hearing threshold. It gives the consequences that it measured:
+        about 0.09 vacil instead of about 0 for a steady 1 kHz tone, and about 0.15 to 0.19 vacil for steady
+        broadband noise
+        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L30-L40)).
       - >-
         phonometry 4.1.0 does not use the constant of the paper. Its documentation says that the constant is derived
         from the tone that defines 1 vacil, run through its own implementation, so that this tone returns exactly
@@ -418,8 +424,9 @@ metrics:
         takes their mean, as it does of every series
         ([the same file](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L595-L604)).
       - >-
-        pySQAT is a Python port of SQAT v1.3. Its method 0 analyses the whole signal as one window
-        ([`metrics_fluctuation.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_fluctuation.py#L127-L128)).
+        pySQAT is a Python port of SQAT v1.3. Its method 1 analyses windows of 2 s, which its code calls "the default
+        from the original authors", with an overlap of 90 %, and a signal of up to 2 s as one window
+        ([`metrics_fluctuation.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_fluctuation.py#L117-L139)).
   - metric: loudness-moore-glasberg
     reference: iso-532-2-2017
     settings:

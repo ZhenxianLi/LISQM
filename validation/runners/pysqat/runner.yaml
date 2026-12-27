@@ -43,8 +43,8 @@ metrics:
   fluctuation-strength-osses:
     reference: osses-2016
     calls:
-      # Method 0, "stationary": the whole signal analysed as one window; the value of that window.
-      FS: FluctuationStrength_Osses2016(signal, fs, 0, 0, False)["InstantaneousFluctuationStrength"]
+      # Method 1, "time-varying": windows of 2 s every 0.2 s; a signal of up to 2 s is analysed as one window.
+      FS_t: FluctuationStrength_Osses2016(signal, fs, 1, 0, False)["InstantaneousFluctuationStrength"]
   tonality-aures:
     reference: aures-1985-euphony
     calls:

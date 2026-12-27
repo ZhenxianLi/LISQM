@@ -40,8 +40,8 @@ CALLS = {
         "R_t": lambda x, fs, field: Roughness_Daniel1997(x, fs, 0, False)["InstantaneousRoughness"],
     },
     "fluctuation-strength-osses": {
-        "FS": lambda x, fs, field: FluctuationStrength_Osses2016(
-            x, fs, 0, 0, False)["InstantaneousFluctuationStrength"],
+        "FS_t": lambda x, fs, field: FluctuationStrength_Osses2016(
+            x, fs, 1, 0, False)["InstantaneousFluctuationStrength"],
     },
     "tonality-aures": {
         "K_t": lambda x, fs, field: Tonality_Aures1985(x, fs, field, 0, False)["InstantaneousTonality"],
