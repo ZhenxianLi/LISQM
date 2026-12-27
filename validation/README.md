@@ -92,11 +92,10 @@ different editions are not compared with each other.
    so `collect` refuses to run while `validation/` or `data/validation/` has changes that are not committed, apart
    from the two files it writes.
 4. **Compare** (`scripts/pmi/validation.py`, when the site is built): for each sample, the values of all
-   implementations, their median and each value's difference from it; for each pair of implementations, the
-   typical and the largest difference over the samples (in per cent of the mean of the two values). Results
-   computed from other inputs
-   than the current ones are not compared. Code that was ported from another implementation that was run is
-   marked, as their agreement is not an independent check.
+   implementations, their median and each value's difference from it; for each pair of implementations, the typical
+   and the largest difference over the samples (in per cent of the mean of the two values). Results computed from
+   other inputs than the current ones are not compared. Code that was ported from another implementation that was
+   run is marked, as their agreement is not an independent check.
 
 ## Running the code of others safely
 
@@ -109,12 +108,12 @@ The projects' code is untrusted, and it runs only as described here.
 - **Containers** (`--container`, as in the workflow): the packages are installed in a container of the runner's
   image, pinned by digest (`environment.image`). A project that is not published as a package is built from its
   source at the pinned commit in a container of its build image (`environment.build`), with its build tools taken
-  from archives checked against their SHA-256; the build fetches the locked dependencies of the project. The adapter then runs in a
-  container with **no network**, a read-only file system, no capabilities, no new privileges, as an unprivileged
-  user, with at most 8 GB of memory (or what `memory` in `runner.yaml` gives, up to 14 GB), with the inputs and the
-  runner's folder read-only and an empty folder for its output. Where a project's function needs more memory than
-  that for a long sound, the adapter lets the call fail (a `MemoryError`), and it is recorded as an error for that
-  sample.
+  from archives checked against their SHA-256; the build fetches the locked dependencies of the project. The
+  adapter then runs in a container with **no network**, a read-only file system, no capabilities, no new
+  privileges, as an unprivileged user, with at most 8 GB of memory (or what `memory` in `runner.yaml` gives, up to
+  14 GB), with the inputs and the runner's folder read-only and an empty folder for its output. Where a project's
+  function needs more memory than that for a long sound, the adapter lets the call fail (a `MemoryError`), and it
+  is recorded as an error for that sample.
 - **The output file** is not trusted either, in a container or outside: the harness reads it without following a
   link, and only when it is a regular file of at most 1 GiB; otherwise the run fails. The harness writes the raw
   output itself.
@@ -154,9 +153,9 @@ the runner's `command` names `{source}`, the checkout of the project at the pinn
 `values` holds, per entry of `settings.yaml` (by its id) and sample, the quantities that the settings list and the
 time series that their `from` rules name (`N_t` for N5, N50 and Nmax). The adapter calls each sample with the sound
 field that the manifest names for it (`field`, free or diffuse), and only for the entries that it lists, where it
-lists them (`metrics`).
-A call that fails is recorded under `errors`, and the others go on. An adapter may also write `date`, the day of
-the run (UTC, `YYYY-MM-DD`); without it, `collect` takes the day on which the file was last modified.
+lists them (`metrics`). A call that fails is recorded under `errors`, and the others go on. An adapter may also
+write `date`, the day of the run (UTC, `YYYY-MM-DD`); without it, `collect` takes the day on which the file was
+last modified.
 
 The harness adds the key `made` to the raw output (*How a run is made*, step 2). An adapter must not write it:
 what it writes there is discarded.
@@ -297,13 +296,13 @@ Then, for the maintainers only:
    - `jobs` is the number of parts that a long run makes at a time (*How a run is made*, step 2); leave it out
      for a runner that takes minutes. A part may need several gigabytes of memory.
    - `memory` is the memory of the runner's container in GB, a whole number up to 14 (the machines of the Validation
-     workflow have 16); leave it out where 8 GB are enough for the longest sample. An error for lack of memory is one
-     of LISQM's run, not of the project: raise `memory` before such an error is published.
+     workflow have 16); leave it out where 8 GB are enough for the longest sample. An error for lack of memory is
+     one of LISQM's run, not of the project: raise `memory` before such an error is published.
    - `later` lists entries that the adapter can compute but that are not run yet (levels in decibels, which the
      comparison does not handle yet). The harness does not read it.
 2. Call the project's documented functions with the settings of `settings.yaml` (the sound field of each sample,
-   the standard's own weighting …), and its defaults otherwise. Note in `notes` anything that the environment needs beyond the
-   project's declared dependencies.
+   the standard's own weighting …), and its defaults otherwise. Note in `notes` anything that the environment
+   needs beyond the project's declared dependencies.
 3. Lock (`run.py lock <id>`), run with `--container`, collect, build the site and read the numbers: a value far from
    the others is checked against the project's documentation before it is published.
 4. A new release of a project: `run.py status` (or the review issue, once the Validation workflow runs every
