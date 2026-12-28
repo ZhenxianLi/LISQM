@@ -16,8 +16,10 @@ environment:
   direct: [numpy, scipy, matplotlib]
   requirements: requirements.txt
 command: ["{interpreter}", "-I", "run.py", "{source}"]
-# glasberg2002 keeps the spectra of all frames of a sound: about 0.5 GB for a second of sound.
+# glasberg2002 keeps the spectra of all frames of a sound: about 0.5 GB for a second of sound. One part at a time
+# (validation/README.md).
 memory: 14
+jobs: 1
 metrics:
   loudness-moore-glasberg--moore-1997:
     reference: moore-1997

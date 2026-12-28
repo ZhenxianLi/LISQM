@@ -645,18 +645,14 @@ class RunsTest(unittest.TestCase):
 
     def test_a_run_with_nothing_to_compare_with(self) -> None:
         """The box of a single implementation says whether it is the only one, or the only one of its edition."""
-        seen = set()
+        self.assertEqual([describe.nothing_to_compare({"several": s}) for s in (True, False)],
+                         ["No other implementation of this edition has been run yet, so there is nothing to compare with.",
+                          "No other implementation has been run yet, so there is nothing to compare with."])
         for r in self.index.runs.values():
-            if len(r["runs"]) > 1:
-                continue
-            seen.add(r["several"])
-            text = ("No other implementation of this edition has been run yet, so there is nothing to compare with."
-                    if r["several"] else
-                    "No other implementation has been run yet, so there is nothing to compare with.")
-            row = r["runs"][0]["row"]
-            self.assertIn(text, render_html._run_box(self.index, "projects/x.html", row))
-            self.assertIn(text, render_md.run_line(self.index, row))
-        self.assertEqual(seen, {True, False})
+            if len(r["runs"]) == 1:
+                text, row = describe.nothing_to_compare(r), r["runs"][0]["row"]
+                self.assertIn(text, render_html._run_box(self.index, "projects/x.html", row))
+                self.assertIn(text, render_md.run_line(self.index, row))
 
     def test_texts(self) -> None:
         self.assertEqual(describe.fmt_diff(-1.6449), "−1.64\u00a0%")
