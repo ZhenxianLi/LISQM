@@ -2448,6 +2448,14 @@ dl.quantities dd {
   font-style: italic;
 }
 
+/* The lines of the chart stop at a text that lies on them: a name above its marks, the largest difference. */
+.run-chart :is(.row-label, .row-count, .row-none, .extreme) {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
 .run-chart .chart-title {
   fill: var(--text);
   font-size: 13px;
