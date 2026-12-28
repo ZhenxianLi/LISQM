@@ -213,9 +213,9 @@ metrics:
         ([`tonality_aures.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/tonality_aures.py#L136-L137)),
         and 13 in SQAT
         ([`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L816-L817)).
-        In a modulated tone of 250 Hz (`ccsm-035`) SQAT then finds one wide region, with a K of 0.10 t.u., and PySQA Web
-        three tones, with a K of 0.79 t.u. LISQM ran the code of PySQA Web with the rounding of SQAT on three samples, and
-        got the values of SQAT within 0.002 t.u. in every frame.
+        In a modulated tone of 250 Hz (`35_f_mod_050_0250_1_63.40dB`) SQAT then finds one wide region, with a K of 0.10
+        t.u., and PySQA Web three tones, with a K of 0.79 t.u. LISQM ran the code of PySQA Web with the rounding of SQAT on
+        three samples, and got the values of SQAT within 0.002 t.u. in every frame.
       - >-
         The pull request to MoSQITo takes the spectrum of a frame as the Welch average of 80 ms segments (Hamming
         window, 50 % overlap, 12.5 Hz lines) and the loudness of a frame as the stationary loudness of ISO 532-1

@@ -10,7 +10,7 @@
  "environment_kind": "matlab",
  "date": "2026-12-28",
  "inputs": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
- "harness": "b22b2fe30462ed6efe934f080a19a443e0bdd9de",
+ "harness": "72111ad771c52ed2db124486d3b1b683e4332743",
  "run": "",
  "environment": {
   "runtime": "GNU Octave 11.1.0",
