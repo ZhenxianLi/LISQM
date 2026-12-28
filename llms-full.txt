@@ -153,7 +153,7 @@ Projects whose code could not be opened, for example because the repository need
 - [Audibility of tones in noise (ISO/TS 20065): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-20065.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-20065.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-20065.json)
 - [Tonal audibility (ISO 1996-2): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.json)
 - [Impulse prominence: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/impulsiveness.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/impulsiveness.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/impulsiveness.json)
-- [Perceived noise level and EPNL: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/epnl.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/epnl.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/epnl.json)
+- [Perceived noise level and EPNL: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/epnl.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/epnl.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/epnl.json)
 - [Sound samples of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/samples.md): what each sample is, where it comes from, its licence and its calibration; also as [CSV](https://zhenxianli.github.io/LISQM/validation/samples.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/samples.json)
 - [Source repository](https://github.com/ZhenxianLi/LISQM)
 
@@ -2652,22 +2652,30 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - The README says that no reference implementation or test signals exist, so the verification is partial.
   - Perceived noisiness is checked at its definition (a third-octave band of noise at 1 kHz and 40 dB SPL gives 1 noy), and the tone correction factor against Table 3.7 of ICAO Doc 9501.
   - EPNL is cross-checked with Table 4 of Rizzi et al. (2020), AIAA 2020-2582, for 15 flyover sounds (five cases auralised by three tools): the largest difference is about 0.6 EPNdB.
-  - **Run by LISQM (preview):** 28 December 2026, SQAT v2.0, 24 sound samples. No other implementation has been run yet, so there is nothing to compare with. Run in GNU Octave 11.1.0, not in MATLAB. [Every value](https://zhenxianli.github.io/LISQM/validation/epnl.html).
+  - **Run by LISQM (preview):** 28 December 2026, SQAT v2.0, 24 sound samples. From the median of 2 implementations: EPNL typically 0.00 EPNdB, at most +0.04 EPNdB. The code of [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) was ported or adapted from it, so agreement between them is not an independent check. Run in GNU Octave 11.1.0, not in MATLAB. [Results and charts](https://zhenxianli.github.io/LISQM/validation/epnl.html).
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ICAO Annex 16, Vol. I: standard or paper data
   - Tested with the EPNL example of ICAO Doc 9501 (Environmental Technical Manual).
 - [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html), 14 CFR Part 36: compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (its source)
   - Ported or adapted from **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**. It was compared with the code it was ported from, which checks the port only.
   - Compared with SQAT v1.3, run in MATLAB, by `validation/FINAL_VAL.py`; the generated reports are not committed.
+  - **Run by LISQM (preview):** 28 December 2026, pySQAT commit 67cafd7, 24 sound samples. From the median of 2 implementations: EPNL typically 0.00 EPNdB, at most −0.04 EPNdB. Its code was ported or adapted from that of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/epnl.html).
 
 Not stated by SUAVE and Zhen-Ni/epnl.
 
 ## Run by LISQM (preview)
 
-LISQM ran one implementation of 14 CFR Part 36 on 24 sound samples, on 28 December 2026.
+LISQM ran 2 implementations of 14 CFR Part 36 on the same 24 sound samples, on 28 December 2026, with the same settings. The values of EPNL lie typically 0.00 EPNdB apart, at most 0.08 EPNdB.
 
-**[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** v2.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+**Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
-[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/epnl.html)
+| Implementation | EPNL (typical · largest) |
+|---|---|
+| **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** v2.0 | 0.00 EPNdB · +0.04 EPNdB |
+| [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) commit 67cafd7 | 0.00 EPNdB · −0.04 EPNdB |
+
+Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the model.
+
+[Every value, the charts and the settings](https://zhenxianli.github.io/LISQM/validation/epnl.html)
 
 ## References
 
@@ -2812,7 +2820,7 @@ As reported by the project. Where LISQM has run the code itself, the result of i
   - The README says that no reference implementation or test signals exist, so the verification is partial.
   - Perceived noisiness is checked at its definition (a third-octave band of noise at 1 kHz and 40 dB SPL gives 1 noy), and the tone correction factor against Table 3.7 of ICAO Doc 9501.
   - EPNL is cross-checked with Table 4 of Rizzi et al. (2020), AIAA 2020-2582, for 15 flyover sounds (five cases auralised by three tools): the largest difference is about 0.6 EPNdB.
-  - **Run by LISQM (preview):** 28 December 2026, SQAT v2.0, 24 sound samples. No other implementation has been run yet, so there is nothing to compare with. Run in GNU Octave 11.1.0, not in MATLAB. [Every value](https://zhenxianli.github.io/LISQM/validation/epnl.html).
+  - **Run by LISQM (preview):** 28 December 2026, SQAT v2.0, 24 sound samples. From the median of 2 implementations: EPNL typically 0.00 EPNdB, at most +0.04 EPNdB. The code of [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) was ported or adapted from it, so agreement between them is not an independent check. Run in GNU Octave 11.1.0, not in MATLAB. [Results and charts](https://zhenxianli.github.io/LISQM/validation/epnl.html).
 
 Not stated for Sottek Hearing Model fluctuation strength · ECMA-418-2:2025 (4th ed.); Psychoacoustic annoyance · Widmann (1992).
 
@@ -5261,7 +5269,7 @@ Python port of the MATLAB toolbox SQAT (README title "SQAT4PY") with a PySide6 g
 - **Maintainers:** Gerard Mendoza Ferrandis
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
-- **Run by LISQM:** version commit 67cafd7, 28 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html), [Roughness (Daniel & Weber)](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html), [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html), [Psychoacoustic annoyance, Zwicker & Fastl (1999)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html), [Psychoacoustic annoyance, More (2010)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.html), [Psychoacoustic annoyance, Di et al. (2016)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.html)
+- **Run by LISQM:** version commit 67cafd7, 28 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html), [Roughness (Daniel & Weber)](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html), [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html), [Psychoacoustic annoyance, Zwicker & Fastl (1999)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html), [Psychoacoustic annoyance, More (2010)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.html), [Psychoacoustic annoyance, Di et al. (2016)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.html), [Perceived noise level and EPNL](https://zhenxianli.github.io/LISQM/validation/epnl.html)
 - **Entry checked:** 2026-10-19
 
 ## What it implements
@@ -5296,6 +5304,7 @@ As reported by the project. Where LISQM has run the code itself, the result of i
   - **Run by LISQM (Psychoacoustic annoyance) (preview):** 28 December 2026, pySQAT commit 67cafd7, 200 sound samples. From the median of 2 implementations: PA typically +0.63 %, at most −40.01 % (Experiment 2, 121_f_mod_070_0500_001_59.10dB; 141 of 172 samples marked, 78 strongly). Its code was ported or adapted from that of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**, so agreement between them is not an independent check. No value for 28 samples. [Results and charts](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.html).
   - **Run by LISQM (Psychoacoustic annoyance) (preview):** 28 December 2026, pySQAT commit 67cafd7, 200 sound samples. From the median of 2 implementations: PA typically +0.13 %, at most −19.08 % (Experiment 2, 118_f_mod_020_2000_001_56.80dB; 108 of 172 samples marked, 38 strongly). Its code was ported or adapted from that of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**, so agreement between them is not an independent check. No value for 28 samples. [Results and charts](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.html).
   - **Run by LISQM (Psychoacoustic annoyance) (preview):** 28 December 2026, pySQAT commit 67cafd7, 200 sound samples. From the median of 3 implementations: PA typically 0.00 %, at most +43.07 % (Rectangular clicks of 1 Pa, 5 samples long, 4 per second; 85 of 197 samples marked, 17 strongly). Its code was ported or adapted from that of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**, so agreement between them is not an independent check. No value for Silence (digital zero), Sine, 16 kHz, 60 dB SPL, and Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html).
+  - **Run by LISQM (Perceived noise level and EPNL) (preview):** 28 December 2026, pySQAT commit 67cafd7, 24 sound samples. From the median of 2 implementations: EPNL typically 0.00 EPNdB, at most −0.04 EPNdB. Its code was ported or adapted from that of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/epnl.html).
 - [Sottek Hearing Model loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.); [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** (also ported from [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html))
   - Code ported from the same source is expected to agree, so that comparison is not an independent check.
   - Compared by `validation/FINAL_VAL.py` with the bundled SQAT v1.3 MATLAB code, which follows ECMA-418-2:2024 (3rd edition), so the comparison crosses editions.

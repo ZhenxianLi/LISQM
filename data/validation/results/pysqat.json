@@ -10,7 +10,7 @@
  "environment_kind": "python",
  "date": "2026-12-28",
  "inputs": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
- "harness": "72111ad771c52ed2db124486d3b1b683e4332743",
+ "harness": "025a59c1fd6bfe3fd7f146d813791c7e6e7228cd",
  "run": "",
  "environment": {
   "runtime": "Python 3.13.18",
@@ -5732,6 +5732,87 @@
     "sine-16k-60": "PA: ValueError: zero-size array to reduction operation maximum which has no identity",
     "sine-1k-60-short": "PA: ValueError: zero-size array to reduction operation maximum which has no identity"
    }
+  },
+  "epnl": {
+   "reference": "cfr-14-part-36",
+   "calls": {
+    "EPNL": "EPNL_FAR_Part36(signal, fs)[\"EPNL\"]"
+   },
+   "values": {
+    "antwerp-0566": {
+     "EPNL": 81.5012
+    },
+    "antwerp-0571": {
+     "EPNL": 83.9612
+    },
+    "antwerp-0668": {
+     "EPNL": 81.2732
+    },
+    "antwerp-0960": {
+     "EPNL": 89.4374
+    },
+    "antwerp-1558": {
+     "EPNL": 83.9047
+    },
+    "flyover-2-a319": {
+     "EPNL": 100.145
+    },
+    "flyover-3-b737": {
+     "EPNL": 97.881
+    },
+    "flyover-4-b737": {
+     "EPNL": 98.0818
+    },
+    "flyover-6-f70": {
+     "EPNL": 93.663
+    },
+    "rwth-a-10-p1-r1": {
+     "EPNL": 63.9026
+    },
+    "rwth-a-10-p2-r1": {
+     "EPNL": 63.087
+    },
+    "rwth-a-30-p1-r1": {
+     "EPNL": 66.3751
+    },
+    "rwth-a-30-p4-r1": {
+     "EPNL": 67.9692
+    },
+    "rwth-a-50-p1-r1": {
+     "EPNL": 70.3935
+    },
+    "rwth-a-50-p4-r1": {
+     "EPNL": 69.4838
+    },
+    "rwth-b-10-p1-r1": {
+     "EPNL": 61.3314
+    },
+    "rwth-b-10-p4-r1": {
+     "EPNL": 62.4861
+    },
+    "rwth-b-30-p1-r1": {
+     "EPNL": 64.9736
+    },
+    "rwth-b-30-p4-r1": {
+     "EPNL": 65.3801
+    },
+    "rwth-b-50-p1-r1": {
+     "EPNL": 69.6656
+    },
+    "rwth-b-50-p4-r1": {
+     "EPNL": 69.4896
+    },
+    "train-13": {
+     "EPNL": 81.0034
+    },
+    "train-15": {
+     "EPNL": 94.8253
+    },
+    "train-20": {
+     "EPNL": 96.342
+    }
+   },
+   "errors": {}
   }
  }
 }
