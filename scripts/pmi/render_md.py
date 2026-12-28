@@ -952,8 +952,8 @@ def run_page(index: Index, mid: str) -> str:
         lines += (["## What the code does", "", f"As its code and documentation show. {site} gives these as facts.",
                    ""] if single else
                   ["## Before you compare the numbers", "", "What the code of the implementations does differently, "
-                   f"as their code and documentation show. {site} gives these as facts; it has not tested whether "
-                   "they explain the differences above.", ""])
+                   f"as their code and documentation show. {site} gives these as facts; unless it says so, it "
+                   "has not tested whether they explain the differences above.", ""])
         lines += [f"- {oneline(x)}" for x in differences] + [""]
         origins = origins_line(r, name)
         if origins:

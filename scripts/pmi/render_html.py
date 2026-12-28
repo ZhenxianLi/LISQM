@@ -2398,8 +2398,8 @@ def run_page(index: Index, mid: str) -> str:
         parts.append(f'<h2 id="before">{before}</h2>')
         parts.append(f"<p>As its code and documentation show. {site} gives these as facts.</p>" if single else
                      f"<p>What the code of the implementations does differently, as their code and documentation "
-                     f"show. {site} gives these as facts; it has not tested whether they explain the differences "
-                     "above.</p>")
+                     f"show. {site} gives these as facts; unless it says so, it has not tested whether they explain "
+                     "the differences above.</p>")
         parts.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in differences) + "</ul>")
         origins = _linked(index, path, lambda name: origins_line(r, name, esc))
         if origins:

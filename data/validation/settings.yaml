@@ -375,6 +375,17 @@ metrics:
         MoSQITo 1.2.1 takes the 90th percentile of the roughness over time over the whole signal, the start
         included
         ([`roughness_ecma`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/roughness/roughness_ecma/roughness_ecma.py#L195-L201)).
+      - >-
+        Of the maxima in the modulation spectrum of a band, both keep at most ten: MoSQITo 1.2.1 in rising order of
+        their prominence
+        ([`_peak_picking.py`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/roughness/roughness_ecma/_peak_picking.py#L49-L53)),
+        Mosqito.NET in falling order
+        ([`RoughnessEcma.cs`](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Roughness/RoughnessEcma.cs#L380-L396)).
+        Both then look up the modulation rate of the strongest component by a position that belongs to a shorter list
+        ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/roughness/roughness_ecma/_estimate_fund_mod_rate.py#L55-L62),
+        [Mosqito.NET](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Roughness/RoughnessEcma.cs#L638-L645)),
+        so that the rate found depends on the order. LISQM ran MoSQITo with its list in falling order on four samples
+        for which the two differ by 21 to 38 %, and got the values of Mosqito.NET within 0.2 %.
   - metric: tonality-ecma-418-2
     reference: ecma-418-2-ed4
     settings:

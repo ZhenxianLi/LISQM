@@ -29,6 +29,7 @@ command: ["{interpreter}", "-I", "run.py"]
 # The ECMA-418-2 roughness needs about 0.2 GB for a second of sound (the longest has 33 s), and .NET takes at most
 # three quarters of the container's memory.
 memory: 14
+jobs: 1
 metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
