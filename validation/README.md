@@ -155,7 +155,7 @@ used):
 
 | Function | What MATLAB documents | What Octave does |
 |---|---|---|
-| `buffer(x, n, p, 'nodelay')` | `ceil((L-p)/(n-p))` frames of a signal of L samples | one frame more, filled up with zeros, when the frames overlap by more than half |
+| `buffer(x, n, p, 'nodelay')` | `ceil((L-p)/(n-p))` frames of a signal of L samples | one frame more, filled up with zeros, for signals of some lengths: with frames of 2 s every 0.2 s, those whose length is a multiple of 0.2 s |
 | `ifft(x, 'symmetric')` | the inverse transform of a spectrum taken as conjugate symmetric, a real signal | does not know the option |
 | `interp1` with the method `spline` or `pchip` | extrapolates outside the table | returns NA there |
 

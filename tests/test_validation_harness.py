@@ -192,7 +192,7 @@ class CollectTest(unittest.TestCase):
         self.assertEqual(set(out), {"sharpness"})
 
     def test_errors_and_good_quantities_are_kept(self) -> None:
-        from lisqm_validation import collect
+        from lisqm_validation import collect, runners
         manifest = {"samples": [{"id": "a", "duration": 1.0, "skip": [0, 0]}]}
 
         def results(values: dict, errors: dict) -> dict:
@@ -205,6 +205,12 @@ class CollectTest(unittest.TestCase):
             self.assertEqual(out["sharpness"]["errors"], {"a": "S: ValueError: x"})
         with self.assertRaises(SystemExit):
             results({}, {"no-such-metric": {"a": "an error"}})
+        # The calls are LISQM's own text: in full, with braces, on one line.
+        spec = runners.load("mosqito")
+        spec["metrics"]["sharpness"]["calls"] = {"S": "f({'a': 1},\n  " + "x" * 400 + ")"}
+        with mock.patch.object(runners, "load", return_value=spec):
+            out = results({"sharpness": {"a": {"S": 1.0}}}, {})
+        self.assertEqual(out["sharpness"]["calls"], {"S": "f({'a': 1}, " + "x" * 400 + ")"})
         # One bad quantity leaves the others, and stands after the adapter's own error.
         nan = "N: not a finite number: 'nan'"
         given = {"loudness-zwicker": {"a": {"N": float("nan"), "N_t": [1.0, 2.0, 3.0]}}}
@@ -1152,7 +1158,7 @@ class AdaptersTest(unittest.TestCase):
         raw = self.in_octave("fluctuation-strength-tue", {
             **stub("FS_TUe_start", "", "OUT = 1;"),
             **stub("FluctuationStrength_TUe", "x, fs, N", "OUT = [fs N numel(x)];")})
-        self.assertEqual(raw["values"], {"fluctuation-strength-osses": {"every": {"FS_t": [44100, 441, 441]}}})
+        self.assertEqual(raw["values"], {"fluctuation-strength-osses": {"every": {"FS_t": [44100, 440, 440]}}})
 
     @unittest.skipUnless(OCTAVE, "GNU Octave is not installed, or without its signal package")
     def test_matlab_functions_for_octave(self) -> None:

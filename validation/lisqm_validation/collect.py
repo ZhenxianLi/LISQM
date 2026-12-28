@@ -239,7 +239,8 @@ def results(runner_id: str, raw: dict, manifest: dict, allowed: dict[str, list[s
             continue  # not run: the raw output of a run of some metrics only (--blocks) names the others, empty
         metrics[metric] = {
             "reference": spec["metrics"][metric]["reference"],
-            "calls": {k: _text(v) for k, v in spec["metrics"][metric]["calls"].items()},
+            # LISQM's own text, in full: no part of what the project's code returned
+            "calls": {k: " ".join(str(v).split()) for k, v in spec["metrics"][metric]["calls"].items()},
             "values": dict(sorted(values.items())),
             "errors": dict(sorted(errors.items())),
         }

@@ -85,7 +85,7 @@ metrics:
       - >-
         SQAT v2.0 was run in GNU Octave 11.1.0, not in MATLAB.
       - >-
-        pySQAT is a Python port of SQAT v1.3, without the corrections to the time-varying loudness that SQAT
+        pySQAT is a Python port of SQAT v1.3, without most of the corrections to the time-varying loudness that SQAT
         released in v2.0. It smooths the band signals with what is in effect one first-order low-pass filter, not
         three in series, and its comment says that this follows the MATLAB code
         ([`metrics_loudness.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_loudness.py#L185-L206)).
@@ -133,9 +133,17 @@ metrics:
         SoundPalette v0.8.0 takes the sharpness from the mean over time of its time-varying specific loudness, not from
         its stationary function ([`psycho.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/psycho.cpp#L48-L55)).
       - >-
-        PsychoacousticMetrics.jl 0.5.0 divides by the sum of the specific loudness over its 240 steps of 0.1 Bark, not
-        by the total loudness of the loudness calculation; its documentation says that the two differ by about 1 %
+        MoSQITo 1.2.1 and Mosqito.NET divide by the total loudness of the loudness calculation
+        ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/sharpness/sharpness_din/sharpness_din_from_loudness.py#L140),
+        [Mosqito.NET](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Sharpness/SharpnessDin.cs#L136)),
+        SQAT v2.0, pySQAT, MetaSona 0.2.2, phonometry 4.1.0, SoundPalette v0.8.0 and PsychoacousticMetrics.jl 0.5.0 by
+        the sum of the specific loudness over its steps of 0.1 Bark. The documentation of PsychoacousticMetrics.jl says
+        that the two differ by about 1 %
         ([`sharpness`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/sharpness.jl#L37-L41)).
+      - >-
+        phonometry 4.1.0 does not multiply by the constant 0.11, but by the one with which its own loudness gives the
+        reference sound of DIN 45692 a sharpness of 1 acum
+        ([`sharpness.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/sharpness.py#L136-L144)).
   - metric: tonality-aures
     reference: aures-1985-euphony
     settings:
@@ -192,7 +200,7 @@ metrics:
         pySQAT gives the lines of the tones that it removes random phases
         ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)),
         so that its values change from run to run: between two runs by LISQM, K differed by up to 7 % and K5 by up to
-        20 %. For the values here LISQM set the seed of the random numbers before each call, so that its run can be
+        22 %. For the values here LISQM set the seed of the random numbers before each call, so that its run can be
         repeated. SQAT v2.0 keeps the phases of the sound
         ([`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L67-L69)).
   - metric: roughness-daniel-weber
@@ -487,16 +495,18 @@ metrics:
       - >-
         fluctuation-strength-TUe 1.0 is the code of the authors of the model, from which SQAT's function was made. Its
         filter of the envelopes is stored for 44.1 kHz only, so LISQM gives it each signal resampled to 44.1 kHz; SQAT
-        and pySQAT compute at 48 kHz.
+        and pySQAT compute at 48 kHz. The authors' demo takes the median of the frames
+        ([`demo_osses2016a.m`](https://github.com/aosses-tue/fluctuation-strength-TUe/blob/007ca1bdbdc6a4facec0472d5acdf7f024974a46/demos/demo_osses2016a.m#L85));
+        LISQM takes their mean, as it does of every series.
       - >-
         SQAT v2.0 and fluctuation-strength-TUe 1.0 were run in GNU Octave 11.1.0, with two functions that LISQM gives
-        it to do what MATLAB documents: Octave's own `buffer` cuts a signal of up to 2 s, and a longer one whose
-        length is a multiple of 0.2 s, into one frame more, filled up with zeros, and its `interp1` does not
-        extrapolate
+        it to do what MATLAB documents: Octave's own `buffer` cuts signals of some lengths, above 2 s the multiples of
+        0.2 s, into one frame more, filled up with zeros, and its `interp1` does not extrapolate
         ([the functions](https://github.com/ZhenxianLi/LISQM/tree/main/validation/runners/sqat/octave)).
       - >-
         PsychoacousticMetrics.jl 0.5.0 is written to give the values of SQAT's function in GNU Octave with Octave's own
-        `buffer` and `interp1`: it has the same frame more for the same signals
+        `buffer` and `interp1`: it has one frame more, filled up with zeros, for signals of up to 2 s and for longer ones
+        whose length is a multiple of 0.2 s
         ([`_fs_frames`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/fluctuation_strength_osses.jl#L8-L42)), and takes the correlation
         between the bands from the nearest band at both ends of the scale, where SQAT's code extrapolates it
         ([`_fs_cross_covariance`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/fluctuation_strength_osses.jl#L227-L262)).
@@ -641,7 +651,7 @@ metrics:
         7.6 dB at 4 kHz
         ([its filter](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/ears.py#L1062-L1063),
         [applied twice](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/ears.py#L1141-L1148)).
-        Its gain for low levels, G, grows from 700 Hz upwards, to 19 dB at 4 kHz
+        Its gain for low levels, G, is above 0 dB from 700 Hz upwards, with 19 dB at 4 kHz
         ([`loudness.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/loudness.py#L1200-L1208)).
   - metric: loudness-moore-glasberg-time-varying
     id: loudness-moore-glasberg-time-varying--glasberg-moore-2002
@@ -686,8 +696,8 @@ metrics:
         spectrum of the longest
         ([`filterbanks.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/filterbanks.py#L3740-L3805)).
         Of a sound it therefore uses only the first half for the frequencies from 500 Hz to 1 kHz, the first quarter up to
-        2 kHz, and so on, down to the first 1/32 above 8 kHz: the sample with one tone burst of 2 kHz, 0.5 s after its
-        start, has the loudness of silence.
+        2 kHz, and so on, down to the first 1/32 above 8 kHz: the three samples with one tone burst of 2 kHz, 0.5 s after
+        the start, have the loudness of silence.
       - >-
         torch_amt's Glasberg2002 computes the specific loudness from the level of the excitation in decibels above the
         threshold
@@ -697,6 +707,15 @@ metrics:
         Where a sound has no excitation, it takes a level of 0 dB
         ([`filterbanks.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/filterbanks.py#L5397-L5420)),
         which is above its threshold between 2 and 4.8 kHz: silence has a loudness of 4.26 sone.
+      - >-
+        What torch_amt's Glasberg2002 gives as the short-term loudness is this sum for each frame, without an average over
+        time ([`loudness.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/loudness.py#L2557-L2558)).
+        It averages it once, for the long-term loudness, with 50 ms for a rise and 200 ms for a fall, and takes its frames
+        to be 16 ms apart
+        ([the same file](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/loudness.py#L2510-L2519));
+        they are 32 ms apart
+        ([`filterbanks.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/filterbanks.py#L3617-L3624)),
+        so that the two times are 100 ms and 400 ms in effect.
       - >-
         deeuu/loudness is run with the parameter set "GM2002" of its model, which its source describes as the
         specification used by Glasberg and Moore (2002), with the excitation patterns of ANSI S3.4-2007. Its own default is
@@ -754,6 +773,11 @@ metrics:
         [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L462-L636)).
         Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
+      - >-
+        SQAT v2.0 has no value for the 25 samples that are between 2 and 2.2 s long. Their fluctuation strength has two
+        values, which SQAT's function for percentiles takes for two channels
+        ([`get_exceeded_value.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/utilities/get_exceeded_value.m#L37-L43)),
+        so that it gives two values of the annoyance, not one.
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--widmann-1992
     reference: widmann-1992
@@ -797,6 +821,12 @@ metrics:
         Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
       - >-
+        SQAT v2.0 has no value for the 25 samples that are between 2 and 2.2 s long. Their fluctuation strength has two
+        values, which SQAT's function for percentiles takes for two channels
+        ([`get_exceeded_value.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/utilities/get_exceeded_value.m#L37-L43)),
+        and its annoyance model stops at the two values
+        ([the line](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/PsychoacousticAnnoyance_More2010/PsychoacousticAnnoyance_More2010.m#L341)).
+      - >-
         The tonality of pySQAT changes from run to run, as it uses random phases
         ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)).
         LISQM set the seed of the random numbers before each call, so that its run can be repeated.
@@ -821,6 +851,12 @@ metrics:
         [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L132-L275)).
         Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
+      - >-
+        SQAT v2.0 has no value for the 25 samples that are between 2 and 2.2 s long. Their fluctuation strength has two
+        values, which SQAT's function for percentiles takes for two channels
+        ([`get_exceeded_value.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/utilities/get_exceeded_value.m#L37-L43)),
+        and its annoyance model stops at the two values
+        ([the line](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/PsychoacousticAnnoyance_Di2016/PsychoacousticAnnoyance_Di2016.m#L360)).
       - >-
         The tonality of pySQAT changes from run to run, as it uses random phases
         ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)).

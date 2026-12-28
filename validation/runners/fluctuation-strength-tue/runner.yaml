@@ -24,12 +24,15 @@ call: lisqm_run('{inputs}', '{output}', '{source}')
 notes: >-
   Each input is resampled to 44.1 kHz with resample(signal, 44100, fs), as the model's filter of the envelopes is
   stored for that rate only, and divided by 2, as the model takes an amplitude of 1 as 100 dB SPL (dBFS = 100 in
-  FluctuationStrength_TUe.m), where 1 Pa is 93.98 dB SPL. The function has no setting for the sound field.
-# In GNU Octave, about 5 s of one core per second of sound, one core per part.
+  FluctuationStrength_TUe.m), where 1 Pa is 93.98 dB SPL. The function has no setting for the sound field, and
+  takes only frames with an even number of samples (it makes a vector of N/2+1 values).
+# In GNU Octave, about 40 s of one core per second of sound, one core per part.
 jobs: 4
 metrics:
   fluctuation-strength-osses:
     reference: osses-2016
     calls:
       # Frames of 2 s every 0.2 s (90 % overlap); a signal of up to 2 s is one frame.
-      FS_t: FluctuationStrength_TUe(resample(signal, 44100, fs) / 2, 44100, min(round(2*44100), length)) (first output)
+      FS_t: >-
+        FluctuationStrength_TUe(x, 44100, N) (first output), where x = resample(signal, 44100, fs) / 2 and
+        N = 2 * 44100; for a shorter x, N is its length, without the last sample if that is odd

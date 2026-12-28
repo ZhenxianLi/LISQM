@@ -37,8 +37,11 @@ for k = 1:numel(samples)
         % The model's own rate (its filter of the envelopes is stored for 44.1 kHz only) and its own scale, in which
         % an amplitude of 1 is 100 dB SPL and 1 Pa therefore 0.5.
         signal = resample(double(x(:)), 44100, fs) / 2;
-        % Frames of 2 s, the length that the function's help names as its default; a shorter signal is one frame.
-        N = min(round(2 * 44100), numel(signal));
+        % Frames of 2 s, the length that the function's help names as its default; a shorter signal is one frame. The
+        % function takes only frames with an even number of samples: of a shorter signal with an odd number, the last
+        % one (0.02 ms) is left out.
+        N = 2 * min(44100, floor(numel(signal) / 2));
+        if N < 2 * 44100, signal = signal(1:N); end
         % Called in the folder of that filter: load() looks for a file in the current folder and on the path, which
         % a folder named private is not on.
         cd(fullfile(source, 'private'));

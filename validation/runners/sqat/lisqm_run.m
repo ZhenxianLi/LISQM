@@ -135,6 +135,10 @@ switch quantity
         [R, done] = model('R', x, fs, field, done);
         [FS, done] = model('FS', x, fs, field, done);
         if strcmp(quantity, 'psychoacoustic-annoyance/PA')
+            % Of a signal with two or three windows of fluctuation strength, FS5 has as many values
+            % (get_exceeded_value.m takes them for channels). The ScalarPA of PsychoacousticAnnoyance_Zwicker1999
+            % then has as many, too, where the function used here stops; the functions of the other two stop as well.
+            if ~isscalar(FS.FS5), error('ScalarPA has %d values, not one', numel(FS.FS5)); end
             v = PsychoacousticAnnoyance_Zwicker1999_from_percentile(L.N5, S.S5, R.R5, FS.FS5);
         else
             [K, done] = model('K', x, fs, field, done);
