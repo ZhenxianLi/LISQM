@@ -290,10 +290,10 @@ metrics:
         stands under the root in phonometry 4.1.0 ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
         and after the root in MetaSona 0.2.2 ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)) and
         sottek-hearing-model 0.1.14 ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817)).
-        LISQM tested this with a calculation of its own on 16 samples: with the number under the root it gives the
-        values of phonometry, and with the number after the root those of sottek-hearing-model. For the tone that
-        defines 1 sone_HMS these are 0.985 and 1.000 sone_HMS. phonometry's source calls its value "outside the
-        +/-0.25 % adjustment the standard allows"
+        LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root each
+        added up from its own end of the block, as sottek-hearing-model does: it then gives the loudness of
+        sottek-hearing-model within 0.02 %, for the tone that defines 1 sone_HMS 1.000 instead of 0.985 sone_HMS.
+        phonometry's source calls its value "outside the +/-0.25 % adjustment the standard allows"
         ([the same file](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L30-L40)).
       - >-
         MetaSona 0.2.2 ([`ms_ecma.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma.c#L59)) and sottek-hearing-model 0.1.14
@@ -461,8 +461,9 @@ metrics:
         stands under the root in phonometry 4.1.0 ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
         and after the root in MetaSona 0.2.2 ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)) and
         sottek-hearing-model 0.1.14 ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817)).
-        LISQM tested this with a calculation of its own on 16 samples: with the number under the root it gives the
-        values of phonometry, and with the number after the root those of sottek-hearing-model.
+        LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root each
+        added up from its own end of the block, as sottek-hearing-model does: it then gives the tonality of
+        sottek-hearing-model within 0.01 %.
       - >-
         sottek-hearing-model 0.1.14 ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L309-L311)) and MetaSona 0.2.2
         ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L259)) multiply the calibration constant by 1/0.9999043734252, for

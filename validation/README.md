@@ -270,18 +270,34 @@ Rust, GCC, the .NET SDK and Julia. A run of every runner, with containers, thus 
 that use PyTorch, about 13.5 GB. Without `--container`, the environments are in `.cache/validation/envs/` and take
 about as much.
 
-**Time**, measured on a Linux machine with four cores (Intel Xeon, 2.1 GHz), the Python runners in containers:
+**Time and memory**, measured on a Linux machine with four cores (Intel Xeon, 2.1 GHz), every runner in containers. The
+processor time is that of one core for all samples: a run that makes one part at a time takes about as long, one that
+makes four at a time (`--jobs 4`) about a quarter of it. The memory is that of one part; a runner whose parts need more
+than 8 GB makes one at a time.
 
-| Runner | Time |
-|---|---|
-| MetaSona | about a minute; about 4 minutes with Aures tonality (measured in a local virtual environment) |
-| soneflow | about a minute, once its Rust code is built |
-| phonometry | 7 to 9 minutes |
-| MoSQITo | about 36 minutes |
-| MoSQITo, pull request #97 (Aures tonality only) | about 23 minutes (measured in a local virtual environment) |
-| SQAT, in GNU Octave 8.4 | about 80 minutes per 540 s of sound: about 4 hours for the 1,628 s of the inputs |
+| Runner | Processor time | Memory |
+|---|---|---|
+| Kirin Hypha, soneflow | under a minute | 0.4 GB |
+| SoundPalette, ZwickerLoudnessAudio.jl | 2 minutes | 0.1 and 1.4 GB |
+| MoSQITo-FDP | 4 minutes | 0.9 GB |
+| MoSQITo, pull request #97 | 10 minutes | 0.2 GB |
+| MetaSona | under 30 minutes | 0.2 GB |
+| NumpyLibforPsychoAcoustic | 50 minutes | 12.4 GB |
+| ecma418-torch | 1 hour | 1.6 GB |
+| sottek-hearing-model | 1 hour | 0.7 GB |
+| MoSQITo | 1.3 hours | 12.8 GB |
+| PsychoacousticParametersMeasurer | 1.5 hours | 0.5 GB |
+| PsychoacousticMetrics.jl | 1.5 hours | 1.4 GB |
+| torch_amt | 2 hours | 1.1 GB |
+| deeuu/loudness | 2.5 hours | 0.1 GB |
+| phonometry | 3 hours | 9.9 GB |
+| Mosqito.NET | 3 hours | 8.5 GB |
+| pySQAT | 4 hours | 0.9 GB |
+| SQAT, in GNU Octave | 5 hours | 1.1 GB |
+| LoudnessModel | 9.5 hours | 0.9 GB |
+| fluctuation-strength-TUe, in GNU Octave | 10 hours | 0.5 GB |
 
-MATLAB is expected to run SQAT much faster than GNU Octave, but this has not been measured.
+MATLAB is expected to run SQAT and fluctuation-strength-TUe much faster than GNU Octave, but this has not been measured.
 
 **Steps.**
 
