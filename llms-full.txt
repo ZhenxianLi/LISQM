@@ -138,7 +138,8 @@ Projects whose code could not be opened, for example because the repository need
 - [Sottek Hearing Model fluctuation strength: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.json)
 - [Fluctuation strength (Osses et al.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.md): 3 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.json)
 - [Moore–Glasberg loudness: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.json)
-- [Time-varying loudness (Moore–Glasberg–Schlittenlacher): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.json)
+- [Time-varying loudness (Moore–Glasberg–Schlittenlacher), ISO 532-3:2023: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.json)
+- [Time-varying loudness (Moore–Glasberg–Schlittenlacher), Glasberg & Moore (2002): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--glasberg-moore-2002.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--glasberg-moore-2002.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--glasberg-moore-2002.json)
 - [Psychoacoustic annoyance, Zwicker & Fastl (1999): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.json)
 - [Psychoacoustic annoyance, Widmann (1992): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.json)
 - [Sound samples of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/samples.md): what each sample is, where it comes from, its licence and its calibration; also as [CSV](https://zhenxianli.github.io/LISQM/validation/samples.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/samples.json)
@@ -699,7 +700,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - Ported or adapted from [PsySound3](https://zhenxianli.github.io/LISQM/projects/psysound3.html) (the author's own code).
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ISO 532-3:2023: standard or paper data
   - A documented deviation: the Annex B WAV-file cases are not reproduced, and Annex C values are used instead.
-  - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. The sone: LTLmax at most −0.01 % (1 sample) and STLmax at most −0.01 % (1 sample). [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
+  - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: LTLmax at most −0.01 % (1 sample) and STLmax at most −0.01 % (1 sample). [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
 - [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.html), Moore et al. (2016); Glasberg & Moore (2002): compared with [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) (its source)
   - Ported or adapted from [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html). It was compared with the code it was ported from, which checks the port only.
   - Agreement with AMT is claimed in the documentation, without stored reference data.
@@ -708,6 +709,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - Tests run in GitHub Actions compare overall loudness, the first five short-term and long-term values and selected intermediate stages for one input (1 kHz tone, 100 ms, 32 kHz) with hard-coded expected values.
   - The README calls this "a known accurate output", but neither it nor the tests say where the values come from.
 - [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html), Glasberg & Moore (2002): own tests only
+  - **Run by LISQM (preview):** 28 December 2026, deeuu/loudness commit 82de790, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: LTLmax at most +6.28 % (1 sample) and STLmax at most +6.28 % (1 sample). [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--glasberg-moore-2002.html).
 - [HAW loudness tool](https://zhenxianli.github.io/LISQM/projects/haw-specific-loudness.html), Glasberg & Moore (2002): reference code: LOUDAES and TVL (Glasberg & Moore's programs)
   - The thesis compares the total loudness of pure tones (30–100 dB) with LOUDAES, Glasberg & Moore's program for stationary sounds: mostly within 5 %, with larger deviations at low levels near 50 Hz and above 5 kHz (−9.3 % for 5 kHz at 30 dB).
   - For two equal-level tones at 1 and 2 kHz, the deviation from LOUDAES ranges from −4.4 % to +3.8 % with the Hann-window FFT and reaches +6.7 % with the Fourier-time transform.
@@ -717,11 +719,21 @@ Not stated by NumpyLibforPsychoAcoustic, PsySound3, and Swift & Gee codes.
 
 ## Run by LISQM (preview)
 
+### ISO 532-3:2023
+
 LISQM ran one implementation of ISO 532-3:2023 on 200 sound samples, on 28 December 2026.
 
 [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
 
 [Every value and the settings](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html)
+
+### Glasberg & Moore (2002)
+
+LISQM ran one implementation of Glasberg & Moore (2002) on 200 sound samples, on 28 December 2026.
+
+[deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.html) commit 82de790 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+
+[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--glasberg-moore-2002.html)
 
 ## Before you compare numbers
 
@@ -4105,7 +4117,7 @@ Python acoustics library (formerly PyOctaveBand) that added a large psychoacoust
 - **Maintainers:** José M. Requena Plens
 - **AI assistance:** disclosed — The draft paper (`paper/paper.md`) has an AI usage disclosure: language models drafted code, tests and documentation from the author's clause-by-clause readings, under the author's direction and review. 34 commits from July 2026 contain Claude Code session links.
 - **How to cite:** Software DOI: [10.5281/zenodo.21215280](https://doi.org/10.5281/zenodo.21215280). The repository has a [CITATION.cff](https://github.com/jmrplens/phonometry/blob/main/CITATION.cff) file. Name the version or commit you used.
-- **Run by LISQM:** version 4.1.0, 28 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html), [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html), [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html), [Moore–Glasberg loudness](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html), [Time-varying loudness (Moore–Glasberg–Schlittenlacher)](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html), [Psychoacoustic annoyance, Zwicker & Fastl (1999)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html)
+- **Run by LISQM:** version 4.1.0, 28 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html), [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html), [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html), [Moore–Glasberg loudness](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html), [Time-varying loudness (Moore–Glasberg–Schlittenlacher), ISO 532-3:2023](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html), [Psychoacoustic annoyance, Zwicker & Fastl (1999)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html)
 - **Entry checked:** 2026-11-01
 
 ## What it implements
@@ -4146,7 +4158,7 @@ As reported by the project. Where LISQM has run the code itself, the result of i
   - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. The sone: N +0.01 %. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html).
 - [Time-varying loudness (Moore–Glasberg–Schlittenlacher)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.html), ISO 532-3:2023: standard or paper data
   - A documented deviation: the Annex B WAV-file cases are not reproduced, and Annex C values are used instead.
-  - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. The sone: LTLmax at most −0.01 % (1 sample) and STLmax at most −0.01 % (1 sample). [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
+  - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: LTLmax at most −0.01 % (1 sample) and STLmax at most −0.01 % (1 sample). [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
 - [Sottek Hearing Model loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal only; outside the allowed adjustment)
   - Checked at the calibration signal only, where it gives 0.9843 sone_HMS (−1.55 %).
   - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 3 implementations: N typically −0.66 %, at most −4.63 % (Sine, 1 kHz, 20 dB SPL; 68 of 199 samples marked). The sone_HMS: N −1.54 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html).
@@ -5178,6 +5190,7 @@ C++ library with SWIG Python bindings for building loudness models from cascaded
 - **Maintainers:** Dominic Ward
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
+- **Run by LISQM:** version commit 82de790, 28 December 2026: [Time-varying loudness (Moore–Glasberg–Schlittenlacher), Glasberg & Moore (2002)](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--glasberg-moore-2002.html)
 - **Entry checked:** 2026-10-06
 
 ## What it implements
@@ -5191,12 +5204,13 @@ C++ library with SWIG Python bindings for building loudness models from cascaded
 
 ## How it was validated
 
-As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by the project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [Zwicker loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html), DIN 45631:1991: compared with GENESIS ACOUSTICS code (Python port)
   - Ported or adapted from BASIC program of DIN 45631 (Zwicker et al., 1991).
   - Tested against "a quick and dirty Python port of the Matlab code private by GENESIS ACOUSTICS".
 - [Moore–Glasberg loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.html), Chen et al. (2011); [Time-varying loudness (Moore–Glasberg–Schlittenlacher)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.html), Glasberg & Moore (2002): own tests only
+  - **Run by LISQM (Time-varying loudness (Moore–Glasberg–Schlittenlacher)) (preview):** 28 December 2026, deeuu/loudness commit 82de790, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: LTLmax at most +6.28 % (1 sample) and STLmax at most +6.28 % (1 sample). [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--glasberg-moore-2002.html).
 - [Moore–Glasberg loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.html), ANSI/ASA S3.4-2007: own tests only
   - Unit tests cover each module and model.
   - A validation script writes computed and expected loudness of pure tones to CSV; the expected values are labelled "Table 7" and "Example 2" without naming their source.
