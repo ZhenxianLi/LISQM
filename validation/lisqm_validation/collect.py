@@ -44,7 +44,7 @@ from .settings import load as settings  # noqa: F401 - also used by the tests
 
 MAX_SERIES = 200_000  # values in one time series
 MAX_TEXT = 300  # characters of an error message or a package version
-SAFE = re.compile(r"[^\w .,:;=+\-()\[\]/'\"<>%*!?#@]")
+SAFE = re.compile(r"[^\w .,:;=+\-()\[\]/'\"<>%*^!?#@]")
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
@@ -65,6 +65,10 @@ def _round(x: float, digits: int = 6) -> float:
 
 
 def _series(value: object) -> np.ndarray:
+    """The values of a time series. A number stands for a series of one value (a signal of one frame): MATLAB and
+    GNU Octave do not tell the two apart, and an adapter in their language writes a number."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        value = [value]
     if not isinstance(value, list):
         raise ValueError("a time series must be a list of numbers")
     if len(value) > MAX_SERIES:  # cut, it would give the statistics of its start only

@@ -180,7 +180,8 @@ in `runner.yaml`. It writes one JSON object:
 ```
 
 `values` holds, per entry of `settings.yaml` (by its id) and sample, the quantities that the settings list and the
-time series that their `from` rules name (`N_t` for N5, N50 and Nmax). The adapter calls each sample with the sound
+time series that their `from` rules name (`N_t` for N5, N50 and Nmax); a series of one value may be a number, as MATLAB
+does not tell the two apart. The adapter calls each sample with the sound
 field that the manifest names for it (`field`, free or diffuse), and only for the entries that it lists, where it
 lists them (`metrics`). A call that fails is recorded under `errors`, and the others go on. An adapter may also
 write `date`, the day of the run (UTC, `YYYY-MM-DD`); without it, `collect` takes the day on which the file was

@@ -581,8 +581,14 @@ class RunsTest(unittest.TestCase):
             self.assertNotIn("%", row)
             title = {s["id"]: s["title"] for s in r["samples"]}
             md = render_md.run_page(index, mid)
-            self.assertIn(f"| {title['sine-8k-60']} | 0 | 0.6777 (from 0) | 0 (0.00 %) |", md)
-            self.assertIn(f"| {title['sine-1k-60']} | — | 0.5000 | — | — |", md)
+            # The first table of values with these rows: the quantity K. One column per implementation, in any order.
+            cells = {s: next(line for line in md.split("\n") if line.startswith(f"| {title[s]} |")).strip("| ").split(" | ")[1:]
+                     for s in ("sine-8k-60", "sine-1k-60")}
+            others = len(r["runs"]) - 1
+            self.assertEqual(cells["sine-8k-60"][0], "0")
+            self.assertEqual(sorted(cells["sine-8k-60"][1:]), ["0 (0.00 %)"] * others + ["0.6777 (from 0)"])
+            self.assertEqual(cells["sine-1k-60"][0], "—")
+            self.assertEqual(sorted(cells["sine-1k-60"][1:]), ["0.5000"] + ["—"] * others)
             for text in (page, md):
                 self.assertIn("Where the median of a sample is 0,", text)
                 self.assertIn("empty (null in the JSON file) where the median is 0", text)
@@ -807,6 +813,11 @@ class HarnessTest(unittest.TestCase):
         # settings derive the quantity from, the series counts.
         self.assertEqual(collect.derive("fluctuation-strength-osses", {"FS": 0.5}), {"FS": 0.5})
         self.assertEqual(collect.derive("fluctuation-strength-osses", {"FS_t": [1.0, 2.0]}), {"FS": 1.5})
+        # A series of one value, as MATLAB and GNU Octave write it.
+        self.assertEqual(collect.derive("fluctuation-strength-osses", {"FS_t": 0.25}), {"FS": 0.25})
+        for bad in (True, "0.25", None, float("nan"), {"0": 0.25}):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                collect.derive("fluctuation-strength-osses", {"FS_t": bad})
         self.assertEqual(collect.derive("fluctuation-strength-osses", {"FS": 9.0, "FS_t": [1.0, 2.0]}), {"FS": 1.5})
         out = collect.derive("loudness-moore-glasberg-time-varying", {"LTL_t": [1.0, 3.0, 2.0], "STL_t": [4.0, 1.0]})
         self.assertEqual(out, {"LTLmax": 3.0, "STLmax": 4.0})
