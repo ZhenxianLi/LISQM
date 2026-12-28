@@ -738,6 +738,12 @@ not_run:
     projects: [kirin-hypha]
     metrics: [sharpness]
   - text: >-
+      The stationary models of deeuu/loudness are "for processing spectra only": each takes the intensities of the
+      components of a spectrum, not a signal
+      ([`StationaryLoudnessANSIS342007.h`](https://github.com/deeuu/loudness/blob/82de790f79c5b358040861e8bdb906a55009b117/src/models/StationaryLoudnessANSIS342007.h#L32-L37)).
+    projects: [deeuu-loudness]
+    metrics: [loudness-moore-glasberg, loudness-zwicker]
+  - text: >-
       The functions of iso532_2_loudness for ISO 532-2 take a spectrum or third-octave band levels, not a signal. Its
       analyser of a signal gives the loudness level of every 100 ms of it, with a faster approximate calculation, for the
       loudness normalisation of music
