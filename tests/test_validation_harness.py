@@ -864,6 +864,37 @@ class RawOutputTest(unittest.TestCase):
             self.assertNotEqual(runners._build_key(spec), key)
             self.assertNotEqual(runners.container_build(spec, self.root).parent, wheel.parent)
 
+    def test_a_build_can_leave_a_program(self) -> None:
+        """A project in another language: LISQM's own source file calls it, and the adapter starts the program."""
+        from lisqm_validation import runners
+        spec = self.spec(build={"image": PINNED, "files": ["main.cpp"], "command": ["sh", "/runner/build.sh"],
+                                "program": "lisqm"})
+        spec["source"] = {"git": "https://example.invalid/x", "commit": "1" * 40}
+        (spec["dir"] / "main.cpp").write_text("int main() {}\n", encoding="utf-8")
+        calls = []
+
+        def docker(*args: str, **_) -> None:
+            calls.append(args)
+            for a in args:
+                if a.endswith(":/out"):
+                    (Path(a.removesuffix(":/out")) / "lisqm").write_bytes(b"program")
+
+        with mock.patch.object(runners, "checkout", return_value=self.root), \
+                mock.patch.object(runners, "image", return_value="ref"), mock.patch.object(runners, "_docker", docker):
+            program = runners.container_build(spec, self.root)
+            self.assertEqual((program.name, program.read_bytes()), ("lisqm", b"program"))
+            self.assertIn(f"{spec['dir'].resolve()}:/runner:ro", calls[0])
+            runners.container_environment(spec, self.root)
+            self.assertIn("install -m 755 /built/lisqm /venv/bin/", calls[-1][-1])
+            # Another source file of LISQM is another program.
+            (spec["dir"] / "main.cpp").write_text("int main() { return 1; }\n", encoding="utf-8")
+            self.assertNotEqual(runners.container_build(spec, self.root).parent, program.parent)
+            with self.assertRaisesRegex(SystemExit, "in a container only"):
+                runners.build(spec, self.root)
+            program.unlink()
+            with self.assertRaisesRegex(SystemExit, "left no program"):
+                runners._built(spec, program.parent)
+
 
 class Anything(float):
     """Stands for whatever a project's function returns: a number that has every attribute and item."""
@@ -926,6 +957,67 @@ class AdaptersTest(unittest.TestCase):
             if "sharpness" in raw["values"]:
                 self.assertEqual(set(raw["values"]["sharpness"]), {"every"}, runner)
             self.assertEqual({m: e for m, e in raw["errors"].items() if e}, {}, runner)
+
+    def test_adapters_that_start_a_program(self) -> None:
+        """The program beside the interpreter is replaced by a script, which prints the size of its input and fails for
+        the sharpness. The program and the quantities are the ones that runner.yaml names."""
+        from lisqm_validation import runners
+        recipes = {r: runners.load(r) for r in runners.ids()}
+        with_program = {r: s for r, s in recipes.items() if s["environment"].get("build", {}).get("program")}
+        self.assertEqual(set(with_program), {"deeuu-loudness", "kirin-hypha", "mosqito-net", "soundpalette"})
+        for runner, spec in with_program.items():
+            calls = {m: set(b["calls"]) for m, b in spec["metrics"].items()}
+            value = '{\\"LTL_t\\": [$n], \\"STL_t\\": [$n]}' if runner == "deeuu-loudness" else "$n"
+            with tempfile.TemporaryDirectory() as tmp:
+                program = Path(tmp) / spec["environment"]["build"]["program"]
+                program.write_text('#!/bin/sh\nn=$(wc -c | tr -d " ")\n'
+                                   'if [ "$2" = sharpness/S ]; then echo "no  value" >&2; exit 3; fi\n'
+                                   f'echo "{{\\"runtime\\": \\"Script $1\\", \\"value\\": {value}}}"\n', encoding="utf-8")
+                program.chmod(0o755)
+                self.manifest(Path(tmp))
+                with mock.patch.object(sys, "executable", str(Path(tmp) / "python")):
+                    adapter = runpy.run_path(str(spec["dir"] / "run.py"), run_name="lisqm_adapter")
+                adapter["main"](tmp, str(Path(tmp) / "raw.json"))
+                raw = json.loads((Path(tmp) / "raw.json").read_text(encoding="utf-8"))
+            size = [3840] if runner == "deeuu-loudness" else 3840  # 480 samples of 8 bytes
+            expected = {m: {q: size for q in quantities} for m, quantities in calls.items() if m != "sharpness"}
+            self.assertEqual({m: v["every"] for m, v in raw["values"].items() if v}, expected, runner)
+            self.assertEqual(set(raw["values"].get("loudness-zwicker", {})),
+                             {"limited", "every"} if "loudness-zwicker" in calls else set(), runner)
+            self.assertEqual({m: e for m, e in raw["errors"].items() if e},
+                             {"sharpness": {"every": {"S": "RuntimeError: no value"}}} if "sharpness" in calls else {})
+            self.assertEqual(raw["runtime"], "Script diffuse" if runner == "deeuu-loudness" else
+                             "Script diffuse, Script free")
+            self.assertEqual(raw["packages"], {})
+
+    def test_numpylib_runs_in_a_folder_of_its_own(self) -> None:
+        """Its code reads data/ from the folder that it is run in and writes to it: neither the checkout nor the folder
+        of the adapter changes. A call that fails is recorded for all of its quantities."""
+        code = ("import json, numpy\n\nclass model:\n    def __init__(self, free):\n"
+                "        with open('data/values.json') as f:\n"
+                "            self.loudness = json.load(f)['free' if free else 'diffuse']\n"
+                "        open('gfg.txt', 'w').close()\n\n    def moore1997(self, x, fs):\n"
+                "        class returned:\n            class Loudness:\n                monauralLoudness = self.loudness\n"
+                "        return returned\n\n    def glasberg2002(self, x, fs):\n        raise MemoryError('too long')\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in {"source/Models/model.py": code, "source/data/values.json": '{"free": 1, "diffuse": 3}',
+                               "source/Models/__init__.py": "", "inputs/README": ""}.items():
+                path = Path(tmp) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            self.manifest(Path(tmp) / "inputs")
+            before = os.getcwd()
+            adapter = runpy.run_path(str(ROOT / "validation" / "runners" / "numpylib-psychoacoustic" / "run.py"),
+                                     run_name="lisqm_adapter")
+            with mock.patch.dict(sys.modules), mock.patch.dict(os.environ), mock.patch.object(sys, "path", sys.path[:]):
+                adapter["main"](f"{tmp}/source", f"{tmp}/inputs", f"{tmp}/raw.json")
+            self.assertEqual(os.getcwd(), before)
+            self.assertFalse((Path(tmp) / "source" / "gfg.txt").exists())
+            raw = json.loads((Path(tmp) / "raw.json").read_text(encoding="utf-8"))
+        time_varying = "loudness-moore-glasberg-time-varying--glasberg-moore-2002"
+        self.assertEqual(raw["values"], {"loudness-moore-glasberg--moore-1997": {"every": {"N": 6.0}}, time_varying: {}})
+        why = "MemoryError: too long"
+        self.assertEqual(raw["errors"][time_varying], {"every": {"LTL_t": why, "STL_t": why}})
 
     def octave(self, runner: str, code: str) -> str:
         """What GNU Octave prints for a statement run in the folder of a MATLAB runner, as the harness calls it."""

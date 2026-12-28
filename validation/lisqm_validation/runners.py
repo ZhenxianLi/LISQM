@@ -240,10 +240,14 @@ def lock(runner_id: str) -> Path:
 
 
 def _build_key(spec: dict) -> bytes:
-    """What an environment depends on besides its lock file when the project is built from its source: the commit and
-    the recipe. Empty for the other runners."""
+    """What an environment depends on besides its lock file when the project is built from its source: the commit,
+    the recipe, and the files of the runner's folder that the recipe names. Empty for the other runners."""
     recipe = spec["environment"].get("build")
-    return json.dumps([spec["source"]["commit"], recipe], sort_keys=True).encode() if recipe else b""
+    if not recipe:
+        return b""
+    files = b"".join(name.encode() + b"\0" + (spec["dir"] / name).read_bytes() + b"\0"
+                     for name in recipe.get("files", []))
+    return json.dumps([spec["source"]["commit"], recipe], sort_keys=True).encode() + files
 
 
 def environment(runner_id: str, cache: Path = CACHE) -> Path:
@@ -295,6 +299,8 @@ def build(spec: dict, cache: Path = CACHE) -> Path:
     """Build a project that is not published as a package, from its source at the pinned commit, with the pinned
     tools (in their own virtual environment, complete once it has its file `installed`); return the wheel."""
     recipe = spec["environment"]["build"]
+    if recipe.get("program"):
+        raise SystemExit(f"{spec['id']}: its program is built in a container only: use --container")
     src = checkout(spec, cache)
     tools = cache / "envs" / f"{spec['id']}-build"
     done = tools / "installed"
@@ -631,7 +637,7 @@ def _downloads() -> list[str]:
     if bundle and Path(bundle).is_file():
         inside = "/etc/ssl/certs/lisqm-bundle.pem"
         options += ["-v", f"{bundle}:{inside}:ro"]
-        for name in ("PIP_CERT", "SSL_CERT_FILE", "CARGO_HTTP_CAINFO"):
+        for name in ("PIP_CERT", "SSL_CERT_FILE", "CARGO_HTTP_CAINFO", "GIT_SSL_CAINFO"):
             options += ["-e", f"{name}={inside}"]
     proxied = False
     for name in ("HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy"):
@@ -678,10 +684,11 @@ def container_environment(spec: dict, cache: Path = CACHE) -> tuple[str, Path]:
         steps = ["python -m venv /venv",
                  f"/venv/bin/pip install -q --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r /runner/{env['requirements']}"]
         if env.get("build"):
-            wheel = container_build(spec, cache)
-            mounts += ["-v", f"{wheel.parent}:/wheel:ro"]
-            inside = shlex.quote(f"/wheel/{wheel.name}")  # the build chose the name
-            steps.append(f"/venv/bin/pip install -q --disable-pip-version-check --no-deps {inside}")
+            built = container_build(spec, cache)
+            mounts += ["-v", f"{built.parent}:/built:ro"]
+            inside = shlex.quote(f"/built/{built.name}")  # the build chose the name of a wheel
+            steps.append(f"install -m 755 {inside} /venv/bin/" if env["build"].get("program") else
+                         f"/venv/bin/pip install -q --disable-pip-version-check --no-deps {inside}")
         _docker("run", "--rm", *_downloads(), *mounts, ref, "sh", "-c", " && ".join(steps))
         done.write_text(ref + "\n", encoding="utf-8")
     return ref, venv
@@ -715,10 +722,11 @@ def _binaries(recipe: dict, cache: Path) -> Path:
 
 def container_build(spec: dict, cache: Path = CACHE) -> Path:
     """Build a project that is not published as a package from its source at the pinned commit, in a container of
-    the build image with the pinned tools; return the wheel. The build has network access, to fetch the locked
-    dependencies; the checkout it starts from is only read. The wheel is in the folder `wheel`; the file `built`
-    beside it, out of reach of the build and written last, says that it is complete: a folder without it (a build
-    that was cut off, or one made before this file was written) is removed and built again."""
+    the build image with the pinned tools; return the wheel or, for a recipe with `program`, that program. The build
+    has network access, to fetch the locked dependencies; the checkout it starts from and the runner's folder
+    (/runner) are only read. What it leaves is in the folder `wheel`; the file `built` beside it, out of reach of
+    the build and written last, says that it is complete: a folder without it (a build that was cut off, or one made
+    before this file was written) is removed and built again."""
     recipe = spec["environment"]["build"]
     src = checkout(spec, cache).resolve()
     key = hashlib.sha256(_build_key(spec)).hexdigest()[:12]
@@ -726,22 +734,28 @@ def container_build(spec: dict, cache: Path = CACHE) -> Path:
     out = where / "wheel"
     done = where / "built"
     if done.exists():
-        return _only_wheel(spec, out)
+        return _built(spec, out)
     if where.exists():
         shutil.rmtree(where)
     out.mkdir(parents=True)
     tools = _binaries(recipe, cache)
     command = " ".join(part.format(out="/out") for part in recipe["command"])
     _docker("run", "--rm", *_downloads(), "-v", f"{src}:/source:ro", "-v", f"{tools}:/tools:ro",
-            "-v", f"{out}:/out", image(recipe["image"]),
+            "-v", f"{spec['dir'].resolve()}:/runner:ro", "-v", f"{out}:/out", image(recipe["image"]),
             "sh", "-c", f"cp -r /source /build && cd /build && PATH=/tools:$PATH {command}")
-    wheel = _only_wheel(spec, out)
-    done.write_text(wheel.name + "\n", encoding="utf-8")
-    return wheel
+    built = _built(spec, out)
+    done.write_text(built.name + "\n", encoding="utf-8")
+    return built
 
 
-def _only_wheel(spec: dict, folder: Path) -> Path:
-    """The one wheel that a build left in its folder."""
+def _built(spec: dict, folder: Path) -> Path:
+    """What a build left in its folder: the program that the recipe names, else the one wheel."""
+    program = spec["environment"]["build"].get("program")
+    if program:
+        path = folder / program
+        if not path.is_file() or path.is_symlink():
+            raise SystemExit(f"{spec['id']}: the build left no program {program}")
+        return path
     wheels = sorted(p for p in folder.glob("*.whl") if p.is_file() and not p.is_symlink())
     if len(wheels) != 1:
         raise SystemExit(f"{spec['id']}: the build left {len(wheels)} wheels")

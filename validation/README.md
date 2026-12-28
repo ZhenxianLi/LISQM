@@ -29,7 +29,7 @@ which allows their use in their original form for the purposes of the standard.
 | `data/validation/results/<runner>.json` | Written by `collect`: the numbers of one runner, the version run, its environment and the run it came from. |
 | `validation/run.py` | The command line of the harness (below). |
 | `validation/lisqm_validation/` | The harness: `signals.py` makes the synthetic signals, `prepare.py` the inputs, `runners.py` the environments and the runs, `collect.py` checks the outputs and writes the results, `status.py` reports runners behind their project's latest release. It never imports a project's code. |
-| `validation/runners/<id>/` | One folder per runner: `runner.yaml`, the locked environment (`requirements.txt`) and the adapter (`run.py`, or `lisqm_run.m` for MATLAB) that calls the project. `octave/` in the folder of a MATLAB runner holds functions of MATLAB for GNU Octave (*MATLAB code in GNU Octave*, below). |
+| `validation/runners/<id>/` | One folder per runner: `runner.yaml`, the locked environment (`requirements.txt`) and the adapter (`run.py`, or `lisqm_run.m` for MATLAB) that calls the project; for a project in Rust, C# or C++ also LISQM's program that the adapter starts, with its build. `octave/` in the folder of a MATLAB runner holds functions of MATLAB for GNU Octave (*MATLAB code in GNU Octave*, below). |
 | `validation/octave/` | A container of GNU Octave, in which the MATLAB runners are run locally. |
 | `.github/workflows/validation.yml` | The Validation workflow: each runner in its own job, then `collect`, which commits the results. The same steps can be run by hand (*Reproduce a run*, below). |
 
@@ -109,7 +109,11 @@ The projects' code is untrusted, and it runs only as described here.
 - **Containers** (`--container`, as in the workflow): the packages are installed in a container of the runner's
   image, pinned by digest (`environment.image`). A project that is not published as a package is built from its
   source at the pinned commit in a container of its build image (`environment.build`), with its build tools taken
-  from archives checked against their SHA-256; the build fetches the locked dependencies of the project. The
+  from archives checked against their SHA-256; the build fetches the locked dependencies of the project. A project
+  in Rust, C# or C++ that has no package for Python is built the same way together with a small program of LISQM's,
+  which calls the project's functions and which the adapter starts. The versions of what it is built with are those
+  that the project names (its `Cargo.lock`, its project file, its commit of KissFFT); only the packages of Ubuntu
+  for deeuu/loudness (GCC, FFTW, zlib) are the current ones of Ubuntu 26.04. The
   adapter then runs in a container with **no network**, a read-only file system, no capabilities, no new
   privileges, as an unprivileged user, with at most 8 GB of memory (or what `memory` in `runner.yaml` gives, up to
   14 GB), with the inputs and the runner's folder read-only and an empty folder for its output. Where a project's
@@ -226,7 +230,8 @@ containers (`--container`) in which the Python runners are run. For the MATLAB r
 fluctuation-strength-TUe), Docker for the container of GNU Octave, or MATLAB with its Signal Processing Toolbox, or
 GNU Octave 11.1 with its signal package (the packages `octave` and `octave-signal` of Ubuntu 26.04). Without Docker,
 `run` installs the same locked packages in local virtual environments, and soneflow is then built with the
-machine's own Rust toolchain.
+machine's own Rust toolchain; the runners with a program of LISQM's (deeuu/loudness, Kirin Hypha, Mosqito.NET and
+SoundPalette) run in containers only.
 
 **Where it downloads from.** Each sample file is checked against its SHA-256; the packages, images and sources are
 pinned as described under *Running the code of others safely*.
@@ -237,9 +242,11 @@ pinned as described under *Running the code of others safely*.
 | `standards.iso.org` | The test signals of ISO 532-1 |
 | `raw.githubusercontent.com` | The sound files taken from the repositories of MoSQITo and phonometry |
 | `pypi.org`, `files.pythonhosted.org` | The packages of the harness and of the Python runners, and maturin, which builds soneflow |
-| `github.com` | The source of the projects that are not run from PyPI, among them SQAT, pySQAT and LoudnessModel, at the commits that their `runner.yaml` names (`source`) |
-| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.11-slim-bookworm` to `python:3.14-slim-bookworm`, whichever the `runner.yaml` names, and, to build soneflow, `rust:1.97.0-slim-bookworm`; when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
-| `index.crates.io`, `static.crates.io` | The Rust crates that soneflow's `Cargo.lock` lists |
+| `github.com` | The source of the projects that are not run from PyPI, among them SQAT, pySQAT and LoudnessModel, at the commits that their `runner.yaml` names (`source`), and KissFFT for SoundPalette |
+| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.11-slim-bookworm` to `python:3.14-slim-bookworm`, whichever the `runner.yaml` names, and, to build the others, `rust:1.97.0-slim-bookworm` (soneflow, Kirin Hypha), `gcc:14-bookworm` (SoundPalette) and `ubuntu:26.04` (deeuu/loudness, GNU Octave); when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
+| `index.crates.io`, `static.crates.io` | The Rust crates that the `Cargo.lock` of soneflow and of Kirin Hypha lists |
+| `mcr.microsoft.com`, `api.nuget.org` | The .NET SDK (`dotnet/sdk:8.0-bookworm-slim`) and the packages that Mosqito.NET is built with |
+| `archive.ubuntu.com`, `security.ubuntu.com` | The packages of Ubuntu with GNU Octave, and those that deeuu/loudness is built with |
 
 In their containers, the Python adapters themselves run without network.
 
@@ -318,6 +325,12 @@ Then, for the maintainers only:
    - A project that is not published as a package and needs no build is run from a checkout at the pinned commit:
      its `command` names `{source}`, and the adapter receives the checkout as its first argument and puts it on
      its import path (in a container it is mounted read-only at `/source`).
+   - A project in another language, without a package for Python, is called by a program of LISQM's. Its source is in
+     the runner's folder, and `environment.build` says how to build it with the project: the `image`, the `command` (run
+     in a copy of the checkout, with the runner's folder at `/runner`), the `files` of the folder that it uses, and the
+     name of the `program` that it leaves in `{out}`. The adapter starts the program that is beside its interpreter; the
+     program reads the signal from its standard input (Pa, 64-bit floats) and prints the runtime and the value as JSON.
+     Copy the folder of Kirin Hypha (Rust), Mosqito.NET (C#) or SoundPalette (C++).
    - A MATLAB runner names its release of MATLAB (`release`) and the toolboxes to install with it (`products`, as
      MathWorks' `setup-matlab` action spells them, such as `Signal_Processing_Toolbox`).
    - `jobs` is the number of parts that a long run makes at a time (*How a run is made*, step 2); leave it out

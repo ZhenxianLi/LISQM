@@ -1,0 +1,41 @@
+# deeuu/loudness, run by LISQM (validation/README.md). A C++ library that is built from its source at the commit
+# below. program.cpp, LISQM's own, runs its model of time-varying loudness; run.py starts that program for every input.
+project: deeuu-loudness
+version: "commit 82de790"
+source:
+  git: https://github.com/deeuu/loudness
+  ref: master
+  commit: 82de790f79c5b358040861e8bdb906a55009b117
+environment:
+  kind: python
+  python: "3.13"
+  # The container in which the adapter and the program are run.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [numpy]
+  requirements: requirements.txt
+  build:
+    # Run in a copy of the checkout, in a container of Ubuntu: build.sh installs GCC, FFTW and zlib and compiles the
+    # sources of the project's Makefile with its options.
+    image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+    files: [build.sh, program.cpp]
+    command: [sh, /runner/build.sh, "{out}"]
+    program: lisqm-deeuu-loudness
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  loudness-moore-glasberg-time-varying--glasberg-moore-2002:
+    reference: glasberg-moore-2002
+    calls:
+      LTL_t: 'DynamicLoudnessGM2002, configureModelParameters("GM2002"): getOutput("LongTermLoudness")'
+      STL_t: 'DynamicLoudnessGM2002, configureModelParameters("GM2002"): getOutput("ShortTermLoudness")'
+notes:
+  - >-
+    Of the model's parameter sets, the runner takes "GM2002", which its header describes as the specification used by
+    Glasberg and Moore (2002). The set that the model starts with, "FasterAndRecent", has other time constants for the
+    long-term loudness (Moore et al., 2003) and a faster calculation.
+  - >-
+    The outer ear is set to the sample's sound field (ANSIS342007_FREEFIELD or ANSIS342007_DIFFUSEFIELD). Everything
+    else is as the parameter set leaves it: one input signal, whose loudness is doubled for the same signal at both
+    ears, and one value every 1 ms.
+  - >-
+    The signal is passed in Pa at 48 kHz, a millisecond at a time and followed by 0.2 s of silence, as the project's
+    Python class DynamicLoudnessExtractor does.

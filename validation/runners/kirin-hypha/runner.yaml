@@ -1,0 +1,37 @@
+# Kirin Hypha, run by LISQM (validation/README.md). The psychoacoustic engine of the plug-in is a Rust crate of the
+# repository, kirin_measure. program.rs, LISQM's own, calls it; run.py starts that program for every input.
+project: kirin-hypha
+version: v1.1.59
+source:
+  git: https://github.com/heyalohaloha/kirin_hypha
+  ref: v1.1.59
+  commit: 68af3ee6f0223db2b1fbd2b64ee0f20c1a9f6f3b
+environment:
+  kind: python
+  python: "3.13"
+  # The container in which the adapter and the program are run.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [numpy]
+  requirements: requirements.txt
+  build:
+    # Run in a copy of the checkout, in a container of the Rust image: the crate with one more program, and the
+    # versions of the dependencies that the project's Cargo.lock names.
+    image: rust:1.97.0-slim-bookworm@sha256:6d220bf85c74e842a79da63997af8d2e74455c0b8847d8bb3a5888572334991d
+    files: [program.rs]
+    command:
+      - mkdir -p crates/kirin_measure/src/bin
+      - "&& cp /runner/program.rs crates/kirin_measure/src/bin/lisqm-kirin-hypha.rs"
+      - '&& LISQM_RUST="$(rustc --version)" cargo build --release --locked -p kirin_measure --bin lisqm-kirin-hypha'
+      - "&& cp target/release/lisqm-kirin-hypha {out}/"
+    program: lisqm-kirin-hypha
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N_t: PhaseDStream::new(field).push(signal), the loudness of each result
+notes:
+  - The engine takes the signal as it is, one channel in Pa at 48 kHz. It gives one value every 0.5 ms.
+  - >-
+    Its sharpness is computed over time only (from the specific loudness of each of these results). LISQM compares
+    the sharpness of the whole signal, which the engine does not compute, so it is not run.

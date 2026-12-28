@@ -1,0 +1,45 @@
+# SoundPalette, run by LISQM (validation/README.md). The psychoacoustic block of its core library is C++ code of the
+# repository (core/src/psycho/). program.cpp, LISQM's own, calls it; run.py starts that program for every value.
+project: soundpalette
+version: v0.8.0
+source:
+  git: https://github.com/onyx-prismantium/soundpalette
+  ref: v0.8.0
+  commit: 470027b98c200d12b969759cae686b7a4bcb68df
+environment:
+  kind: python
+  python: "3.13"
+  # The container in which the adapter and the program are run.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [numpy]
+  requirements: requirements.txt
+  build:
+    # Run in a copy of the checkout, in a container of the GCC image: build.sh compiles the psychoacoustic files and
+    # KissFFT at the version that the project names, with the options of the project's release build.
+    image: gcc:14-bookworm@sha256:5e927c284bf55a7dc796262e311a0703344f62f41f5621eb56843111b1d37e15
+    files: [build.sh, program.cpp]
+    command: [sh, /runner/build.sh, "{out}"]
+    program: lisqm-soundpalette
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      # One value every 2 ms: the series from which compute_psycho takes sones_n5.
+      N_t: sp::psycho::analyze_time_varying(signal, fs).n_track
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      S: sp::compute_psycho(buffer, config).sharpness_acum
+  roughness-daniel-weber:
+    reference: daniel-weber-1997
+    calls:
+      # One value for the whole signal: the function gives no roughness over time.
+      R: sp::compute_psycho(buffer, config).roughness_asper
+notes:
+  - >-
+    SoundPalette takes a signal in relative units and a level at which it is played: -23 LUFS at `ref_spl` dB SPL.
+    LISQM sets `ref_spl` to 70.98 dB, at which a value of 1 is a sound pressure of 1 Pa, and gives it the signal in
+    Pa.
+  - The project's file reader, which keeps 30 s of a file at most, is not used.
+  - The functions have no setting for the sound field; the loudness is for a free field.

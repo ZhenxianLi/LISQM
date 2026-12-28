@@ -89,6 +89,22 @@ metrics:
         released in v2.0. It smooths the band signals with what is in effect one first-order low-pass filter, not
         three in series, and its comment says that this follows the MATLAB code
         ([`metrics_loudness.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_loudness.py#L185-L206)).
+      - >-
+        Kirin Hypha v1.1.59 and SoundPalette v0.8.0 compute the loudness over time only, so they have no N.
+      - >-
+        The engine of Kirin Hypha was adapted from MoSQITo 1.2.1
+        ([THIRD_PARTY_NOTICES.md](https://github.com/heyalohaloha/kirin_hypha/blob/68af3ee6f0223db2b1fbd2b64ee0f20c1a9f6f3b/THIRD_PARTY_NOTICES.md?plain=1#L7-L26)).
+        In the second to the eighth critical band it takes the steepness of the slopes from the column of the table that
+        has the number of the band
+        ([`calc_slopes.rs`](https://github.com/heyalohaloha/kirin_hypha/blob/68af3ee6f0223db2b1fbd2b64ee0f20c1a9f6f3b/crates/kirin_measure/src/phase_d/calc_slopes.rs#L83-L93)),
+        where MoSQITo takes the column before it
+        ([`_calc_slopes.py`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_zwst/_calc_slopes.py#L166)).
+      - >-
+        SoundPalette takes its third-octave levels from Fourier transforms with windows of 8192, 2048 and 1024 samples,
+        not from the filters of ISO 532-1
+        ([`loudness_iso532_1.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/loudness_iso532_1.cpp#L288-L292)),
+        and smooths the levels and the loudness over time with time constants of its own
+        ([the constants](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/loudness_iso532_1.cpp#L265-L278)).
   - metric: sharpness
     reference: din-45692-2009
     settings:
@@ -101,6 +117,10 @@ metrics:
         unit: acum
         stationary: true
         text: Sharpness from the stationary specific loudness.
+    differences:
+      - >-
+        SoundPalette v0.8.0 has no stationary method: it takes the sharpness from the mean over time of its time-varying
+        specific loudness ([`psycho.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/psycho.cpp#L48-L55)).
   - metric: tonality-aures
     reference: aures-1985-euphony
     settings:
@@ -157,11 +177,11 @@ metrics:
     reference: daniel-weber-1997
     settings:
       - >-
-        Each implementation's roughness over time, with its defaults: frames of 200 ms every 100 ms in all of them,
-        and no time skipped at the start.
+        Each implementation's roughness over time, with its defaults: frames of 200 ms every 100 ms, and no time
+        skipped at the start. SoundPalette gives one value for the whole signal instead.
       - >-
         R is computed by LISQM as the mean of the roughness-time series of each implementation over the whole
-        signal, the same way for all.
+        signal, the same way for all; for SoundPalette it is the value that it gives.
     quantities:
       - id: R
         name: R
@@ -169,6 +189,12 @@ metrics:
         from: {series: R_t, statistic: mean}
         text: Roughness, the mean of the frame-wise values over the whole signal.
     differences:
+      - >-
+        SoundPalette v0.8.0 computes the roughness of the whole signal from the modulation spectra of 28 third-octave
+        bands, weighted around 70 Hz in every band. Its source lists this among its "simplifications vs the original
+        Daniel & Weber formulation", which has 47 channels and a weighting for each of them, and says that the result is
+        scaled to 1 asper for the tone that defines it
+        ([`modulation_frontend.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/modulation_frontend.cpp#L1-L14)).
       - >-
         MetaSona 0.2.2 calls its function experimental
         ([`_api.py`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_api.py#L213-L217)).
@@ -449,6 +475,30 @@ metrics:
         Fourier transform of the whole signal with a Hann window, each of its lines from 20 Hz to 20 kHz a
         component, without the lines more than 100 dB below the strongest
         ([`moore_glasberg.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg.py#L1328-L1367)).
+  - metric: loudness-moore-glasberg
+    id: loudness-moore-glasberg--moore-1997
+    reference: moore-1997
+    settings:
+      - The same signal at both ears (diotic), free sound field, frontal incidence.
+      - Loudness of the whole signal as a stationary sound, with each implementation's defaults.
+    quantities:
+      - id: N
+        name: N
+        unit: sone
+        stationary: true
+        text: Loudness of the whole signal, both ears.
+    differences:
+      - >-
+        NumpyLibforPsychoAcoustic describes itself as a Python adaptation of the models of the Auditory Modeling Toolbox
+        ([README](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/README.md?plain=1#L2)).
+        Its function returns the loudness in one ear
+        ([`model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L260-L270));
+        LISQM doubles it for the same signal at both ears.
+      - >-
+        It scales the spectrum of the signal so that the level grows with the length of the signal
+        ([`model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L38)):
+        a steady tone of T seconds enters the model with a level that is 10 log10(2T) dB above its own, 3 dB for a second
+        and 13 dB for 10 seconds.
   - metric: loudness-moore-glasberg-time-varying
     reference: iso-532-3-2023
     settings:
@@ -568,6 +618,19 @@ metrics:
         ([`glasberg2002.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/glasberg2002.py#L128-L131)).
         Each input is resampled from 48 kHz to 32 kHz with `torchaudio.functional.resample`, as the documentation
         of its Moore2016 asks.
+      - >-
+        deeuu/loudness is run with the parameter set "GM2002" of its model, which its source describes as the
+        specification used by Glasberg and Moore (2002), with the excitation patterns of ANSI S3.4-2007. Its own default is
+        another set. The outer and middle ear are a high-pass filter and a weighting of the spectrum, the default of the
+        model, and not the filter of the paper
+        ([`DynamicLoudnessGM2002.h`](https://github.com/deeuu/loudness/blob/82de790f79c5b358040861e8bdb906a55009b117/src/models/DynamicLoudnessGM2002.h#L33-L67)).
+        LISQM gives it 0.2 s of silence after the signal, as the project's Python class does
+        ([`extractors.py`](https://github.com/deeuu/loudness/blob/82de790f79c5b358040861e8bdb906a55009b117/src/python/extractors.py#L88-L99)).
+      - >-
+        NumpyLibforPsychoAcoustic adds up the lines of its spectra, 15.6 Hz apart, as a power per hertz without multiplying
+        them by that distance
+        ([`model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L329-L334)):
+        a steady tone enters the model with a level that is 11.9 dB below its own.
   - metric: psychoacoustic-annoyance
     reference: zwicker-fastl-1999
     settings:
@@ -670,13 +733,16 @@ not_run:
     projects: [psychoacoustic-parameters-measurer]
     metrics: [sharpness, fluctuation-strength-osses, psychoacoustic-annoyance]
   - text: >-
-      NumpyLibforPsychoAcoustic reads a data file by a path relative to the working folder
-      ([`Models/model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L82))
-      and writes a file there whenever a model is made
-      ([`Models/_dataPreparator.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/_dataPreparator.py#L93-L99)),
-      so it runs only inside its own folder, with the right to write there. The runs keep a project's code
-      read-only, and no runner is written for it yet.
-    projects: [numpylib-psychoacoustic]
+      Not computed for a whole sound: the engine of Kirin Hypha gives the sharpness over time, from the specific
+      loudness of every half millisecond, and none from the stationary specific loudness, which is compared here.
+    projects: [kirin-hypha]
+    metrics: [sharpness]
+  - text: >-
+      The functions of iso532_2_loudness for ISO 532-2 take a spectrum or third-octave band levels, not a signal. Its
+      analyser of a signal gives the loudness level of every 100 ms of it, with a faster approximate calculation, for the
+      loudness normalisation of music
+      ([`analyzer.rs`](https://github.com/axel10/iso532_2_loudness/blob/525836e3bc0fe5ec347dd706836a6988b429cf10/src/analyzer.rs#L17-L37)).
+    projects: [iso532-2-loudness]
   - text: >-
       PySQA Web is a web application: a server computes its metrics, and the browser its annoyance models. No
       runner is written for it yet.
@@ -702,7 +768,8 @@ not_run:
       `tv2018` of iso532-3 is MATLAB code that draws a figure at every call
       ([the line](https://github.com/js2251/iso532-3/blob/8acf77ae98e866e7320c17230015596839fd7540/tv2018.m#L53)), and
       the GNU Octave of LISQM's runs has no graphics; the computation itself took it about 45 s for one second of a
-      pure tone. It waits for a run in MATLAB by the Validation workflow.
+      pure tone and 3 minutes for one second of noise, which would be more than a day for the samples. It waits for a run
+      in MATLAB by the Validation workflow.
     projects: [js2251-iso532-3]
   - text: >-
       MATLAB code, some of it also for GNU Octave or with ports to Python beside it, for which no runner is
@@ -713,10 +780,8 @@ not_run:
       Julia packages, for which no runner is written yet.
     projects: [psychoacousticmetrics-jl, zwickerloudness-jl]
   - text: >-
-      Code in Rust, C#, C or C++, which has to be built first and needs an adapter written for it. No runner is
-      written yet.
-    projects: [deeuu-loudness, iso532-2-loudness, kirin-hypha, mosqito-net, soundpalette,
-               zwickerloudness-sourceforge]
+      A C program that is published as an archive on SourceForge, for which no runner is written yet.
+    projects: [zwickerloudness-sourceforge]
 
 # How the values of different implementations are compared on the website.
 comparison:

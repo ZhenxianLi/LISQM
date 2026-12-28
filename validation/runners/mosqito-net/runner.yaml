@@ -1,0 +1,58 @@
+# Mosqito.NET, run by LISQM (validation/README.md). A C# library that is not published as a package: it is built from
+# the source at the commit below, with LISQM's own program in program/, which calls the functions named here; run.py
+# starts that program for every value.
+project: mosqito-net
+version: "commit 28e1ac8"
+source:
+  git: https://github.com/onur-akaydin/Mosqito.NET
+  ref: master
+  commit: 28e1ac8d1ae199ed2df34fa76ddd63342b5c4674
+environment:
+  kind: python
+  python: "3.13"
+  # The container in which the adapter and the program are run.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [numpy]
+  requirements: requirements.txt
+  build:
+    # Run in a copy of the checkout, in a container of the .NET SDK. The packages are those of the project file
+    # (MathNet.Numerics 5.0.0, NAudio 2.3.0); the program is one file with the .NET runtime in it.
+    image: mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+    files: [program/Program.cs, program/lisqm-mosqito-net.csproj]
+    command:
+      - cp -r /runner/program lisqm
+      - "&& DOTNET_CLI_TELEMETRY_OPTOUT=1 dotnet publish lisqm/lisqm-mosqito-net.csproj -c Release -r linux-x64"
+      - --self-contained true -p:PublishSingleFile=true -o publish
+      - "&& cp publish/lisqm-mosqito-net {out}/"
+    program: lisqm-mosqito-net
+command: ["{interpreter}", "-I", "run.py"]
+# The ECMA-418-2 roughness needs about 0.2 GB for a second of sound (the longest has 33 s), and .NET takes at most
+# three quarters of the container's memory.
+memory: 14
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N: Sq.LoudnessZwst(signal, fs, field).N
+      N_t: Sq.LoudnessZwtv(signal, fs, field).N
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      S: Sq.SharpnessDinSt(signal, fs, SharpnessWeighting.Din, field)
+  roughness-daniel-weber:
+    reference: daniel-weber-1997
+    calls:
+      # Frames of 200 ms with the default overlap of 0.5 (every 100 ms).
+      R_t: Sq.RoughnessDw(signal, fs).R
+  loudness-ecma-418-2--ecma-418-2-ed2:
+    reference: ecma-418-2-ed2
+    calls:
+      # The single value of the whole signal (one channel), with its default blocks.
+      N: Sq.LoudnessEcma(signal, fs).N
+  roughness-ecma-418-2--ecma-418-2-ed2:
+    reference: ecma-418-2-ed2
+    calls:
+      # The single value of the whole signal (one channel): the 90th percentile of its roughness versus time.
+      R: Sq.RoughnessEcma(signal, fs).R
+notes:
+  - The calls are those of the runner of MoSQITo, of which Mosqito.NET is a port, with the same names.

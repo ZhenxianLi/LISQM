@@ -1,0 +1,41 @@
+# NumpyLibforPsychoAcoustic, run by LISQM (validation/README.md). The project has no package and no release: run.py
+# imports Models/model.py from a checkout of the repository at the commit below, and calls the functions below on
+# every input.
+project: numpylib-psychoacoustic
+version: "commit b748c06"
+source:
+  git: https://github.com/Ryrybros/NumpyLibforPsychoAcoustic
+  ref: main
+  commit: b748c06a7ee8eb7602885e1de351ee3daa503ec5
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  # The repository names no versions; these are the packages that Models/model.py imports.
+  direct: [numpy, scipy, matplotlib]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py", "{source}"]
+# glasberg2002 keeps the spectra of all frames of a sound: about 0.5 GB for a second of sound.
+memory: 14
+metrics:
+  loudness-moore-glasberg--moore-1997:
+    reference: moore-1997
+    calls:
+      N: 2 * model(free).moore1997(signal, fs=fs).Loudness.monauralLoudness
+  loudness-moore-glasberg-time-varying--glasberg-moore-2002:
+    reference: glasberg-moore-2002
+    calls:
+      LTL_t: model(free).glasberg2002(signal, fs=fs).LTL
+      STL_t: model(free).glasberg2002(signal, fs=fs).STL
+notes:
+  - The signal is passed in Pa at 48 kHz; both functions resample it to 32 kHz themselves (scipy.signal.resample_poly).
+  - >-
+    moore1997 returns the loudness in one ear. The adapter doubles it for the same signal at both ears, as
+    glasberg2002 does itself.
+  - >-
+    `free` is False for a diffuse field. The filter of the outer and middle ear is the one for a free field in
+    either case (Models/model.py, lines 152 and 280).
+  - >-
+    The code reads data/Glasberg2002.json from, and writes a text file (gfg.txt) to, the folder that it is run in. The
+    adapter runs it in a temporary folder with a link to the repository's data/.
