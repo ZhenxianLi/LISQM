@@ -1190,8 +1190,8 @@ def check_short(r: dict) -> str:
 
 
 def check_lines(r: dict, run: dict | None = None) -> list[str]:
-    """The comparison with the values of a standard and of the definitions of units, for one implementation or,
-    when run is None, for all (plain text sentences)."""
+    """The comparison with the values of a standard, of the definitions of units and with calculated ones, for one
+    implementation or, when run is None, for all (plain text sentences)."""
     out = []
     names = {q["id"]: q["name"] for q in r["quantities"]}
     for sid, by_q in r["checks"].items():
@@ -1220,7 +1220,10 @@ def check_lines(r: dict, run: dict | None = None) -> list[str]:
                              + (", for which no tolerance is given" if src.get("kind") == "standard" else ""))
         if parts:
             who = "" if run is not None else ("every implementation: " if len(r["runs"]) > 1 else "")
-            out.append(f"{src.get('name', sid)}: {who}{'; '.join(parts)}.")
+            what = src.get("name", sid)
+            if src.get("kind") == "calculated":
+                what = f"Against the values calculated for {what[0].lower()}{what[1:]}"
+            out.append(f"{what}: {who}{'; '.join(parts)}.")
     return out
 
 

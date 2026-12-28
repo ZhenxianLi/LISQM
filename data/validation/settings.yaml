@@ -1141,6 +1141,11 @@ metrics:
         side of the tone ([the code](https://github.com/python-acoustics/python-acoustics/blob/v0.2.6/acoustics/standards/iso_1996_2_2007.py#L93-L110)). This is one and a half times the critical band, and makes the level of
         the noise about 1.8 dB higher.
       - >-
+        Both give −1.8 dB as the correction of the level of a tone for the Hann window, and subtract it
+        ([the line](https://github.com/python-acoustics/python-acoustics/blob/v0.2.6/acoustics/standards/iso_1996_2_2007.py#L505)),
+        which makes the level of the tone 1.8 dB higher. In the audibility, this and the item above nearly cancel each
+        other.
+      - >-
         Both look for tones up to half the sampling rate unless they are told where to stop. LISQM set the limit to
         20 kHz: without it, the edge of the recordings and of the noises near 20 kHz counted as a tone. Edges below
         20 kHz still do, such as that of a band of noise or of a recording without high frequencies.
