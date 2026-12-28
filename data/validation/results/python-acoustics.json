@@ -1,0 +1,572 @@
+{
+ "runner": "python-acoustics",
+ "project": "python-acoustics",
+ "version": "0.2.6",
+ "source": {
+  "git": "https://github.com/python-acoustics/python-acoustics",
+  "ref": "v0.2.6",
+  "commit": "3147c6f579e4de5dbf60ba15ae7381cf1a84e0b1"
+ },
+ "environment_kind": "python",
+ "date": "2026-12-28",
+ "inputs": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
+ "harness": "a22e0979e449960e158b39cd9e2858e43e2d8aaa",
+ "run": "",
+ "environment": {
+  "runtime": "Python 3.10.22",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.36",
+  "packages": {
+   "cycler": "0.12.1",
+   "fonttools": "4.65.0",
+   "kiwisolver": "1.5.1",
+   "matplotlib": "3.5.2",
+   "numpy": "1.23.0",
+   "packaging": "26.4",
+   "pandas": "1.4.3",
+   "pillow": "12.3.0",
+   "pip": "23.0.1",
+   "pyparsing": "3.3.4",
+   "python-dateutil": "3.0.0",
+   "pytz": "2026.6",
+   "scipy": "1.8.1",
+   "setuptools": "79.0.1",
+   "six": "1.16.0",
+   "tabulate": "0.8.10",
+   "tzdata": "2026.6"
+  }
+ },
+ "metrics": {
+  "tonal-audibility-iso-1996-2": {
+   "reference": "iso-1996-2-2007",
+   "calls": {
+    "dLta": "Tonality(signal, fs).determine_noise_pauses(end=20000).analyse().dominant_tone.critical_band.tonal_audibility",
+    "Kt": "Tonality(signal, fs).determine_noise_pauses(end=20000).analyse().dominant_tone.critical_band.adjustment"
+   },
+   "values": {
+    "am-white-4hz-60": {
+     "Kt": null,
+     "dLta": null
+    },
+    "am-white-70hz-60": {
+     "Kt": 0.0,
+     "dLta": -11.8274,
+     "dLta_f": 3274.0
+    },
+    "antwerp-0566": {
+     "Kt": 0.0,
+     "dLta": 2.33425,
+     "dLta_f": 17800.0
+    },
+    "antwerp-0571": {
+     "Kt": 0.512591,
+     "dLta": 4.51259,
+     "dLta_f": 17655.0
+    },
+    "antwerp-0668": {
+     "Kt": 0.0,
+     "dLta": 1.4039,
+     "dLta_f": 15950.0
+    },
+    "antwerp-0960": {
+     "Kt": 2.68369,
+     "dLta": 6.68369,
+     "dLta_f": 292.0
+    },
+    "antwerp-1558": {
+     "Kt": 0.447548,
+     "dLta": 4.44755,
+     "dLta_f": 14445.0
+    },
+    "band-1k-2560hz-60": {
+     "Kt": 0.0,
+     "dLta": 0.485243,
+     "dLta_f": 11604.0
+    },
+    "band-1k-30hz-60": {
+     "Kt": 0.0,
+     "dLta": 0.108858,
+     "dLta_f": 6388.0
+    },
+    "band-1k-60": {
+     "Kt": 0.0,
+     "dLta": 0.990508,
+     "dLta_f": 9397.0
+    },
+    "band-1k-640hz-60": {
+     "Kt": 0.0,
+     "dLta": 0.876653,
+     "dLta_f": 16510.0
+    },
+    "band-1k-80": {
+     "Kt": 6.0,
+     "dLta": 19.1353,
+     "dLta_f": 982.0
+    },
+    "band-250-60": {
+     "Kt": 0.0,
+     "dLta": 1.01079,
+     "dLta_f": 18228.0
+    },
+    "band-4k-60": {
+     "Kt": 0.0,
+     "dLta": 0.677747,
+     "dLta_f": 1686.0
+    },
+    "band-8k-60": {
+     "Kt": 6.0,
+     "dLta": 41.4475,
+     "dLta_f": 10381.0
+    },
+    "ccsm-001": {
+     "Kt": 6.0,
+     "dLta": 68.8288,
+     "dLta_f": 3463.0
+    },
+    "ccsm-002": {
+     "Kt": 6.0,
+     "dLta": 103.173,
+     "dLta_f": 201.0
+    },
+    "ccsm-003": {
+     "Kt": 6.0,
+     "dLta": 16.1248,
+     "dLta_f": 10874.0
+    },
+    "ccsm-004": {
+     "Kt": 6.0,
+     "dLta": 23.4438,
+     "dLta_f": 1620.0
+    },
+    "ccsm-005": {
+     "Kt": 6.0,
+     "dLta": 33.1363,
+     "dLta_f": 3499.0
+    },
+    "ccsm-006": {
+     "Kt": 6.0,
+     "dLta": 27.3437,
+     "dLta_f": 11056.0
+    },
+    "ccsm-007": {
+     "Kt": 6.0,
+     "dLta": 56.7812,
+     "dLta_f": 3035.0
+    },
+    "ccsm-008": {
+     "Kt": 6.0,
+     "dLta": 22.9305,
+     "dLta_f": 4467.0
+    },
+    "ccsm-009": {
+     "Kt": 6.0,
+     "dLta": 26.7311,
+     "dLta_f": 701.0
+    },
+    "ccsm-010": {
+     "Kt": 6.0,
+     "dLta": 65.8363,
+     "dLta_f": 5157.0
+    },
+    "ccsm-011": {
+     "Kt": 6.0,
+     "dLta": 23.8579,
+     "dLta_f": 10956.0
+    },
+    "ccsm-012": {
+     "Kt": 6.0,
+     "dLta": 14.7885,
+     "dLta_f": 6943.0
+    },
+    "ccsm-013": {
+     "Kt": 6.0,
+     "dLta": 58.1675,
+     "dLta_f": 2546.0
+    },
+    "ccsm-014": {
+     "Kt": 6.0,
+     "dLta": 15.504,
+     "dLta_f": 2889.0
+    },
+    "ccsm-015": {
+     "Kt": 6.0,
+     "dLta": 16.0639,
+     "dLta_f": 10899.0
+    },
+    "ccsm-016": {
+     "Kt": 6.0,
+     "dLta": 33.5283,
+     "dLta_f": 4744.0
+    },
+    "ccsm-017": {
+     "Kt": 6.0,
+     "dLta": 24.749,
+     "dLta_f": 4803.0
+    },
+    "ccsm-018": {
+     "Kt": 6.0,
+     "dLta": 17.5276,
+     "dLta_f": 10800.0
+    },
+    "ccsm-019": {
+     "Kt": 6.0,
+     "dLta": 43.8193,
+     "dLta_f": 5850.0
+    },
+    "ccsm-020": {
+     "Kt": 6.0,
+     "dLta": 26.3709,
+     "dLta_f": 6990.0
+    },
+    "ccsm-021": {
+     "Kt": 6.0,
+     "dLta": 25.8156,
+     "dLta_f": 10984.0
+    },
+    "ccsm-022": {
+     "Kt": 6.0,
+     "dLta": 19.0614,
+     "dLta_f": 17101.0
+    },
+    "ccsm-068": {
+     "Kt": 0.0,
+     "dLta": 1.42577,
+     "dLta_f": 16066.0
+    },
+    "ccsm-072": {
+     "Kt": 0.0,
+     "dLta": 2.06465,
+     "dLta_f": 1652.0
+    },
+    "ccsm-073": {
+     "Kt": 5.62681,
+     "dLta": 9.62681,
+     "dLta_f": 184.0
+    },
+    "ccsm-083": {
+     "Kt": 1.96086,
+     "dLta": 5.96086,
+     "dLta_f": 115.0
+    },
+    "ccsm-086": {
+     "Kt": 6.0,
+     "dLta": 17.243,
+     "dLta_f": 83.0
+    },
+    "ccsm-087": {
+     "Kt": 6.0,
+     "dLta": 38.0214,
+     "dLta_f": 788.0
+    },
+    "ccsm-090": {
+     "Kt": 6.0,
+     "dLta": 16.5352,
+     "dLta_f": 3155.0
+    },
+    "ccsm-103": {
+     "Kt": 4.67186,
+     "dLta": 8.67186,
+     "dLta_f": 5.0
+    },
+    "ccsm-104": {
+     "Kt": 0.28519,
+     "dLta": 4.28519,
+     "dLta_f": 6289.0
+    },
+    "ccsm-131": {
+     "Kt": 6.0,
+     "dLta": 14.9826,
+     "dLta_f": 212.0
+    },
+    "ccsm-133": {
+     "Kt": 6.0,
+     "dLta": 16.8593,
+     "dLta_f": 16992.0
+    },
+    "ccsm-135": {
+     "Kt": 6.0,
+     "dLta": 21.4826,
+     "dLta_f": 16867.0
+    },
+    "ccsm-137": {
+     "Kt": 2.55654,
+     "dLta": 6.55654,
+     "dLta_f": 92.0
+    },
+    "ccsm-141": {
+     "Kt": 6.0,
+     "dLta": 49.1113,
+     "dLta_f": 256.0
+    },
+    "ccsm-142": {
+     "Kt": 6.0,
+     "dLta": 12.0686,
+     "dLta_f": 734.0
+    },
+    "ccsm-144": {
+     "Kt": 6.0,
+     "dLta": 14.6318,
+     "dLta_f": 260.0
+    },
+    "ccsm-152": {
+     "Kt": 6.0,
+     "dLta": 38.7452,
+     "dLta_f": 855.0
+    },
+    "ccsm-153": {
+     "Kt": 6.0,
+     "dLta": 32.8193,
+     "dLta_f": 284.0
+    },
+    "chalmers-combustion-2": {
+     "Kt": 6.0,
+     "dLta": 17.0435,
+     "dLta_f": 65.0
+    },
+    "chalmers-multi-tone-2": {
+     "Kt": 6.0,
+     "dLta": 81.1256,
+     "dLta_f": 5968.0
+    },
+    "chalmers-noise-2": {
+     "Kt": null,
+     "dLta": null
+    },
+    "chalmers-two-tone-2": {
+     "Kt": 6.0,
+     "dLta": 88.5627,
+     "dLta_f": 1378.0
+    },
+    "ecma-busy-street": {
+     "Kt": 0.0,
+     "dLta": 2.03398,
+     "dLta_f": 411.0
+    },
+    "ecma-park-drone": {
+     "Kt": 0.0,
+     "dLta": -4.35847,
+     "dLta_f": 137.0
+    },
+    "ecma-train-station": {
+     "Kt": null,
+     "dLta": null
+    },
+    "ev-100": {
+     "Kt": 0.0,
+     "dLta": -2.83803,
+     "dLta_f": 347.0
+    },
+    "ev-132": {
+     "Kt": 0.0,
+     "dLta": -11.4585,
+     "dLta_f": 458.0
+    },
+    "ev-40": {
+     "Kt": 0.0,
+     "dLta": 1.06424,
+     "dLta_f": 793.0
+    },
+    "events-pink-fast": {
+     "Kt": 0.0,
+     "dLta": -9.10212,
+     "dLta_f": 9531.0
+    },
+    "events-pink-slow": {
+     "Kt": 0.0,
+     "dLta": -11.0444,
+     "dLta_f": 2467.0
+    },
+    "flyover-2-a319": {
+     "Kt": 0.0,
+     "dLta": 1.59876,
+     "dLta_f": 6582.0
+    },
+    "flyover-3-b737": {
+     "Kt": 0.0,
+     "dLta": -1.30169,
+     "dLta_f": 5872.0
+    },
+    "flyover-4-b737": {
+     "Kt": 0.0,
+     "dLta": -2.55672,
+     "dLta_f": 318.0
+    },
+    "flyover-6-f70": {
+     "Kt": 0.0,
+     "dLta": -1.05387,
+     "dLta_f": 7581.0
+    },
+    "hummer-measured": {
+     "Kt": 6.0,
+     "dLta": 30.1528,
+     "dLta_f": 425.0
+    },
+    "hummer-model": {
+     "Kt": 6.0,
+     "dLta": 67.2987,
+     "dLta_f": 424.0
+    },
+    "icev-100": {
+     "Kt": 6.0,
+     "dLta": 13.3073,
+     "dLta_f": 177.0
+    },
+    "icev-132": {
+     "Kt": 6.0,
+     "dLta": 17.2186,
+     "dLta_f": 234.0
+    },
+    "icev-40": {
+     "Kt": 4.18332,
+     "dLta": 8.18332,
+     "dLta_f": 85.0
+    },
+    "mosqito-tones-noise-st": {
+     "Kt": 6.0,
+     "dLta": 35.2428,
+     "dLta_f": 442.0
+    },
+    "mosqito-tones-noise-tv": {
+     "Kt": 6.0,
+     "dLta": 36.1933,
+     "dLta_f": 442.0
+    },
+    "pink-100": {
+     "Kt": 0.0,
+     "dLta": -6.45868,
+     "dLta_f": 4460.0
+    },
+    "pink-60": {
+     "Kt": 0.0,
+     "dLta": -6.45868,
+     "dLta_f": 4460.0
+    },
+    "rwth-a-10-p1-r1": {
+     "Kt": 5.22647,
+     "dLta": 9.22647,
+     "dLta_f": 38.0
+    },
+    "rwth-a-10-p2-r1": {
+     "Kt": 4.5134,
+     "dLta": 8.5134,
+     "dLta_f": 35.0
+    },
+    "rwth-a-30-p1-r1": {
+     "Kt": 0.0,
+     "dLta": -1.39304,
+     "dLta_f": 396.0
+    },
+    "rwth-a-30-p4-r1": {
+     "Kt": 4.25576,
+     "dLta": 8.25576,
+     "dLta_f": 236.0
+    },
+    "rwth-a-50-p1-r1": {
+     "Kt": 6.0,
+     "dLta": 11.449,
+     "dLta_f": 12.0
+    },
+    "rwth-a-50-p4-r1": {
+     "Kt": 0.0,
+     "dLta": 2.56063,
+     "dLta_f": 8664.0
+    },
+    "rwth-b-10-p1-r1": {
+     "Kt": 0.0,
+     "dLta": 2.20297,
+     "dLta_f": 143.0
+    },
+    "rwth-b-10-p4-r1": {
+     "Kt": 3.82453,
+     "dLta": 7.82453,
+     "dLta_f": 288.0
+    },
+    "rwth-b-30-p1-r1": {
+     "Kt": 0.0,
+     "dLta": 2.85357,
+     "dLta_f": 18650.0
+    },
+    "rwth-b-30-p4-r1": {
+     "Kt": 2.62755,
+     "dLta": 6.62755,
+     "dLta_f": 8.0
+    },
+    "rwth-b-50-p1-r1": {
+     "Kt": 0.0,
+     "dLta": 0.965787,
+     "dLta_f": 17961.0
+    },
+    "rwth-b-50-p4-r1": {
+     "Kt": 0.274323,
+     "dLta": 4.27432,
+     "dLta_f": 20.0
+    },
+    "step-pink-50-70": {
+     "Kt": 0.0,
+     "dLta": -0.146866,
+     "dLta_f": 909.0
+    },
+    "step-pink-70-50": {
+     "Kt": 0.0,
+     "dLta": -2.36511,
+     "dLta_f": 33.0
+    },
+    "tone-125-60-in-white-60": {
+     "Kt": 6.0,
+     "dLta": 25.2868,
+     "dLta_f": 125.0
+    },
+    "tone-1k-40-in-white-60": {
+     "Kt": 0.166674,
+     "dLta": 4.16667,
+     "dLta_f": 1000.0
+    },
+    "tone-1k-50-in-white-60": {
+     "Kt": 6.0,
+     "dLta": 14.0271,
+     "dLta_f": 1000.0
+    },
+    "tone-1k-70-in-white-60": {
+     "Kt": 6.0,
+     "dLta": 33.0121,
+     "dLta_f": 1000.0
+    },
+    "tones-1000-1060-in-white-60": {
+     "Kt": 6.0,
+     "dLta": 22.041,
+     "dLta_f": 1000.0
+    },
+    "train-13": {
+     "Kt": 0.0,
+     "dLta": -5.58177,
+     "dLta_f": 240.0
+    },
+    "train-15": {
+     "Kt": 0.0,
+     "dLta": 1.3107,
+     "dLta_f": 1497.0
+    },
+    "train-20": {
+     "Kt": 0.0,
+     "dLta": -2.9292,
+     "dLta_f": 3141.0
+    },
+    "white-20-3k-60": {
+     "Kt": 0.0,
+     "dLta": 1.10074,
+     "dLta_f": 17615.0
+    },
+    "white-3k-20k-60": {
+     "Kt": 0.0,
+     "dLta": 1.25652,
+     "dLta_f": 186.0
+    },
+    "white-60": {
+     "Kt": 0.0,
+     "dLta": -7.86826,
+     "dLta_f": 3531.0
+    }
+   },
+   "errors": {}
+  }
+ }
+}

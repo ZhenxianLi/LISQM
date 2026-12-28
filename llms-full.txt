@@ -148,6 +148,7 @@ Projects whose code could not be opened, for example because the repository need
 - [Psychoacoustic annoyance, Widmann (1992): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.json)
 - [Psychoacoustic annoyance, More (2010): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.json)
 - [Psychoacoustic annoyance, Di et al. (2016): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.json)
+- [Tonal audibility (ISO 1996-2): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.json)
 - [Sound samples of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/samples.md): what each sample is, where it comes from, its licence and its calibration; also as [CSV](https://zhenxianli.github.io/LISQM/validation/samples.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/samples.json)
 - [Source repository](https://github.com/ZhenxianLi/LISQM)
 
@@ -2211,15 +2212,24 @@ On the map without a line, as no relation to another project listed for tonal au
 
 ## How they were validated
 
-As reported by each project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by each project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [acoustic-toolbox](https://zhenxianli.github.io/LISQM/projects/acoustic-toolbox.html), ISO 1996-2:2007: own tests only
   - Ported or adapted from [python-acoustics](https://zhenxianli.github.io/LISQM/projects/python-acoustics.html).
   - As in python-acoustics, the test of the examples in the standard is commented out.
 - [python-acoustics](https://zhenxianli.github.io/LISQM/projects/python-acoustics.html), ISO 1996-2:2007: own tests only
   - A test of the examples in the standard, using DELTA tone files, is commented out.
+  - **Run by LISQM (preview):** 28 December 2026, python-acoustics 0.2.6, 105 sound samples. No other implementation has been run yet, so there is nothing to compare with. ΔLta: python-acoustics 0.2.6 finds a tone in 102 of 105 samples. Kt: python-acoustics 0.2.6 finds a tone in 102 of 105 samples. Against the values calculated for a tone in white noise: ΔLta at most +1.35 dB (4 samples) and Kt at most +0.17 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.html).
 
 Not stated by MoSQITo; phonometry for ISO 1996-2:2017 and ISO 1996-2:2007.
+
+## Run by LISQM (preview)
+
+LISQM ran one implementation of ISO 1996-2:2007 on 105 sound samples, on 28 December 2026.
+
+[python-acoustics](https://zhenxianli.github.io/LISQM/projects/python-acoustics.html) 0.2.6 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+
+[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.html)
 
 ## References
 
@@ -5864,6 +5874,7 @@ General Python library for acousticians, published on PyPI as `acoustics`. For t
 - **Maintainers:** Frederik Rietdijk
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
+- **Run by LISQM:** version 0.2.6, 28 December 2026: [Tonal audibility (ISO 1996-2)](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.html)
 - **Entry checked:** 2026-10-08
 
 ## What it implements
@@ -5874,10 +5885,11 @@ General Python library for acousticians, published on PyPI as `acoustics`. For t
 
 ## How it was validated
 
-As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by the project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [Tonal audibility (ISO 1996-2)](https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iso-1996-2.html), ISO 1996-2:2007: own tests only
   - A test of the examples in the standard, using DELTA tone files, is commented out.
+  - **Run by LISQM (preview):** 28 December 2026, python-acoustics 0.2.6, 105 sound samples. No other implementation has been run yet, so there is nothing to compare with. ΔLta: python-acoustics 0.2.6 finds a tone in 102 of 105 samples. Kt: python-acoustics 0.2.6 finds a tone in 102 of 105 samples. Against the values calculated for a tone in white noise: ΔLta at most +1.35 dB (4 samples) and Kt at most +0.17 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.html).
 
 ## Project map
 

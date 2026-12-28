@@ -126,7 +126,8 @@ class RunsTest(unittest.TestCase):
                 if r["sources"][x["source"]].get("kind") == "dataset":  # against the median only
                     self.assertIn("Published ÷ median", page)
                 for rid, y in r["table"][x["quantity"]][x["sample"]].items():
-                    self.assertAlmostEqual(x["_diff"][rid], 100 * (y - x["value"]) / x["value"])
+                    gap = y - x["value"]  # in dB for a level, else in per cent of the published value
+                    self.assertAlmostEqual(x["_diff"][rid], gap if r["level"] else 100 * gap / x["value"])
                     if "low" in x:
                         self.assertEqual(x["_within"][rid], x["low"] <= y <= x["high"])
                 # not part of the median
@@ -190,8 +191,7 @@ class RunsTest(unittest.TestCase):
         """The pages and files of the quantities in dB: differences in dB, "no tone" where none was found (a result,
         unlike a missing value) with the counts, the frequency of each tone, and one mark for a class on every page."""
         levels = {mid: r for mid, r in self.index.runs.items() if r["level"]}
-        if not levels:
-            self.skipTest("no results of a quantity in dB are collected yet")
+        self.assertTrue(levels)
         classes = [k["id"] for k in self.index.validation["samples"]["classes"]]
         for mid, r in levels.items():
             folder = self.site / "validation"
@@ -457,8 +457,9 @@ class RunsTest(unittest.TestCase):
                 for s in r["samples"]:
                     values = r["table"][q["id"]].get(s["id"], {}).values()
                     if len(values) > 1:
-                        size, gap = V.pair_percent(min(values), max(values)), max(values) - min(values)
-                        if size < 1 or gap >= 0.01:
+                        gap = max(values) - min(values)
+                        size = gap if r["level"] else V.pair_percent(min(values), max(values))
+                        if r["level"] or size < 1 or gap >= 0.01:
                             sizes[s["id"]], gaps[s["id"]] = round(size, 9), gap
                 top = [sid for sid, size in sizes.items() if size == max(sizes.values())]
                 first = next(sid for sid in top if gaps[sid] == max(gaps[x] for x in top))
@@ -683,17 +684,21 @@ class RunsTest(unittest.TestCase):
             folder = self.site / "validation"
             data = json.loads((folder / f"{mid}.json").read_text(encoding="utf-8"), parse_constant=self.fail)
             text = (folder / f"{mid}.csv").read_text(encoding="utf-8")
-            self.assertTrue(text.startswith("sample,class,category,sample_source,quantity,unit,implementation,"
-                                            "version,value,error,median,difference_percent\n"), mid)
+            difference = "difference" if r["level"] else "difference_percent"
+            tones = [k for k, field in (("frequency", "frequency"), ("found", "none"))
+                     if any(q.get(field) for q in r["quantities"])]
+            self.assertEqual(text.split("\n", 1)[0].split(","),
+                             ["sample", "class", "category", "sample_source", "quantity", "unit", "implementation",
+                              "version", "value", "error", "median", difference, *tones], mid)
             pages = [(folder / f"{mid}{end}").read_text(encoding="utf-8") for end in (".html", ".md")]
             if mid not in single:
                 self.assertTrue(data["comparison"], mid)
                 continue
             self.assertEqual(data["comparison"], [], mid)
             for q in r["quantities"]:
-                self.assertEqual((data["median"][q["id"]], data["difference_percent"][q["id"]]), ({}, {}), mid)
+                self.assertEqual((data["median"][q["id"]], data[difference][q["id"]]), ({}, {}), mid)
             for row in csv.DictReader(io.StringIO(text)):
-                self.assertEqual((row["median"], row["difference_percent"]), ("", ""), mid)
+                self.assertEqual((row["median"], row[difference]), ("", ""), mid)
             for page in pages:
                 self.assertIn("Empty here: the values of a single implementation are not compared.", page)
                 self.assertNotIn("in per cent of the median", page)
@@ -800,16 +805,27 @@ class RunsTest(unittest.TestCase):
             fold = f'<details class="fold"><summary><span class="q">All {n} pairs</span></summary>'
             self.assertEqual(fold in page, n > render_html.MANY_PAIRS, mid)  # a long table of pairs is folded away
             exported = json.loads((self.site / "validation" / f"{mid}.json").read_text(encoding="utf-8"))
-            self.assertEqual(exported["values"], r["table"])
+            # Every value, and null where an implementation found nothing ("no tone").
+            values = {q: {s: {k: x for k, x in by.items() if x is not None} for s, by in samples.items()}
+                      for q, samples in exported["values"].items()}
+            self.assertEqual({q: {s: by for s, by in samples.items() if by} for q, samples in values.items()}, r["table"])
+            nothing = {(q, s, k) for q, samples in exported["values"].items() for s, by in samples.items()
+                       for k, x in by.items() if x is None}
+            self.assertEqual(nothing, {(q, s, k) for q, samples in r["absent"].items() for s, by in samples.items()
+                                       for k in by})
             self.assertEqual(exported.get("status", "").startswith("preview"), describe.is_preview(self.index))
             rows = list(csv.DictReader(io.StringIO((self.site / "validation" / f"{mid}.csv").read_text())))
             errors = sum(1 for q in r["quantities"] for s in r["samples"] for run in r["runs"]
                          if run["result"]["runner"] not in r["table"][q["id"]].get(s["id"], {})
                          and s["id"] in run["errors"])
-            self.assertEqual(len(rows), sum(len(vals) for q in r["table"].values() for vals in q.values()) + errors)
-            for row in rows:  # a value, or the error that the implementation gave instead
-                if row["error"]:
+            errors -= sum(s["id"] in run["errors"] and run["result"]["runner"] in r["absent"][q["id"]].get(s["id"], [])
+                          for q in r["quantities"] for s in r["samples"] for run in r["runs"])
+            self.assertEqual(len(rows), sum(len(vals) for q in r["table"].values() for vals in q.values()) + errors
+                             + len(nothing))
+            for row in rows:  # a value, the error that the implementation gave instead, or that it found nothing
+                if row["error"] or row.get("found"):
                     self.assertEqual(row["value"], "")
+                    self.assertFalse(row["error"] and row.get("found"))
                 else:
                     self.assertTrue(math.isfinite(float(row["value"])))
             # Corrections go through an issue form that knows the page.
