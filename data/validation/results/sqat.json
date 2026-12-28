@@ -10,7 +10,7 @@
  "environment_kind": "matlab",
  "date": "2026-12-28",
  "inputs": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
- "harness": "72111ad771c52ed2db124486d3b1b683e4332743",
+ "harness": "75671a3dbbb953c953c2c459c113e0aa6029e6d2",
  "run": "",
  "environment": {
   "runtime": "GNU Octave 11.1.0",
@@ -5679,6 +5679,87 @@
     "ccsm-073": "PA: for x^y, only square matrix arguments are permitted and one argument must be scalar.  Use .^ for elementwise power.",
     "sine-1k-60-short": "PA: sort_input(1): out of bound 0 (dimensions are 0x1)"
    }
+  },
+  "epnl": {
+   "reference": "cfr-14-part-36",
+   "calls": {
+    "EPNL": "EPNL_FAR_Part36(signal, fs).EPNL"
+   },
+   "values": {
+    "antwerp-0566": {
+     "EPNL": 81.5012
+    },
+    "antwerp-0571": {
+     "EPNL": 83.9612
+    },
+    "antwerp-0668": {
+     "EPNL": 81.2732
+    },
+    "antwerp-0960": {
+     "EPNL": 89.4374
+    },
+    "antwerp-1558": {
+     "EPNL": 83.9047
+    },
+    "flyover-2-a319": {
+     "EPNL": 100.145
+    },
+    "flyover-3-b737": {
+     "EPNL": 97.9188
+    },
+    "flyover-4-b737": {
+     "EPNL": 98.0818
+    },
+    "flyover-6-f70": {
+     "EPNL": 93.7426
+    },
+    "rwth-a-10-p1-r1": {
+     "EPNL": 63.902
+    },
+    "rwth-a-10-p2-r1": {
+     "EPNL": 63.1477
+    },
+    "rwth-a-30-p1-r1": {
+     "EPNL": 66.3751
+    },
+    "rwth-a-30-p4-r1": {
+     "EPNL": 67.9692
+    },
+    "rwth-a-50-p1-r1": {
+     "EPNL": 70.3935
+    },
+    "rwth-a-50-p4-r1": {
+     "EPNL": 69.4838
+    },
+    "rwth-b-10-p1-r1": {
+     "EPNL": 61.3451
+    },
+    "rwth-b-10-p4-r1": {
+     "EPNL": 62.4864
+    },
+    "rwth-b-30-p1-r1": {
+     "EPNL": 64.9728
+    },
+    "rwth-b-30-p4-r1": {
+     "EPNL": 65.3801
+    },
+    "rwth-b-50-p1-r1": {
+     "EPNL": 69.6656
+    },
+    "rwth-b-50-p4-r1": {
+     "EPNL": 69.4896
+    },
+    "train-13": {
+     "EPNL": 81.0034
+    },
+    "train-15": {
+     "EPNL": 94.8253
+    },
+    "train-20": {
+     "EPNL": 96.342
+    }
+   },
+   "errors": {}
   }
  }
 }
