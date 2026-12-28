@@ -437,9 +437,13 @@ class RunsTest(unittest.TestCase):
             for run in r["runs"]:
                 rid = run["result"]["runner"]
                 for q in r["quantities"]:
-                    x = run["summary"][q["id"]]
+                    x = run["summary"].get(q["id"])
                     rows = r["table"][q["id"]].values()
-                    self.assertEqual(x["n"], sum(rid in row and len(row) > 1 for row in rows))
+                    compared = sum(rid in row and len(row) > 1 for row in rows)
+                    if x is None:  # an implementation that does not give this quantity
+                        self.assertEqual(compared, 0, f"{mid} {rid} {q['id']}")
+                        continue
+                    self.assertEqual(x["n"], compared)
                     if x["marked"]:
                         seen += x["n"] < len(r["samples"])
                         for page in pages + metric:
@@ -671,10 +675,12 @@ class RunsTest(unittest.TestCase):
                 self.assertEqual(data["values"], r["table"])
                 self.assertIn('<h2 id="compare">', page)
             self.assertIn("validation.js?v=", page)
-            for run in r["runs"]:  # every implementation in the table of pairs, once against each other
-                rid = run["result"]["runner"]
-                self.assertEqual(page.count(f'data-x="{rid}"') + page.count(f'data-y="{rid}"'),
-                                 (len(r["runs"]) - 1) * len(r["quantities"]), f"{mid} {rid}")
+            for rid in r["ids"]:  # in the table of pairs once with every other, for each quantity that both have
+                pairs = sum(any(rid in row and other in row for row in r["table"][q["id"]].values())
+                            for q in r["quantities"] for other in r["ids"] if other != rid)
+                self.assertEqual(pairs > 0, len(r["runs"]) > 1, f"{mid} {rid}")
+                cells = page.count(f'data-x="{rid}"') + page.count(f'data-y="{rid}"')
+                self.assertEqual(cells, pairs, f"{mid} {rid}")
             exported = json.loads((self.site / "validation" / f"{mid}.json").read_text(encoding="utf-8"))
             self.assertEqual(exported["values"], r["table"])
             self.assertEqual(exported.get("status", "").startswith("preview"), describe.is_preview(self.index))
