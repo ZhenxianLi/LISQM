@@ -9,7 +9,7 @@
  "environment_kind": "python",
  "date": "2026-12-28",
  "inputs": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
- "harness": "6ef0b29a84355ace745e2d25ed855373bf10d13d",
+ "harness": "2879b64532301fc2c6d761356e9d4e9489a8f051",
  "run": "",
  "environment": {
   "runtime": "Python 3.14.11",
@@ -875,8 +875,8 @@
   "loudness-moore-glasberg-time-varying--moore-2016": {
    "reference": "moore-2016",
    "calls": {
-    "LTL_t": "Moore2016(fs=32000, outer_middle_ear_kwargs= \"field_type\": field )(torch.stack([signal32, signal32])[None])[1][0]",
-    "STL_t": "Moore2016(fs=32000, outer_middle_ear_kwargs= \"field_type\": field )(torch.stack([signal32, signal32])[None])[0][0]"
+    "LTL_t": "Moore2016(fs=32000, outer_middle_ear_kwargs={\"field_type\": field})(torch.stack([signal32, signal32])[None])[1][0]",
+    "STL_t": "Moore2016(fs=32000, outer_middle_ear_kwargs={\"field_type\": field})(torch.stack([signal32, signal32])[None])[0][0]"
    },
    "values": {
     "am-1k-150hz-60": {
