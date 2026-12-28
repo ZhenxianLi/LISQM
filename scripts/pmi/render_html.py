@@ -2443,10 +2443,10 @@ def run_page(index: Index, mid: str) -> str:
     # Every value, one quantity at a time
     parts.append('<h2 id="values">Values</h2>')
     unit = r["quantities"][0]["unit"] if r["quantities"] else ""
-    parts.append("<p>The value that the implementation returned for each sample. Open one quantity at a time.</p>"
-                 if single else
+    each = " Open one quantity at a time." if len(r["quantities"]) > 1 else ""
+    parts.append(f"<p>The value that the implementation returned for each sample.{each}</p>" if single else
                  "<p>For each sample: the median of all the implementations, then each value with its difference "
-                 "from the median. Open one quantity at a time.</p>")
+                 f"from the median.{each}</p>")
     parts.append('<form class="values-filter small" hidden onsubmit="return false"><label><span>Filter samples</span> '
                  '<input type="search" name="text" autocomplete="off"></label>'
                  + ("" if single else ' <label><input type="checkbox" name="marked"> only samples with a marked '
