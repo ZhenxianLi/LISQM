@@ -876,11 +876,13 @@ INSTALL_TOOLS = {"pip", "setuptools", "wheel"}
 
 
 def run_environment(run: dict) -> str:
-    """Where the code ran: "Python 3.13.18, 14 packages pinned", "GNU Octave 8.4.0"."""
+    """Where the code ran: "Python 3.13.18, 14 packages pinned", "GNU Octave 11.1.0, signal 1.4.7"."""
     env = run["result"].get("environment") or {}
     text = env.get("runtime") or run["result"].get("environment_kind", "")
-    n = len([k for k in env.get("packages") or {} if k.lower() not in INSTALL_TOOLS])
-    return text + (f", {plural(n, 'package')} pinned" if n else "")
+    packages = {k: v for k, v in (env.get("packages") or {}).items() if k.lower() not in INSTALL_TOOLS}
+    if run["result"].get("environment_kind") == "matlab":  # MATLAB's toolboxes, Octave's packages
+        return ", ".join([text, *(f"{k} {v}" for k, v in packages.items())])
+    return text + (f", {plural(len(packages), 'package')} pinned" if packages else "")
 
 
 def run_octave(run: dict) -> str:
@@ -1266,7 +1268,8 @@ def run_method(index: Index) -> list[str]:
               "MATLAB code runs in MATLAB in the Validation workflow; the results of "
               + join_words([index.project[r["project"]]["name"] for r in octave]) + " shown here come from "
               + join_words(list(dict.fromkeys(r["environment"]["runtime"] for r in octave)))
-              + ", which runs the same code")
+              + ", which runs the same code; where it does not do what MATLAB documents for a function that the code "
+              "uses (`buffer`, `ifft` or `interp1`), it gets that function from LISQM, beside the runner")
     return [
         "Each project is run at a fixed version (a release, or a commit for code without releases), named with every "
         "result.",

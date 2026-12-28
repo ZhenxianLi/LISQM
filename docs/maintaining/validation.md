@@ -13,7 +13,7 @@ pages say so.
 |---|---|
 | The shared set of samples (`samples.yaml`), the settings, which metrics are run | the owner; agents propose |
 | A runner: `runner.yaml`, its adapter, its locked environment | an agent or a person, from the project's documentation; checked by a person before its first results are published |
-| Running the code | the Validation workflow, or `validation/run.py run` as *Reproduce a run* in validation/README.md describes (the Python runners in locked containers or, without Docker, in local virtual environments; SQAT in GNU Octave or MATLAB); never the collect job, never Refresh or Review |
+| Running the code | the Validation workflow, or `validation/run.py run` as *Reproduce a run* in validation/README.md describes (the Python runners in locked containers or, without Docker, in local virtual environments; the MATLAB runners in GNU Octave or MATLAB); never the collect job, never Refresh or Review |
 | Checking the outputs and writing `data/validation/results/` | `collect`, which runs no project code |
 | Comparing and showing the numbers | the build (`scripts/pmi/validation.py`) |
 

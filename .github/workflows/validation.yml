@@ -107,6 +107,7 @@ jobs:
         if: matrix.runner.kind == 'matlab'
         with:
           release: ${{ steps.matlab.outputs.release }}
+          products: ${{ steps.matlab.outputs.products }}
 
       - uses: matlab-actions/run-command@v3
         if: matrix.runner.kind == 'matlab'

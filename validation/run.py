@@ -87,13 +87,15 @@ def main() -> None:
             runners.load(r)  # an unknown id stops here
         print("runners=" + json.dumps([{"id": r, "kind": runners.load(r)["environment"]["kind"]} for r in chosen]))
     if args.command == "matlab":
-        # The Validation workflow's MATLAB step: the release to set up, and the statement for MathWorks' run-command
-        # action (in the runner's folder; the project's source is checked out at the pinned commit first).
+        # The Validation workflow's MATLAB step: the release and the products to set up, and the statement for
+        # MathWorks' run-command action (in the runner's folder; the project's source is checked out at the pinned
+        # commit first).
         if len(chosen) != 1 or runners.load(chosen[0])["environment"]["kind"] != "matlab":
             raise SystemExit("matlab: give the id of one MATLAB runner")
         spec = runners.load(chosen[0])
         call = runners.matlab_call(spec, args.inputs, raw_output(args.raw, spec["id"], chosen))
         print(f"release={spec['environment']['release']}")
+        print(f"products={' '.join(spec['environment'].get('products', []))}")
         print(f"command=cd('{spec['dir'].resolve()}'); {call}")
     if args.command == "stamp":
         # The Validation workflow, after its MATLAB step: the record that `run` adds to the outputs it makes.

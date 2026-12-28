@@ -29,6 +29,9 @@ except ImportError:  # the site's own requirements do not include the harness
     np = None
 
 PINNED = "python:3.13-slim@sha256:" + "0" * 64  # an image that no test pulls
+# The MATLAB runners' adapters are tried in GNU Octave, with its signal package.
+OCTAVE = shutil.which("octave") is not None and subprocess.run(
+    ["octave", "--no-gui", "--norc", "--quiet", "--eval", "pkg load signal"], capture_output=True).returncode == 0
 
 
 def with_made(raw: dict, manifest: dict, runner_id: str = "mosqito", how: str = "local python") -> dict:
@@ -924,29 +927,88 @@ class AdaptersTest(unittest.TestCase):
                 self.assertEqual(set(raw["values"]["sharpness"]), {"every"}, runner)
             self.assertEqual({m: e for m, e in raw["errors"].items() if e}, {}, runner)
 
-    @unittest.skipIf(shutil.which("octave") is None, "GNU Octave is not installed")
-    def test_matlab_adapter_in_octave(self) -> None:
-        stubs = {
-            "startup_SQAT.m": "function startup_SQAT(varargin)\nend\n",
-            "Loudness_ISO532_1.m": "function OUT = Loudness_ISO532_1(x, fs, field, method, skip, show)\n"
-                                   "OUT.Loudness = 1 + field; OUT.InstantaneousLoudness = [1; 2; 3];\nend\n",
-            "Sharpness_DIN45692.m": "function OUT = Sharpness_DIN45692(x, fs, w, field, method, skip, a, b)\n"
-                                    "OUT.Sharpness = 1.5;\nend\n",
-        }
+    def octave(self, runner: str, code: str) -> str:
+        """What GNU Octave prints for a statement run in the folder of a MATLAB runner, as the harness calls it."""
+        run = subprocess.run(["octave", "--no-gui", "--norc", "--quiet", "--eval", code], capture_output=True,
+                             cwd=ROOT / "validation" / "runners" / runner, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return run.stdout
+
+    def in_octave(self, runner: str, stubs: dict[str, str]) -> dict:
+        """The raw output of a MATLAB runner's adapter in GNU Octave, for a project that consists of stubs."""
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            (folder / "sqat").mkdir()
-            for name, code in stubs.items():
-                (folder / "sqat" / name).write_text(code, encoding="utf-8")
+            for name, code in {**stubs, "private/empty.m": ""}.items():
+                path = folder / "source" / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(code, encoding="utf-8")
             (folder / "inputs").mkdir()
             self.manifest(folder / "inputs")
-            call = f"lisqm_run('{folder / 'inputs'}', '{folder / 'raw.json'}', '{folder / 'sqat'}')"
-            subprocess.run(["octave", "--no-gui", "--norc", "--quiet", "--eval", call],
-                           cwd=ROOT / "validation" / "runners" / "sqat", check=True, capture_output=True)
-            raw = json.loads((folder / "raw.json").read_text(encoding="utf-8"))
-        self.assertEqual(raw["values"]["loudness-zwicker"], {"limited": {"N": 1, "N_t": [1, 2, 3]},
-                                                             "every": {"N": 2, "N_t": [1, 2, 3]}})
-        self.assertEqual(raw["values"]["sharpness"], {"every": {"S": 1.5}})
+            self.octave(runner, f"lisqm_run('{folder / 'inputs'}', '{folder / 'raw.json'}', '{folder / 'source'}')")
+            return json.loads((folder / "raw.json").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(OCTAVE, "GNU Octave is not installed, or without its signal package")
+    def test_matlab_adapters_in_octave(self) -> None:
+        def stub(name: str, arguments: str, *fields: str) -> dict[str, str]:
+            return {f"{name}.m": f"function OUT = {name}({arguments})\n" + "\n".join(fields) + "\nend\n"}
+
+        raw = self.in_octave("sqat", {
+            **stub("startup_SQAT", "varargin", "OUT = 1;"),
+            **stub("Loudness_ISO532_1", "x, fs, field, method, skip, show", "OUT.Loudness = 1 + field;",
+                   "OUT.InstantaneousLoudness = [1; 2; 3];", "OUT.InstantaneousSpecificLoudness = 7;",
+                   "OUT.time = 0;", "OUT.N5 = 2;", "if method == 2, printf('loudness over time\\n'); end"),
+            **stub("Sharpness_DIN45692", "x, fs, weighting, field, method, skip, a, b", "OUT.Sharpness = 1.5;"),
+            **stub("Sharpness_DIN45692_from_loudness", "N, weighting, time, skip, show", "OUT.S5 = N;"),
+            **stub("Roughness_Daniel1997", "x, fs, skip, show", "OUT.InstantaneousRoughness = [4 5]';", "OUT.R5 = 5;"),
+            **stub("FluctuationStrength_Osses2016", "x, fs, method, skip, show",
+                   "OUT.InstantaneousFluctuationStrength = method;", "OUT.FS5 = 11;"),
+            **stub("Tonality_Aures1985", "x, fs, field, skip, show", "OUT.InstantaneousTonality = zeros(0, 1);",
+                   "OUT.K5 = 13;"),
+            **stub("PsychoacousticAnnoyance_Zwicker1999_from_percentile", "N, S, R, FS",
+                   "OUT = N + 100 * S + 1e4 * R + 1e6 * FS;"),
+            **stub("PsychoacousticAnnoyance_More2010_from_percentile", "N, S, R, FS, K", "OUT = K;"),
+            **stub("PsychoacousticAnnoyance_Di2016_from_percentile", "N, S, R, FS, K", "error('not this one');"),
+        })
+        self.assertEqual(raw["values"], {
+            "loudness-zwicker": {"limited": {"N": 1, "N_t": [1, 2, 3]}, "every": {"N": 2, "N_t": [1, 2, 3]}},
+            "sharpness": {"every": {"S": 1.5}}, "roughness-daniel-weber": {"every": {"R_t": [4, 5]}},
+            "fluctuation-strength-osses": {"every": {"FS_t": 1}}, "tonality-aures": {},
+            "psychoacoustic-annoyance": {"every": {"PA": 11050702}},
+            "psychoacoustic-annoyance--more-2010": {"every": {"PA": 13}}, "psychoacoustic-annoyance--di-2016": {}})
+        self.assertEqual({m: e for m, e in raw["errors"].items() if e}, {
+            "tonality-aures": {"every": {"K_t": "no value was returned"}},
+            "psychoacoustic-annoyance--di-2016": {"every": {"PA": "not this one"}}})
+        self.assertTrue(raw["runtime"].startswith("GNU Octave "))
+        self.assertEqual(list(raw["packages"]), ["signal"])
+
+        raw = self.in_octave("fluctuation-strength-tue", {
+            **stub("FS_TUe_start", "", "OUT = 1;"),
+            **stub("FluctuationStrength_TUe", "x, fs, N", "OUT = [fs N numel(x)];")})
+        self.assertEqual(raw["values"], {"fluctuation-strength-osses": {"every": {"FS_t": [44100, 441, 441]}}})
+
+    @unittest.skipUnless(OCTAVE, "GNU Octave is not installed, or without its signal package")
+    def test_matlab_functions_for_octave(self) -> None:
+        """What MATLAB documents for buffer, ifft (x, 'symmetric') and interp1 (…, 'spline' or 'pchip')."""
+        folders = {r: ROOT / "validation" / "runners" / r / "octave" for r in ("sqat", "fluctuation-strength-tue")}
+        for name in ("buffer.m", "interp1.m"):
+            self.assertEqual(len({(f / name).read_text(encoding="utf-8") for f in folders.values()}), 1, name)
+        checks = {
+            "buffer (1:9, 5, 3, 'nodelay')": "[1 3 5; 2 4 6; 3 5 7; 4 6 8; 5 7 9]",
+            "buffer ((1:8)', 5, 3, 'nodelay')": "[1 3 5; 2 4 6; 3 5 7; 4 6 8; 5 7 0]",
+            "size (buffer (zeros (480000, 1), 96000, 86400, 'nodelay'))": "[96000 41]",
+            "ifft ([4 1+2i 3 99], 'symmetric')": "real (ifft ([4 1+2i 3 1-2i]))",
+            "ifft ([4; 1+2i; 99], 'symmetric')": "real (ifft ([4; 1+2i; 1-2i]))",
+            "ifft ([4 1+2i 3 99], 8, 2)": "builtin ('ifft', [4 1+2i 3 99], 8, 2)",
+            "interp1 ([0 0.5], [3 4], 1, 'spline')": "5",
+            "interp1 (1:4, (1:4).^2, 5, 'pchip')": "own (1:4, (1:4).^2, 5, 'pchip', 'extrap')",
+            "interp1 (1:4, (1:4).^2, 5, 'spline', 7)": "7",
+            "isna (interp1 ([0 0.5], [3 4], [0.25 1]))": "logical ([0 1])",
+        }
+        code = ("pkg load signal; own = @interp1; warning ('off', 'Octave:shadowed-function'); "
+                "addpath (fullfile (pwd, 'octave')); interp1 (own); ")
+        code += " ".join(f"printf ('%d', isequal (size ({a}), size ({b})) && max (abs (({a}) - ({b}))(:)) < 1e-12);"
+                         for a, b in checks.items())
+        self.assertEqual(dict(zip(checks, self.octave("sqat", code))), dict.fromkeys(checks, "1"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,14 @@
+#!/bin/sh
+# GNU Octave in a container, for a MATLAB runner (see validation/README.md):
+#   docker build -t lisqm-octave validation/octave
+#   python validation/run.py run sqat --interpreter validation/octave/octave
+# The harness starts it as it starts Octave itself: in the runner's folder, the last argument being the call
+# lisqm_run('INPUTS', 'OUTPUT', 'SOURCE'). As in the containers of the Python runners, the code has no network, reads
+# INPUTS, SOURCE and the runner's folder, and writes in the folder of OUTPUT, which the harness makes for each part.
+for call; do :; done
+path() { printf '%s' "$call" | cut -d "'" -f "$1"; }
+inputs=$(path 2) output=$(dirname "$(path 4)") source=$(path 6)
+exec docker run --rm --network none --read-only --tmpfs /tmp:rw,size=2g --cap-drop ALL \
+  --security-opt no-new-privileges --pids-limit 512 --memory 8g --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp -e OMP_NUM_THREADS=1 -v "$PWD:$PWD:ro" -v "$inputs:$inputs:ro" -v "$source:$source:ro" \
+  -v "$output:$output" -w "$PWD" lisqm-octave octave "$@"

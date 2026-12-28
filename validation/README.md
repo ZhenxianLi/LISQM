@@ -29,7 +29,8 @@ which allows their use in their original form for the purposes of the standard.
 | `data/validation/results/<runner>.json` | Written by `collect`: the numbers of one runner, the version run, its environment and the run it came from. |
 | `validation/run.py` | The command line of the harness (below). |
 | `validation/lisqm_validation/` | The harness: `signals.py` makes the synthetic signals, `prepare.py` the inputs, `runners.py` the environments and the runs, `collect.py` checks the outputs and writes the results, `status.py` reports runners behind their project's latest release. It never imports a project's code. |
-| `validation/runners/<id>/` | One folder per runner: `runner.yaml`, the locked environment (`requirements.txt`) and the adapter (`run.py`, or `lisqm_run.m` for MATLAB) that calls the project. |
+| `validation/runners/<id>/` | One folder per runner: `runner.yaml`, the locked environment (`requirements.txt`) and the adapter (`run.py`, or `lisqm_run.m` for MATLAB) that calls the project. `octave/` in the folder of a MATLAB runner holds functions of MATLAB for GNU Octave (*MATLAB code in GNU Octave*, below). |
+| `validation/octave/` | A container of GNU Octave, in which the MATLAB runners are run locally. |
 | `.github/workflows/validation.yml` | The Validation workflow: each runner in its own job, then `collect`, which commits the results. The same steps can be run by hand (*Reproduce a run*, below). |
 
 The fields of the files in `data/validation/` are described in [data/SCHEMA.md](../data/SCHEMA.md#validation-lisqms-own-runs).
@@ -118,10 +119,11 @@ The projects' code is untrusted, and it runs only as described here.
   link, and only when it is a regular file of at most 1 GiB; otherwise the run fails. The harness writes the raw
   output itself.
 - **MATLAB runners** run in MATLAB on the job's machine in the workflow (MathWorks' `setup-matlab` and
-  `run-command` actions, free for public repositories), as MATLAB cannot run in a container there. The project's
-  source is fetched at the pinned commit. Locally the same adapter runs in GNU Octave (`--interpreter octave`),
-  outside a container. The SQAT results published now were computed so, in GNU Octave 8.4.0; they stay until the
-  Validation workflow runs SQAT in MATLAB.
+  `run-command` actions, free for public repositories, with the toolboxes that `products` in `runner.yaml` names),
+  as MATLAB cannot run in a container there. The project's source is fetched at the pinned commit. Locally the same
+  adapters run in GNU Octave, in the container of `validation/octave/` (`--interpreter validation/octave/octave`),
+  which is locked as those of the Python runners are; `--interpreter octave` or `matlab` starts the program of the
+  machine itself, outside a container.
 - **The workflow** gives a run job no secret and a token that can only read the repository, and does not keep it
   in the checkout. Its only output is the JSON file, which the collect job checks before anything is written to
   the repository; the collect job runs no project code.
@@ -133,6 +135,24 @@ The projects' code is untrusted, and it runs only as described here.
 
 Never run a project's code outside these steps: not in the environment of the harness, not in the collect job,
 not while reviewing the list.
+
+## MATLAB code in GNU Octave
+
+The results of SQAT and fluctuation-strength-TUe published now were computed in GNU Octave 11.1.0 with its signal
+package 1.4.7, in the container of `validation/octave/`. They stay until the Validation workflow runs the two in
+MATLAB, for which their code is written. The projects' code is not changed. Where Octave does not do what MATLAB
+documents, the adapter gives it the function, from the folder `octave/` beside it (in MATLAB that folder is not
+used):
+
+| Function | What MATLAB documents | What Octave does |
+|---|---|---|
+| `buffer(x, n, p, 'nodelay')` | `ceil((L-p)/(n-p))` frames of a signal of L samples | one frame more, filled up with zeros, when the frames overlap by more than half |
+| `ifft(x, 'symmetric')` | the inverse transform of a spectrum taken as conjugate symmetric, a real signal | does not know the option |
+| `interp1` with the method `spline` or `pchip` | extrapolates outside the table | returns NA there |
+
+The adapter of SQAT leaves out its functions for ECMA-418-2 in Octave, which cannot read the `arguments` block at
+their start. GNU Octave 8.4 runs neither SQAT's roughness and fluctuation strength nor fluctuation-strength-TUe: its
+`cov(x, y)` returns one number, where their code reads a matrix.
 
 ## The output of an adapter
 
@@ -181,7 +201,8 @@ python validation/run.py run mosqito --container         # one runner, in locked
 python validation/run.py run mosqito                     # the same in a local virtual environment
 python validation/run.py run phonometry --container --jobs 4   # in parts of 60 s of sound, four at a time
 python validation/run.py run mosqito --container --blocks roughness-daniel-weber   # only this entry of the runner
-python validation/run.py run sqat --interpreter octave   # a MATLAB runner, in GNU Octave
+docker build -t lisqm-octave validation/octave           # GNU Octave in a container, for the MATLAB runners
+python validation/run.py run sqat --interpreter validation/octave/octave
 python validation/run.py stamp sqat --interpreter matlab # record what made an output of MATLAB (workflow only)
 python validation/run.py compare mosqito                 # its values against the published ones; writes nothing
 python validation/run.py collect mosqito                 # check the output, write the results
@@ -201,9 +222,11 @@ Anyone can run the implementations on the same inputs and compare their numbers 
 clone of this repository (the commands are run at its root).
 
 **What it needs.** Python 3.13 with the packages of `validation/requirements.txt`, Git, and Docker for the locked
-containers (`--container`) in which the Python runners are run. For SQAT, GNU Octave 8.4 (no Octave packages are
-needed) or MATLAB. Without Docker, `run` installs the same locked packages in local virtual environments, and
-soneflow is then built with the machine's own Rust toolchain.
+containers (`--container`) in which the Python runners are run. For the MATLAB runners (SQAT,
+fluctuation-strength-TUe), Docker for the container of GNU Octave, or MATLAB with its Signal Processing Toolbox, or
+GNU Octave 11.1 with its signal package (the packages `octave` and `octave-signal` of Ubuntu 26.04). Without Docker,
+`run` installs the same locked packages in local virtual environments, and soneflow is then built with the
+machine's own Rust toolchain.
 
 **Where it downloads from.** Each sample file is checked against its SHA-256; the packages, images and sources are
 pinned as described under *Running the code of others safely*.
@@ -254,7 +277,8 @@ pip install -r validation/requirements.txt
 python validation/run.py prepare                         # download the samples, make the inputs
 python validation/run.py run mosqito --container         # one Python runner, in locked containers
 python validation/run.py compare mosqito                 # its values against the published ones
-python validation/run.py run sqat --interpreter octave   # SQAT, in GNU Octave
+docker build -t lisqm-octave validation/octave           # GNU Octave in a container
+python validation/run.py run sqat --interpreter validation/octave/octave
 python validation/run.py compare sqat
 ```
 
@@ -263,8 +287,9 @@ python validation/run.py compare sqat
    `data/validation/inputs.json` names (`set_sha256`).
 2. `run <runner> --container` makes the runner's locked environment (the first time) and runs its adapter on the
    inputs in a container without network. The raw output is written to `.cache/validation/raw/<runner>.json`.
-   SQAT runs outside a container: `run sqat --interpreter octave` fetches SQAT at the pinned commit and runs the
-   adapter in GNU Octave on the machine itself; with `--interpreter matlab`, in MATLAB.
+   A MATLAB runner is given its interpreter: `run sqat --interpreter validation/octave/octave` fetches SQAT at the
+   pinned commit and runs the adapter in the container of GNU Octave; `--interpreter octave` or `matlab` runs it in
+   the program of the machine itself.
 3. `compare <runner>` derives the values from the raw output as `collect` does, and compares them with
    `data/validation/results/<runner>.json`. A raw output that another version of the runner or other input files
    made is not compared: it says what differs, and exits with 1. For each metric and quantity it prints how many
@@ -293,6 +318,8 @@ Then, for the maintainers only:
    - A project that is not published as a package and needs no build is run from a checkout at the pinned commit:
      its `command` names `{source}`, and the adapter receives the checkout as its first argument and puts it on
      its import path (in a container it is mounted read-only at `/source`).
+   - A MATLAB runner names its release of MATLAB (`release`) and the toolboxes to install with it (`products`, as
+     MathWorks' `setup-matlab` action spells them, such as `Signal_Processing_Toolbox`).
    - `jobs` is the number of parts that a long run makes at a time (*How a run is made*, step 2); leave it out
      for a runner that takes minutes. A part may need several gigabytes of memory.
    - `memory` is the memory of the runner's container in GB, a whole number up to 14 (the machines of the Validation

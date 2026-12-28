@@ -357,6 +357,8 @@ def run_locally(spec: dict, inputs: Path, beside: Path, interpreter: str | None 
     beside.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix=f".{spec['id']}-out-", dir=beside))
     output = work / "raw.json"
+    if interpreter and os.sep in interpreter:
+        interpreter = os.path.abspath(interpreter)  # the adapter runs in the runner's folder
     try:
         if spec["environment"]["kind"] == "matlab":
             # MATLAB or GNU Octave, as given (matlab -batch, octave --eval).

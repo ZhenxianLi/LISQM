@@ -7,15 +7,24 @@ source:
   commit: 94f489c053d1366da05d5e62838c3f54ac7715c3
 environment:
   # MATLAB, as SQAT is written for it (in the Validation workflow: MathWorks' setup-matlab and run-command
-  # actions, which public repositories may use without a licence of their own). GNU Octave runs the same adapter
-  # locally (python validation/run.py run sqat --interpreter octave): the SQAT results published now come from
-  # GNU Octave 8.4.0, until the workflow runs SQAT in MATLAB.
+  # actions, which public repositories may use without a licence of their own), with the Signal Processing Toolbox
+  # (`products`), from which SQAT takes buffer, fir2, hann and resample. GNU Octave runs the same adapter locally
+  # (python validation/run.py run sqat --interpreter validation/octave/octave), with its signal package and the three
+  # functions of the folder octave/: MATLAB's buffer, ifft and interp1, where Octave does not do what MATLAB
+  # documents. The SQAT results published now come from GNU Octave 11.1.0, until the workflow runs SQAT in MATLAB.
   kind: matlab
   release: R2025b
-  octave: "8.4"
+  products: [Signal_Processing_Toolbox]
+  octave: "11.1"
 # The adapter is a MATLAB function, called in the runner's folder with the inputs, the output file and a checkout
 # of SQAT at the commit above.
 call: lisqm_run('{inputs}', '{output}', '{source}')
+notes: >-
+  Loudness, roughness, fluctuation strength and tonality over time are computed once per sample, and the annoyance is
+  taken from them as SQAT does it. The functions for ECMA-418-2 run in MATLAB only: GNU Octave cannot read the
+  "arguments" block at their start.
+# In GNU Octave, about 15 s of one core per second of sound, one core per part.
+jobs: 4
 metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
@@ -26,3 +35,58 @@ metrics:
     reference: din-45692-2009
     calls:
       S: Sharpness_DIN45692(signal, fs, 'DIN45692', field, 1, 0, false, false).Sharpness
+  roughness-daniel-weber:
+    reference: daniel-weber-1997
+    calls:
+      R_t: Roughness_Daniel1997(signal, fs, 0, false).InstantaneousRoughness
+  fluctuation-strength-osses:
+    reference: osses-2016
+    calls:
+      # Method 1, "time-varying": windows of 2 s every 0.2 s; a signal of up to 2 s is analysed as one window.
+      FS_t: FluctuationStrength_Osses2016(signal, fs, 1, 0, false).InstantaneousFluctuationStrength
+  tonality-aures:
+    reference: aures-1985-euphony
+    calls:
+      K_t: Tonality_Aures1985(signal, fs, field, 0, false).InstantaneousTonality
+  # The three annoyance models: the steps of PsychoacousticAnnoyance_Zwicker1999(signal, fs, field, 0, false, false)
+  # and of the functions of the other two, whose ScalarPA this is.
+  psychoacoustic-annoyance:
+    reference: zwicker-fastl-1999
+    calls:
+      PA: >-
+        PsychoacousticAnnoyance_Zwicker1999_from_percentile(L.N5, S.S5, R.R5, FS.FS5), where
+        L = Loudness_ISO532_1(signal, fs, field, 2, 0, false),
+        S = Sharpness_DIN45692_from_loudness(L.InstantaneousSpecificLoudness, 'DIN45692', L.time, 0, false),
+        R = Roughness_Daniel1997(signal, fs, 0, false), FS = FluctuationStrength_Osses2016(signal, fs, 1, 0, false)
+  psychoacoustic-annoyance--more-2010:
+    reference: more-2010
+    calls:
+      PA: >-
+        PsychoacousticAnnoyance_More2010_from_percentile(L.N5, S.S5, R.R5, FS.FS5, K.K5), where
+        L = Loudness_ISO532_1(signal, fs, field, 2, 0, false),
+        S = Sharpness_DIN45692_from_loudness(L.InstantaneousSpecificLoudness, 'DIN45692', L.time, 0, false),
+        R = Roughness_Daniel1997(signal, fs, 0, false), FS = FluctuationStrength_Osses2016(signal, fs, 1, 0, false),
+        K = Tonality_Aures1985(signal, fs, field, 0, false)
+  psychoacoustic-annoyance--di-2016:
+    reference: di-2016
+    calls:
+      PA: >-
+        PsychoacousticAnnoyance_Di2016_from_percentile(L.N5, S.S5, R.R5, FS.FS5, K.K5), where
+        L = Loudness_ISO532_1(signal, fs, field, 2, 0, false),
+        S = Sharpness_DIN45692_from_loudness(L.InstantaneousSpecificLoudness, 'DIN45692', L.time, 0, false),
+        R = Roughness_Daniel1997(signal, fs, 0, false), FS = FluctuationStrength_Osses2016(signal, fs, 1, 0, false),
+        K = Tonality_Aures1985(signal, fs, field, 0, false)
+  # In MATLAB only (see notes). One channel, with the functions' defaults; the single value of the whole signal that
+  # each returns: the power average of the loudness, the 90th percentile of the roughness, the mean of the tonality.
+  loudness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      N: Loudness_ECMA418_2(signal, fs, 'free-frontal').loudnessPowAvg
+  roughness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      R: Roughness_ECMA418_2(signal, fs, 'free-frontal').roughness90Pc
+  tonality-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      T: Tonality_ECMA418_2(signal, fs, 'free-frontal').tonalityAvg

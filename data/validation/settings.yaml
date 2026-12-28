@@ -83,7 +83,7 @@ metrics:
         for all; the percentile functions of the projects themselves can give other values (they differ in how they
         interpolate and in what they leave out at the start).
       - >-
-        SQAT v2.0 was run in GNU Octave 8.4.0, not in MATLAB.
+        SQAT v2.0 was run in GNU Octave 11.1.0, not in MATLAB.
       - >-
         pySQAT is a Python port of SQAT v1.3, without the corrections to the time-varying loudness that SQAT
         released in v2.0. It smooths the band signals with what is in effect one first-order low-pass filter, not
@@ -106,16 +106,11 @@ metrics:
     settings:
       - Free sound field, except for the samples that name a diffuse field.
       - >-
-        Each implementation's frame-wise tonality, with its defaults: frames of 250 ms every 125 ms in MetaSona and
-        in the pull request to MoSQITo, frames of 160 ms every 80 ms in pySQAT; every complete frame from the start
-        of the signal (pySQAT leaves out the last one).
+        Each implementation's frame-wise tonality, with its defaults: frames of 250 ms every 125 ms in MetaSona, in
+        the pull request to MoSQITo and in SQAT, frames of 160 ms every 80 ms in pySQAT; every complete frame from
+        the start of the signal (pySQAT leaves out the last one, and so does SQAT when it ends with the signal).
       - >-
         K and K5 are computed by LISQM from the tonality-time series of each implementation, the same way for all.
-      - >-
-        SQAT v2.0 also implements the model (`Tonality_Aures1985`). It is not run yet: GNU Octave 8.4.0 does not
-        accept the option 'symmetric' of `ifft` that its code uses
-        ([`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L395)),
-        and it will be run in MATLAB by the Validation workflow.
     quantities:
       - id: K
         name: K
@@ -183,9 +178,10 @@ metrics:
         MoSQITo 1.2.1 weights each frame with a Blackman window
         ([`roughness_dw`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/roughness/roughness_dw/roughness_dw.py#L89-L102)).
       - >-
-        pySQAT is a Python port of SQAT v1.3, without the corrections to this model that SQAT released in v2.0. It
-        leaves out the last complete frame of the signal
-        ([`metrics_roughness.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_roughness.py#L71-L95)).
+        pySQAT is a Python port of SQAT v1.3, without the corrections to this model that SQAT released in v2.0. Both
+        leave out the last complete frame of the signal
+        ([pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_roughness.py#L71-L95),
+        [SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Roughness_Daniel1997/Roughness_Daniel1997.m#L143-L147)).
   - metric: loudness-ecma-418-2
     reference: ecma-418-2-ed4
     settings:
@@ -397,8 +393,8 @@ metrics:
     settings:
       - >-
         Fluctuation strength in frames of 2 s, the length that the authors of the model use, with each
-        implementation's defaults otherwise. The frames overlap by 50 % in phonometry and by 90 % in pySQAT (its
-        method for time-varying sounds). A signal of up to 2 s is one frame.
+        implementation's defaults otherwise. The frames overlap by 50 % in phonometry and by 90 % in the others (in
+        SQAT and pySQAT with their method for time-varying sounds). A signal of up to 2 s is one frame.
       - FS is computed by LISQM as the mean of the frames.
       - The functions have no setting for the sound field.
     quantities:
@@ -427,6 +423,15 @@ metrics:
         pySQAT is a Python port of SQAT v1.3. Its method 1 analyses windows of 2 s, which its code calls "the default
         from the original authors", with an overlap of 90 %, and a signal of up to 2 s as one window
         ([`metrics_fluctuation.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_fluctuation.py#L117-L139)).
+      - >-
+        fluctuation-strength-TUe 1.0 is the code of the authors of the model, from which SQAT's function was made. Its
+        filter of the envelopes is stored for 44.1 kHz only, so LISQM gives it each signal resampled to 44.1 kHz; SQAT
+        and pySQAT compute at 48 kHz.
+      - >-
+        SQAT v2.0 and fluctuation-strength-TUe 1.0 were run in GNU Octave 11.1.0, with two functions that LISQM gives
+        it to do what MATLAB documents: Octave's own `buffer` cuts the signal into one frame more, filled up with
+        zeros, and its `interp1` does not extrapolate
+        ([the functions](https://github.com/ZhenxianLi/LISQM/tree/main/validation/runners/sqat/octave)).
   - metric: loudness-moore-glasberg
     reference: iso-532-2-2017
     settings:
@@ -585,11 +590,12 @@ metrics:
         [the code](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/annoyance.py#L247-L257)).
         Its fluctuation strength there is the median of the frames.
       - >-
-        pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
-        DIN 45692 sharpness, roughness after Daniel and Weber and fluctuation strength after Osses et al. (its
-        `ScalarPA`,
-        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L462-L636)).
-        Of a signal longer than 2 s it computes the fluctuation strength in windows of 2 s, of any other in one
+        SQAT v2.0, and pySQAT, a Python port of SQAT v1.3, combine the values exceeded 5 % of the time of their
+        Zwicker loudness, DIN 45692 sharpness, roughness after Daniel and Weber and fluctuation strength after Osses
+        et al. (their `ScalarPA`,
+        [SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/PsychoacousticAnnoyance_Widmann1992/PsychoacousticAnnoyance_Widmann1992.m#L290-L317),
+        [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L462-L636)).
+        Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--more-2010
@@ -605,11 +611,12 @@ metrics:
         text: Psychoacoustic annoyance of the whole signal (a number without a unit).
     differences:
       - >-
-        pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
-        DIN 45692 sharpness, roughness after Daniel and Weber, fluctuation strength after Osses et al. and Aures
-        tonality (its `ScalarPA`,
-        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L801-L1018)).
-        Of a signal longer than 2 s it computes the fluctuation strength in windows of 2 s, of any other in one
+        SQAT v2.0, and pySQAT, a Python port of SQAT v1.3, combine the values exceeded 5 % of the time of their
+        Zwicker loudness, DIN 45692 sharpness, roughness after Daniel and Weber, fluctuation strength after Osses et
+        al. and Aures tonality (their `ScalarPA`,
+        [SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/PsychoacousticAnnoyance_More2010/PsychoacousticAnnoyance_More2010.m#L319-L348),
+        [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L801-L1018)).
+        Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--di-2016
@@ -625,11 +632,12 @@ metrics:
         text: Psychoacoustic annoyance of the whole signal (a number without a unit).
     differences:
       - >-
-        pySQAT, a Python port of SQAT v1.3, combines the values exceeded 5 % of the time of its Zwicker loudness,
-        DIN 45692 sharpness, roughness after Daniel and Weber, fluctuation strength after Osses et al. and Aures
-        tonality (its `ScalarPA`,
-        [`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L132-L275)).
-        Of a signal longer than 2 s it computes the fluctuation strength in windows of 2 s, of any other in one
+        SQAT v2.0, and pySQAT, a Python port of SQAT v1.3, combine the values exceeded 5 % of the time of their
+        Zwicker loudness, DIN 45692 sharpness, roughness after Daniel and Weber, fluctuation strength after Osses et
+        al. and Aures tonality (their `ScalarPA`,
+        [SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/PsychoacousticAnnoyance_Di2016/PsychoacousticAnnoyance_Di2016.m#L338-L367),
+        [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L132-L275)).
+        Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
 
 # Why listed implementations whose code is available are not run (yet). The first entry that fits a row counts: its
@@ -679,20 +687,23 @@ not_run:
     metrics: [tone-to-noise-prominence-ratio, tonality-din-45681, tonal-audibility-iso-20065,
               tonal-audibility-iso-1996-2, tonal-audibility-iec-61400-11, impulsiveness, epnl, aural-detectability]
   - text: >-
-      Of SQAT, Zwicker loudness and sharpness are run, in GNU Octave. Its other models wait for a run in MATLAB by
-      the Validation workflow: GNU Octave 8.4.0 does not run all of them as they are (its Aures tonality uses the
-      option 'symmetric' of `ifft`, which that Octave does not accept:
-      [`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L395)).
+      SQAT's functions for ECMA-418-2 begin with a block (`arguments`) that GNU Octave, in which LISQM ran SQAT, cannot
+      read ([`Loudness_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Loudness_ECMA418_2/Loudness_ECMA418_2.m#L177-L186)).
+      They wait for the run of SQAT in MATLAB by the Validation workflow. Since v2.0 they follow the 4th edition.
     projects: [sqat]
+    metrics: [loudness-ecma-418-2, roughness-ecma-418-2, tonality-ecma-418-2]
   - text: >-
-      MATLAB code that did not run in GNU Octave 8.4.0 when LISQM tried it. fluctuation-strength-TUe reads a matrix
-      of two rows and two columns from `cov(x, y)`, which gives one number in that Octave
-      ([`FluctuationStrength_TUe.m`](https://github.com/aosses-tue/fluctuation-strength-TUe/blob/007ca1bdbdc6a4facec0472d5acdf7f024974a46/FluctuationStrength_TUe.m#L203-L210)).
-      `tv2018` of iso532-3 draws a figure at every call
-      ([`tv2018.m`](https://github.com/js2251/iso532-3/blob/8acf77ae98e866e7320c17230015596839fd7540/tv2018.m#L53)),
-      which that Octave could not do where LISQM ran it, and a trial without the figure returned no numbers. Both
-      wait for a run in MATLAB by the Validation workflow.
-    projects: [fluctuation-strength-tue, js2251-iso532-3]
+      Run already, under Zwicker and Fastl (1999): SQAT's `PsychoacousticAnnoyance_Zwicker1999` calls
+      `PsychoacousticAnnoyance_Widmann1992`
+      ([the code](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/PsychoacousticAnnoyance_Zwicker1999/PsychoacousticAnnoyance_Zwicker1999.m#L135)).
+    projects: [sqat]
+    references: [widmann-1992]
+  - text: >-
+      `tv2018` of iso532-3 is MATLAB code that draws a figure at every call
+      ([the line](https://github.com/js2251/iso532-3/blob/8acf77ae98e866e7320c17230015596839fd7540/tv2018.m#L53)), and
+      the GNU Octave of LISQM's runs has no graphics; the computation itself took it about 45 s for one second of a
+      pure tone. It waits for a run in MATLAB by the Validation workflow.
+    projects: [js2251-iso532-3]
   - text: >-
       MATLAB code, some of it also for GNU Octave or with ports to Python beside it, for which no runner is
       written yet. Runs in MATLAB are made by the Validation workflow.
