@@ -260,9 +260,6 @@ metrics:
         returns), as their documentation advises when both are computed
         ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L66-L79),
         [sottek-hearing-model](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_loudness_ecma.py#L31-L35)).
-      - >-
-        phonometry 4.1.0 has no value for the three samples of about 30 s or longer: for them its `loudness_ecma`
-        needs more memory than the 8 GB that each run is given, and the call ends with a `MemoryError`.
   - metric: loudness-ecma-418-2
     id: loudness-ecma-418-2--ecma-418-2-ed2
     reference: ecma-418-2-ed2
@@ -390,9 +387,6 @@ metrics:
         sottek-hearing-model 0.1.14 multiplies its calibration constant by 1/0.9999043734252, for which it cites a
         footnote of the standard
         ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L309-L311)).
-      - >-
-        phonometry 4.1.0 has no value for the three samples of about 30 s or longer: for them its `tonality_ecma`
-        needs more memory than the 8 GB that each run is given, and the call ends with a `MemoryError`.
   - metric: fluctuation-strength-ecma-418-2
     reference: ecma-418-2-ed4
     settings:
