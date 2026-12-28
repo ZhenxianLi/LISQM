@@ -1847,9 +1847,13 @@ def _against_median(path: str, r: dict, cls: str = "summary") -> str:
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
+MANY_PAIRS = 15  # more pairs of implementations than this (seven or more of them) are folded away
+
+
 def _pairs_table(path: str, r: dict, links: bool = False) -> str:
     """Every two implementations, a column per quantity: typical · largest difference of the second from the first,
-    in per cent of their mean. On the results page (`links`) a cell opens that pair in the charts."""
+    in per cent of their mean. On the results page (`links`) a cell opens that pair in the charts. A long table is
+    folded away, as it would push all that follows far down."""
     qs = r["quantities"]
     head = "".join(f'<th scope="col">{esc(q["name"])}<span class="unit">typical · largest</span></th>' for q in qs)
     rows = []
@@ -1866,8 +1870,11 @@ def _pairs_table(path: str, r: dict, links: bool = False) -> str:
             rows.append(f'<tr><th scope="row" title="{esc(run_name(b))} against {esc(run_name(a))}">'
                         f'{esc(b["project"]["name"])} <span class="muted">against</span> '
                         f'{esc(a["project"]["name"])}</th>{"".join(cells)}</tr>')
-    return (f'<div class="table-wrap"><table class="grid summary pairs"><thead><tr><td></td>{head}</tr></thead>'
-            f'<tbody>{"".join(rows)}</tbody></table></div>')
+    table = (f'<div class="table-wrap"><table class="grid summary pairs"><thead><tr><td></td>{head}</tr></thead>'
+             f'<tbody>{"".join(rows)}</tbody></table></div>')
+    if len(rows) <= MANY_PAIRS:
+        return table
+    return f'<details class="fold"><summary><span class="q">All {len(rows)} pairs</span></summary>{table}</details>'
 
 
 def _checks_table(path: str, r: dict, sid: str) -> str:

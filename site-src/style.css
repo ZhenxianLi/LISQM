@@ -2078,7 +2078,7 @@ table.summary thead th {
 
 table.summary th,
 table.summary td {
-  padding: .4rem .5rem .4rem .9rem;
+  padding: .4rem .5rem .4rem .75rem;
 }
 
 table.summary tbody th {
@@ -2144,19 +2144,20 @@ ul.run-spread {
   max-width: var(--measure);
 }
 
-/* Every value: one quantity at a time, one line per sample, the median set apart. */
-details.values {
+/* Every value: one quantity at a time, one line per sample, the median set apart. The pairs of many
+   implementations are folded away in the same way. */
+details:is(.values, .fold) {
   margin: .6rem 0;
   border-top: 1px solid var(--rule);
 }
 
-details.values > summary {
+details:is(.values, .fold) > summary {
   cursor: pointer;
   padding: .55rem 0 .35rem;
   font-size: 1.1rem;
 }
 
-details.values > summary .q {
+details:is(.values, .fold) > summary .q {
   font-weight: 700;
 }
 

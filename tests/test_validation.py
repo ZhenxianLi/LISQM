@@ -704,6 +704,9 @@ class RunsTest(unittest.TestCase):
                 self.assertEqual(pairs > 0, len(r["runs"]) > 1, f"{mid} {rid}")
                 cells = page.count(f'data-x="{rid}"') + page.count(f'data-y="{rid}"')
                 self.assertEqual(cells, pairs, f"{mid} {rid}")
+            n = len(r["ids"]) * (len(r["ids"]) - 1) // 2
+            fold = f'<details class="fold"><summary><span class="q">All {n} pairs</span></summary>'
+            self.assertEqual(fold in page, n > render_html.MANY_PAIRS, mid)  # a long table of pairs is folded away
             exported = json.loads((self.site / "validation" / f"{mid}.json").read_text(encoding="utf-8"))
             self.assertEqual(exported["values"], r["table"])
             self.assertEqual(exported.get("status", "").startswith("preview"), describe.is_preview(self.index))
