@@ -5,7 +5,8 @@ whose modules (metrics_loudness.py, metrics_sharpness.py ...) lie at its root. T
 import path, reads INPUTS/manifest.json and the prepared WAV files (sound pressure in Pa, 48 kHz), calls pySQAT as
 listed in runner.yaml (for the sound field the manifest names), and writes the raw values to OUTPUT as JSON. The
 blocks of LATER (runner.yaml, `later`) are run only for the samples whose `metrics` in the manifest name them.
-Each call gets its own copy of the signal.
+Each call gets its own copy of the signal, and starts from the same state of NumPy's random numbers: the Aures
+tonality draws random phases, so that its values would change from run to run.
 """
 
 import json
@@ -116,6 +117,7 @@ def main(inputs, output):
             for quantity, call in quantities.items():
                 start = time.perf_counter()
                 try:
+                    np.random.seed(0)
                     value = plain(quantity, call(x.copy(), fs, field))
                     values[metric].setdefault(sample["id"], {})[quantity] = value
                 except Exception as e:  # noqa: BLE001 - every failure is reported, not raised

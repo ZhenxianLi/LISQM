@@ -351,7 +351,9 @@ Then, for the maintainers only:
      comparison does not handle yet). The harness does not read it.
 2. Call the project's documented functions with the settings of `settings.yaml` (the sound field of each sample,
    the standard's own weighting …), and its defaults otherwise. Note in `notes` anything that the environment
-   needs beyond the project's declared dependencies.
+   needs beyond the project's declared dependencies. If the project's code draws random numbers, set their seed
+   before each call, in the adapter and in `calls`, and say so in the `differences` of `settings.yaml` (pySQAT):
+   without it, no one can repeat the run.
 3. Lock (`run.py lock <id>`), run with `--container`, collect, build the site and read the numbers: a value far from
    the others is checked against the project's documentation before it is published.
 4. A new release of a project: `run.py status` (or the review issue, once the Validation workflow runs every

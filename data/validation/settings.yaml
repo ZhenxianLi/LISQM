@@ -183,6 +183,13 @@ metrics:
       - >-
         pySQAT is a Python port of SQAT v1.3, without the corrections to this model that SQAT released in v2.0
         ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L80-L111)).
+      - >-
+        pySQAT gives the lines of the tones that it removes random phases
+        ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)),
+        so that its values change from run to run: between two runs by LISQM, K differed by up to 7 % and K5 by up to
+        20 %. For the values here LISQM set the seed of the random numbers before each call, so that its run can be
+        repeated. SQAT v2.0 keeps the phases of the sound
+        ([`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L67-L69)).
   - metric: roughness-daniel-weber
     reference: daniel-weber-1997
     settings:
@@ -717,6 +724,10 @@ metrics:
         [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L801-L1018)).
         Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
+      - >-
+        The tonality of pySQAT changes from run to run, as it uses random phases
+        ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)).
+        LISQM set the seed of the random numbers before each call, so that its run can be repeated.
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--di-2016
     reference: di-2016
@@ -738,6 +749,10 @@ metrics:
         [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L132-L275)).
         Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
+      - >-
+        The tonality of pySQAT changes from run to run, as it uses random phases
+        ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)).
+        LISQM set the seed of the random numbers before each call, so that its run can be repeated.
 
 # Why listed implementations whose code is available are not run (yet). The first entry that fits a row counts: its
 # `projects`, `metrics` and `references` (editions) limit what it holds for, and `via: true` means the rows that

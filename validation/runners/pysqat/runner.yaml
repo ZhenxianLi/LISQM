@@ -48,8 +48,9 @@ metrics:
   tonality-aures:
     reference: aures-1985-euphony
     calls:
-      # Frames of 160 ms (Hann window) with 50 % overlap from the start, without the last frame.
-      K_t: Tonality_Aures1985(signal, fs, field, 0, False)["InstantaneousTonality"]
+      # Frames of 160 ms (Hann window) with 50 % overlap from the start, without the last frame. The adapter sets the
+      # seed before every call (see notes); it is written where the values depend on it.
+      K_t: np.random.seed(0); Tonality_Aures1985(signal, fs, field, 0, False)["InstantaneousTonality"]
   psychoacoustic-annoyance:
     reference: zwicker-fastl-1999
     calls:
@@ -60,12 +61,12 @@ metrics:
     reference: more-2010
     calls:
       # ScalarPA: from N5, S5, R5, FS5 and K5 (Aures tonality).
-      PA: PsychoacousticAnnoyance_More2010(signal, fs, field, 0, False, False)["ScalarPA"]
+      PA: np.random.seed(0); PsychoacousticAnnoyance_More2010(signal, fs, field, 0, False, False)["ScalarPA"]
   psychoacoustic-annoyance--di-2016:
     reference: di-2016
     calls:
       # ScalarPA: from N5, S5, R5, FS5 and K5 (Aures tonality).
-      PA: PsychoacousticAnnoyance_Di2016(signal, fs, field, 0, False, False)["ScalarPA"]
+      PA: np.random.seed(0); PsychoacousticAnnoyance_Di2016(signal, fs, field, 0, False, False)["ScalarPA"]
 # The second step (levels in dB): run only for the samples whose `metrics` in the manifest name the block.
 later:
   epnl--cfr-14-part-36:
@@ -75,6 +76,10 @@ later:
       EPNL: EPNL_FAR_Part36(signal, fs)["EPNL"]
 notes:
   - pySQAT has no release and is not on PyPI; the commit run is the head of its default branch, main.
+  - >-
+    Its Aures tonality gives the lines of the tones that it removes random phases (np.random.rand, metrics_tonality.py
+    L263), so that its values change from run to run, and with them the annoyance after More (2010) and Di et al.
+    (2016). The adapter sets NumPy's seed before every call, so that a run can be repeated.
   - >-
     The environment holds the packages that its metric modules import (NumPy, SciPy, matplotlib, soundfile), at
     versions chosen by LISQM, as its requirements.txt pins none. Its graphical interface (PySide6) and the other
