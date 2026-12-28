@@ -2482,6 +2482,12 @@ dl.quantities dd {
   stroke-width: 1;
 }
 
+.run-chart .past-line {
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
 .run-chart .band-label {
   fill: var(--muted);
   font-size: 11px;

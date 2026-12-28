@@ -132,6 +132,11 @@
       + (x === MEDIAN ? 'median' : 'mean of the two') + ' is 0.';
   }
 
+  // The sentence that says how many differences are drawn past the end of the axis (empty for none).
+  function beyond(n) {
+    return n ? ' ' + n + (n === 1 ? ' value' : ' values') + ' above +' + TOP + '\u00a0%, past the dashed line.' : '';
+  }
+
   // How strongly a difference is marked: 0, 1 or 2 (from MARKS and FLOORS in the unit, as the tables; an infinite
   // difference by FLOORS alone).
   function level(d, gap) {
@@ -260,6 +265,37 @@
     return { lo: lo, hi: hi, log: log, ticks: ticks, step: step };
   }
 
+  // Differences from the median have no upper end (a value of ten times the median is at +900 %), and one of them would
+  // press all the others together: the axis ends at +100 %, and the larger ones are drawn past its end, in a strip of
+  // their own from a to b, in the order of their sizes (`past`: their place there). Returns how many they are.
+  var TOP = 100;
+  function past(points, a, b) {
+    var far = points.filter(function (p) { return p.d > TOP; }).sort(function (p, q) { return p.d - q.d; });
+    far.forEach(function (p, n) { p.past = far.length > 1 ? a + (b - a) * n / (far.length - 1) : (a + b) / 2; });
+    return far.length;
+  }
+
+  // The ticks of a logarithmic axis whose labels fit side by side on `length` pixels (about 7 px a character): at 1, 2
+  // and 5 of every decade, else at 1 of every decade, of every second one, and so on.
+  function logTicks(scale, length, fmt) {
+    if (!scale.log) return scale.ticks;
+    var map = mapper(scale, 0, length), found = scale.ticks;
+    var clear = function (ticks) {
+      return ticks.every(function (t, n) {
+        return !n || map(t) - map(ticks[n - 1]) >= 3.5 * (fmt(t).length + fmt(ticks[n - 1]).length) + 2;
+      });
+    };
+    for (var every = 1; !clear(found) && every < 9; every++) {
+      var next = scale.ticks.filter(function (t) {
+        var e = Math.round(Math.log10(t));
+        return Math.abs(t / Math.pow(10, e) - 1) < 1e-9 && e % every === 0;
+      });
+      if (next.length < 2) break;
+      found = next;
+    }
+    return found;
+  }
+
   function mapper(scale, a, b) {
     if (scale.log) {
       var l0 = Math.log(scale.lo), l1 = Math.log(scale.hi);
@@ -345,7 +381,7 @@
   function xAxis(s, scale, map, y, x0, x1, title, fmt) {
     var g = el('g', { 'class': 'axis' }, s);
     el('line', { x1: x0, x2: x1, y1: y, y2: y, 'class': 'axis-line' }, g);
-    scale.ticks.forEach(function (t) {
+    logTicks(scale, x1 - x0, fmt).forEach(function (t) {
       var x = map(t);
       el('line', { x1: x, x2: x, y1: y, y2: y + 4, 'class': 'axis-line' }, g);
       text(g, x, y + 17, fmt(t), 'tick', 'middle');
@@ -415,9 +451,16 @@
     var wide = W >= 640 && need <= Math.max(0.28 * W, Math.min(190, 0.22 * W));
     // The labels of the ticks need more room where the differences have many digits: between the ticks, and on a
     // narrow screen at the right edge, where the last label ends.
+    var over = 0;
+    if (x === MEDIAN && hi > TOP) {
+      rows.forEach(function (row) { over += past(row.dots, 0, 0); });
+      hi = TOP * 0.9999;
+    }
+    if (x === MEDIAN) lo = Math.max(lo, -TOP * 0.9999);  // no value lies more than 100 % below the median
     var digits = String(Math.round(Math.max(-lo, hi))).length;
     var gutter = wide ? Math.max(Math.min(190, Math.round(W * 0.22)), need) : 0;
-    var right = wide ? 112 : Math.max(14, 4 * digits + 6);
+    var end = over ? (wide ? 44 : 32) : 0;  // the strip for the differences above the end of the axis
+    var right = (wide ? 120 : Math.max(14, 4 * digits + 6)) + end;
     var counted = function (row) {
       return row.n ? (row.count ? row.count + ' of ' + row.n + ' marked' : 'none marked') : '';
     };
@@ -445,8 +488,11 @@
       el('line', { x1: map(t), x2: map(t), y1: top, y2: top + rows.length * rowH,
                    'class': Math.abs(t) < scale.step / 1000 ? 'zero' : 'gridline' }, gGrid);
     });
+    if (over) {
+      el('line', { x1: x1 + 4, x2: x1 + 4, y1: top, y2: top + rows.length * rowH, 'class': 'past-line' }, gGrid);
+      text(s, x1 + 4 + end / 2, top - 6, 'over +' + TOP + '\u00a0%', 'band-label', 'middle');
+    }
     var points = [];
-    var n0 = data.samples.length;
     rows.forEach(function (row, n) {
       var y0 = top + n * rowH;
       if (n) el('line', { x1: left, x2: W - 8, y1: y0, y2: y0, 'class': 'row-rule' }, s);
@@ -457,9 +503,10 @@
       });
       if (wide && counted(row)) text(s, W - 8, mid, counted(row), 'row-count', 'end');
       if (!row.dots.length) text(s, x0 + 4, y0 + head + 12 + lane, row.n ? 'not drawn' : 'no value', 'row-none');
+      if (over) past(row.dots, x1 + 12, x1 + end - 4);
       row.dots.forEach(function (p) {
         var gi = groupIndex.hasOwnProperty(p.s.group) ? Math.min(groupIndex[p.s.group], lanes - 1) : lanes - 1;
-        var px = map(p.d), py = y0 + head + 12 + gi * lane + lane / 2;
+        var px = p.past || map(p.d), py = y0 + head + 12 + gi * lane + lane / 2;
         p.x = px; p.y = py;
         mark(s, px, py, p.s, q);
         points.push({ x: px, y: py, lines: [
@@ -473,17 +520,18 @@
       });
     });
     // The largest difference, named on the chart when it reaches the stronger mark in per cent.
-    // On a narrow screen only the difference, beside the mark (the line under the chart names the sample): the
-    // names of the implementations take the line above the marks.
+    // On a narrow screen, and past the end of the axis, only the difference, beside the mark (the text above the chart
+    // names the sample): there the names of the implementations, or other marks, take the place above the marks.
     if (worst && Math.abs(worst.p.d) >= MARKS[1]) {
       var at = worst.p, toLeft = at.x > (x0 + x1) / 2;
-      if (wide) {
+      if (wide && !at.past) {
         var lx = at.x + (toLeft ? -10 : 10), ly = at.y - 14;
         el('line', { x1: at.x + (toLeft ? -4 : 4), y1: at.y - 3, x2: lx, y2: ly + 3, 'class': 'extreme-line' }, s);
         text(s, lx + (toLeft ? -3 : 3), ly, largestSample(worst) + ': ' + fmtLargest(worst), 'extreme',
              toLeft ? 'end' : 'start');
       } else {
-        text(s, at.x + (toLeft ? -7 : 7), at.y + 4, fmtLargest(worst), 'extreme', toLeft ? 'end' : 'start');
+        text(s, (at.past ? x1 + 4 : at.x) + (toLeft ? -7 : 7), at.y + 4, fmtLargest(worst), 'extreme',
+             toLeft ? 'end' : 'start');
       }
     }
     xAxis(s, scale, map, top + rows.length * rowH, x0, x1,
@@ -496,7 +544,7 @@
       ', in per cent of the mean of the two values.')
       + (worst ? ' Largest: ' + name(worst.p.k) + ', ' + fmtLargest(worst) + ' (' + largestSample(worst) + ').'
          : '')
-      + notDrawn(left0, x);
+      + beyond(over) + notDrawn(left0, x);
     return [s];
   }
 
@@ -548,11 +596,17 @@
     // The difference of y from x, against the mean of the two values.
     var lo = Math.min.apply(null, pts.map(function (p) { return p.d; }));
     var hi = Math.max.apply(null, pts.map(function (p) { return p.d; }));
-    var ds = diffScale(lo, hi, plotH, 40);
+    var over = x === MEDIAN ? past(pts, 0, 0) : 0;
+    var end = over ? 34 : 0;
+    if (x === MEDIAN) lo = Math.max(lo, -TOP * 0.9999);
+    var ds = diffScale(lo, over ? TOP * 0.9999 : hi, plotH - end, 40);
     var s1 = svg(main, plotH + m.t + m.b, 'Difference of ' + name(y) + ' from ' + name(x) + ', ' + quantity[q].name);
     var w1 = main - m.l - m.r;
-    var nx = mapper(vs, m.l, m.l + w1), ny = mapper({ lo: ds.lo, hi: ds.hi }, m.t + plotH, m.t);
-    text(s1, m.l, 14, 'Difference of ' + name(y) + ' from ' + name(x) + ', ' + per, 'chart-title');
+    var nx = mapper(vs, m.l, m.l + w1), ny = mapper({ lo: ds.lo, hi: ds.hi }, m.t + plotH, m.t + end);
+    // The title without the names, which are in the controls above, where it would be wider than the chart (about 7 px
+    // a character).
+    var title = 'Difference of ' + name(y) + ' from ' + name(x) + ', ' + per;
+    text(s1, m.l, 14, title.length * 7 > main - 4 ? 'Difference, ' + per : title, 'chart-title');
     band(s1, ny, m.l, m.l + w1, true);
     var g1 = el('g', { 'class': 'grid' }, s1);
     ds.ticks.forEach(function (t) {
@@ -560,9 +614,14 @@
       el('line', { x1: m.l, x2: m.l + w1, y1: ny(t), y2: ny(t),
                    'class': Math.abs(t) < ds.step / 1000 ? 'zero' : 'gridline' }, g1);
     });
+    if (over) {
+      el('line', { x1: m.l, x2: m.l + w1, y1: m.t + end - 4, y2: m.t + end - 4, 'class': 'past-line' }, g1);
+      text(s1, m.l + w1, m.t + 6, 'over +' + TOP + '\u00a0%', 'band-label', 'end');
+    }
+    if (over) past(drawn, m.t + end - 10, m.t + 4);
     var p1 = [];
     drawn.forEach(function (p) {
-      var px = nx(p.mean), py = ny(p.d);
+      var px = nx(p.mean), py = p.past || ny(p.d);
       mark(s1, px, py, p.s, q);
       p1.push({ x: px, y: py, lines: lines(p) });
     });
@@ -574,9 +633,10 @@
     // The values against each other, with the line y = x.
     var s2 = svg(side, plot + m.t + m.b, name(y) + ' against ' + name(x) + ', ' + quantity[q].name);
     var mx = mapper(vs, m.l, m.l + plot), my = mapper(vs, m.t + plot, m.t);
+    var both = { lo: vs.lo, hi: vs.hi, log: vs.log, step: vs.step, ticks: logTicks(vs, plot, fmtV) };
     text(s2, m.l, 14, 'The values' + (unit ? ' (' + unit + ')' : ''), 'chart-title');
     var g2 = el('g', { 'class': 'grid' }, s2);
-    vs.ticks.forEach(function (t) {
+    both.ticks.forEach(function (t) {
       el('line', { x1: mx(t), x2: mx(t), y1: m.t, y2: m.t + plot, 'class': 'gridline' }, g2);
       el('line', { x1: m.l, x2: m.l + plot, y1: my(t), y2: my(t), 'class': 'gridline' }, g2);
     });
@@ -587,8 +647,8 @@
       mark(s2, px, py, p.s, q);
       p2.push({ x: px, y: py, lines: lines(p) });
     });
-    xAxis(s2, vs, mx, m.t + plot, m.l, m.l + plot, name(x), fmtV);
-    yAxis(s2, vs, my, m.l, m.t, m.t + plot, name(y), fmtV);
+    xAxis(s2, both, mx, m.t + plot, m.l, m.l + plot, name(x), fmtV);
+    yAxis(s2, both, my, m.l, m.t, m.t + plot, name(y), fmtV);
     hover(s2, p2);
 
     var worst = largest(pts);
@@ -596,7 +656,7 @@
       + ' differs from ' + name(x) + ' typically by ' + fmtDiff(median(all))
       + ', at most by ' + fmtLargest(worst) + ' (' + largestSample(worst) + '), ' + per + '; '
       + (marked ? marked + (marked === 1 ? ' sample' : ' samples') + ' marked.' : 'no sample marked.')
-      + notDrawn(all.length - pts.length, x)
+      + beyond(over) + notDrawn(all.length - pts.length, x)
       + (zeros ? ' Not on the logarithmic axes: ' + zeros + (zeros === 1 ? ' sample' : ' samples')
          + ' where both values are 0.' : '');
     return [s1, s2];

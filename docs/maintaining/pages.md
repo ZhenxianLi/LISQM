@@ -286,8 +286,9 @@ Built by `run_page()`, one per metric and edition that was run (`<id>` is the id
   stationary and the quantity is for stationary sounds (a sample outside the range of the method is named in its
   tooltip and the tables), the grey band, the largest difference named, and on wide screens how many are marked)
   or one other implementation (first their difference sample by sample, then their values
-  against each other on log axes with the line of equality). Every mark has a tooltip; on touch screens a tap
-  shows it.
+  against each other on log axes with the line of equality). Against the median the axis ends at +100 %: larger
+  differences are drawn past a dashed line in the order of their sizes, and the text says how many they are, so that
+  one of them does not press the others together. Every mark has a tooltip; on touch screens a tap shows it.
 - **Reference and published values**: per source, a standard's reference values and the values that the definition
   of a unit gives, each implementation's difference from them (a cross outside a tolerance; "the standard gives no
   tolerance" where it gives none); then the values computed by the authors of a dataset, in a neutral table of the
