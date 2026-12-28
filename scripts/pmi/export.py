@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from . import validation as V
 from .data import ACCESS, GROUPS, IMPL_STATUS_LONG, KINDS, STANDING, VALIDATION_LONG, Index, update_anchor
-from .describe import coverage
+from .describe import coverage, is_preview, preview_version, run_days
 from .paths import (ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS, UPDATES,
                     VALIDATION_PAGE,
                     absolute, metric_path, project_path, run_path)
@@ -384,8 +384,10 @@ def run_json(index: Index, mid: str) -> str:
         "date": r["date"],
         **_status(index),
         "page": absolute(index, run_path(mid)),
-        "cite": (f"{index.site['name']} {index.site.get('version', '')}. {r['metric']['name']} "
-                 f"({r['reference']['label']}): results of {index.site['name']}'s runs, run on {r['date']}. "
+        "cite": (f"{index.site['name']} {index.site.get('version', '')}"
+                 + (f" (preview of {preview_version(index)})" if is_preview(index) else "")
+                 + f". {r['metric']['name']} ({r['reference']['label']}): results of {index.site['name']}'s runs, "
+                 f"run {run_days(r['runs'], iso=True)}. "
                  + absolute(index, run_path(mid))),
         "inputs": inputs.get("set_sha256", ""),
         "settings": r["spec"].get("settings") or [],

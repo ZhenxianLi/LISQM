@@ -476,7 +476,7 @@ Not stated by PsySound3, PsychoBox, and Soundscapy.
 
 ## Run by LISQM (preview)
 
-LISQM ran 11 implementations of ISO 532-1:2017 on the same 224 sound samples, on 28 December 2026, with the same settings. The values of N lie typically 1.46 % apart, at most 80.89 %; those of N5 typically 9.46 % apart, at most 136 %; those of N50 typically 7.22 % apart, at most 195 %; those of Nmax typically 12.47 % apart, at most 78.22 %. On the 5 samples that have a tolerance in ISO 532-1:2017, Annex B, every value of N lies within it; this is one check of the standard, not a test of conformance.
+LISQM ran 11 implementations of ISO 532-1:2017 on the same 224 sound samples, from 22 to 28 December 2026, with the same settings. The values of N lie typically 1.46 % apart, at most 80.89 %; those of N5 typically 9.46 % apart, at most 136 %; those of N50 typically 7.22 % apart, at most 195 %; those of Nmax typically 12.47 % apart, at most 78.22 %. On the 5 samples that have a tolerance in ISO 532-1:2017, Annex B, every value of N lies within it; this is one check of the standard, not a test of conformance.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -918,7 +918,7 @@ Not stated by PsychoBox.
 
 ### ECMA-418-2:2025 (4th ed.)
 
-LISQM ran 3 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, on 28 December 2026, with the same settings. The values of N lie typically 0.67 % apart, at most 4.74 %.
+LISQM ran 3 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 28 December 2026, with the same settings. The values of N lie typically 0.67 % apart, at most 4.74 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -1097,7 +1097,7 @@ Not stated by refmap-psychoacoustics, AARAE, Swift & Gee codes, PsychoacousticPa
 
 ## Run by LISQM (preview)
 
-LISQM ran 8 implementations of DIN 45692:2009 on the same 200 sound samples, on 28 December 2026, with the same settings. The values of S lie typically 2.03 % apart, at most 25.65 %.
+LISQM ran 8 implementations of DIN 45692:2009 on the same 200 sound samples, from 22 to 28 December 2026, with the same settings. The values of S lie typically 2.03 % apart, at most 25.65 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -1255,7 +1255,7 @@ Not stated by PsySound3, PsychoBox, and Soundscapy.
 
 ## Run by LISQM (preview)
 
-LISQM ran 7 implementations of Daniel & Weber (1997) on the same 200 sound samples, on 28 December 2026, with the same settings. The values of R lie typically 97.35 % apart, at most 200 %.
+LISQM ran 7 implementations of Daniel & Weber (1997) on the same 200 sound samples, from 22 to 28 December 2026, with the same settings. The values of R lie typically 97.35 % apart, at most 200 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -1419,7 +1419,7 @@ Not stated by PsychoBox.
 
 ### ECMA-418-2:2025 (4th ed.)
 
-LISQM ran 4 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, on 28 December 2026, with the same settings. The values of R lie typically 0.01 % apart, at most 0.99 %.
+LISQM ran 4 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 28 December 2026, with the same settings. The values of R lie typically 0.01 % apart, at most 0.99 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -1694,7 +1694,7 @@ Not stated by SQAT.
 
 ## Run by LISQM (preview)
 
-LISQM ran 2 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, on 28 December 2026, with the same settings. The values of FS lie typically 0.80 % apart, at most 130 %.
+LISQM ran 2 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 28 December 2026, with the same settings. The values of FS lie typically 0.80 % apart, at most 130 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -1795,7 +1795,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 
 ## Run by LISQM (preview)
 
-LISQM ran 4 implementations of Aures (1985b) on the same 200 sound samples, on 28 December 2026, with the same settings. The values of K lie typically 90.10 % apart, at most 200 %; those of K5 typically 77.48 % apart, at most 200 %.
+LISQM ran 4 implementations of Aures (1985b) on the same 200 sound samples, from 22 to 28 December 2026, with the same settings. The values of K lie typically 90.10 % apart, at most 200 %; those of K5 typically 77.48 % apart, at most 200 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -1931,7 +1931,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 
 ## Run by LISQM (preview)
 
-LISQM ran 3 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, on 28 December 2026, with the same settings. The values of T lie typically 0.01 % apart, at most 200 %.
+LISQM ran 3 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 28 December 2026, with the same settings. The values of T lie typically 0.01 % apart, at most 200 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 

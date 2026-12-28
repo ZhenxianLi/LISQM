@@ -31,7 +31,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
                        follows_what, in_unit, not_run, published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
                        run_environment, run_errors,
-                       run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
+                       run_days, run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
                        samples_run,
                        run_short, run_shown, runs_byline, same_as,
                        sample_flag, sample_source_short, spread_line, spread_short, worst_sample)
@@ -1969,11 +1969,11 @@ def _runs_section(index: Index, path: str, rs: list[dict]) -> str:
     for r in rs:
         n = len(r["runs"])
         text = (f"{site} ran {plural(n, 'implementation')} of {esc(r['reference']['label'])} on the same "
-                f"{plural(len(r['samples']), 'sound sample')}, on {esc(long_date(r['date']))}, with the same settings. "
+                f"{plural(len(r['samples']), 'sound sample')}, {esc(run_days(r['runs']))}, with the same settings. "
                 f"{esc(spread_short(r))} {esc(check_short(r))}").strip()
         if n == 1:
             text = (f"{site} ran one implementation of {esc(r['reference']['label'])} on "
-                    f"{plural(len(r['samples']), 'sound sample')}, on {esc(long_date(r['date']))}. "
+                    f"{plural(len(r['samples']), 'sound sample')}, {esc(run_days(r['runs']))}. "
                     f"{esc(check_short(r))}").strip()
         if len(rs) > 1:
             parts.append(f'<h3 id="runs-{esc(r["id"])}">{esc(r["reference"]["label"])}</h3>')
@@ -2339,8 +2339,8 @@ def run_page(index: Index, mid: str) -> str:
     parts = [
         _crumbs(f'<a href="{relative(path, VALIDATION_PAGE)}">Independent validation</a>'),
         f"<h1>{esc(r['name'])}: results of {site}'s runs</h1>",
-        f'<p class="byline">{_preview_tag(index)}{esc(label)} <span class="sep">·</span> run on '
-        f'{esc(long_date(r["date"]))} <span class="sep">·</span> {plural(len(r["runs"]), "implementation")} '
+        f'<p class="byline">{_preview_tag(index)}{esc(label)} <span class="sep">·</span> run '
+        f'{esc(run_days(r["runs"]))} <span class="sep">·</span> {plural(len(r["runs"]), "implementation")} '
         f'<span class="sep">·</span> {plural(len(r["samples"]), "sound sample")}</p>',
         _contents_line(on_page),
         f'<p class="lead">{esc(run_lead(r, index.site["name"]))} {esc(check_short(r))} '
@@ -2521,7 +2521,7 @@ def run_page(index: Index, mid: str) -> str:
     harness = sorted({run["result"].get("harness", "") for run in r["runs"]} - {""})
     cite = (f"{index.site['name']} {index.site.get('version', '')}"
             + (f" (preview of {preview_version(index)})" if is_preview(index) else "")
-            + f". {m['name']} ({label}): results of {index.site['name']}'s runs, run on {long_date(r['date'])}.")
+            + f". {m['name']} ({label}): results of {index.site['name']}'s runs, run {run_days(r['runs'])}.")
     if inputs.get("set_sha256"):
         cite += f" Inputs: set {inputs['set_sha256'][:16]}."
     parts.append('<h3 id="cite">Cite these results</h3>')

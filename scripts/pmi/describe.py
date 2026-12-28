@@ -1168,6 +1168,19 @@ def runs_intro(index: Index) -> str:
             "and project pages give as reported, with the result of LISQM's run added below it.")
 
 
+def run_days(runs: list[dict], iso: bool = False) -> str:
+    """The days on which implementations were run, with their preposition: "on 28 December 2026", or "from 22 to
+    28 December 2026" when the runs were made on several days; with `iso`, "from 2026-12-22 to 2026-12-28"."""
+    first, last = (pick(run["result"]["date"] for run in runs) for pick in (min, max))
+    if first == last:
+        return f"on {last if iso else long_date(last)}"
+    if iso:
+        return f"from {first} to {last}"
+    start = long_date(first).split(" ")  # the month and the year are said once where they are the same
+    keep = 1 if first[:7] == last[:7] else 2 if first[:4] == last[:4] else 3
+    return f"from {' '.join(start[:keep])} to {long_date(last)}"
+
+
 def runs_byline(index: Index, preview: bool = True) -> str:
     """When the runs were made, of what and on how many samples; with `preview`, first that they are a preview of
     the version that brings them."""
@@ -1175,8 +1188,8 @@ def runs_byline(index: Index, preview: bool = True) -> str:
     n_metrics = len({r["metric"]["id"] for r in runs.values()})
     n_impl = len({run["result"]["runner"] for r in runs.values() for run in r["runs"]})
     n_samples = len({s["id"] for r in runs.values() for s in r["samples"]})
-    date = max(r["date"] for r in runs.values())
-    text = (f"run on {long_date(date)}: {plural(n_impl, 'implementation')} of {plural(n_metrics, 'metric')} on "
+    days = run_days([run for r in runs.values() for run in r["runs"]])
+    text = (f"run {days}: {plural(n_impl, 'implementation')} of {plural(n_metrics, 'metric')} on "
             f"{plural(n_samples, 'sound sample')}")
     if preview and is_preview(index):
         return f"Preview of version {preview_version(index)}, {text}"

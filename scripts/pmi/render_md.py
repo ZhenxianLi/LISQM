@@ -25,7 +25,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        follows_what, in_unit, not_run, published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
                        run_environment, run_errors,
-                       run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
+                       run_days, run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
                        samples_run,
                        run_short, run_shown, sample_flag, sample_source_short,
                        spread_line, spread_short, worst_sample)
@@ -744,11 +744,11 @@ def _runs_section(index: Index, rs: list[dict]) -> list[str]:
     for r in rs:
         n = len(r["runs"])
         text = (f"{site} ran {plural(n, 'implementation')} of {r['reference']['label']} on the same "
-                f"{plural(len(r['samples']), 'sound sample')}, on {long_date(r['date'])}, with the same settings. "
+                f"{plural(len(r['samples']), 'sound sample')}, {run_days(r['runs'])}, with the same settings. "
                 f"{spread_short(r)} {check_short(r)}").strip()
         if n == 1:
             text = (f"{site} ran one implementation of {r['reference']['label']} on "
-                    f"{plural(len(r['samples']), 'sound sample')}, on {long_date(r['date'])}. "
+                    f"{plural(len(r['samples']), 'sound sample')}, {run_days(r['runs'])}. "
                     f"{check_short(r)}").strip()
         if len(rs) > 1:
             lines += [f"### {r['reference']['label']}", ""]
@@ -910,7 +910,7 @@ def run_page(index: Index, mid: str) -> str:
     samples = absolute(index, SAMPLES_PAGE)
     single = len(r["runs"]) == 1  # one implementation: its values are listed, with nothing to compare them with
     lines = [f"# {r['name']}: results of {site}'s runs", "", _header(index, run_path(mid)), "",
-             f"*{preview}{label} · run on {long_date(r['date'])} · {plural(len(r['runs']), 'implementation')} · "
+             f"*{preview}{label} · run {run_days(r['runs'])} · {plural(len(r['runs']), 'implementation')} · "
              f"{plural(len(r['samples']), 'sound sample')}*", "",
              f"{run_lead(r, site)} {check_short(r)}".strip(), "",
              "## Summary", "",
@@ -1070,7 +1070,7 @@ def run_page(index: Index, mid: str) -> str:
     inputs = index.validation.get("inputs") or {}
     cite = (f"{site} {index.site.get('version', '')}"
             + (f" (preview of {preview_version(index)})" if is_preview(index) else "")
-            + f". {m['name']} ({label}): results of {site}'s runs, run on {long_date(r['date'])}."
+            + f". {m['name']} ({label}): results of {site}'s runs, run {run_days(r['runs'])}."
             + (f" Inputs: set {inputs['set_sha256'][:16]}." if inputs.get("set_sha256") else "")
             + f" {absolute(index, run_path(mid))}")
     lines += ["### Cite these results", "", cite, ""]

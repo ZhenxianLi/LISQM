@@ -632,6 +632,18 @@ class RunsTest(unittest.TestCase):
         self.assertLess(len(metrics), len(self.index.runs))
         self.assertIn(f" of {len(metrics)} metrics on ", describe.runs_byline(self.index))
 
+    def test_the_days_of_the_runs(self) -> None:
+        """Runs made on several days are not given the last day alone."""
+        for days, text, iso in (
+                (["2026-12-28"], "on 28 December 2026", "on 2026-12-28"),
+                (["2026-12-28", "2026-12-22"], "from 22 to 28 December 2026", "from 2026-12-22 to 2026-12-28"),
+                (["2026-11-30", "2026-12-02"], "from 30 November to 2 December 2026", "from 2026-11-30 to 2026-12-02"),
+                (["2027-01-02", "2026-12-30"], "from 30 December 2026 to 2 January 2027",
+                 "from 2026-12-30 to 2027-01-02")):
+            runs = [{"result": {"date": d}} for d in days]
+            self.assertEqual(describe.run_days(runs), text)
+            self.assertEqual(describe.run_days(runs, iso=True), iso)
+
     def test_a_run_that_covers_several_rows(self) -> None:
         """ZwickerLoudnessAudio.jl has a row for stationary and one for time-varying loudness, and its run calls the
         functions of both: it is shown once, neither row counts as not run, and the origin of the code is given with
