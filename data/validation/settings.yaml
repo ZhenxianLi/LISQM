@@ -616,6 +616,13 @@ metrics:
         Its documentation gives 6.17 sone as the mean over time of the short-term loudness of a 1 kHz tone of 1 s
         with an amplitude of 0.02 Pa at both ears, which it calls 60 dB SPL
         ([`moore2016.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/moore2016.py#L326-L335)).
+      - >-
+        torch_amt gives the outer and middle ear four times the gain of its table in decibels, for example 30 dB instead of
+        7.6 dB at 4 kHz
+        ([its filter](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/ears.py#L1062-L1063),
+        [applied twice](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/ears.py#L1141-L1148)).
+        Its gain for low levels, G, grows from 700 Hz upwards, to 19 dB at 4 kHz
+        ([`loudness.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/loudness.py#L1200-L1208)).
   - metric: loudness-moore-glasberg-time-varying
     id: loudness-moore-glasberg-time-varying--glasberg-moore-2002
     reference: glasberg-moore-2002
@@ -641,8 +648,10 @@ metrics:
       - >-
         torch_amt 0.2.0 describes its Glasberg2002 as a port of the function of the Auditory Modeling Toolbox
         ([`glasberg2002.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/glasberg2002.py#L16-L17)).
-        It takes one signal, and has no setting for the sound field and no stage for two ears
-        ([its parameters](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/glasberg2002.py#L126-L225)).
+        It takes one signal, and has no setting for the sound field, no stage for the outer and middle ear and none for two
+        ears
+        ([its parameters](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/glasberg2002.py#L126-L225),
+        [its stages](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/glasberg2002.py#L534-L558)).
       - >-
         The documentation of its first stage says that the model is designed for 32 kHz and that other rates may
         give incorrect results
@@ -651,6 +660,23 @@ metrics:
         ([`glasberg2002.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/models/glasberg2002.py#L128-L131)).
         Each input is resampled from 48 kHz to 32 kHz with `torchaudio.functional.resample`, as the documentation
         of its Moore2016 asks.
+      - >-
+        The first stage of torch_amt's Glasberg2002 computes spectra with six windows, from 64 ms for low to 2 ms for high
+        frequencies, each moved on by half its length, and puts the n-th spectrum of every window at the time of the n-th
+        spectrum of the longest
+        ([`filterbanks.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/filterbanks.py#L3740-L3805)).
+        Of a sound it therefore uses only the first half for the frequencies from 500 Hz to 1 kHz, the first quarter up to
+        2 kHz, and so on, down to the first 1/32 above 8 kHz: the sample with one tone burst of 2 kHz, 0.5 s after its
+        start, has the loudness of silence.
+      - >-
+        torch_amt's Glasberg2002 computes the specific loudness from the level of the excitation in decibels above the
+        threshold
+        ([`loudness.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/loudness.py#L852-L870)),
+        and adds it up over filters that are 0.25 ERB apart without multiplying it by this distance
+        ([the sum](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/loudness.py#L2478-L2479)).
+        Where a sound has no excitation, it takes a level of 0 dB
+        ([`filterbanks.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/filterbanks.py#L5397-L5420)),
+        which is above its threshold between 2 and 4.8 kHz: silence has a loudness of 4.26 sone.
       - >-
         deeuu/loudness is run with the parameter set "GM2002" of its model, which its source describes as the
         specification used by Glasberg and Moore (2002), with the excitation patterns of ANSI S3.4-2007. Its own default is
