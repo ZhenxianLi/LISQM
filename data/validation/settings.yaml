@@ -893,6 +893,10 @@ metrics:
         and its annoyance model stops at the two values
         ([the line](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/PsychoacousticAnnoyance_More2010/PsychoacousticAnnoyance_More2010.m#L341)).
       - >-
+        pySQAT has no value for the same 25 samples. It interpolates its roughness and its fluctuation strength over
+        time with cubic splines, which need four values, and has three and two of them up to the start of the last
+        window of 2 s ([`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L943-L944)).
+      - >-
         The tonality of pySQAT changes from run to run, as it uses random phases
         ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)).
         LISQM set the seed of the random numbers before each call, so that its run can be repeated.
@@ -923,6 +927,10 @@ metrics:
         ([`get_exceeded_value.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/utilities/get_exceeded_value.m#L37-L43)),
         and its annoyance model stops at the two values
         ([the line](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/PsychoacousticAnnoyance_Di2016/PsychoacousticAnnoyance_Di2016.m#L360)).
+      - >-
+        pySQAT has no value for the same 25 samples. It interpolates its roughness and its fluctuation strength over
+        time with cubic splines, which need four values, and has three and two of them up to the start of the last
+        window of 2 s ([`metrics_annoyance.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L220-L221)).
       - >-
         The tonality of pySQAT changes from run to run, as it uses random phases
         ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)).
