@@ -167,7 +167,8 @@
   function fmtDiff(d, sign) {
     if (!isFinite(d)) return '—';
     if (Math.abs(d) < 0.005) return '0.00\u00a0%';
-    var text = Math.abs(d).toFixed(2) + '\u00a0%';
+    var size = Math.abs(d).toFixed(2);
+    var text = (+size >= 100 ? Math.abs(d).toFixed(0) : size) + '\u00a0%';  // from 100 % without decimals
     return sign === false ? text : (d > 0 ? '+' : '−') + text;
   }
 

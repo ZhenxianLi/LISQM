@@ -361,19 +361,19 @@ class RunsTest(unittest.TestCase):
         found = [(1.0, 0.1, "x"), (200.0, 0.5, "m"), (-200.00000000000003, -0.5, "z"), (200.0, 0.4, "a")]
         x = V.summed(found)
         self.assertEqual((x["max"], x["gap"], x["worst"], x["ties"], x["both"]), (200.0, 0.5, "m", 3, True))
-        self.assertEqual(describe.fmt_largest(x), "±200.00\u00a0%")
-        self.assertEqual(describe.fmt_largest(x, sign=False), "200.00\u00a0%")
+        self.assertEqual(describe.fmt_largest(x), "±200\u00a0%")
+        self.assertEqual(describe.fmt_largest(x, sign=False), "200\u00a0%")
         back = V.turned(x)
         self.assertEqual((back["max"], back["worst"], back["ties"], back["both"]), (-200.0, "m", 3, True))
-        self.assertEqual(describe.fmt_largest(back), "±200.00\u00a0%")
+        self.assertEqual(describe.fmt_largest(back), "±200\u00a0%")
         one_side = V.summed([found[1], found[3]])
         self.assertEqual((one_side["ties"], one_side["both"]), (2, False))
-        self.assertEqual(describe.fmt_largest(V.turned(one_side)), "−200.00\u00a0%")
+        self.assertEqual(describe.fmt_largest(V.turned(one_side)), "−200\u00a0%")
         self.assertEqual(V.summed([found[1], (-200.0, -0.6, "far")])["worst"], "far")
         alone = V.summed([(1.0, 0.1, "x"), (1.00000001, 0.1, "y")])
         self.assertEqual((alone["worst"], alone["ties"], alone["both"]), ("y", 1, False))
         for cell in (render_html._summary_cell(x), render_md._summary(x)):
-            self.assertIn("±200.00\u00a0%", cell)
+            self.assertIn("±200\u00a0%", cell)
             self.assertIn("4 of 4 marked, 3 strongly", cell)
         # The name of the sample, with why it needs care and how many more there are.
         r = {"metric": {"id": "m"}, "samples": [
@@ -640,6 +640,8 @@ class RunsTest(unittest.TestCase):
     def test_texts(self) -> None:
         self.assertEqual(describe.fmt_diff(-1.6449), "−1.64\u00a0%")
         self.assertEqual(describe.fmt_diff(0.004), "0.00\u00a0%")
+        self.assertEqual([describe.fmt_diff(d) for d in (99.994, 99.996, 135.54, -200)],
+                         ["+99.99\u00a0%", "+100\u00a0%", "+136\u00a0%", "−200\u00a0%"])
         self.assertEqual([describe.fmt_diff(d) for d in (math.inf, -math.inf, None)], ["from 0", "from 0", "—"])
         self.assertEqual(describe.fmt_value(0.99816), "0.9982")
         self.assertEqual(describe.fmt_value(16.2292), "16.23")

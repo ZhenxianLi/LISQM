@@ -2078,7 +2078,7 @@ table.summary thead th {
 
 table.summary th,
 table.summary td {
-  padding: .4rem .5rem .4rem 1.1rem;
+  padding: .4rem .5rem .4rem .9rem;
 }
 
 table.summary tbody th {

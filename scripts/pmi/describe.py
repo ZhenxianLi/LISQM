@@ -845,20 +845,22 @@ def fmt_ratio(value: float, reference: float | None) -> str:
 
 def fmt_diff(d: float | None, sign: bool = True) -> str:
     """A difference in per cent, with a true minus sign and a no-break space before the sign of per cent, so that
-    the number and the sign stay on one line: "+0.27 %", "−1.64 %", "0.00 %" (below 0.005 %). "from 0" for a
-    value that is not 0 against a median of 0, which has no difference in per cent (an infinite one)."""
+    the number and the sign stay on one line: "+0.27 %", "−1.64 %", "0.00 %" (below 0.005 %); from 100 % without
+    decimals, "+136 %". "from 0" for a value that is not 0 against a median of 0, which has no difference in per
+    cent (an infinite one)."""
     if d is None:
         return "—"
     if math.isinf(d):
         return "from 0"
     if abs(d) < 0.005:
         return "0.00\u00a0%"
-    text = f"{abs(d):.2f}\u00a0%"
+    size = f"{abs(d):.2f}"
+    text = f"{abs(d):.0f}\u00a0%" if float(size) >= 100 else f"{size}\u00a0%"
     return (("+" if d > 0 else "−") + text) if sign else text
 
 
 def fmt_largest(x: dict, sign: bool = True) -> str:
-    """The largest difference of a comparison (validation.summed), with its sign: "±200.00 %" where samples on
+    """The largest difference of a comparison (validation.summed), with its sign: "±200 %" where samples on
     both sides have that size."""
     d = x["max"]
     if sign and x["both"] and abs(d) >= 0.005:
