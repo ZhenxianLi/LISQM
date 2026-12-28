@@ -186,6 +186,39 @@ class RunsTest(unittest.TestCase):
         self.assertEqual({g["id"] for g in data["groups"]}, {k["id"] for k in samples["classes"]})
         self.assertTrue(all(s["category"] for s in data["samples"]))
 
+    def test_the_pages_of_levels(self) -> None:
+        """The pages and files of the quantities in dB: differences in dB, "no tone" where none was found (a result,
+        unlike a missing value) with the counts, the frequency of each tone, and one mark for a class on every page."""
+        levels = {mid: r for mid, r in self.index.runs.items() if r["level"]}
+        if not levels:
+            self.skipTest("no results of a quantity in dB are collected yet")
+        classes = [k["id"] for k in self.index.validation["samples"]["classes"]]
+        for mid, r in levels.items():
+            folder = self.site / "validation"
+            page, md, text, table = ((folder / f"{mid}.{kind}").read_text(encoding="utf-8")
+                                     for kind in ("html", "md", "json", "csv"))
+            data = json.loads(text)
+            self.assertIn("difference", data)
+            self.assertNotIn("difference_percent", text)
+            rows = {(x["sample"], x["quantity"], x["implementation"]): x for x in csv.DictReader(io.StringIO(table))}
+            for q in r["quantities"]:
+                for s in r["samples"]:
+                    row = page.split(f'<tr id="v-{q["id"]}-{s["id"]}"', 1)[1].split("</tr>", 1)[0]
+                    absent, tones = (r[k][q["id"]].get(s["id"], {}) for k in ("absent", "frequency"))
+                    self.assertNotIn("%", re.sub(r"<th.*?</th>", "", row, flags=re.S), (mid, s["id"]))
+                    self.assertEqual(row.count(f'{q["none"]}<') if q.get("none") else 0, len(absent), (mid, s["id"]))
+                    self.assertEqual(row.count('class="small muted tone"'), len(tones), (mid, s["id"]))
+                    for runner in absent:
+                        self.assertIsNone(data["values"][q["id"]][s["id"]][runner])
+                        self.assertEqual((rows[s["id"], q["id"], runner]["value"], rows[s["id"], q["id"], runner]["found"]),
+                                         ("", q["none"]))
+                if q.get("none"):
+                    found = "a tone" if q["none"] == "no tone" else "an onset"
+                    self.assertRegex(md, rf"- {re.escape(q['name'])}: .* finds {found} in \d+ of {len(r['samples'])}")
+            for k in {s["_category"]["_class"]["id"] for s in r["samples"]}:
+                name = next(x["name"] for x in self.index.validation["samples"]["classes"] if x["id"] == k)
+                self.assertRegex(page, rf'class-mark g{classes.index(k) + 1}"[^>]*>(?:<[^>]*>)*{re.escape(name)}</th>')
+
     def test_samples_outside_a_method_are_flagged(self) -> None:
         """Samples outside the range of a method, and sounds that are not stationary, are compared all the same and
         flagged; the test signals of ISO 532-1 are run for loudness only, as their licence allows."""
