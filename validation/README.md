@@ -293,10 +293,10 @@ than 8 GB makes one at a time.
 | deeuu/loudness | 2.5 hours | 0.1 GB |
 | phonometry | 3 hours | 9.9 GB |
 | Mosqito.NET | 3 hours | 8.5 GB |
-| pySQAT | 4 hours | 0.9 GB |
-| SQAT, in GNU Octave | 5 hours | 1.1 GB |
-| LoudnessModel | 9.5 hours | 0.9 GB |
-| fluctuation-strength-TUe, in GNU Octave | 10 hours | 0.5 GB |
+| pySQAT | 4.5 hours | 0.9 GB |
+| SQAT, in GNU Octave | 4.5 hours | 1.1 GB |
+| fluctuation-strength-TUe, in GNU Octave | 5 hours | 0.5 GB |
+| LoudnessModel | 9 hours | 0.9 GB |
 
 MATLAB is expected to run SQAT and fluctuation-strength-TUe much faster than GNU Octave, but this has not been measured.
 

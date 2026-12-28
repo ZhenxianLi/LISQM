@@ -220,7 +220,10 @@ metrics:
         mean of its frames and is not compared.
       - >-
         pySQAT is a Python port of SQAT v1.3, without the corrections to this model that SQAT released in v2.0
-        ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L80-L111)).
+        ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L80-L111)):
+        since v2.0, SQAT also takes regions of the spectrum that are narrower than a critical band as tones
+        ([`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L71-L75)).
+        LISQM ran SQAT v1.3 on six samples, and got the K of pySQAT within 2 %.
       - >-
         pySQAT gives the lines of the tones that it removes random phases
         ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)),
@@ -256,8 +259,9 @@ metrics:
         Its code is aligned to SQAT's revision `e6228b78` and uses SQAT's calibration factor
         ([`roughness_dw.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/roughness_dw.c#L39-L41)).
       - >-
-        pySQAT is a Python port of SQAT v1.3, without the corrections to this model that SQAT released in v2.0. Both
-        leave out the last complete frame of the signal
+        pySQAT is a Python port of SQAT v1.3, without the corrections to this model that SQAT released in v2.0. LISQM
+        ran SQAT v1.3 on 16 samples, and got the values of pySQAT within 0.5 %. pySQAT and SQAT v2.0 leave out the last
+        complete frame of the signal
         ([pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_roughness.py#L71-L95),
         [SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Roughness_Daniel1997/Roughness_Daniel1997.m#L143-L147)).
       - >-
@@ -843,6 +847,8 @@ metrics:
         [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L462-L636)).
         Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
+        The results of these metrics show how far apart the two are in each: pySQAT computes the roughness as
+        SQAT v1.3 did, without the corrections of v2.0.
       - >-
         SQAT v2.0 has no value for the 25 samples that are between 2 and 2.2 s long. Their fluctuation strength has two
         values, which SQAT's function for percentiles takes for two channels
@@ -890,6 +896,8 @@ metrics:
         [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L801-L1018)).
         Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
+        The results of these metrics show how far apart the two are in each: pySQAT computes the roughness and the tonality as
+        SQAT v1.3 did, without the corrections of v2.0.
       - >-
         SQAT v2.0 has no value for the 25 samples that are between 2 and 2.2 s long. Their fluctuation strength has two
         values, which SQAT's function for percentiles takes for two channels
@@ -925,6 +933,8 @@ metrics:
         [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_annoyance.py#L132-L275)).
         Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
+        The results of these metrics show how far apart the two are in each: pySQAT computes the roughness and the tonality as
+        SQAT v1.3 did, without the corrections of v2.0.
       - >-
         SQAT v2.0 has no value for the 25 samples that are between 2 and 2.2 s long. Their fluctuation strength has two
         values, which SQAT's function for percentiles takes for two channels
