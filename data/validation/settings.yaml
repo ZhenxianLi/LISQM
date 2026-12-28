@@ -546,7 +546,7 @@ metrics:
         machine epsilon ([`fluctuation_ecma.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/fluctuation_ecma.py#L28-L34)).
         ecma418-torch has settings for the first two, and follows the print by default
         ([`fluctuation.py`](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/fluctuation.py#L250-L254)).
-        LISQM ran ecma418-torch with all three as in PySQA Web on eight samples, and got the values of PySQA Web.
+        LISQM ran ecma418-torch with all three as in PySQA Web on nine samples, and got the values of PySQA Web.
       - >-
         All three take Formulas (127) and (144) not as printed
         ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L59-L69),
