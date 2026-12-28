@@ -47,9 +47,10 @@ different editions are not compared with each other.
    sound pressure in pascals (the sample's calibration applied), one channel (the one named for a binaural
    recording), 48 kHz (other rates resampled once with SciPy's `resample_poly`), as a 32-bit float WAV file, listed
    in `manifest.json` with its SHA-256, the sound field it is evaluated for (free unless the sample names a diffuse
-   field), the seconds left out of its percentiles and, where they are limited, the metrics it is run for
-   (`metrics`: the test signals of ISO 532-1 are run for loudness only, as their licence allows them only for the
-   purposes of that standard). LISQM's own signals are read from `validation/sounds/`, so the same files are used
+   field), the seconds left out of its percentiles and the entries of `settings.yaml` it is run for (`metrics`: the
+   test signals of ISO 532-1 are run for loudness only, as their licence allows them only for the purposes of that
+   standard, and `samples` of an entry can leave out some categories, such as pure tones where a method compares a
+   tone with noise). LISQM's own signals are read from `validation/sounds/`, so the same files are used
    everywhere; `prepare` stops if they are no longer what their parameters make. The checksum of the whole set
    (`set_sha256`) names it; `metrics` is not part of it, as it changes no value.
 2. **Run** (`runners.py`): each runner's adapter reads the inputs, calls the project as `runner.yaml` lists, and
@@ -94,7 +95,8 @@ different editions are not compared with each other.
    from the two files it writes.
 4. **Compare** (`scripts/pmi/validation.py`, when the site is built): for each sample, the values of all
    implementations, their median and each value's difference from it; for each pair of implementations, the typical
-   and the largest difference over the samples (in per cent of the mean of the two values). Results computed from
+   and the largest difference over the samples (in per cent of the mean of the two values, or in dB for the quantities
+   that `settings.yaml` marks as levels). Results computed from
    other inputs than the current ones are not compared. Code that was ported from another implementation that was
    run is marked, as their agreement is not an independent check.
 
@@ -156,6 +158,7 @@ used):
 | Function | What MATLAB documents | What Octave does |
 |---|---|---|
 | `buffer(x, n, p, 'nodelay')` | `ceil((L-p)/(n-p))` frames of a signal of L samples | one frame more, filled up with zeros, for signals of some lengths: with frames of 2 s every 0.2 s, those whose length is a multiple of 0.2 s |
+| `buffer(x, n)` (SQAT only, for its EPNL) | frames without overlap, the last one filled up with zeros | the same, but the function above takes its place |
 | `ifft(x, 'symmetric')` | the inverse transform of a spectrum taken as conjugate symmetric, a real signal | does not know the option |
 | `interp1` with the method `spline` or `pchip` | extrapolates outside the table | returns NA there |
 
@@ -181,9 +184,11 @@ in `runner.yaml`. It writes one JSON object:
 
 `values` holds, per entry of `settings.yaml` (by its id) and sample, the quantities that the settings list and the
 time series that their `from` rules name (`N_t` for N5, N50 and Nmax); a series of one value may be a number, as MATLAB
-does not tell the two apart. The adapter calls each sample with the sound
-field that the manifest names for it (`field`, free or diffuse), and only for the entries that it lists, where it
-lists them (`metrics`). A call that fails is recorded under `errors`, and the others go on. An adapter may also
+does not tell the two apart. Where an implementation finds no tone or no onset, the value is `null` (only for a
+quantity with `none` in the settings); the frequency of the tone that a value belongs to goes beside it, under the
+name that the settings give (`"TNR": 30.8, "TNR_f": 1000.2`). The adapter calls each sample with the sound
+field that the manifest names for it (`field`, free or diffuse), and only for the entries that it lists
+(`metrics`). A call that fails is recorded under `errors`, and the others go on. An adapter may also
 write `date`, the day of the run (UTC, `YYYY-MM-DD`); without it, `collect` takes the day on which the file was
 last modified.
 
@@ -249,7 +254,7 @@ pinned as described under *Running the code of others safely*.
 | `raw.githubusercontent.com` | The sound files taken from the repositories of MoSQITo and phonometry |
 | `pypi.org`, `files.pythonhosted.org` | The packages of the harness and of the Python runners, and maturin, which builds soneflow |
 | `github.com` | The source of the projects that are not run from PyPI, among them SQAT, pySQAT and LoudnessModel, at the commits that their `runner.yaml` names (`source`), and KissFFT for SoundPalette; Julia's registry of packages, and the packages and libraries of the Julia runners (also from `api.github.com`) |
-| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.11-slim-bookworm` to `python:3.14-slim-bookworm`, whichever the `runner.yaml` names, and, to build the others, `rust:1.97.0-slim-bookworm` (soneflow, Kirin Hypha), `gcc:14-bookworm` (SoundPalette) and `ubuntu:26.04` (deeuu/loudness, GNU Octave), and `julia:1.12.7-bookworm` for the Julia runners; when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
+| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.10-slim-bookworm` to `python:3.14-slim-bookworm`, whichever the `runner.yaml` names, and, to build the others, `rust:1.97.0-slim-bookworm` (soneflow, Kirin Hypha), `gcc:14-bookworm` (SoundPalette) and `ubuntu:26.04` (deeuu/loudness, GNU Octave), and `julia:1.12.7-bookworm` for the Julia runners; when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
 | `index.crates.io`, `static.crates.io` | The Rust crates that the `Cargo.lock` of soneflow and of Kirin Hypha lists |
 | `mcr.microsoft.com`, `api.nuget.org` | The .NET SDK (`dotnet/sdk:8.0-bookworm-slim`) and the packages that Mosqito.NET is built with |
 | `archive.ubuntu.com`, `security.ubuntu.com` | The packages of Ubuntu with GNU Octave, and those that deeuu/loudness is built with |
@@ -367,8 +372,6 @@ Then, for the maintainers only:
    - `memory` is the memory of the runner's container in GB, a whole number up to 14 (the machines of the Validation
      workflow have 16); leave it out where 8 GB are enough for the longest sample. An error for lack of memory is
      one of LISQM's run, not of the project: raise `memory` before such an error is published.
-   - `later` lists entries that the adapter can compute but that are not run yet (levels in decibels, which the
-     comparison does not handle yet). The harness does not read it.
 2. Call the project's documented functions with the settings of `settings.yaml` (the sound field of each sample,
    the standard's own weighting …), and its defaults otherwise. Note in `notes` anything that the environment
    needs beyond the project's declared dependencies. If the project's code draws random numbers, set their seed

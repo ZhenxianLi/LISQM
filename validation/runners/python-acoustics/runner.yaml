@@ -1,0 +1,33 @@
+# python-acoustics, run by LISQM (validation/README.md). PyPI has its last release as a source archive only, so run.py
+# imports the package from a checkout of the repository at the commit of that release, and calls the functions below on
+# every input.
+project: python-acoustics
+version: 0.2.6
+source:
+  git: https://github.com/python-acoustics/python-acoustics
+  ref: v0.2.6
+  commit: 3147c6f579e4de5dbf60ba15ae7381cf1a84e0b1
+environment:
+  kind: python
+  python: "3.10"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370
+  # The packages that the release depends on, which it names without versions, at those of July 2022, when it was
+  # published (see notes).
+  direct: [numpy==1.23.0, scipy==1.8.1, matplotlib==3.5.2, pandas==1.4.3, six==1.16.0, tabulate==0.8.10]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py", "{source}"]
+metrics:
+  tonal-audibility-iso-1996-2:
+    reference: iso-1996-2-2007
+    calls:
+      # The averaged spectrum of the whole signal (Hann window, lines 1 Hz apart), searched for tones up to 20 kHz
+      # (by default up to half the sampling rate), and the defaults otherwise. dominant_tone is the tone with the
+      # largest audibility, or None where no tone is found.
+      dLta: >-
+        Tonality(signal, fs).determine_noise_pauses(end=20000).analyse().dominant_tone.critical_band.tonal_audibility
+      Kt: Tonality(signal, fs).determine_noise_pauses(end=20000).analyse().dominant_tone.critical_band.adjustment
+notes:
+  - >-
+    The release asks SciPy for the window "hanning", its default, by a name that SciPy knows up to version 1.8; with
+    SciPy 1.9 or newer the call stops with an error. So it is run with SciPy 1.8.1, on Python 3.10.

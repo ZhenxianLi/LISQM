@@ -19,31 +19,24 @@ from mosqito.functions.hearing_model.comp_loudness import comp_loudness  # noqa:
 from mosqito.functions.tonality_tnr_pr.comp_pr import comp_pr  # noqa: E402
 from mosqito.functions.tonality_tnr_pr.comp_tnr import comp_tnr  # noqa: E402
 
-RUN_LATER = False  # the blocks under `later:` in runner.yaml (levels in dB), turned on when the site can show them
-
-
-def largest(result):
-    """The largest of the values of the tones that comp_tnr or comp_pr returns."""
-    if len(result["values"]) == 0:
-        raise ValueError("no tone found")
-    return max(result["values"])
-
-
 CALLS = {
     "loudness-ecma-418-2--ecma-418-2-ed1": {
         "N_t": lambda x, fs, field: comp_loudness(x, validation=False)[1][:, 0],
     },
-}
-
-LATER = {
-    "tone-to-noise-prominence-ratio": {
-        "TNR": lambda x, fs, field: largest(comp_tnr(True, x, fs, prominence=False)),
-        "PR": lambda x, fs, field: largest(comp_pr(True, x, fs, prominence=False)),
+    "tone-to-noise-prominence-ratio--ecma-74-ed17": {
+        "TNR": lambda x, fs, field: strongest("TNR", comp_tnr(True, x, fs, prominence=False)),
+        "PR": lambda x, fs, field: strongest("PR", comp_pr(True, x, fs, prominence=False)),
     },
 }
 
-if RUN_LATER:
-    CALLS.update(LATER)
+
+def strongest(name, result):
+    """The largest ratio among the tones that comp_tnr or comp_pr finds, and the frequency of that tone (`name`_f);
+    None for a sound in which it finds none."""
+    if len(result["values"]) == 0:
+        return {name: None}
+    n = int(np.argmax(np.asarray(result["values"], dtype=float)))
+    return {name: result["values"][n], f"{name}_f": result["freqs"][n]}
 
 
 def read(path):
@@ -68,7 +61,9 @@ def read(path):
 
 
 def plain(value):
-    """A float or a list of floats."""
+    """A float, a list of floats, or several of them by the names of their quantities (None stays None)."""
+    if isinstance(value, dict):
+        return {k: None if v is None else plain(v) for k, v in value.items()}
     a = np.asarray(value, dtype=float)
     return float(a) if a.ndim == 0 else [float(v) for v in a.ravel()]
 
@@ -86,7 +81,9 @@ def main(inputs, output):
             for quantity, call in calls.items():
                 start = time.process_time()
                 try:
-                    values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs, sample.get("field", "free")))
+                    result = plain(call(x, fs, sample.get("field", "free")))
+                    values[metric].setdefault(sample["id"], {}).update(
+                        result if isinstance(result, dict) else {quantity: result})
                 except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
                     errors[metric].setdefault(sample["id"], {})[quantity] = f"{type(e).__name__}: {e}"
                 print(f"{sample['id']} {metric} {quantity}: {time.process_time() - start:.1f} s for "

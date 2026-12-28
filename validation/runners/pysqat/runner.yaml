@@ -67,12 +67,11 @@ metrics:
     calls:
       # ScalarPA: from N5, S5, R5, FS5 and K5 (Aures tonality).
       PA: np.random.seed(0); PsychoacousticAnnoyance_Di2016(signal, fs, field, 0, False, False)["ScalarPA"]
-# The second step (levels in dB): run only for the samples whose `metrics` in the manifest name the block.
-later:
-  epnl--cfr-14-part-36:
+  epnl:
     reference: cfr-14-part-36
     calls:
-      # Third-octave levels averaged over 0.5 s and a 10 dB down-time for the duration correction (the defaults).
+      # Third-octave levels averaged over 0.5 s, and the part within 10 dB of the maximum for the duration correction
+      # (the defaults).
       EPNL: EPNL_FAR_Part36(signal, fs)["EPNL"]
 notes:
   - pySQAT has no release and is not on PyPI; the commit run is the head of its default branch, main.

@@ -1,0 +1,24 @@
+# acoustic-toolbox, run by LISQM (validation/README.md). The adapter run.py calls the functions below on every input.
+project: acoustic-toolbox
+version: 0.2.2
+source:
+  package: pypi:acoustic-toolbox==0.2.2
+  url: https://pypi.org/project/acoustic-toolbox/0.2.2/
+environment:
+  kind: python
+  python: "3.13"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [acoustic-toolbox==0.2.2]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  tonal-audibility-iso-1996-2:
+    reference: iso-1996-2-2007
+    calls:
+      # The averaged spectrum of the whole signal (Hann window, lines 1 Hz apart), searched for tones up to 20 kHz
+      # (by default up to half the sampling rate), and the defaults otherwise. dominant_tone is the tone with the
+      # largest audibility, or None where no tone is found.
+      dLta: >-
+        Tonality(signal, fs).determine_noise_pauses(end=20000).analyse().dominant_tone.critical_band.tonal_audibility
+      Kt: Tonality(signal, fs).determine_noise_pauses(end=20000).analyse().dominant_tone.critical_band.adjustment

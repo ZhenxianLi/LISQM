@@ -3,10 +3,9 @@
 pySQAT is not published as a package: SOURCE is a checkout of its repository at the commit named in runner.yaml,
 whose modules (metrics_loudness.py, metrics_sharpness.py ...) lie at its root. The adapter adds SOURCE to the
 import path, reads INPUTS/manifest.json and the prepared WAV files (sound pressure in Pa, 48 kHz), calls pySQAT as
-listed in runner.yaml (for the sound field the manifest names), and writes the raw values to OUTPUT as JSON. The
-blocks of LATER (runner.yaml, `later`) are run only for the samples whose `metrics` in the manifest name them.
-Each call gets its own copy of the signal, and starts from the same state of NumPy's random numbers: the Aures
-tonality draws random phases, so that its values would change from run to run.
+listed in runner.yaml (for the sound field the manifest names), and writes the raw values to OUTPUT as JSON. Each
+call gets its own copy of the signal, and starts from the same state of NumPy's random numbers: the Aures tonality
+draws random phases, so that its values would change from run to run.
 """
 
 import json
@@ -56,12 +55,7 @@ CALLS = {
     "psychoacoustic-annoyance--di-2016": {
         "PA": lambda x, fs, field: PsychoacousticAnnoyance_Di2016(x, fs, field, 0, False, False)["ScalarPA"],
     },
-}
-
-# The second step (levels in dB; runner.yaml, `later`): run only for the samples whose `metrics` in the manifest
-# name the block.
-LATER = {
-    "epnl--cfr-14-part-36": {
+    "epnl": {
         "EPNL": lambda x, fs, field: EPNL_FAR_Part36(x, fs)["EPNL"],
     },
 }
@@ -107,13 +101,9 @@ def main(inputs, output):
     for sample in manifest["samples"]:
         fs, x = read(f"{inputs}/{sample['file']}")
         field = 1 if sample.get("field", "free") == "diffuse" else 0
-        for metric, quantities in {**CALLS, **LATER}.items():
-            if metric in LATER and metric not in sample.get("metrics", []):
-                continue  # a block of the second step, run only where the manifest names it
+        for metric, quantities in CALLS.items():
             if "metrics" in sample and metric not in sample["metrics"]:
                 continue  # the manifest limits the metrics that this sample is run for
-            values.setdefault(metric, {})
-            errors.setdefault(metric, {})
             for quantity, call in quantities.items():
                 start = time.perf_counter()
                 try:

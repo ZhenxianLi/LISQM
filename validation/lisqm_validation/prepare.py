@@ -3,9 +3,9 @@
 For each sample: read LISQM's own signal from validation/sounds/, or download the file (checked against its
 SHA-256), take the named channel, scale it to pascals with its calibration, resample it to 48 kHz, and write it as a
 32-bit float WAV file. A manifest (manifest.json) lists the files with their SHA-256, the sound field of each sample,
-the seconds left out of its percentiles at its edges and, where they are limited, the metrics it is run for (the ids
-of their entries in settings.yaml), so that every result names the exact inputs it was computed from. Downloaded
-files are only read as audio, never executed.
+the seconds left out of its percentiles at its edges and the metrics it is run for (the ids of their entries in
+settings.yaml), so that every result names the exact inputs it was computed from. Downloaded files are only read as
+audio, never executed.
 
 `write_sounds` makes LISQM's own signals from their parameters (signals.py) and writes them to validation/sounds/,
 where they are kept in the repository; `check_sounds` tells whether the kept files are still what the parameters
@@ -58,6 +58,16 @@ def allowed_metrics(spec: dict) -> dict[str, list[str] | None]:
             raise SystemExit(f"samples.yaml: the metrics of {sample['id']} (or of its source) are not a list of ids")
         allowed[sample["id"]] = metrics
     return allowed
+
+
+def allowed_blocks(spec: dict, run: dict | None = None) -> dict[str, list[str]]:
+    """The entries of settings.yaml that each sample of samples.yaml is run for, by their ids: those of the metrics
+    that it may be used for (`allowed_metrics`), without those whose `samples` leave it out."""
+    entries = settings.blocks(run)
+    metrics = allowed_metrics(spec)
+    return {s["id"]: [block for block, m in entries.items()
+                      if (metrics[s["id"]] is None or m["metric"] in metrics[s["id"]]) and settings.covers(m, s)]
+            for s in spec["samples"]}
 
 
 def sha256(data: bytes) -> str:
@@ -178,8 +188,7 @@ def check_sounds() -> list[str]:
 def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> dict:
     """Write every input and the manifest into out; return the manifest."""
     spec = load_samples()
-    allowed = allowed_metrics(spec)
-    run = settings.load()
+    allowed = allowed_blocks(spec)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -205,9 +214,7 @@ def prepare(out: Path, cache: Path = CACHE, only: list[str] | None = None) -> di
             "level": round(20 * math.log10(rms / P_REF), 2) if rms > 0 else None,
             "field": sample.get("field", "free"),
             "skip": sample.get("skip", [0, 0]),
-            # The entries of settings.yaml that the sample is run for, where samples.yaml limits its metrics.
-            **({"metrics": settings.of_metrics(allowed[sample["id"]], run)} if allowed[sample["id"]] is not None
-               else {}),
+            "metrics": allowed[sample["id"]],  # the entries of settings.yaml that the sample is run for
         })
     manifest = {
         "prepared": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

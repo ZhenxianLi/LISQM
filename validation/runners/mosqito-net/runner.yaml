@@ -55,5 +55,13 @@ metrics:
     calls:
       # The single value of the whole signal (one channel): the 90th percentile of its roughness versus time.
       R: Sq.RoughnessEcma(signal, fs).R
+  tone-to-noise-prominence-ratio--ecma-74-ed17:
+    reference: ecma-74-ed17
+    calls:
+      # One spectrum of the whole signal. All the tones that the function finds (prominentOnly: false), not only those
+      # that meet the criterion of the standard for prominence, as its default gives them: the largest of their
+      # ratios, and the frequency of that tone.
+      TNR: "Sq.TnrEcmaSt(signal, fs, prominentOnly: false).Values.Max()"
+      PR: "Sq.PrEcmaSt(signal, fs, prominentOnly: false).Values.Max()"
 notes:
   - The calls are those of the runner of MoSQITo, of which Mosqito.NET is a port, with the same names.

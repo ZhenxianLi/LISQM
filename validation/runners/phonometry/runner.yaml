@@ -11,8 +11,6 @@ environment:
   image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
   direct: [phonometry==4.1.0]
   requirements: requirements.txt
-# With an extra first argument --later (["{interpreter}", "-I", "run.py", "--later"]) the adapter also runs the
-# blocks under `later`.
 command: ["{interpreter}", "-I", "run.py"]
 # The memory of the container in GB, and one part at a time (validation/README.md): see the last note.
 memory: 14
@@ -76,20 +74,19 @@ metrics:
       # ECMA-418-2 roughness and Osses fluctuation strength (free field), all of phonometry, combined by Equations
       # 16.2 to 16.4.
       PA: psychoacoustic_annoyance_from_signal(signal, fs, field=field).annoyance
-# The second step (levels in dB): run only when the adapter is started with --later.
-later:
-  tone-to-noise-prominence-ratio--ecma-418-1-ed3:
+  tone-to-noise-prominence-ratio:
     reference: ecma-418-1-ed3
     calls:
-      # The tone at the highest spectral peak between 89.1 Hz and 11.2 kHz (the default tone_frequency=None),
-      # 1 Hz lines; the functions assess that one tone and report a ratio for any signal, a tone or not.
+      # The tone at the highest line of the spectrum between 89.1 Hz and 11.2 kHz (the default tone_frequency=None),
+      # with lines 1 Hz apart: the functions assess that one tone, and give a ratio for any sound, with or without a
+      # tone. The frequency is that of the line.
       TNR: tone_to_noise_ratio(signal, fs).ratio_db
       PR: prominence_ratio(signal, fs).ratio_db
-  impulsiveness--iso-pas-1996-3-2022:
+  impulsiveness:
     reference: iso-pas-1996-3-2022
     calls:
-      # LpAF sampled every 20 ms (default dt), least-squares onset rates. The prominence is not a number when no
-      # onset rises faster than 10 dB/s; the adapter records that as an error, and KI is then 0 dB.
+      # The level LpAF every 20 ms and least-squares onset rates (the defaults). The prominence is not a number when
+      # no onset rises faster than 10 dB/s; the adjustment is then 0 dB.
       P: impulsive_sound_adjustment(signal, fs).prominence
       KI: impulsive_sound_adjustment(signal, fs).adjustment
 notes:

@@ -9,8 +9,12 @@ typical difference (the median over the samples), its largest difference (with t
 have a difference of that size) and the number of samples on which the difference is marked. A value that is not 0
 against a median of 0 has no difference in per cent: it is kept as an infinite one, marked by its difference in
 the unit alone. Values published with some samples (data/validation/published.yaml: a standard's reference values,
-the definitions of units, values computed by a dataset's authors) are compared apart: they are not part of the
-median.
+the definitions of units, values calculated from the parameters of a synthetic signal, values computed by a
+dataset's authors) are compared apart: they are not part of the median.
+
+A level (a quantity in dB, or another number on a logarithmic scale: `level: true` in settings.yaml) is compared by
+its difference in its own unit, not in per cent. A quantity with `none` ("no tone") can have no value as a result:
+null in the results, left out of the median and of the pairs, and counted.
 
 A metric is run against one edition or against several: each entry of settings.yaml (`metrics`) is one metric in
 one edition, named by its `id` (the metric's id where it gives none), and compared by itself. Here such an entry is
@@ -34,6 +38,8 @@ import yaml
 # marked.
 MARKS = (1.0, 5.0)
 FLOORS = (0.01, 0.1)
+# The same for levels, whose differences are in dB.
+DB_MARKS = (0.1, 1.0)
 
 # The kinds of sources of the samples (samples.yaml): what licence and download checks apply to their files.
 KINDS = {"synthetic": "LISQM's synthetic signals", "standard": "Test signals of a standard",
@@ -52,6 +58,21 @@ def categories(samples_file: dict) -> dict[str, dict]:
 def block_id(spec: dict) -> str:
     """The id of an entry of settings.yaml: its own, or that of its metric."""
     return spec.get("id") or spec.get("metric")
+
+
+def diff_unit(q: dict) -> str:
+    """The unit of the differences of a quantity: per cent or, for a level, the unit of the quantity itself."""
+    return q.get("unit", "") if q.get("level") else "%"
+
+
+def covers(spec: dict, s: dict) -> bool:
+    """Whether an entry of settings.yaml is run on a sample: its `samples` limit it to some (`only`) or leave some
+    out (`leave_out`), by category or by id."""
+    rule = spec.get("samples") or {}
+    names = {s.get("id"), s.get("category")}
+    if rule.get("only"):
+        return bool(names & set(rule["only"]))
+    return not names & set(rule.get("leave_out") or [])
 
 
 def _yaml(path: Path) -> Any:
@@ -136,6 +157,8 @@ def check(index) -> list[str]:
             if not same.get("text"):
                 add(f"{where}: same_as needs a text")
     quantities: dict[str, set[str]] = {}
+    frequencies: dict[str, set[str]] = {}  # keys of the results that hold the frequency of a quantity's tone
+    absent: dict[str, set[str]] = {}  # quantities that can have no value as a result ("no tone")
     blocks: dict[str, dict] = {}
     editions: set[tuple[str, str]] = set()
     for m in v["settings"].get("metrics") or []:
@@ -165,6 +188,27 @@ def check(index) -> list[str]:
                 add(f"{where} {q.get('id')}: from needs a series and a statistic (mean, max or percentile)")
             elif rule.get("statistic") == "percentile" and not isinstance(rule.get("percentile"), (int, float)):
                 add(f"{where} {q.get('id')}: a percentile statistic needs its percentile")
+        for q in m.get("quantities") or []:
+            for field, kind, what in (("level", bool, "true or false"), ("none", str, "a text (no tone)"),
+                                      ("frequency", str, "the key of the frequency in the results")):
+                if field in q and not (isinstance(q[field], kind) and (kind is bool or q[field].strip())):
+                    add(f"{where} {q.get('id')}: {field} must be {what}")
+            if isinstance(q.get("none"), str) and not re.fullmatch(r"no [a-z]+", q["none"]):
+                add(f"{where} {q.get('id')}: none must be \"no\" and what is not found (no tone)")
+        if len({bool(q.get("level")) for q in m.get("quantities") or []}) > 1:
+            add(f"{where}: either all of its quantities are levels or none is, as a page compares them in one way")
+        frequencies[bid] = {q["frequency"] for q in m.get("quantities") or [] if q.get("frequency")}
+        absent[bid] = {q.get("id") for q in m.get("quantities") or [] if q.get("none")}
+        rule = m.get("samples")
+        if rule is not None:
+            names = rule.get("only") or rule.get("leave_out") if isinstance(rule, dict) else None
+            if not (isinstance(names, list) and names and ("only" in rule) != ("leave_out" in rule)
+                    and isinstance(rule.get("text"), str) and rule["text"].strip()):
+                add(f"{where}: samples needs either only or leave_out, a list, and a text that says why")
+            else:
+                for x in names:
+                    if x not in cats and x not in samples:
+                        add(f"{where}: samples names {x!r}, which is neither a category nor a sample")
     run_metrics = {m["metric"] for m in blocks.values()}
     # Which metrics a source or a sample is run for (all when not given), sounds outside the range of a method,
     # categories of sounds that are not stationary, and quantities computed by a stationary method.
@@ -222,8 +266,8 @@ def check(index) -> list[str]:
     for src in published.get("sources") or []:
         where = f"data/validation/published.yaml: {src.get('id')}"
         sources[src.get("id")] = src
-        if src.get("kind") not in ("standard", "definition", "dataset"):
-            add(f"{where}: kind must be standard, definition or dataset")
+        if src.get("kind") not in ("standard", "definition", "calculated", "dataset"):
+            add(f"{where}: kind must be standard, definition, calculated or dataset")
         if src.get("reference") and src["reference"] not in index.ref:
             add(f"{where}: unknown reference {src['reference']!r}")
         if not src.get("name") or not src.get("text"):
@@ -269,9 +313,13 @@ def check(index) -> list[str]:
             for sample, values in (res.get("values") or {}).items():
                 if sample not in samples:
                     add(f"{where}: {mid}: unknown sample {sample!r}")
+                elif not covers(blocks[mid], samples[sample]):
+                    add(f"{where}: {mid} is not run on {sample} (its samples in settings.yaml)")
                 for q, x in values.items():
-                    if q not in quantities[mid]:
+                    if q not in quantities[mid] | frequencies[mid]:
                         add(f"{where}: {mid}: quantity {q!r} is not in settings.yaml")
+                    elif x is None and q in absent[mid]:
+                        continue  # nothing was found: a result
                     elif isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
                         add(f"{where}: {mid}: {sample} {q} is not a number")
     return problems
@@ -333,37 +381,54 @@ def pair_percent(a: float, b: float) -> float:
     return 100.0 * (b - a) / mean
 
 
-def level(d: float | None, gap: float | None = None) -> int:
-    """How strongly a difference in per cent is marked: 0, 1 (from MARKS[0] and FLOORS[0] in the unit) or 2 (from
-    MARKS[1] and FLOORS[1]). `gap` is the difference in the unit of the quantity; None does not limit. An infinite
-    difference (from a median of 0) is marked by the floors alone."""
+def difference(value: float, reference: float, unit: str = "%") -> float:
+    """The difference of a value from a reference (the median, a published value): in per cent of the reference or,
+    for a level, in its unit."""
+    return percent(value, reference) if unit == "%" else value - reference
+
+
+def pair_difference(a: float, b: float, unit: str = "%") -> float:
+    """The difference of b from a: in per cent of their mean or, for a level, in its unit."""
+    return pair_percent(a, b) if unit == "%" else b - a
+
+
+def level(d: float | None, gap: float | None = None, unit: str = "%") -> int:
+    """How strongly a difference is marked: 0, 1 or 2. In per cent from MARKS[0] and FLOORS[0] in the unit, and from
+    MARKS[1] and FLOORS[1]; `gap` is the difference in the unit of the quantity, None does not limit. An infinite
+    difference (from a median of 0) is marked by the floors alone. For a level from DB_MARKS[0] and DB_MARKS[1],
+    compared to 9 decimals, without the noise of binary fractions (32.6 − 32.5)."""
     if d is None:
         return 0
+    if unit != "%":
+        size = round(abs(d), 9)
+        return 2 if size >= DB_MARKS[1] else 1 if size >= DB_MARKS[0] else 0
     g = float("inf") if gap is None else abs(gap)
     return 2 if abs(d) >= MARKS[1] and g >= FLOORS[1] else 1 if abs(d) >= MARKS[0] and g >= FLOORS[0] else 0
 
 
-def summed(found: list[tuple[float, float, str]]) -> dict | None:
-    """A comparison over the samples, from (difference in per cent, difference in the unit, sample id) for each, in
-    the order of the page's samples: the typical difference (the median), the largest (signed, with its difference
-    in the unit and its sample), how many samples were compared, on how many the difference is marked (`marked`) or
-    marked strongly (`strong`), and on how many it is infinite (`zero`: from a median of 0). The largest leaves out
-    the infinite differences, and those from 1 % between values too close in the unit to be marked (0 and 0.0005
-    sone are 200 % apart), unless there are no others; `max`, `gap` and `worst` are None when there is none. Sizes
-    are compared rounded to 9 decimals, without the noise of binary fractions: of several samples with the largest
-    size the one whose values lie farthest apart in the unit is taken, else the first; `ties` says how many there
-    are (1 when it is alone, 0 when there is none) and `both` whether they lie on both sides. `typical` is None when
-    the median is not a finite number."""
+def summed(found: list[tuple[float, float, str]], unit: str = "%") -> dict | None:
+    """A comparison over the samples, from (difference, difference in the unit, sample id) for each, in the order of
+    the page's samples; the difference is in per cent or, for a level, the same as that in the unit (`unit`). It
+    gives the typical difference (the median), the largest (signed, with its difference in the unit and its sample),
+    how many samples were compared, on how many the difference is marked (`marked`) or marked strongly (`strong`),
+    and on how many it is infinite (`zero`: from a median of 0). The largest leaves out the infinite differences, and
+    those from 1 % between values too close in the unit to be marked (0 and 0.0005 sone are 200 % apart), unless
+    there are no others; `max`, `gap` and `worst` are None when there is none. Sizes are compared rounded to 9
+    decimals, without the noise of binary fractions: of several samples with the largest size the one whose values
+    lie farthest apart in the unit is taken, else the first; `ties` says how many there are (1 when it is alone, 0
+    when there is none) and `both` whether they lie on both sides. `typical` is None when the median is not a finite
+    number."""
     if not found:
         return None
     typical = statistics.median(d for d, _, _ in found)
     finite = [x for x in found if math.isfinite(x[0])]
-    finite = [x for x in finite if abs(x[0]) < MARKS[0] or level(x[0], x[1])] or finite
+    if unit == "%":
+        finite = [x for x in finite if abs(x[0]) < MARKS[0] or level(x[0], x[1])] or finite
     size = max((round(abs(d), 9) for d, _, _ in finite), default=None)
     top = [x for x in finite if round(abs(x[0]), 9) == size]
     largest, gap, worst = max(top, key=lambda x: abs(x[1]), default=(None, None, None))
-    levels = [level(d, g) for d, g, _ in found]
-    return {"n": len(found), "typical": typical if math.isfinite(typical) else None, "max": largest,
+    levels = [level(d, g, unit) for d, g, _ in found]
+    return {"unit": unit, "n": len(found), "typical": typical if math.isfinite(typical) else None, "max": largest,
             "gap": gap, "worst": worst, "ties": len(top),
             "both": any(d > 0 for d, _, _ in top) and any(d < 0 for d, _, _ in top),
             "marked": sum(x >= 1 for x in levels),
@@ -373,14 +438,16 @@ def summed(found: list[tuple[float, float, str]]) -> dict | None:
 def turned(x: dict) -> dict:
     """The summary of a pair the other way round: the same differences with the other sign, the same counts and
     the same sample (a largest difference that occurs on both sides does so either way round)."""
-    return {**x, **{k: None if x[k] is None else -x[k] for k in ("typical", "max", "gap")}}
+    return {**x, **{k: None if x[k] is None else -x[k] for k in ("typical", "max", "gap")},
+            **({"only": x["only"][::-1]} if "only" in x else {})}
 
 
-def allowed(s: dict, metric: str) -> bool:
-    """Whether a sample is run for a metric: a sample's `metrics`, else its source's, limit them (the test signals of
-    a standard, which its licence allows for the purposes of that standard only)."""
+def allowed(s: dict, spec: dict) -> bool:
+    """Whether a sample is run for an entry of settings.yaml: a sample's `metrics`, else its source's, limit the
+    metrics (the test signals of a standard, which its licence allows for the purposes of that standard only), and
+    the entry's `samples` limit the samples."""
     limit = s.get("metrics") or (s.get("_source") or {}).get("metrics")
-    return not limit or metric in limit
+    return (not limit or spec["metric"] in limit) and covers(spec, s)
 
 
 def outside(s: dict, r: dict) -> str:
@@ -433,7 +500,7 @@ def enrich(index) -> None:
             rows = called_rows([i for i in p["_impls"] if i["metric"] == m["id"]
                                 and i["reference"] == res["reference"]], res.get("calls") or {})
             # Only the samples that are run for this metric (the results may hold others from earlier runs).
-            ok = {s["id"] for s in samples if allowed(s, m["id"])}
+            ok = {s["id"] for s in samples if allowed(s, spec)}
             runs.append({"result": r, "project": p, "row": rows[0] if rows else None, "rows": rows, "block": bid,
                          "values": {k: x for k, x in (res.get("values") or {}).items() if k in ok},
                          "errors": {k: x for k, x in (res.get("errors") or {}).items() if k in ok},
@@ -444,19 +511,30 @@ def enrich(index) -> None:
         order = {id(i): n for n, i in enumerate(m["_impls"])}
         runs.sort(key=lambda run: (order.get(id(run["row"]), 1_000), run["project"]["name"].lower()))
         ids = [run["result"]["runner"] for run in runs]
-        used = [s for s in samples if allowed(s, m["id"])
+        used = [s for s in samples if allowed(s, spec)
                 and any(s["id"] in run["values"] or s["id"] in run["errors"] for run in runs)]
         quantities = spec.get("quantities") or []
         table: dict[str, dict[str, dict[str, float]]] = {}
         median: dict[str, dict[str, float]] = {}
         diff: dict[str, dict[str, dict[str, float]]] = {}
         gap: dict[str, dict[str, dict[str, float]]] = {}
+        # Who found nothing ("no tone"), and the frequency of the tone that a value belongs to, in Hz.
+        absent: dict[str, dict[str, list[str]]] = {}
+        frequency: dict[str, dict[str, dict[str, float]]] = {}
         for q in quantities:
-            qid = q["id"]
-            table[qid], median[qid], diff[qid], gap[qid] = {}, {}, {}, {}
+            qid, unit = q["id"], diff_unit(q)
+            table[qid], median[qid], diff[qid], gap[qid], absent[qid], frequency[qid] = {}, {}, {}, {}, {}, {}
             for s in used:
                 values = {run["result"]["runner"]: run["values"][s["id"]][qid] for run in runs
                           if qid in run["values"].get(s["id"], {})}
+                nothing = [k for k, x in values.items() if x is None]
+                if nothing:
+                    absent[qid][s["id"]] = nothing
+                    values = {k: x for k, x in values.items() if x is not None}
+                found = {run["result"]["runner"]: f for run in runs
+                         if (f := run["values"].get(s["id"], {}).get(q.get("frequency"))) is not None}
+                if found:
+                    frequency[qid][s["id"]] = found
                 if not values:
                     continue
                 table[qid][s["id"]] = values
@@ -464,37 +542,46 @@ def enrich(index) -> None:
                     continue  # a median needs two values: a single one would be compared with itself
                 med = statistics.median(values.values())
                 median[qid][s["id"]] = med
-                diff[qid][s["id"]] = {k: percent(x, med) for k, x in values.items()}
+                diff[qid][s["id"]] = {k: difference(x, med, unit) for k, x in values.items()}
                 gap[qid][s["id"]] = {k: x - med for k, x in values.items()}
         # Every two implementations, sample by sample: pairs[q][(a, b)] sums up the difference of b from a (in per
-        # cent of their mean) over the samples that both returned a value for; (b, a) holds the same, signs turned.
+        # cent of their mean, or in dB) over the samples that both returned a value for; (b, a) holds the same, signs
+        # turned. `only`: on how many samples only a, and only b, found something, where the other found nothing.
         pairs: dict[str, dict[tuple[str, str], dict]] = {}
         # The spread of each sample: its largest value against its smallest, as the same pair difference.
         spread: dict[str, dict | None] = {}
         for q in quantities:
-            qid = q["id"]
+            qid, unit = q["id"], diff_unit(q)
             pairs[qid] = {}
             for n, a in enumerate(ids):
                 for b in ids[n + 1:]:
-                    found = [(pair_percent(values[a], values[b]), values[b] - values[a], sid)
+                    found = [(pair_difference(values[a], values[b], unit), values[b] - values[a], sid)
                              for sid, values in table[qid].items() if a in values and b in values]
-                    x = summed(found)
+                    x = summed(found, unit)
                     if x:
+                        if q.get("none"):
+                            x["only"] = tuple(sum(k in table[qid].get(sid, {}) and other in who
+                                                  for sid, who in absent[qid].items()) for k, other in ((a, b), (b, a)))
                         pairs[qid][(a, b)] = x
                         pairs[qid][(b, a)] = turned(x)
-            found = [(pair_percent(min(values.values()), max(values.values())),
+            found = [(pair_difference(min(values.values()), max(values.values()), unit),
                       max(values.values()) - min(values.values()), sid)
                      for sid, values in table[qid].items() if len(values) > 1]
-            spread[qid] = summed(found)
+            spread[qid] = summed(found, unit)
         for run in runs:
             rid = run["result"]["runner"]
             # Per quantity: this implementation against the median of all, over the samples that others ran too.
             run["summary"] = {}
             for q in quantities:
                 qid = q["id"]
-                x = summed([(d[rid], gap[qid][sid][rid], sid) for sid, d in diff[qid].items() if rid in d])
+                x = summed([(d[rid], gap[qid][sid][rid], sid) for sid, d in diff[qid].items() if rid in d],
+                           diff_unit(q))
                 if x:
                     run["summary"][qid] = x
+            # On how many of its samples it found something (a tone), for the quantities that can have no value.
+            run["found"] = {q["id"]: (sum(rid in values for values in table[q["id"]].values()),
+                                      sum(q["id"] in values for values in run["values"].values()))
+                            for q in quantities if q.get("none")}
             # Code ported from, or to, another implementation that was run: their agreement is not independent.
             run["related"] = [(other["project"], rel) for other in runs if other is not run
                               and (rel := relation(index, run["project"]["id"], other["project"]["id"], m["id"]))]
@@ -509,22 +596,24 @@ def enrich(index) -> None:
             if x["metric"] != bid or x["sample"] not in used_ids:
                 continue
             values = table.get(x["quantity"], {}).get(x["sample"], {})
-            entry = {**x, "_sample": used_ids[x["sample"]], "_source": sources.get(x["source"], {}),
-                     "_diff": {k: percent(y, x["value"]) for k, y in values.items()},
+            unit = next(diff_unit(q) for q in quantities if q["id"] == x["quantity"])
+            entry = {**x, "_sample": used_ids[x["sample"]], "_source": sources.get(x["source"], {}), "_unit": unit,
+                     "_diff": {k: difference(y, x["value"], unit) for k, y in values.items()},
                      "_gap": {k: y - x["value"] for k, y in values.items()},
                      "_median": median.get(x["quantity"], {}).get(x["sample"]),
                      "_within": ({k: x["low"] <= y <= x["high"] for k, y in values.items()} if "low" in x else {})}
             published.setdefault(x["quantity"], []).append(entry)
-        # Each implementation against the values of a standard and of the definitions of units (not those of
-        # datasets, whose methods are not always stated): checks[source id][quantity][runner].
+        # Each implementation against the values of a standard, of the definitions of units and those calculated from
+        # the parameters of a signal (not those of datasets, whose methods are not always stated):
+        # checks[source id][quantity][runner].
         checks: dict[str, dict[str, dict[str, dict]]] = {}
         for qid, rows in published.items():
             for x in rows:
-                if x["_source"].get("kind") not in ("standard", "definition"):
+                if x["_source"].get("kind") not in ("standard", "definition", "calculated"):
                     continue
                 for rid, d in x["_diff"].items():
                     c = checks.setdefault(x["source"], {}).setdefault(qid, {}).setdefault(
-                        rid, {"n": 0, "tolerance": 0, "within": 0, "found": []})
+                        rid, {"n": 0, "tolerance": 0, "within": 0, "unit": x["_unit"], "found": []})
                     c["n"] += 1
                     c["found"].append((d, x["_gap"][rid], x["sample"]))
                     if rid in x["_within"]:
@@ -534,11 +623,13 @@ def enrich(index) -> None:
         for by_q in checks.values():
             for by_run in by_q.values():
                 for c in by_run.values():
-                    x = summed(sorted(c.pop("found"), key=lambda f: place[f[2]]))
+                    x = summed(sorted(c.pop("found"), key=lambda f: place[f[2]]), c["unit"])
                     c.update({k: x[k] for k in ("max", "gap", "worst", "ties", "both")})
         index.runs[bid] = {"id": bid, "metric": m, "spec": spec, "reference": index.ref.get(spec["reference"]),
                                "runs": runs, "ids": ids, "samples": used, "quantities": quantities,
                                "table": table, "median": median, "diff": diff, "gap": gap, "pairs": pairs,
+                               "absent": absent, "frequency": frequency,
+                               "level": all(q.get("level") for q in quantities),
                                "spread": spread, "published": published, "checks": checks,
                                "sources": sources,
                                "by_id": {run["result"]["runner"]: run for run in runs},
@@ -561,8 +652,13 @@ def chart_data(index, mid: str) -> dict:
         "samples": [{"id": s["id"], "title": s["title"], "group": s["_category"]["_class"]["id"],
                      "category": s["_category"]["name"], **({"outside": 1} if outside(s, r) else {}),
                      **({} if s["_stationary"] else {"moving": 1})} for s in r["samples"]],
+        # `level`: compared in its unit, not in per cent; `none`: what a sample without a value has ("no tone").
         "quantities": [{"id": q["id"], "name": q["name"], "unit": q["unit"],
-                        **({"stationary": 1} if q.get("stationary") else {})} for q in r["quantities"]],
-        "marks": list(MARKS), "floors": list(FLOORS),
+                        **({"stationary": 1} if q.get("stationary") else {}),
+                        **({"level": 1} if q.get("level") else {}),
+                        **({"none": q["none"]} if q.get("none") else {})} for q in r["quantities"]],
+        "marks": list(MARKS), "floors": list(FLOORS), "db": list(DB_MARKS),
         "values": r["table"],
+        **({"frequency": r["frequency"]} if any(r["frequency"].values()) else {}),
+        **({"absent": r["absent"]} if any(r["absent"].values()) else {}),
     }

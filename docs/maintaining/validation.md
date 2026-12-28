@@ -29,7 +29,17 @@ the same for the charts, so a change to one is made in both.
   the unit is named, else the first in the order of the page's samples; `ties` counts them (the pages write "and 44
   more samples"), and `both` says that they lie on both sides (the pages write "±").
 - **Counts**: `n` is the number of samples compared, which can be smaller than the number of samples on the page: a
-  sample with one value has no median, and an implementation has no value where it raised an error.
+  sample with one value has no median, and an implementation has no value where it raised an error or found no tone.
+- **Quantities in dB** (`level: true` in `settings.yaml`) are compared by their difference in dB, marked from 0.1 dB
+  and strongly from 1 dB (`DB_MARKS`). LISQM chose these two steps, like 1 % and 5 %, to make the pages readable; they
+  are not tolerances. The rules for small values do not apply to them, since 0 dB is a value like any other. Their
+  values and differences are written with two decimals.
+- **No tone, no onset** (`none` in `settings.yaml`) is a result without a number: it is counted (*In how many samples a
+  tone is found*, and for two implementations the samples in which only one finds a tone), and enters no median, no
+  spread and no difference.
+- **Calculated values** (`kind: calculated` in `published.yaml`): for a tone in white noise the result follows from the
+  level of the tone, that of the noise and the bandwidths of the method. The noise of a sample is one random noise of
+  5 s, whose level in a critical band lies about 0.15 dB above or below the calculated one.
 - **Values** are written with four significant digits by `fmt_value()` in `scripts/pmi/describe.py` and by
   `fmtValue()` in the script. Both round in decimal, from the number to 10 significant digits, a final 5 to the even
   digit (11.555 is 11.56, 11.585 is 11.58). Ratios have three significant digits (`fmt_ratio()`). A test

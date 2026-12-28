@@ -20,8 +20,10 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        ref_status, release_text,
                        silent_line, standing_sentence, stated_conventions, timeline, validation_also,
                        validation_groups, validation_label, version_label,
-                       COMPARED_SAMPLES, LICENCE_WORDS, call_label, check_lines, check_short, error_rows, fmt_diff,
-                       fmt_largest, fmt_ratio, fmt_seconds, fmt_value,
+                       COMPARED_SAMPLES, LICENCE_WORDS, REFERENCES, call_label, check_lines, check_short,
+                       difference_of, error_rows, fmt_diff, fmt_frequency,
+                       fmt_largest, fmt_ratio, fmt_seconds, fmt_value, found_line, nothing_found, only_count,
+                       run_settings,
                        follows_what, in_unit, not_run, published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
                        run_environment, run_errors,
@@ -642,20 +644,22 @@ def validation_page(index: Index) -> str:
     return "\n".join(lines)
 
 
-def _summary(x: dict | None, sign: bool = True) -> str:
+def _summary(x: dict | None, q: dict, sign: bool = True) -> str:
     """Markdown twin of a cell of the summary tables: typical · largest, and how many of the samples
     compared are marked."""
     if not x:
         return "—"
-    text = f"{fmt_diff(x['typical'], sign)} · {fmt_largest(x, sign)}"
-    return text + (f" ({marked_count(x)})" if x["marked"] else "")
+    text = f"{fmt_diff(x['typical'], sign, x['unit'])} · {fmt_largest(x, sign)}"
+    more = [marked_count(x)] if x["marked"] else []
+    more += [only_count(x, q)] if sum(x.get("only", ())) else []
+    return text + (f" ({'; '.join(more)})" if more else "")
 
 
 def _against_median(index: Index, r: dict) -> list[str]:
     """Markdown twin of the table of each implementation against the median of all."""
     name = _namer(index)
     rows = [[f"{name(run['project'])} {run['result']['version']}"]
-            + [_summary(run["summary"].get(q["id"])) for q in r["quantities"]] for run in r["runs"]]
+            + [_summary(run["summary"].get(q["id"]), q) for q in r["quantities"]] for run in r["runs"]]
     return _table(["Implementation"] + [f"{q['name']} (typical · largest)" for q in r["quantities"]], rows) + [""]
 
 
@@ -666,7 +670,7 @@ def _pairs(r: dict) -> list[str]:
         for b in r["runs"][n + 1:]:
             ia, ib = a["result"]["runner"], b["result"]["runner"]
             rows.append([f"{run_name(b)} against {run_name(a)}"]
-                        + [_summary(r["pairs"][q["id"]].get((ia, ib))) for q in r["quantities"]])
+                        + [_summary(r["pairs"][q["id"]].get((ia, ib)), q) for q in r["quantities"]])
     return _table(["Pair"] + [f"{q['name']} (typical · largest)" for q in r["quantities"]], rows) + [""]
 
 
@@ -717,12 +721,13 @@ def run_line(index: Index, i: dict, named: bool = False) -> str:
         parts = []
         for q in qs:
             x = run["summary"][q["id"]]
-            text = f"{q['name']} typically {fmt_diff(x['typical'])}, at most {fmt_largest(x)}"
+            text = f"{q['name']} typically {fmt_diff(x['typical'], unit=x['unit'])}, at most {fmt_largest(x)}"
             if x["marked"]:
                 where = f"{worst_sample(r, x, q)}; " if x["max"] else ""
                 text += f" ({where}{marked_count(x, 'samples')})"
             parts.append(text)
         bits.append(f"From the median of {plural(len(r['runs']), 'implementation')}: " + "; ".join(parts) + ".")
+    bits += [x + "." for q in r["quantities"] if (x := found_line(r, q, run))]
     bits += check_lines(r, run)
     related = run_related(run, name)
     if related:
@@ -824,7 +829,7 @@ def _runs_hub(index: Index) -> list[str]:
         if V.block_id(spec) not in index.runs:
             continue  # nothing has been run against this edition yet
         lines += [f"### {m['name']}, {index.ref[spec['reference']]['label']}", ""]
-        lines += [f"- {oneline(x)}" for x in spec.get("settings") or []] + [""]
+        lines += [f"- {oneline(x)}" for x in run_settings(spec)] + [""]
         lines += [f"- **{q['name']}**{in_unit(q)}: {oneline(q['text'])}" for q in spec.get("quantities") or []]
         lines += [""]
     lines += ["### How the values are compared", ""]
@@ -919,27 +924,28 @@ def run_page(index: Index, mid: str) -> str:
     spread = [spread_line(r, q) for q in r["quantities"]]
     if any(spread):
         lines += ["### How far apart the implementations are", "",
-                  "For each sample, its largest value against its smallest, in per cent of their mean:", ""]
+                  f"For each sample, its largest value against its smallest, {difference_of(r, 'their mean')}:", ""]
         lines += [f"- {x}." for x in spread if x] + [""]
+    found = [(q, x) for q in r["quantities"] if (x := found_line(r, q))]
+    if found:
+        lines += [f"### In how many samples {nothing_found(found[0][0])} is found", ""]
+        lines += [f"- {x}." for _, x in found] + [""]
     for sid in r["checks"]:
         src = r["sources"].get(sid, {})
-        standard = src.get("kind") == "standard"
-        lines += [f"### {'Against the reference values of the standard' if standard else 'Against the definitions of the units'}",
-                  "", f"**{src.get('name', sid)}**: "
-                  + ("the difference of the implementation from " if len(r["runs"]) == 1 and not standard
-                     else "the largest difference of each implementation from ")
-                  + ("the reference values, on the test signals that have one." if standard else
-                     "the value that the definition gives."), ""]
+        words = REFERENCES[src.get("kind")]
+        lines += [f"### {words['check']}", "", f"**{src.get('name', sid)}**: "
+                  + ("the difference of the implementation from " if single and src.get("kind") == "definition" else
+                     "the largest difference of the implementation from " if single else
+                     "the largest difference of each implementation from ") + words["from"] + ".", ""]
         lines += _checks(index, r, sid)
-        lines += [("Lying within a tolerance of the standard is one check of its annex, not a test of conformance."
-                   if standard else "The definition of a unit gives no tolerance."), ""]
+        lines += [words["note"], ""]
     if len(r["runs"]) > 1:
         lines += ["### Each implementation against the median of all", "",
                   f"The typical and the largest difference of each implementation from the median, over "
                   f"{COMPARED_SAMPLES}, and on how many of them it is marked.", ""]
         lines += _against_median(index, r)
         lines += ["### Every two implementations", "", "The difference of the first from the second, sample by "
-                  "sample, in per cent of their mean: typical and largest.", ""]
+                  f"sample, {difference_of(r, 'their mean')}: typical and largest.", ""]
         lines += _pairs(r)
     notes = [f"- {name(run['project'])}: {run_related(run, name)}." for run in r["runs"] if run_related(run, name)]
     notes += [f"- {name(run['project'])} returned no value for {run_errors(r, run)}."
@@ -961,16 +967,16 @@ def run_page(index: Index, mid: str) -> str:
 
     if r["published"]:
         lines += ["## Reference and published values", "", published_intro(r), ""]
-        order = {"standard": 0, "definition": 1, "dataset": 2}
+        order = {"standard": 0, "definition": 1, "calculated": 2, "dataset": 3}
         by_source: dict[str, list[dict]] = {}
         for q in r["quantities"]:
             for x in r["published"].get(q["id"]) or []:
                 by_source.setdefault(x["source"], []).append({**x, "_q": q})
-        for sid in sorted(by_source, key=lambda k: (order.get(r["sources"].get(k, {}).get("kind"), 3), k)):
+        for sid in sorted(by_source, key=lambda k: (order.get(r["sources"].get(k, {}).get("kind"), 4), k)):
             src = r["sources"].get(sid, {})
             kind = src.get("kind")
-            heading = {"standard": "Reference values of the standard", "definition": "By definition",
-                       "dataset": "Computed by the authors of a dataset"}.get(kind, "Published")
+            words = REFERENCES.get(kind, {"title": "Computed by the authors of a dataset"})
+            heading = words["title"]
             lead = f"[{src.get('name', sid)}]({src['url']}). " if src.get("url") else ""
             head = src.get("name", sid)
             head = head[:1].lower() + head[1:] if head.startswith("The ") else head
@@ -981,7 +987,7 @@ def run_page(index: Index, mid: str) -> str:
                         + (f" ({oneline(x['note'])})" if x.get("note") else ""))
 
             if kind == "dataset":
-                rows = [[sample(x), x["_q"]["name"], f"{x['value']:.6g}", fmt_value(x["_median"]),
+                rows = [[sample(x), x["_q"]["name"], f"{x['value']:.6g}", fmt_value(x["_median"], x["_q"]),
                          fmt_ratio(x["value"], x["_median"])] for x in by_source[sid]]
                 lines += _table(["Sample", "Quantity", "Published", "Median of the implementations",
                                  "Published ÷ median"], rows) + [""]
@@ -992,19 +998,19 @@ def run_page(index: Index, mid: str) -> str:
                     continue
                 rows = []
                 for x in entries:
-                    value = f"{x['value']:.6g}" + (f" ({x['low']:.6g} to {x['high']:.6g})" if "low" in x else "")
+                    value = ((fmt_value(x["value"], q) if q.get("level") else f"{x['value']:.6g}")
+                             + (f" ({x['low']:.6g} to {x['high']:.6g})" if "low" in x else ""))
                     row = [sample(x), value]
                     for run in r["runs"]:
                         rid = run["result"]["runner"]
-                        row.append(fmt_diff(x["_diff"][rid]) + (", outside" if x["_within"].get(rid) is False else "")
-                                   if rid in x["_diff"] else "—")
+                        row.append(fmt_diff(x["_diff"][rid], unit=x["_unit"])
+                                   + (", outside" if x["_within"].get(rid) is False else "") if rid in x["_diff"] else
+                                   q["none"] if rid in r["absent"][q["id"]].get(x["sample"], []) else "—")
                     rows.append(row)
-                lines += [f"**{q['name']}**{in_unit(q)}: each value as its difference from the "
-                          + ("reference value" if kind == "standard" else "defined value") + ".", ""]
-                lines += _table(["Sample", "Reference" if kind == "standard" else "Defined"]
+                lines += [f"**{q['name']}**{in_unit(q)}: each value as its difference from the {words['value']}.", ""]
+                lines += _table(["Sample", words["column"]]
                                 + [run_name(run) for run in r["runs"]], rows) + [""]
-            lines += [("Lying within a tolerance of the standard is one check of its annex, not a test of "
-                       "conformance." if kind == "standard" else "The definition of a unit gives no tolerance."), ""]
+            lines += [words["note"], ""]
 
     lines += ["## Values", "", "The value that the implementation returned for each sample." if single else
               "For each sample: the median of all the implementations, then each value with its difference from the "
@@ -1018,14 +1024,19 @@ def run_page(index: Index, mid: str) -> str:
             values = r["table"][q["id"]].get(s["id"], {})
             flag = sample_flag(s, q, r)
             row = [s["title"] + (f" ({flag})" if flag else "")]
-            row += ([] if single else [fmt_value(r["median"][q["id"]].get(s["id"]))])
+            row += ([] if single else [fmt_value(r["median"][q["id"]].get(s["id"]), q)])
+            tones = r["frequency"][q["id"]].get(s["id"], {})
             for run in r["runs"]:
                 rid = run["result"]["runner"]
+                tone = f", {fmt_frequency(tones[rid])}" if rid in tones else ""
                 if rid in values and single:
-                    row.append(fmt_value(values[rid]))
+                    row.append(fmt_value(values[rid], q) + tone)
                 elif rid in values:
                     d = r["diff"][q["id"]].get(s["id"], {}).get(rid)
-                    row.append(fmt_value(values[rid]) + (f" ({fmt_diff(d)})" if d is not None else ""))
+                    row.append(fmt_value(values[rid], q)
+                               + (f" ({fmt_diff(d, unit=V.diff_unit(q))})" if d is not None else "") + tone)
+                elif rid in r["absent"][q["id"]].get(s["id"], []):
+                    row.append(q["none"])
                 else:
                     row.append("no value" if s["id"] in run["errors"] else "—")
             rows.append(row)
@@ -1059,7 +1070,7 @@ def run_page(index: Index, mid: str) -> str:
               f"{quote('Validation correction: ' + r['name'])}&page={quote(absolute(index, run_path(mid)), safe='')})"
               " (you need a GitHub account). Everything sent this "
               "way is public.", ""]
-    lines += ["## Settings", ""] + [f"- {oneline(x)}" for x in r["spec"].get("settings") or []] + [""]
+    lines += ["## Settings", ""] + [f"- {oneline(x)}" for x in run_settings(r["spec"])] + [""]
     lines += [f"What every implementation receives, the sound samples and how the runs are made: [Independent "
               f"validation]({absolute(index, VALIDATION_PAGE)}#settings).", ""]
     lines += ["## Data", "", f"[Every value (CSV)]({absolute(index, f'validation/{mid}.csv')}) · "

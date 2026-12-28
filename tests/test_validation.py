@@ -338,19 +338,48 @@ class RunsTest(unittest.TestCase):
                          (3, 0.5, -2.0, "b", 2, 0))
         self.assertEqual(x["zero"], 0)
 
+    def test_levels_are_compared_in_db(self) -> None:
+        """The difference of two levels is in dB, marked from 0.1 and from 1 dB, whatever the levels are."""
+        self.assertEqual(V.diff_unit({"unit": "dB", "level": True}), "dB")
+        self.assertEqual(V.diff_unit({"unit": "dB"}), "%")
+        self.assertEqual((V.difference(30.5, 30.0, "dB"), V.difference(0.5, 0.0, "dB")), (0.5, 0.5))
+        self.assertEqual((V.pair_difference(-1.0, 1.0, "dB"), V.pair_difference(1.0, -1.0, "dB")), (2.0, -2.0))
+        self.assertEqual([V.level(d, d, "dB") for d in (0.0, 0.0999, 32.6 - 32.5, 0.1, -0.5, 1.0, 9.1 - 8.1, -20.0)],
+                         [0, 0, 1, 1, 1, 2, 2, 2])
+        x = V.summed([(0.0, 0.0, "a"), (0.2, 0.2, "b"), (-3.0, -3.0, "c")], "dB")
+        self.assertEqual((x["unit"], x["typical"], x["max"], x["worst"], x["marked"], x["strong"]),
+                         ("dB", 0.0, -3.0, "c", 2, 1))
+        self.assertEqual(describe.fmt_largest(x), "−3.00\u00a0dB")
+        self.assertEqual(V.turned({**x, "only": (4, 1)})["only"], (1, 4))
+        self.assertEqual([describe.fmt_diff(d, unit="dB") for d in (0.004, -0.004, 0.126, -5.0, 120.0)],
+                         ["0.00\u00a0dB", "0.00\u00a0dB", "+0.13\u00a0dB", "−5.00\u00a0dB", "+120.00\u00a0dB"])
+        q = {"unit": "dB", "level": True}
+        self.assertEqual([describe.fmt_value(v, q) for v in (30.7614, 0.0, -0.171, -0.001, 100.145, None)],
+                         ["30.76", "0.00", "−0.17", "0.00", "100.14", "—"])
+        self.assertEqual((describe.marks_from(q, 0), describe.marks_from({"unit": "sone"}, 1)),
+                         ("0.1 dB", "5 % and 0.1 sone"))
+
+    def test_the_samples_of_an_entry(self) -> None:
+        tone = {"id": "a", "category": "pure-tones", "_source": {}}
+        spec = {"metric": "sharpness"}
+        self.assertTrue(V.allowed(tone, spec))
+        self.assertFalse(V.allowed(tone, {**spec, "samples": {"leave_out": ["pure-tones"]}}))
+        self.assertTrue(V.allowed(tone, {**spec, "samples": {"only": ["a"]}}))
+        self.assertFalse(V.allowed({**tone, "metrics": ["loudness-zwicker"]}, spec))
+
     def test_summed_with_differences_from_zero(self) -> None:
         """Infinite differences are counted and marked, take part in the median, and are not the largest."""
         inf = math.inf
         x = V.summed([(0.0, 0.0, "a"), (2.0, 0.05, "b"), (inf, 0.5, "c"), (inf, 0.001, "d"), (0.5, 0.1, "e")])
-        self.assertEqual(x, {"n": 5, "typical": 2.0, "max": 2.0, "gap": 0.05, "worst": "b", "ties": 1,
+        self.assertEqual(x, {"unit": "%", "n": 5, "typical": 2.0, "max": 2.0, "gap": 0.05, "worst": "b", "ties": 1,
                              "both": False, "marked": 2, "strong": 1, "zero": 2})
         only = V.summed([(inf, 0.5, "a"), (-inf, -0.02, "b")])
-        self.assertEqual(only, {"n": 2, "typical": None, "max": None, "gap": None, "worst": None, "ties": 0,
+        self.assertEqual(only, {"unit": "%", "n": 2, "typical": None, "max": None, "gap": None, "worst": None, "ties": 0,
                                 "both": False, "marked": 2, "strong": 1, "zero": 2})
         self.assertEqual(V.turned(only), only)
         self.assertIsNone(V.summed([(0.0, 0.0, "a"), (inf, 0.5, "b")])["typical"])
         self.assertIsNone(V.summed([]))
-        for cell in (render_html._summary_cell(only), render_md._summary(only)):
+        for cell in (render_html._summary_cell(only, {}), render_md._summary(only, {})):
             self.assertIn("—", cell)
             self.assertIn("2 of 2 marked, 1 strongly", cell)
             self.assertNotIn("inf", cell)
@@ -373,7 +402,7 @@ class RunsTest(unittest.TestCase):
         self.assertEqual(V.summed([found[1], (-200.0, -0.6, "far")])["worst"], "far")
         alone = V.summed([(1.0, 0.1, "x"), (1.00000001, 0.1, "y")])
         self.assertEqual((alone["worst"], alone["ties"], alone["both"]), ("y", 1, False))
-        for cell in (render_html._summary_cell(x), render_md._summary(x)):
+        for cell in (render_html._summary_cell(x, {}), render_md._summary(x, {})):
             self.assertIn("±200\u00a0%", cell)
             self.assertIn("4 of 4 marked, 3 strongly", cell)
         # The name of the sample, with why it needs care and how many more there are.
@@ -480,7 +509,7 @@ class RunsTest(unittest.TestCase):
         """How far apart the values lie: the typical and the largest difference of every quantity, also where no
         sample is marked."""
         def spread(typical, largest):
-            return {"typical": typical, "max": largest, "marked": 0}
+            return {"typical": typical, "max": largest, "marked": 0, "unit": "%"}
         r = {"quantities": [{"id": x, "name": x} for x in "ABCD"],
              "spread": {"A": spread(0.012, 1.71), "B": spread(0.0, 0.4), "C": None, "D": spread(None, 3.0)}}
         self.assertEqual(describe.spread_short(r).replace("\u00a0", " "),
@@ -513,18 +542,28 @@ class RunsTest(unittest.TestCase):
         def run(name: str, more: tuple[str, ...], call: str, data: object) -> list:
             code = "".join(re.search(rf"^  function {n}\(.*?^  }}$", script, re.S | re.M).group(0) + "\n"
                            for n in (name, *more))
-            marks = f"const MARKS = {json.dumps(V.MARKS)}, FLOORS = {json.dumps(V.FLOORS)};\n"
+            marks = (f"const MARKS = {json.dumps(V.MARKS)}, FLOORS = {json.dumps(V.FLOORS)}, "
+                     f"DB_MARKS = {json.dumps(V.DB_MARKS)};\n")
             out = subprocess.run(["node", "-e", f"{marks}{code}\nconst data = JSON.parse(require('fs')"
                                   f".readFileSync(0)); console.log(JSON.stringify(data.map(x => {call})));"],
                                  input=json.dumps(data), capture_output=True, text=True, check=True)
             return json.loads(out.stdout)
 
-        values = list(self.WRITTEN)
+        values, levels = list(self.WRITTEN), [30.7614, 0.0, -0.171, -0.001, 100.145, 12.345]
         for r in self.index.runs.values():
             for q in r["quantities"]:
-                values += [x for row in r["table"][q["id"]].values() for x in row.values()]
-                values += r["median"][q["id"]].values()
+                into = levels if q.get("level") else values
+                into += [x for row in r["table"][q["id"]].values() for x in row.values()]
+                into += r["median"][q["id"]].values()
         self.assertEqual(run("fmtValue", (), "fmtValue(x)", values), [describe.fmt_value(x) for x in values])
+        self.assertEqual(run("fmtValue", (), "fmtValue(x, 1)", levels),
+                         [describe.fmt_value(x, {"level": True}) for x in levels])
+        self.assertEqual(run("fmtDiff", (), "fmtDiff(x, true, 'dB')", levels),
+                         [describe.fmt_diff(x, unit="dB") for x in levels])
+        self.assertEqual(run("level", (), "level(x, x, 'dB')", levels), [V.level(x, x, "dB") for x in levels])
+        # Ticks with as many decimals as their step has.
+        self.assertEqual(run("fmtTick", (), "fmtTick(x[0], x[1])", [(5, 5), (2.5, 2.5), (-0.05, 0.05), (0.5, 0.25)]),
+                         ["+5", "+2.5", "−0.05", "+0.50"])
         gaps = [-1.6449, 0.004, 99.994, 99.996, 135.54, -200, 999.6, 5544.4, 9999.9, 255096.4]
         for sign, call in ((True, "fmtDiff(x)"), (False, "fmtDiff(x, false)")):
             self.assertEqual(run("fmtDiff", (), call, gaps), [describe.fmt_diff(d, sign) for d in gaps])
@@ -535,8 +574,8 @@ class RunsTest(unittest.TestCase):
                  [(1.0, 0.1), (-2.0, -0.2)], [(200.0, 0.0005), (0.9, 0.0001), (-3.0, -0.02)],
                  [(200.0, 0.0005), (0.9, 0.0001)], [(200.0, 0.0005), (-50.0, -0.001)]]
         found = run("largest", ("level", "fmtDiff", "fmtLargest"),
-                    "(w => [w.p.s, w.ties, w.both, fmtLargest(w)])"
-                    "(largest(x.map(([d, gap], s) => ({s, d, a: 0, b: gap}))))", lists)
+                    "(w => [w.p.s, w.ties, w.both, fmtLargest(w, '%')])"
+                    "(largest(x.map(([d, gap], s) => ({s, d, a: 0, b: gap})), '%'))", lists)
         for rows, got in zip(lists, found):
             x = V.summed([(d, gap, n) for n, (d, gap) in enumerate(rows)])
             self.assertEqual(got, [x["worst"], x["ties"], x["both"], describe.fmt_largest(x)])
@@ -853,8 +892,7 @@ class HarnessTest(unittest.TestCase):
         entries = settings.blocks()
         self.assertEqual(entries["loudness-ecma-418-2--ecma-418-2-ed2"]["metric"], "loudness-ecma-418-2")
         self.assertEqual(entries["loudness-ecma-418-2"]["reference"], "ecma-418-2-ed4")
-        self.assertEqual(settings.of_metrics(["roughness-ecma-418-2"]),
-                         ["roughness-ecma-418-2", "roughness-ecma-418-2--ecma-418-2-ed2"])
+        self.assertIn("roughness-ecma-418-2--ecma-418-2-ed2", entries)
         self.assertNotIn("\x00", collect._text("a\x00b\nc"))
         self.assertLessEqual(len(collect._text("x" * 1000)), collect.MAX_TEXT)
 

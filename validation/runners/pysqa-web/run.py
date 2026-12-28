@@ -14,14 +14,17 @@ import sys
 import time
 from importlib import metadata
 
-os.environ["PYSQA_ECMA_THREADS"] = "1"  # one thread for its ECMA-418-2 loudness and tonality; read at the import
+os.environ["PYSQA_ECMA_THREADS"] = "1"  # one thread for its ECMA-418-2 metrics; read at the import
 
 import numpy as np  # noqa: E402
 
 sys.path.append(sys.argv[1] + "/backend")  # the checkout of PySQA Web (read-only)
 
+from psychoacoustics.extra_metrics import tonal_ratio  # noqa: E402
 from psychoacoustics.fluctuation_ecma import fluctuation_strength  # noqa: E402
 from psychoacoustics.loudness import Loudness  # noqa: E402
+from psychoacoustics.roughness import Roughness  # noqa: E402
+from psychoacoustics.tonal_audibility import tonal_audibility  # noqa: E402
 from psychoacoustics.tonality import TonalityECMA  # noqa: E402
 from psychoacoustics.tonality_aures import tonality_aures  # noqa: E402
 
@@ -29,6 +32,9 @@ from psychoacoustics.tonality_aures import tonality_aures  # noqa: E402
 CALLS = {
     "loudness-ecma-418-2": {
         "N": lambda x, fs, field: Loudness().loudnessECMA(x, fs, field_type=field)[1],
+    },
+    "roughness-ecma-418-2": {
+        "R": lambda x, fs, field: Roughness().roughnessECMA_Shm(x, fs, field_type=field)[1],
     },
     "tonality-ecma-418-2": {
         "T": lambda x, fs, field: TonalityECMA().tonalityECMA_Shm(x, fs, field_type=field)[1],
@@ -39,7 +45,30 @@ CALLS = {
     "tonality-aures": {
         "K_t": lambda x, fs, field: tonality_aures(x, fs, field_type=field)["time_data"]["values"],
     },
+    "tone-to-noise-prominence-ratio--ecma-74-ed17": {
+        "TNR": lambda x, fs, field: strongest("TNR", tonal_ratio(x, fs, "tnr")),
+        "PR": lambda x, fs, field: strongest("PR", tonal_ratio(x, fs, "pr")),
+    },
+    "tonal-audibility-iso-20065": {
+        "dL": lambda x, fs, field: audibility(tonal_audibility(x, fs)),
+    },
 }
+
+
+def strongest(name, tones):
+    """The largest ratio of the tones that PySQA Web finds, and the frequency of that tone (`name`_f); None for a
+    sound in which it finds none."""
+    if tones["global"] is None:
+        return {name: None}
+    return {name: tones["global"], f"{name}_f": tones["max_tone_hz"]}
+
+
+def audibility(result):
+    """The mean audibility, and the frequency of the tone with the largest audibility (`dL_f`); None for a sound in
+    which PySQA Web finds no tone."""
+    if result["global"] is None:
+        return {"dL": None}
+    return {"dL": result["global"], "dL_f": result["decisive"]["f"]}
 
 
 def read(path):
@@ -64,7 +93,9 @@ def read(path):
 
 
 def plain(value):
-    """A float or a list of floats."""
+    """A float, a list of floats, or several of them by the names of their quantities (None stays None)."""
+    if isinstance(value, dict):
+        return {k: None if v is None else plain(v) for k, v in value.items()}
     a = np.asarray(value, dtype=float)
     return float(a) if a.ndim == 0 else [float(v) for v in a.ravel()]
 
@@ -83,7 +114,8 @@ def main(inputs, output):
                 start = time.perf_counter()
                 try:
                     value = plain(call(x.copy(), fs, sample.get("field", "free")))
-                    values[metric].setdefault(sample["id"], {})[quantity] = value
+                    values[metric].setdefault(sample["id"], {}).update(
+                        value if isinstance(value, dict) else {quantity: value})
                 except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
                     errors[metric].setdefault(sample["id"], {})[quantity] = f"{type(e).__name__}: {str(e).strip()}"
                 # The seconds of each call, for planning the runs (not part of the output).

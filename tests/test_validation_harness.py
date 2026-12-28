@@ -15,6 +15,7 @@ import sys
 import tempfile
 import types
 import unittest
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
@@ -176,8 +177,8 @@ class CollectTest(unittest.TestCase):
                                                                            "Nmax": 3.0})
         self.assertEqual(out["sharpness"]["values"], {"sine-1k-40": {"S": 1.5}})
         self.assertEqual(out["sharpness"]["errors"], {})
-        # As given: a sample's own list, or every metric.
-        out = collect.results("mosqito", raw, manifest, {"sine-1k-40": ["sharpness"], "iso-532-1-ts03": None})
+        # As given: a sample's own list, or every metric for a sample that is not named.
+        out = collect.results("mosqito", raw, manifest, {"sine-1k-40": ["sharpness"]})
         self.assertEqual(set(out["loudness-zwicker"]["values"]), {"iso-532-1-ts03"})
         self.assertEqual(set(out["sharpness"]["values"]), {"sine-1k-40", "iso-532-1-ts03"})
         self.assertEqual(out["sharpness"]["errors"], {"iso-532-1-ts03": "S: an error"})
@@ -190,6 +191,26 @@ class CollectTest(unittest.TestCase):
         out = collect.results("mosqito", {"values": {"sharpness": {"sine-1k-40": {"S": 1.5}}, "loudness-zwicker": {}},
                                           "errors": {"loudness-zwicker": {}}}, manifest)
         self.assertEqual(set(out), {"sharpness"})
+
+    def test_no_tone_is_a_result_and_a_tone_has_its_frequency(self) -> None:
+        from lisqm_validation import collect
+        block = "tone-to-noise-prominence-ratio--ecma-74-ed17"
+        manifest = {"samples": [{"id": s, "duration": 1.0, "skip": [0, 0]} for s in ("a", "b", "c")]}
+        raw = {"values": {block: {"a": {"TNR": 1.23456789, "TNR_f": 1000.2, "PR": None}, "b": {"TNR": None, "PR": None},
+                                  "c": {"TNR": float("nan"), "PR": -0.5, "PR_f": 99.0}}}, "errors": {}}
+        out = collect.results("mosqito", raw, manifest, {})[block]
+        self.assertEqual(out["values"], {"a": {"TNR": 1.23457, "TNR_f": 1000.2, "PR": None},
+                                         "b": {"TNR": None, "PR": None}, "c": {"PR": -0.5, "PR_f": 99.0}})
+        self.assertEqual(list(out["errors"]), ["c"])
+        # Nothing found is no value of the other quantities, nor a frequency.
+        with self.assertRaises(ValueError):
+            collect.derive("sharpness", {"S": None})
+        with self.assertRaises(ValueError):
+            collect.derive(block, {"TNR": 1.0, "TNR_f": None})
+        # The comparison of two runs: levels close to 0 dB in proportion to 1 dB, and no value where nothing is found.
+        self.assertEqual(collect.relative(0.001, 0.002), 0.5)
+        self.assertAlmostEqual(collect.relative(0.001, 0.002, 1.0), 0.001)
+        self.assertEqual(collect.relative(10.0, 20.0, 1.0), 0.5)
 
     def test_errors_and_good_quantities_are_kept(self) -> None:
         from lisqm_validation import collect, runners
@@ -331,6 +352,30 @@ class SamplesTest(unittest.TestCase):
         self.assertTrue(iso)
         for sample in iso:
             self.assertEqual(allowed[sample], ["loudness-zwicker"], sample)
+
+    def test_the_entries_that_a_sample_is_run_for(self) -> None:
+        from lisqm_validation import prepare, settings
+        tone = {"id": "a", "category": "pure-tones"}
+        for samples, expected in ((None, True), ({"leave_out": ["pure-tones"]}, False), ({"leave_out": ["a"]}, False),
+                                  ({"leave_out": ["noises"]}, True), ({"only": ["pure-tones"]}, True),
+                                  ({"only": ["a"]}, True), ({"only": ["noises"]}, False)):
+            self.assertIs(settings.covers({"samples": samples} if samples else {}, tone), expected, samples)
+        spec = {"sources": [{"id": "iso", "metrics": ["loudness-zwicker"]}, {"id": "own"}],
+                "samples": [{"id": "a", "source": "iso", "category": "noises"},
+                            {"id": "b", "source": "own", "category": "noises"},
+                            {"id": "c", "source": "own", "category": "pure-tones"}]}
+        run = {"metrics": [{"metric": "loudness-zwicker"}, {"metric": "sharpness"},
+                           {"metric": "sharpness", "id": "sharpness--x", "samples": {"leave_out": ["pure-tones"]}}]}
+        self.assertEqual(prepare.allowed_blocks(spec, run),
+                         {"a": ["loudness-zwicker"], "b": ["loudness-zwicker", "sharpness", "sharpness--x"],
+                          "c": ["loudness-zwicker", "sharpness"]})
+        # Tones are assessed in noise only, and the effective perceived noise level of what passes by.
+        allowed = prepare.allowed_blocks(prepare.load_samples())
+        by = {s["id"]: s["category"] for s in prepare.load_samples()["samples"]}
+        self.assertEqual({by[s] for s, blocks in allowed.items() if "epnl" in blocks},
+                         {"aircraft-trains", "vehicle-pass-bys"})
+        self.assertNotIn("tone-to-noise-prominence-ratio", allowed["sine-1k-40"])
+        self.assertIn("tone-to-noise-prominence-ratio", allowed["tone-1k-40-in-white-60"])
 
     def test_the_checksum_of_a_set_ignores_metrics(self) -> None:
         from lisqm_validation import prepare
@@ -979,7 +1024,14 @@ class RawOutputTest(unittest.TestCase):
 
 
 class Anything(float):
-    """Stands for whatever a project's function returns: a number that has every attribute and item."""
+    """Stands for whatever a project's function returns: a number that has every attribute and item, and four of them
+    when it is taken apart (the total, the ratios, the prominences and the frequencies of tones)."""
+
+    def __iter__(self) -> Iterator[Anything]:
+        return iter([Anything(1.0)] * 4)
+
+    def __len__(self) -> int:
+        return 4
 
     def __getattr__(self, name: str) -> Anything:
         if name.startswith("_"):
@@ -1020,7 +1072,7 @@ class AdaptersTest(unittest.TestCase):
 
     def test_python_adapters(self) -> None:
         packages = {"metasona": ["metasona"], "mosqito": ["mosqito"], "soneflow": ["soneflow"],
-                    "phonometry": ["phonometry", "phonometry.psychoacoustics"],
+                    "phonometry": ["phonometry", "phonometry.environment", "phonometry.psychoacoustics"],
                     "mosqito-pr97": ["mosqito", "mosqito.sq_metrics"]}
         for runner, modules in packages.items():
             with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(sys.modules, {m: stub(m) for m in modules}):
@@ -1038,6 +1090,9 @@ class AdaptersTest(unittest.TestCase):
                 self.assertEqual(raw["values"]["tonality-aures"]["every"], {"K_t": 1.0}, runner)
             if "sharpness" in raw["values"]:
                 self.assertEqual(set(raw["values"]["sharpness"]), {"every"}, runner)
+            tones = [v["every"] for m, v in raw["values"].items() if m.startswith("tone-to-noise-")]
+            self.assertEqual(tones, [{"TNR": 1.0, "TNR_f": 1.0, "PR": 1.0, "PR_f": 1.0}]
+                             if runner in ("mosqito", "phonometry") else [], runner)
             self.assertEqual({m: e for m, e in raw["errors"].items() if e}, {}, runner)
 
     def test_adapters_that_start_a_program(self) -> None:
@@ -1142,13 +1197,15 @@ class AdaptersTest(unittest.TestCase):
                    "OUT = N + 100 * S + 1e4 * R + 1e6 * FS;"),
             **stub("PsychoacousticAnnoyance_More2010_from_percentile", "N, S, R, FS, K", "OUT = K;"),
             **stub("PsychoacousticAnnoyance_Di2016_from_percentile", "N, S, R, FS, K", "error('not this one');"),
+            **stub("EPNL_FAR_Part36", "x, fs", "OUT.EPNL = 95.5;"),
         })
         self.assertEqual(raw["values"], {
             "loudness-zwicker": {"limited": {"N": 1, "N_t": [1, 2, 3]}, "every": {"N": 2, "N_t": [1, 2, 3]}},
             "sharpness": {"every": {"S": 1.5}}, "roughness-daniel-weber": {"every": {"R_t": [4, 5]}},
             "fluctuation-strength-osses": {"every": {"FS_t": 1}}, "tonality-aures": {},
             "psychoacoustic-annoyance": {"every": {"PA": 11050702}},
-            "psychoacoustic-annoyance--more-2010": {"every": {"PA": 13}}, "psychoacoustic-annoyance--di-2016": {}})
+            "psychoacoustic-annoyance--more-2010": {"every": {"PA": 13}}, "psychoacoustic-annoyance--di-2016": {},
+            "epnl": {"every": {"EPNL": 95.5}}})
         self.assertEqual({m: e for m, e in raw["errors"].items() if e}, {
             "tonality-aures": {"every": {"K_t": "no value was returned"}},
             "psychoacoustic-annoyance--di-2016": {"every": {"PA": "not this one"}}})
@@ -1162,14 +1219,16 @@ class AdaptersTest(unittest.TestCase):
 
     @unittest.skipUnless(OCTAVE, "GNU Octave is not installed, or without its signal package")
     def test_matlab_functions_for_octave(self) -> None:
-        """What MATLAB documents for buffer, ifft (x, 'symmetric') and interp1 (…, 'spline' or 'pchip')."""
+        """What MATLAB documents for buffer, ifft (x, 'symmetric') and interp1 (…, 'spline' or 'pchip'). The buffer of
+        SQAT also makes frames without overlap, which FluctuationStrength_TUe does not use."""
         folders = {r: ROOT / "validation" / "runners" / r / "octave" for r in ("sqat", "fluctuation-strength-tue")}
-        for name in ("buffer.m", "interp1.m"):
-            self.assertEqual(len({(f / name).read_text(encoding="utf-8") for f in folders.values()}), 1, name)
+        self.assertEqual(len({(f / "interp1.m").read_text(encoding="utf-8") for f in folders.values()}), 1)
         checks = {
             "buffer (1:9, 5, 3, 'nodelay')": "[1 3 5; 2 4 6; 3 5 7; 4 6 8; 5 7 9]",
             "buffer ((1:8)', 5, 3, 'nodelay')": "[1 3 5; 2 4 6; 3 5 7; 4 6 8; 5 7 0]",
             "size (buffer (zeros (480000, 1), 96000, 86400, 'nodelay'))": "[96000 41]",
+            "buffer (1:9, 5)": "[1 6; 2 7; 3 8; 4 9; 5 0]",
+            "buffer ((1:10)', 5)": "[1 6; 2 7; 3 8; 4 9; 5 10]",
             "ifft ([4 1+2i 3 99], 'symmetric')": "real (ifft ([4 1+2i 3 1-2i]))",
             "ifft ([4; 1+2i; 99], 'symmetric')": "real (ifft ([4; 1+2i; 1-2i]))",
             "ifft ([4 1+2i 3 99], 8, 2)": "builtin ('ifft', [4 1+2i 3 99], 8, 2)",
@@ -1180,9 +1239,11 @@ class AdaptersTest(unittest.TestCase):
         }
         code = ("pkg load signal; own = @interp1; warning ('off', 'Octave:shadowed-function'); "
                 "addpath (fullfile (pwd, 'octave')); interp1 (own); ")
-        code += " ".join(f"printf ('%d', isequal (size ({a}), size ({b})) && max (abs (({a}) - ({b}))(:)) < 1e-12);"
-                         for a, b in checks.items())
-        self.assertEqual(dict(zip(checks, self.octave("sqat", code))), dict.fromkeys(checks, "1"))
+        for runner, some in (("sqat", checks),
+                             ("fluctuation-strength-tue", {a: b for a, b in checks.items() if "nodelay" in a})):
+            tests = " ".join(f"printf ('%d', isequal (size ({a}), size ({b})) && max (abs (({a}) - ({b}))(:)) < 1e-12);"
+                             for a, b in some.items())
+            self.assertEqual(dict(zip(some, self.octave(runner, code + tests))), dict.fromkeys(some, "1"), runner)
 
 
 if __name__ == "__main__":

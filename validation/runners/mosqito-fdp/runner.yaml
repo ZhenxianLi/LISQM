@@ -24,13 +24,12 @@ metrics:
       # and documents no single value; its tutorial (tuto_HM.ipynb) prints the mean of the series, before and
       # after a correction of its own (reassignment_loudness). LISQM takes the series, not a single value.
       N_t: comp_loudness(signal, validation=False)[1][:, 0]
-later:
-  tone-to-noise-prominence-ratio:
+  tone-to-noise-prominence-ratio--ecma-74-ed17:
     reference: ecma-74-ed17
     calls:
-      # The whole signal as one spectrum (is_stationary=True). All the tones that the function detects
-      # (prominence=False; with its default prominence=True, only the tones that meet the prominence criterion of
-      # ECMA-74 are returned). The largest value over the tones; a sound without a tone gives "no tone found".
+      # One spectrum of the whole signal (is_stationary=True). All the tones that the function finds
+      # (prominence=False), not only those that meet the criterion of the standard for prominence, as its default
+      # gives them: the largest of their ratios, and the frequency of that tone.
       TNR: max(comp_tnr(True, signal, fs, prominence=False)["values"])
       PR: max(comp_pr(True, signal, fs, prominence=False)["values"])
 notes:

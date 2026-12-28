@@ -838,12 +838,20 @@ def _significant(x: float, digits: int) -> str:
     return f"{y:f}"
 
 
-def fmt_value(x: float | None) -> str:
-    """A value to four significant digits (0.9982, 1.000, 4.010, 16.23, 123.4), and "0" for 0. The charts write
-    values in the same way (fmtValue in site-src/validation.js)."""
+def fmt_value(x: float | None, q: dict | None = None) -> str:
+    """A value to four significant digits (0.9982, 1.000, 4.010, 16.23, 123.4), and "0" for 0; of a level (q) with
+    two decimals and a true minus sign (30.76, −0.17). The charts write values in the same way (fmtValue in
+    site-src/validation.js)."""
     if x is None:
         return "—"
+    if q and q.get("level"):
+        return ("−" if x <= -0.005 else "") + f"{abs(x):.2f}"
     return _significant(x, 4) if x else "0"
+
+
+def fmt_frequency(f: float | None) -> str:
+    """The frequency of the tone that a value belongs to, to 1 Hz: "4756 Hz" (empty when there is none)."""
+    return "" if f is None else f"{f:.0f}\u00a0Hz"
 
 
 def fmt_ratio(value: float, reference: float | None) -> str:
@@ -853,14 +861,17 @@ def fmt_ratio(value: float, reference: float | None) -> str:
     return _significant(value / reference, 3) if value else "0"
 
 
-def fmt_diff(d: float | None, sign: bool = True) -> str:
+def fmt_diff(d: float | None, sign: bool = True, unit: str = "%") -> str:
     """A difference in per cent, with a true minus sign and a no-break space before the sign of per cent, so that
     the number and the sign stay on one line: "+0.27 %", "−1.64 %", "0.00 %" (below 0.005 %); from 100 % without
     decimals, "+136 %", "+5,544 %", and above 10,000 % "over +10,000 %", as next to a median of almost 0 the number says
     nothing more. "from 0" for a value that is not 0 against a median of 0, which has no difference in per cent (an
-    infinite one)."""
+    infinite one). The difference of a level is in its unit, always with two decimals: "+0.12 dB"."""
     if d is None:
         return "—"
+    if unit != "%":
+        before = "" if not sign or abs(d) < 0.005 else "+" if d > 0 else "−"
+        return f"{before}{abs(d):.2f}" + (f"\u00a0{unit}" if unit else "")
     if math.isinf(d):
         return "from 0"
     if abs(d) < 0.005:
@@ -877,8 +888,48 @@ def fmt_largest(x: dict, sign: bool = True) -> str:
     both sides have that size."""
     d = x["max"]
     if sign and x["both"] and abs(d) >= 0.005:
-        return "±" + fmt_diff(d, sign=False)
-    return fmt_diff(d, sign)
+        return "±" + fmt_diff(d, sign=False, unit=x["unit"])
+    return fmt_diff(d, sign, x["unit"])
+
+
+def nothing_found(q: dict) -> str:
+    """What a quantity that can have no value looks for, with its article: "a tone", "an onset" (from `none`)."""
+    thing = q["none"].removeprefix("no ")
+    return f"{'an' if thing[:1] in 'aeiou' else 'a'} {thing}"
+
+
+def marks_from(q: dict, n: int) -> str:
+    """From where the differences of a quantity are marked (n = 0) or marked strongly (n = 1): "1 % and 0.01 sone",
+    "0.1 dB"."""
+    if q.get("level"):
+        return f"{RUNS.DB_MARKS[n]:g} {q['unit']}".strip()
+    return f"{RUNS.MARKS[n]:g} % and {RUNS.FLOORS[n]:g} {q['unit']}".strip()
+
+
+def difference_of(r: dict, of: str) -> str:
+    """How the differences of a comparison are given: in per cent of something, or in dB for levels."""
+    return "in dB" if r["level"] else f"in per cent of {of}"
+
+
+# The kinds of values that a comparison is checked against: how the pages name them.
+REFERENCES = {
+    "standard": {
+        "check": "Against the reference values of the standard", "title": "Reference values of the standard",
+        "from": "the reference values, on the test signals that have one", "column": "Reference",
+        "value": "reference value",
+        "note": "Lying within a tolerance of the standard is one check of its annex, not a test of conformance."},
+    "definition": {
+        "check": "Against the definitions of the units", "title": "By definition",
+        "from": "the value that the definition gives", "column": "Defined", "value": "defined value",
+        "note": "The definition of a unit gives no tolerance."},
+    "calculated": {
+        "check": "Against the values calculated from the parameters of the signals",
+        "title": "Calculated from the parameters of the signals",
+        "from": "the calculated values", "column": "Calculated", "value": "calculated value",
+        "note": "LISQM calculated these values from the parameters of its own signals. They do not come from a "
+                "standard, and there is no tolerance for them. The noise in a sample is random, so that differences "
+                "of up to about 0.2 dB say nothing."},
+}
 
 
 def run_name(run: dict) -> str:
@@ -1032,6 +1083,36 @@ def marked_count(x: dict, noun: str = "") -> str:
 COMPARED_SAMPLES = "the samples for which it and at least one other implementation returned a value"
 
 
+def run_settings(spec: dict) -> list[str]:
+    """The settings of an entry of settings.yaml, with why it is run on some of the samples only."""
+    why = (spec.get("samples") or {}).get("text")
+    return [*(spec.get("settings") or []), *([why] if why else [])]
+
+
+def only_count(x: dict, q: dict) -> str:
+    """Of a pair: in how many samples only one of the two finds a tone: "a tone found by only one: 12"."""
+    return f"{nothing_found(q)} found by only one: {sum(x['only'])}"
+
+
+def found_line(r: dict, q: dict, only: dict | None = None) -> str:
+    """How many samples each implementation (or `only` one) finds a tone in, for a quantity that can have no value:
+    "TNR: MoSQITo 1.2.1 finds a tone in 60 of 105 samples, PySQA Web 0.7.0 in 62 of 105" (empty for the other
+    quantities)."""
+    if not q.get("none"):
+        return ""
+    parts = []
+    for run in [only] if only else r["runs"]:
+        found, n = run["found"][q["id"]]
+        parts.append(f"{run_name(run)} " + (f"finds {nothing_found(q)} " if not parts else "") + f"in {found} of {n}"
+                     + (" samples" if not parts else ""))
+    return f"{q['name']}: " + ", ".join(parts)
+
+
+def split_samples(r: dict, q: dict) -> int:
+    """On how many samples some of the implementations find something (a tone) and others nothing."""
+    return sum(bool(r["table"][q["id"]].get(sid)) for sid in r["absent"][q["id"]])
+
+
 def spread_line(r: dict, q: dict) -> str:
     """How far apart the implementations are for one quantity: "N: typically 0.66 %, at most 6.65 % (Sine, 16 kHz,
     60 dB SPL: outside the range of the method); marked on 15 of 324 samples"."""
@@ -1041,8 +1122,10 @@ def spread_line(r: dict, q: dict) -> str:
     marked = (f"marked on {x['marked']} of {plural(x['n'], 'sample')}"
               + (f", {x['strong']} strongly" if x["strong"] else "")) if x["marked"] else "none marked"
     where = f" ({worst_sample(r, x, q)})" if x["worst"] else ""
-    return (f"{q['name']}: typically {fmt_diff(x['typical'], sign=False)}, at most "
-            f"{fmt_diff(x['max'], sign=False)}{where}; {marked}")
+    split = split_samples(r, q) if q.get("none") else 0
+    more = f"; on {plural(split, 'sample')} only some of them find {nothing_found(q)}" if split else ""
+    return (f"{q['name']}: typically {fmt_diff(x['typical'], sign=False, unit=x['unit'])}, at most "
+            f"{fmt_diff(x['max'], sign=False, unit=x['unit'])}{where}; {marked}{more}")
 
 
 def spread_short(r: dict) -> str:
@@ -1054,9 +1137,9 @@ def spread_short(r: dict) -> str:
         x = r["spread"].get(q["id"])
         if not x or x["max"] is None:
             continue
-        top = f"at most {fmt_diff(x['max'], sign=False)}"
+        top = f"at most {fmt_diff(x['max'], sign=False, unit=x['unit'])}"
         bits.append((q["name"], f"{top} apart" if x["typical"] is None else
-                     f"typically {fmt_diff(x['typical'], sign=False)} apart, {top}"))
+                     f"typically {fmt_diff(x['typical'], sign=False, unit=x['unit'])} apart, {top}"))
     if not bits:
         return ""
     return (f"The values of {bits[0][0]} lie {bits[0][1]}"
@@ -1228,8 +1311,13 @@ def published_intro(r: dict) -> str:
         ("standard", "the reference values that a standard gives for its own test signals"),
         ("definition", "the values that the definition of a unit gives"),
         ("dataset", "values that the authors of a dataset computed")) if kind in kinds]
-    return (f"Values that come with some of the samples, from outside LISQM: {join_words(words)}."
-            + (" They are not part of the median." if len(r["runs"]) > 1 else ""))
+    text = [f"Values that come with some of the samples, from outside LISQM: {join_words(words)}."] if words else []
+    if "calculated" in kinds:
+        text.append("For some of LISQM's own signals the result can be calculated from the parameters of the signal, "
+                    "without any of the implementations.")
+    if len(r["runs"]) > 1:
+        text.append("They are not part of the median." if words else "These values are not part of the median.")
+    return " ".join(text)
 
 
 def run_subject(r: dict) -> str:
@@ -1260,10 +1348,11 @@ def run_reading(index: Index, r: dict | None = None) -> str:
     if r:
         unit = f" {r['quantities'][0]['unit']}" if r["quantities"] and r["quantities"][0]["unit"] else ""
     else:
-        units = list(dict.fromkeys(q["unit"] for x in runs for q in x["quantities"] if q["unit"]))
+        units = list(dict.fromkeys(q["unit"] for x in runs for q in x["quantities"] if q["unit"] and not q.get("level")))
         unit = ("" if not units else " in the unit of the quantity" if len(units) > 3 else
                 f" in the unit of the quantity ({', '.join(units)})")
     follows = follows_what(*runs)
+    levels = {x["level"] for x in runs}  # quantities in dB are compared by their difference in dB
     # The kinds of the values published with the samples of these runs (a standard's, a unit's definition ...).
     kinds = {x["_source"].get("kind") for run in runs for rows in run.get("published", {}).values() for x in rows}
     if r is None and not runs:
@@ -1271,11 +1360,29 @@ def run_reading(index: Index, r: dict | None = None) -> str:
     published = ("" if not kinds else
                  " The values published with some samples, among them the reference values of a standard for its "
                  "own test signals, are compared apart." if "standard" in kinds else
+                 " The values calculated from the parameters of some signals are compared apart."
+                 if kinds == {"calculated"} else
                  " The values published with some samples are compared apart.")
     if r and len(r["runs"]) == 1:
         return ("One implementation of this edition was run. Its values are listed as it returned them, with the "
                 "settings below, and are not compared with any other: a value by itself does not show that the "
                 f"implementation follows {follows}.{published}")
+    nothing = {q["none"] for x in runs for q in x["quantities"] if q.get("none") and len(x["runs"]) > 1}
+    # Where a tone is not found: a result, which the page of the metric explains.
+    nothing = (" Where an implementation finds no tone in a sample, that is its result (“no tone”): it has no value "
+               "there, and the median and the differences are those of the others." if "no tone" in nothing else "")
+    low, high = (f"{x:g}\u00a0dB" for x in RUNS.DB_MARKS)
+    if r and r["level"]:
+        return ("Each value is compared with the median of the implementations for the same sample, and every two "
+                "implementations with each other, by their difference in dB. The typical difference is the median over "
+                "the samples, taken with the signs: it shows whether an implementation lies above or below as a rule, "
+                "and it is near 0 when its values lie on both sides, however far. The largest difference and the number "
+                f"of marked samples show how far. Differences are marked from {low}, and more strongly from {high}."
+                f"{nothing} Neither the median nor any implementation is a reference value: agreement shows that "
+                f"implementations compute the same numbers, not that any of them follows {follows}, and where "
+                f"implementations share code the median leans towards them.{published}")
+    in_db = (f" Quantities in dB are compared by their difference in dB, marked from {low} and more strongly from "
+             f"{high}.{nothing}" if True in levels else "")
     zero = ("" if not r else
             " Where the median of a sample is 0, a value that is not 0 has no difference in per cent (“from 0” in "
             "the tables): it is marked by its difference in the unit alone, the typical difference counts it as "
@@ -1287,7 +1394,7 @@ def run_reading(index: Index, r: dict | None = None) -> str:
             "however far. The largest difference and the number of marked samples show how far. Differences are "
             "marked from 1\u00a0%, and more strongly from 5\u00a0%, when the values also differ by at least 0.01 or 0.1"
             f"{unit}{'' if unit.endswith('.') else '.'} Those from 1\u00a0% that are not marked, between very small "
-            f"values, do not count as the largest difference.{zero} Neither the median nor any implementation is a "
+            f"values, do not count as the largest difference.{in_db}{zero} Neither the median nor any implementation is a "
             "reference "
             "value: agreement shows that implementations compute the same numbers, not that any of them follows "
             f"{follows}, and where implementations share code the median leans towards them.{published}")

@@ -204,13 +204,13 @@ metrics:
         ([`tonality_aures1985.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/tonality_aures1985.c#L2),
         [its documentation](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/docs/python-api.md?plain=1#L88-L92)).
       - >-
-        PySQA Web 0.6.0 is a NumPy port of SQAT's code of December 2026, with the stationary loudness of MoSQITo for the
+        PySQA Web 0.7.0 is a NumPy port of SQAT's code of December 2026, with the stationary loudness of MoSQITo for the
         loudness of a frame instead of SQAT's own
-        ([`tonality_aures.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/tonality_aures.py#L5-L30)).
+        ([`tonality_aures.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/tonality_aures.py#L5-L30)).
       - >-
         Where PySQA Web and SQAT look for the narrow regions of the spectrum that count as tones, a span of 12.5 lines
         is 12 lines in PySQA Web, as Python rounds a half to the even number
-        ([`tonality_aures.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/tonality_aures.py#L136-L137)),
+        ([`tonality_aures.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/tonality_aures.py#L136-L137)),
         and 13 in SQAT
         ([`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L816-L817)).
         In a modulated tone of 250 Hz (`35_f_mod_050_0250_1_63.40dB`) SQAT then finds one wide region, with a K of 0.10
@@ -225,7 +225,7 @@ metrics:
         The pull request to MoSQITo looks for tones from 20 Hz up to half the sampling rate
         ([`tonality_aures_st`](https://github.com/Eomys/MoSQITo/blob/9a68ccfddc15e655652d2447dfbbfd7bbb448e79/mosqito/sq_metrics/tonality/tonality_aures/tonality_aures_st.py#L117-L119)),
         MetaSona ([`tonality_aures1985.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/tonality_aures1985.c#L28-L29)),
-        PySQA Web ([`tonality_aures.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/tonality_aures.py#L42-L43)),
+        PySQA Web ([`tonality_aures.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/tonality_aures.py#L42-L43)),
         SQAT ([`Tonality_Aures1985.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_Aures1985/Tonality_Aures1985.m#L135-L142)) and
         pySQAT ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L89-L96)) from 20 Hz to 5 kHz. The tone of
         8 kHz has a tonality of 0.68 t.u. in the pull request and of 0 in the others.
@@ -305,15 +305,15 @@ metrics:
         Of a signal too short for an average phonometry takes all values: it returns a value for the sample of
         250 ms, for which the others give an error.
       - >-
-        PySQA Web 0.6.0 takes the tonal and the noise loudness from its own copy of the tonality function of
+        PySQA Web 0.7.0 takes the tonal and the noise loudness from its own copy of the tonality function of
         sottek-hearing-model, which it has rearranged to need less memory, and combines them with the function
         `shm_loudness_ecma_from_comp` of that package in version 0.1.13, which leaves out the same 57 values
-        ([`loudness_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/ecma_fast/loudness_exact.py#L4-L12)).
+        ([`loudness_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/loudness_exact.py#L4-L12)).
       - >-
         The small number 1e-12 that is added where the autocorrelation is normalised (Formula (29) of the standard)
         stands under the root in phonometry 4.1.0 ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
         and after the root in MetaSona 0.2.2 ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)),
-        PySQA Web 0.6.0 ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)) and
+        PySQA Web 0.7.0 ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)) and
         sottek-hearing-model 0.1.14 ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817)).
         LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root each
         added up from its own end of the block, as sottek-hearing-model does: it then gives the loudness of
@@ -324,7 +324,7 @@ metrics:
         MetaSona 0.2.2 ([`ms_ecma.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma.c#L59)) and sottek-hearing-model 0.1.14
         ([`shm_subs.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_subs.py#L268-L270)) multiply the calibration constant 0.0211668 by 1.00132, for which
         sottek-hearing-model cites a footnote of the standard, and PySQA Web calls its function for this step
-        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L145)); phonometry 4.1.0 takes 0.0211964
+        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L145)); phonometry 4.1.0 takes 0.0211964
         ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L154)). The two values are the same within 0.01 %.
       - >-
         MetaSona 0.2.2 and sottek-hearing-model 0.1.14 take the loudness from the same analysis as the tonality
@@ -412,7 +412,11 @@ metrics:
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/hearing.py#L314)).
         Of a signal with no more than 16 values, phonometry takes all.
       - >-
-        None of the four applies the entropy weighting, which the standard gives as an option
+        PySQA Web 0.7.0 computes the roughness with its own copy of the function of sottek-hearing-model, rearranged to
+        need less memory; its header says that the results differ by rounding only
+        ([`roughness_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/roughness_exact.py#L2-L27)).
+      - >-
+        None of these four applies the entropy weighting, which the standard gives as an option
         ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L168-L169),
         [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L32-L33),
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L58-L59)); the code of sottek-hearing-model does not name it.
@@ -425,8 +429,8 @@ metrics:
         ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L28-L34)). ecma418-torch has no release; it was run at commit `b8361ac`.
       - >-
         sottek-hearing-model 0.1.14 multiplies the calibration constant 0.0180909 by 1/1.0011565
-        ([`shm_roughness_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L299-L301)), which makes 0.01807; the other three take
-        0.0180685 ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L111),
+        ([`shm_roughness_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L299-L301)), which makes 0.01807; phonometry 4.1.0, MetaSona 0.2.2
+        and ecma418-torch take 0.0180685 ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L111),
         [MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_rough.c#L310),
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/roughness.py#L28)).
   - metric: roughness-ecma-418-2
@@ -486,7 +490,7 @@ metrics:
         The small number 1e-12 that is added where the autocorrelation is normalised (Formula (29) of the standard)
         stands under the root in phonometry 4.1.0 ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
         and after the root in MetaSona 0.2.2 ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)),
-        PySQA Web 0.6.0 ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)) and
+        PySQA Web 0.7.0 ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)) and
         sottek-hearing-model 0.1.14 ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817)).
         LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root each
         added up from its own end of the block, as sottek-hearing-model does: it then gives the tonality of
@@ -494,13 +498,13 @@ metrics:
       - >-
         sottek-hearing-model 0.1.14 ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L309-L311)) and MetaSona 0.2.2
         ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L259)) multiply the calibration constant by 1/0.9999043734252, for
-        which sottek-hearing-model cites a footnote of the standard, and so does PySQA Web 0.6.0
-        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L278)); phonometry 4.1.0 takes the constant itself
+        which sottek-hearing-model cites a footnote of the standard, and so does PySQA Web 0.7.0
+        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L278)); phonometry 4.1.0 takes the constant itself
         ([`_tonality_ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_tonality_ecma.py#L75-L76)). This makes a difference of 0.01 %.
       - >-
-        PySQA Web 0.6.0 computes the tonality with its own copy of the function of sottek-hearing-model, rearranged to
+        PySQA Web 0.7.0 computes the tonality with its own copy of the function of sottek-hearing-model, rearranged to
         need less memory and time: "Results must match the package"
-        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L2-L17)). It is run in its default mode, not in its
+        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L2-L17)). It is run in its default mode, not in its
         approximate fast one.
   - metric: fluctuation-strength-ecma-418-2
     reference: ecma-418-2-ed4
@@ -540,10 +544,10 @@ metrics:
         [its documentation](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L70-L75)). LISQM ran phonometry with the constants
         in Hz on eight samples, and got the values of ecma418-torch within 0.01 %.
       - >-
-        PySQA Web 0.6.0 is a NumPy port of ecma418-torch that chooses differently in three places, which it says the
+        PySQA Web 0.7.0 is a NumPy port of ecma418-torch that chooses differently in three places, which it says the
         printed text does not settle: the limit of the fine tuning is 0.2 Hz, a harmonic order is admitted only if a
         component lies at its fundamental (clause 9.1.8), and the small number in the formulas is 1e-12 instead of the
-        machine epsilon ([`fluctuation_ecma.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/fluctuation_ecma.py#L28-L34)).
+        machine epsilon ([`fluctuation_ecma.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/fluctuation_ecma.py#L28-L34)).
         ecma418-torch has settings for the first two, and follows the print by default
         ([`fluctuation.py`](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/fluctuation.py#L250-L254)).
         LISQM ran ecma418-torch with all three as in PySQA Web on nine samples, and got the values of PySQA Web.
@@ -551,7 +555,7 @@ metrics:
         All three take Formulas (127) and (144) not as printed
         ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L59-L69),
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L49-L52),
-        [PySQA Web](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/fluctuation_ecma.py#L25-L26)). The README of ecma418-torch reports 0.99579 vacil_HMS for the
+        [PySQA Web](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/fluctuation_ecma.py#L25-L26)). The README of ecma418-torch reports 0.99579 vacil_HMS for the
         tone that defines 1 vacil_HMS, over 10 s ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L25)).
         The version of sottek-hearing-model that LISQM runs, 0.1.14, has no fluctuation strength.
   - metric: fluctuation-strength-osses
@@ -987,6 +991,212 @@ metrics:
         The tonality of pySQAT changes from run to run, as it uses random phases
         ([`metrics_tonality.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_tonality.py#L263)).
         LISQM set the seed of the random numbers before each call, so that its run can be repeated.
+  - metric: tone-to-noise-prominence-ratio
+    reference: ecma-418-1-ed3
+    samples: &tones_in_noise
+      leave_out: [silence, pure-tones, am-tones, fm-tones, bursts, harmonics-200-50]
+      text: >-
+        The method compares a tone with the noise around it. It is not run on the samples without noise (silence, pure
+        and modulated tones, tone bursts and clicks), where the result would only show the rounding errors of the
+        computation.
+    settings:
+      - One spectrum of the whole signal, with the defaults of the implementation otherwise.
+    quantities:
+      - id: TNR
+        name: TNR
+        unit: dB
+        level: true
+        stationary: true
+        frequency: TNR_f
+        text: >-
+          Tone-to-noise ratio of the tone that the implementation assesses: the level of the tone above that of the
+          noise in its critical band.
+      - id: PR
+        name: PR
+        unit: dB
+        level: true
+        stationary: true
+        frequency: PR_f
+        text: >-
+          Prominence ratio of the tone that the implementation assesses: the level of its critical band above the mean
+          of the two bands beside it.
+    differences:
+      - >-
+        phonometry 4.1.0 does not search the spectrum for tones: without a frequency given, it assesses the highest line
+        of the spectrum from 89.1 Hz to 11.2 kHz ([`tonality.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L285-L299)).
+        So it gives a ratio for every sound, also for a noise without a tone, where the ratio lies near or below 0 dB.
+      - >-
+        Its spectrum is the average over spectra of 1 s that overlap by half, with lines 1 Hz apart; a sound shorter
+        than 1 s is refused ([the code](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L259-L282)).
+  - metric: tone-to-noise-prominence-ratio
+    id: tone-to-noise-prominence-ratio--ecma-74-ed17
+    reference: ecma-74-ed17
+    samples: *tones_in_noise
+    settings:
+      - One spectrum of the whole signal, with the defaults of each implementation otherwise.
+      - >-
+        Each implementation searches the spectrum for tones itself. Every tone that it finds counts, prominent or not,
+        and the largest ratio among them is its value. Implementations can find different tones, so the frequency of
+        the tone is given with the ratio. A sound in which an implementation finds no tone has no ratio (*no tone*).
+    quantities:
+      - id: TNR
+        name: TNR
+        unit: dB
+        level: true
+        stationary: true
+        none: no tone
+        frequency: TNR_f
+        text: >-
+          Tone-to-noise ratio, the level of a tone above that of the noise in its critical band: the largest among the
+          tones found.
+      - id: PR
+        name: PR
+        unit: dB
+        level: true
+        stationary: true
+        none: no tone
+        frequency: PR_f
+        text: >-
+          Prominence ratio, the level of the critical band of a tone above the mean of the two bands beside it: the
+          largest among the tones found.
+    differences:
+      - >-
+        The four search for tones in the same way: MoSQITo-FDP and Mosqito.NET have their own versions of MoSQITo's
+        search, and PySQA Web calls the one of MoSQITo. A tone counts from 89.1 Hz to 11.2 kHz, and with a ratio above
+        0 dB ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/tonality/tone_to_noise_ecma/_tnr_main_calc.py#L195)).
+      - >-
+        MoSQITo 1.2.1, MoSQITo-FDP and Mosqito.NET add up the critical bands over the spectrum cut at 89.1 Hz
+        ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/tonality/prominence_ratio_ecma/_pr_main_calc.py#L140-L149),
+        [MoSQITo-FDP](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/tonality_tnr_pr/pr_main_calc.py#L66-L68)). The lower band of a tone below about 300 Hz then loses a part of
+        its noise, and that of a tone at 125 Hz, from 20 to 74 Hz, all of it. PySQA Web 0.7.0 adds up the bands over the
+        whole spectrum, and gives this as one of its two changes to MoSQITo's code
+        ([`ecma74_tonal.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma74_tonal.py#L8-L14)).
+      - >-
+        Where a second candidate lies in the critical band of a tone, but too far from it to count with it, MoSQITo
+        ([the line](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/tonality/tone_to_noise_ecma/_tnr_main_calc.py#L158)), MoSQITo-FDP
+        ([the line](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/tonality_tnr_pr/tnr_main_calc.py#L122)) and Mosqito.NET ([the line](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Tonality/TnrEcma.cs#L238)) take the highest line of the
+        tone as its level; the other lines of the tone then count as noise. PySQA Web always adds up the lines of the
+        tone ([the line](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma74_tonal.py#L69)).
+      - >-
+        MoSQITo-FDP adds at most one line above the highest line of a tone to its level: the loop that looks for more of
+        them does not go on to the next line ([`peak_level.py`](https://github.com/djcaminero/MoSQITo-FDP/blob/f6b966523156731bd82cfeb9b1d38aeb69e89106/mosqito/functions/tonality_tnr_pr/peak_level.py#L40-L51)).
+      - >-
+        Where the lines of a single tone hold all the energy of its critical band, Mosqito.NET sets the noise to −200 dB
+        ([`TnrEcma.cs`](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Tonality/TnrEcma.cs#L269-L274)), and PySQA Web leaves the tone out
+        ([the lines](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma74_tonal.py#L72-L74)).
+  - metric: tonal-audibility-iso-20065
+    reference: iso-ts-20065-2022
+    samples: *tones_in_noise
+    settings:
+      - The defaults of the implementation, on the unweighted signal.
+    quantities:
+      - id: dL
+        name: ΔL
+        unit: dB
+        level: true
+        stationary: true
+        none: no tone
+        frequency: dL_f
+        text: >-
+          Mean audibility: the energy mean, over the spectra of the signal, of the largest audibility among the tones
+          of each. A tone is audible from 0 dB. The frequency is that of the tone with the largest audibility of all.
+    differences:
+      - >-
+        PySQA Web 0.7.0 takes a spectrum of every 3 s, with lines 2.93 Hz apart. A spectrum without a tone does not enter
+        the mean, and tones are looked for from 50 Hz. Its code says that it applies neither the criterion of
+        distinctness of Clause 5.1 nor the uncertainty of Clause 6
+        ([`tonal_audibility.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/tonal_audibility.py#L5-L24)). It returns values with two decimals.
+  - metric: tonal-audibility-iso-1996-2
+    reference: iso-1996-2-2007
+    samples: *tones_in_noise
+    settings:
+      - >-
+        The defaults of each implementation, on the unweighted signal: the averaged spectrum of the whole signal, with
+        lines 1 Hz apart.
+    quantities:
+      - id: dLta
+        name: ΔLta
+        unit: dB
+        level: true
+        stationary: true
+        none: no tone
+        frequency: dLta_f
+        text: >-
+          Tonal audibility: the level of the tones in a critical band above the masking threshold of the noise in it, for
+          the band in which it is largest. The frequency is that of the tone at the centre of the band.
+      - id: Kt
+        name: Kt
+        unit: dB
+        level: true
+        stationary: true
+        none: no tone
+        text: >-
+          Tonal adjustment, which follows from ΔLta: 0 dB below 4 dB, 6 dB above 10 dB, and ΔLta − 4 dB in between.
+    differences:
+      - >-
+        The module of acoustic-toolbox 0.2.2 comes from the one of python-acoustics 0.2.6, so that their agreement shows
+        that it computes the same with the packages of today; it is not an independent check.
+      - >-
+        Both add up the noise of a critical band over the range of their regression line, 0.75 of the bandwidth to each
+        side of the tone ([the code](https://github.com/python-acoustics/python-acoustics/blob/v0.2.6/acoustics/standards/iso_1996_2_2007.py#L93-L110)). This is one and a half times the critical band, and makes the level of
+        the noise about 1.8 dB higher.
+      - >-
+        Both look for tones up to half the sampling rate unless they are told where to stop. LISQM set the limit to
+        20 kHz: without it, the edge of the recordings and of the noises near 20 kHz counted as a tone. Edges below
+        20 kHz still do, such as that of a band of noise or of a recording without high frequencies.
+      - >-
+        python-acoustics 0.2.6 asks SciPy for a window by a name that SciPy knows up to version 1.8 only, so LISQM ran it
+        with the packages of July 2022, when it was released.
+  - metric: impulsiveness
+    reference: iso-pas-1996-3-2022
+    settings:
+      - The defaults of the implementation, on the whole signal.
+    quantities:
+      - id: P
+        name: P
+        unit: ""
+        level: true
+        none: no onset
+        text: >-
+          Prominence of the most prominent onset in the sound (a number without a unit), from its onset rate and its
+          level difference. *No onset*: the level nowhere rises faster than 10 dB/s.
+      - id: KI
+        name: KI
+        unit: dB
+        level: true
+        text: >-
+          Adjustment of the equivalent level, which follows from P: 1.8 dB for each unit of P above 5, and 0 dB otherwise.
+    differences:
+      - >-
+        phonometry 4.1.0 takes the A-weighted level with the time weighting F every 20 ms, and the onset rate as the slope
+        of a straight line through the values of the onset
+        ([`impulsive_sound.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/assessment/impulsive_sound.py#L1035-L1044)).
+  - metric: epnl
+    reference: cfr-14-part-36
+    samples:
+      only: [aircraft-trains, vehicle-pass-bys]
+      text: >-
+        The effective perceived noise level is defined for the flyover of an aircraft. It is run on the sounds that pass by:
+        aircraft, trains and road vehicles.
+    settings:
+      - >-
+        The defaults of each implementation: third-octave levels from 50 Hz to 10 kHz averaged over 0.5 s, and a duration
+        correction over the part within 10 dB of the maximum. The sounds are taken as recorded, without the corrections
+        for the flight path and the weather that a certification makes.
+    quantities:
+      - id: EPNL
+        name: EPNL
+        unit: EPNdB
+        level: true
+        text: Effective perceived noise level, with the tone correction and the duration correction.
+    differences:
+      - >-
+        Both filter the sound with the third-octave filters of ISO 532-1
+        ([SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/EPNL_FAR_Part36/EPNL_FAR_Part36.m#L195), [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_epnl.py#L259-L263)).
+      - >-
+        Where the sound does not fall by 10 dB after its maximum before it ends, both take the time up to the end, and warn
+        that such a value is only indicative and not for the certification of aircraft
+        ([SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/EPNL_FAR_Part36/helper/get_Duration_Correction.m#L75-L79), [pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_epnl.py#L229-L238)).
 
 # Why listed implementations whose code is available are not run (yet). The first entry that fits a row counts: its
 # `projects`, `metrics` and `references` (editions) limit what it holds for, and `via: true` means the rows that
@@ -1036,22 +1246,40 @@ not_run:
     projects: [iso532-2-loudness]
   - text: >-
       PySQA Web computes its annoyance models in the browser, from the columns of its Batch page
-      ([`config.ts`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/frontend/src/pages/Batch/config.ts#L72-L131)). LISQM runs the functions of
+      ([`config.ts`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/frontend/src/pages/Batch/config.ts#L72-L131)). LISQM runs the functions of
       its server, which computes the other metrics.
     projects: [pysqa-web]
     metrics: [psychoacoustic-annoyance]
   - text: >-
-      PySQA Web 0.6.0, the release that is run, calls the function of sottek-hearing-model for this metric
-      ([`roughness.py`](https://github.com/henriquealende/PySQA-web/blob/v0.6.0/backend/psychoacoustics/roughness.py#L66)). Its own copy of
-      that function came with version 0.7.0 of 27 December 2026
-      ([CHANGELOG](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/CHANGELOG.md?plain=1#L677-L682)).
-    projects: [pysqa-web]
-    metrics: [roughness-ecma-418-2]
+      Not computed from a sound: `tone_prominence` of rota-order takes a power spectrum and the frequency of a tone in it
+      ([`_prominence.py`](https://github.com/ZhenxianLi/rota-order/blob/v0.8.0/src/rota_order/_prominence.py#L561-L575)), and
+      `order_prominence` a sound together with the speed of the machine that makes it.
+    projects: [rota-order]
+    metrics: [tone-to-noise-prominence-ratio]
   - text: >-
-      Metrics whose results are mainly levels and level differences in decibels. Differences between such values
-      are read in decibels, not in per cent, and that part of the comparison is not published yet.
-    metrics: [tone-to-noise-prominence-ratio, tonality-din-45681, tonal-audibility-iso-20065,
-              tonal-audibility-iso-1996-2, tonal-audibility-iec-61400-11, impulsiveness, epnl, aural-detectability]
+      Not computed from a sound: these functions of phonometry take levels, a spectrum or numbers read from them. ISO/PAS
+      20065 ([`analyze_spectrum`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_tone_audibility.py#L704-L710)) and IEC 61400-11
+      ([`wind_turbine_tonality`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/sources/wind_turbine.py#L560-L565)) take the levels of a narrow-band
+      spectrum; ISO 1996-2 takes the levels of the tone and of the noise
+      ([`tonal_audibility`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/assessment/measurement.py#L183-L185)) or those of third-octave bands
+      ([`assess_tonal_survey`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/assessment/measurement.py#L456-L458)); NT ACOU 112 takes the onset rate and
+      the level difference of an impulse
+      ([`predicted_prominence`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/assessment/impulsive_sound.py#L335-L337)); and the effective perceived
+      noise level takes third-octave levels over time
+      ([`effective_perceived_noise_level`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/aircraft/certification.py#L848-L854)).
+    projects: [phonometry]
+    metrics: [tonal-audibility-iso-20065, tonal-audibility-iso-1996-2, tonal-audibility-iec-61400-11, impulsiveness, epnl]
+  - text: >-
+      Not computed from a sound: these projects start from the levels of third-octave bands over time
+      (SUAVE: [`pnl_noise.py`](https://github.com/suavecode/SUAVE/blob/f551a684812cce532752a211e8da2cc89960d401/trunk/SUAVE/Methods/Noise/Fidelity_One/Noise_Tools/pnl_noise.py#L17-L27);
+      epnl: [`spl.rs`](https://github.com/Zhen-Ni/epnl/blob/7c0c1cffe2ca22e25ec321e84c66cfe413d8115c/src/spl.rs#L28-L56)).
+    projects: [suave, zhen-ni-epnl]
+  - text: >-
+      The detectability of one sound in the presence of another: the functions take two sounds, the one to be detected
+      and the one that masks it
+      ([`detectability.py`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/refmap_psychoacoustics/metrics/detectability.py#L68-L70)).
+      The samples of LISQM are single sounds.
+    metrics: [aural-detectability]
   - text: >-
       SQAT's functions for ECMA-418-2 begin with a block (`arguments`) that GNU Octave, in which LISQM ran SQAT, cannot
       read ([`Loudness_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Loudness_ECMA418_2/Loudness_ECMA418_2.m#L177-L186)).
@@ -1112,6 +1340,17 @@ comparison:
     in per cent from a median of 0: it is marked by its difference in the unit alone, the typical difference counts
     it as larger than any other, and the largest difference leaves it out.
   - >-
+    Quantities in decibels (the levels of tones above noise, the effective perceived noise level, and the prominence
+    of impulses, which is a sum of logarithms) are compared by their difference in decibels instead, as a percentage of
+    a level has no meaning. Such a difference is marked from 0.1 dB, and more strongly from 1 dB. The tables show these
+    values and their differences with two decimals.
+  - >-
+    An implementation that looks for tones or impulses can find none in a sound. This is its result (*no tone*, *no
+    onset*), not a missing value: it has no number, so it takes no part in the median and the differences, and the
+    pages say for each implementation in how many samples it finds one. Where implementations find several tones, the
+    one with the largest value counts, and its frequency is given with it, as two implementations can find different
+    tones in the same sound.
+  - >-
     Values are published with six significant digits, and the differences are computed from the published values.
     The tables show values with four significant digits and differences with two decimals.
   - >-
@@ -1120,12 +1359,12 @@ comparison:
     check.
   - >-
     Some samples lie outside the range of a method (a tone beyond its third-octave bands), and some sounds are not
-    stationary, which the stationary methods (N, S, K) are not meant for. Their values are compared all the same,
-    and marked as such.
+    stationary, which the stationary methods (N, S, K and those for tones in noise) are not meant for. Their values
+    are compared all the same, and marked as such.
   - >-
     Values published with a sample are shown apart, each with its source: the reference values of a standard for
-    its own test signals, the values that a unit's definition gives, and the values that a dataset's authors
-    computed. They are not part of the median. Where a published value comes with a tolerance, the tables say
+    its own test signals, the values that a unit's definition gives, the values that LISQM calculated from the
+    parameters of its own signals, and the values that a dataset's authors computed. They are not part of the median. Where a published value comes with a tolerance, the tables say
     whether each implementation lies within it. Lying within the tolerance of N is one check of Annex B of ISO
     532-1, not a demonstration of conformance: the standard also checks the specific loudness and the
     loudness-time function, which LISQM does not compare. A unit's definition is not a tolerance either.

@@ -1,11 +1,11 @@
 # PySQA Web, run by LISQM (validation/README.md). A web application: run.py calls the functions of its Python server
 # (`backend/psychoacoustics/`) from a checkout of the release below, on every input; the server itself is not started.
 project: pysqa-web
-version: 0.6.0
+version: 0.7.0
 source:
   git: https://github.com/henriquealende/PySQA-web
-  ref: v0.6.0
-  commit: 81d64ac6204524dd97d03578317b7f77c1bb14ed
+  ref: v0.7.0
+  commit: eb96cbc37296c1ecaf8eb7c24dcb5510e25085d7
 environment:
   kind: python
   python: "3.12"
@@ -25,6 +25,12 @@ metrics:
       # One channel. The power mean of the loudness over time (loudness_powavg), from the project's own copy of the
       # tonality of sottek-hearing-model (ecma_fast).
       N: Loudness().loudnessECMA(signal, fs, field_type=field)[1]
+  roughness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel. The 90th percentile of the roughness over time (roughness90pc), from the project's own copy of the
+      # roughness of sottek-hearing-model (ecma_fast).
+      R: Roughness().roughnessECMA_Shm(signal, fs, field_type=field)[1]
   tonality-ecma-418-2:
     reference: ecma-418-2-ed4
     calls:
@@ -40,11 +46,24 @@ metrics:
     calls:
       # Frames of 250 ms (Hann window) every 125 ms, every complete frame from the start.
       K_t: tonality_aures(signal, fs, field_type=field)["time_data"]["values"]
+  tone-to-noise-prominence-ratio--ecma-74-ed17:
+    reference: ecma-74-ed17
+    calls:
+      # One spectrum of the whole signal. The largest ratio of the tones found, prominent or not, which the function
+      # rounds to 0.001 dB, and the frequency of that tone (max_tone_hz).
+      TNR: tonal_ratio(signal, fs, "tnr")["global"]
+      PR: tonal_ratio(signal, fs, "pr")["global"]
+  tonal-audibility-iso-20065:
+    reference: iso-ts-20065-2022
+    calls:
+      # The mean audibility of the spectra in which a tone is found, one spectrum for each 3 s, which the function
+      # rounds to 0.01 dB; and the frequency of the tone with the largest audibility.
+      dL: tonal_audibility(signal, fs)["global"]
 notes:
   - >-
     The functions are those that the server calls for its metrics (`backend/services/audio_service.py`), with the
     signal in pascals and the sound field; their results are taken before the server rounds them. The number of
-    threads of the loudness and the tonality is set to one (PYSQA_ECMA_THREADS=1), which the project provides for.
+    threads of the ECMA-418-2 metrics is set to one (PYSQA_ECMA_THREADS=1), which the project provides for.
   - >-
-    Not run: its Zwicker loudness, DIN 45692 sharpness and Daniel & Weber roughness, and in this release its ECMA-418-2
-    roughness, which call MoSQITo and sottek-hearing-model; and its annoyance models, which the browser computes.
+    Not run: its Zwicker loudness, DIN 45692 sharpness and Daniel & Weber roughness, which call MoSQITo; and its
+    annoyance models, which the browser computes.

@@ -1,11 +1,11 @@
-"""LISQM runner for phonometry: python -I run.py [--later] INPUTS OUTPUT (see validation/README.md).
+"""LISQM runner for phonometry: python -I run.py INPUTS OUTPUT (see validation/README.md).
 
 Reads INPUTS/manifest.json and the prepared WAV files (sound pressure in Pa, 48 kHz), calls phonometry as listed in
-runner.yaml, and writes the raw values to OUTPUT as JSON. The calls of LATER (runner.yaml, `later`) are run only
-with --later.
+runner.yaml, and writes the raw values to OUTPUT as JSON.
 """
 
 import json
+import math
 import os
 import platform
 import resource
@@ -14,6 +14,7 @@ from importlib import metadata
 
 import numpy as np
 
+from phonometry.environment import impulsive_sound_adjustment
 from phonometry.psychoacoustics import (
     fluctuation_strength,
     fluctuation_strength_ecma,
@@ -21,10 +22,12 @@ from phonometry.psychoacoustics import (
     loudness_moore_glasberg,
     loudness_moore_glasberg_time,
     loudness_zwicker,
+    prominence_ratio,
     psychoacoustic_annoyance_from_signal,
     roughness_ecma,
     sharpness_din,
     tonality_ecma,
+    tone_to_noise_ratio,
 )
 
 
@@ -77,31 +80,25 @@ CALLS = {
     "psychoacoustic-annoyance": {
         "PA": lambda x, fs, field: psychoacoustic_annoyance_from_signal(x, fs, field=field).annoyance,
     },
-}
-
-
-def tones():
-    """The module of the later tone-to-noise ratio and prominence ratio, imported only when it is called."""
-    from phonometry import psychoacoustics
-    return psychoacoustics
-
-
-def impulses():
-    """The module of the later impulsiveness, imported only when it is called."""
-    from phonometry import environment
-    return environment
-
-
-LATER = {
-    "tone-to-noise-prominence-ratio--ecma-418-1-ed3": {
-        "TNR": lambda x, fs, field: tones().tone_to_noise_ratio(x, fs).ratio_db,
-        "PR": lambda x, fs, field: tones().prominence_ratio(x, fs).ratio_db,
+    "tone-to-noise-prominence-ratio": {
+        "TNR": lambda x, fs, field: ratio("TNR", tone_to_noise_ratio(x, fs)),
+        "PR": lambda x, fs, field: ratio("PR", prominence_ratio(x, fs)),
     },
-    "impulsiveness--iso-pas-1996-3-2022": {
-        "P": lambda x, fs, field: impulses().impulsive_sound_adjustment(x, fs).prominence,
-        "KI": lambda x, fs, field: impulses().impulsive_sound_adjustment(x, fs).adjustment,
+    "impulsiveness": {
+        "P": lambda x, fs, field: impulses(impulsive_sound_adjustment(x, fs)),
     },
 }
+
+
+def ratio(name, tone):
+    """The ratio of the tone that phonometry assesses, and the frequency of that tone (`name`_f)."""
+    return {name: tone.ratio_db, f"{name}_f": tone.frequency}
+
+
+def impulses(result):
+    """The prominence and the adjustment of a sound. The prominence is not a number when no onset rises faster than
+    10 dB/s: None then, and the adjustment is 0 dB."""
+    return {"P": None if math.isnan(result.prominence) else result.prominence, "KI": result.adjustment}
 
 
 def read(path):
@@ -126,7 +123,10 @@ def read(path):
 
 
 def plain(value):
-    """A float or a list of floats. A single value that is not a finite number is an error."""
+    """A float, a list of floats, or several of them by the names of their quantities (None stays None). A single
+    value that is not a finite number is an error."""
+    if isinstance(value, dict):
+        return {k: None if v is None else plain(v) for k, v in value.items()}
     a = np.asarray(value, dtype=float)
     if a.ndim == 0 and not np.isfinite(a):
         raise ValueError(f"the result is {float(a)}")
@@ -147,21 +147,22 @@ def limit_memory():
     resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
 
 
-def main(inputs, output, later=False):
+def main(inputs, output):
     limit_memory()
-    table = {**CALLS, **LATER} if later else CALLS
     with open(f"{inputs}/manifest.json", encoding="utf-8") as f:
         manifest = json.load(f)
-    values = {m: {} for m in table}
-    errors = {m: {} for m in table}
+    values = {m: {} for m in CALLS}
+    errors = {m: {} for m in CALLS}
     for sample in manifest["samples"]:
         fs, x = read(f"{inputs}/{sample['file']}")
-        for metric, calls in table.items():
+        for metric, calls in CALLS.items():
             if "metrics" in sample and metric not in sample["metrics"]:
                 continue  # the manifest limits the metrics that this sample is run for
             for quantity, call in calls.items():
                 try:
-                    values[metric].setdefault(sample["id"], {})[quantity] = plain(call(x, fs, sample.get("field", "free")))
+                    result = plain(call(x, fs, sample.get("field", "free")))
+                    values[metric].setdefault(sample["id"], {}).update(
+                        result if isinstance(result, dict) else {quantity: result})
                 except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
                     errors[metric].setdefault(sample["id"], {})[quantity] = f"{type(e).__name__}: {e}"
     packages = {d.metadata["Name"]: d.version for d in metadata.distributions()}
@@ -171,7 +172,4 @@ def main(inputs, output, later=False):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--later":
-        main(sys.argv[2], sys.argv[3], later=True)
-    else:
-        main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2])

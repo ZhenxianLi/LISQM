@@ -3,7 +3,9 @@
 # described in data/SCHEMA.md.
 #
 # kind: standard (a reference value that a standard gives for its own test signal), definition (the value that
-# the definition of a unit gives), or dataset (a value that the authors of a dataset computed and published).
+# the definition of a unit gives), calculated (a value that LISQM calculates from the parameters of one of its own
+# signals with the formulas of the method, without any implementation), or dataset (a value that the authors of a
+# dataset computed and published).
 
 sources:
   - id: iso-532-1-annex-b
@@ -86,6 +88,37 @@ sources:
       author of the recordings from the original files. The software and the loudness method are not stated. The
       implementations run give about a third of these values, although the level of LISQM's input matches the
       L_eq of the same workbook (87.3 dB for fly-over 2); the cause is not known.
+  - id: tone-in-noise-ecma
+    kind: calculated
+    name: A tone in white noise
+    text: >-
+      The four samples with one tone in white noise have a known result: the level of the tone L, and white noise of
+      60 dB from 20 Hz to 20 kHz, which is 17.0 dB in every band of 1 Hz. The noise in a critical band of the width
+      Δf = 25 + 75 (1 + 1.4 (f/1000)²)^0.69 Hz is 17.0 + 10 lg Δf dB (39.1 dB at 1 kHz, 37.0 dB at 125 Hz). TNR is L
+      minus this level. PR compares the band with the tone with the mean of the two bands beside it, whose limits
+      ECMA-418-1 gives; below 171.4 Hz the lower one begins at 20 Hz and counts as if it were 100 Hz wide. The noise of
+      a sample is one random noise of 5 s, whose level in a band lies about 0.15 dB (at 125 Hz about 0.2 dB) above
+      or below the calculated one, so differences of this size say nothing. The sample with two tones is left out, as
+      its result depends on which of the two counts as the tone.
+  - id: tone-in-noise-iso-1996-2
+    kind: calculated
+    name: A tone in white noise
+    text: >-
+      The four samples with one tone in white noise have a known result: the level of the tone L, and white noise of
+      60 dB from 20 Hz to 20 kHz, which is 17.0 dB in every band of 1 Hz. The noise in a critical band of ISO 1996-2
+      (100 Hz wide up to 500 Hz, 20 % of the frequency above) is 40.0 dB at 1 kHz and 37.0 dB at 125 Hz. ΔLta is L
+      minus this level, plus 2 + lg (1 + (f/502)^2.5) dB. The noise of a sample is one random noise of 5 s, whose
+      level in a band lies about 0.15 dB (at 125 Hz about 0.2 dB) above or below the calculated one, so differences
+      of this size say nothing.
+  - id: tone-in-noise-iso-20065
+    kind: calculated
+    name: A tone in white noise
+    text: >-
+      The four samples with one tone in white noise have a known result: the level of the tone L, and white noise of
+      60 dB from 20 Hz to 20 kHz, which is 17.0 dB in every band of 1 Hz. The noise in a critical band of the width
+      25 + 75 (1 + 1.4 (f/1000)²)^0.69 Hz is 39.1 dB at 1 kHz and 37.0 dB at 125 Hz. The audibility is L minus this
+      level, plus 2 + lg (1 + (f/502)^2.5) dB. The method finds the tone and the noise from the lines of short
+      spectra, which scatter more than the spectrum of the whole sound.
 
 values:
   - {sample: iso-532-1-ts02, metric: loudness-zwicker, quantity: N, value: 14.6545, low: 13.9218, high: 15.3872, source: iso-532-1-annex-b}
@@ -159,3 +192,32 @@ values:
   - {sample: flyover-3-b737, metric: loudness-zwicker, quantity: N5, value: 326.388, source: osses2023-flyovers}
   - {sample: flyover-4-b737, metric: loudness-zwicker, quantity: N5, value: 260.958, source: osses2023-flyovers}
   - {sample: flyover-6-f70, metric: loudness-zwicker, quantity: N5, value: 190.023, source: osses2023-flyovers}
+  # LISQM's own calculation for a tone in white noise (see the texts of the sources).
+  - {sample: tone-1k-40-in-white-60, metric: tone-to-noise-prominence-ratio, quantity: TNR, value: 0.90, source: tone-in-noise-ecma}
+  - {sample: tone-1k-40-in-white-60, metric: tone-to-noise-prominence-ratio, quantity: PR, value: 3.59, source: tone-in-noise-ecma}
+  - {sample: tone-1k-50-in-white-60, metric: tone-to-noise-prominence-ratio, quantity: TNR, value: 10.90, source: tone-in-noise-ecma}
+  - {sample: tone-1k-50-in-white-60, metric: tone-to-noise-prominence-ratio, quantity: PR, value: 11.35, source: tone-in-noise-ecma}
+  - {sample: tone-1k-70-in-white-60, metric: tone-to-noise-prominence-ratio, quantity: TNR, value: 30.90, source: tone-in-noise-ecma}
+  - {sample: tone-1k-70-in-white-60, metric: tone-to-noise-prominence-ratio, quantity: PR, value: 31.01, source: tone-in-noise-ecma}
+  - {sample: tone-125-60-in-white-60, metric: tone-to-noise-prominence-ratio, quantity: TNR, value: 22.96, source: tone-in-noise-ecma}
+  - {sample: tone-125-60-in-white-60, metric: tone-to-noise-prominence-ratio, quantity: PR, value: 22.93, source: tone-in-noise-ecma}
+  - {sample: tone-1k-40-in-white-60, metric: tone-to-noise-prominence-ratio--ecma-74-ed17, quantity: TNR, value: 0.90, source: tone-in-noise-ecma}
+  - {sample: tone-1k-40-in-white-60, metric: tone-to-noise-prominence-ratio--ecma-74-ed17, quantity: PR, value: 3.59, source: tone-in-noise-ecma}
+  - {sample: tone-1k-50-in-white-60, metric: tone-to-noise-prominence-ratio--ecma-74-ed17, quantity: TNR, value: 10.90, source: tone-in-noise-ecma}
+  - {sample: tone-1k-50-in-white-60, metric: tone-to-noise-prominence-ratio--ecma-74-ed17, quantity: PR, value: 11.35, source: tone-in-noise-ecma}
+  - {sample: tone-1k-70-in-white-60, metric: tone-to-noise-prominence-ratio--ecma-74-ed17, quantity: TNR, value: 30.90, source: tone-in-noise-ecma}
+  - {sample: tone-1k-70-in-white-60, metric: tone-to-noise-prominence-ratio--ecma-74-ed17, quantity: PR, value: 31.01, source: tone-in-noise-ecma}
+  - {sample: tone-125-60-in-white-60, metric: tone-to-noise-prominence-ratio--ecma-74-ed17, quantity: TNR, value: 22.96, source: tone-in-noise-ecma}
+  - {sample: tone-125-60-in-white-60, metric: tone-to-noise-prominence-ratio--ecma-74-ed17, quantity: PR, value: 22.93, source: tone-in-noise-ecma}
+  - {sample: tone-1k-40-in-white-60, metric: tonal-audibility-iso-1996-2, quantity: dLta, value: 2.82, source: tone-in-noise-iso-1996-2}
+  - {sample: tone-1k-40-in-white-60, metric: tonal-audibility-iso-1996-2, quantity: Kt, value: 0.00, source: tone-in-noise-iso-1996-2}
+  - {sample: tone-1k-50-in-white-60, metric: tonal-audibility-iso-1996-2, quantity: dLta, value: 12.82, source: tone-in-noise-iso-1996-2}
+  - {sample: tone-1k-50-in-white-60, metric: tonal-audibility-iso-1996-2, quantity: Kt, value: 6.00, source: tone-in-noise-iso-1996-2}
+  - {sample: tone-1k-70-in-white-60, metric: tonal-audibility-iso-1996-2, quantity: dLta, value: 32.82, source: tone-in-noise-iso-1996-2}
+  - {sample: tone-1k-70-in-white-60, metric: tonal-audibility-iso-1996-2, quantity: Kt, value: 6.00, source: tone-in-noise-iso-1996-2}
+  - {sample: tone-125-60-in-white-60, metric: tonal-audibility-iso-1996-2, quantity: dLta, value: 25.02, source: tone-in-noise-iso-1996-2}
+  - {sample: tone-125-60-in-white-60, metric: tonal-audibility-iso-1996-2, quantity: Kt, value: 6.00, source: tone-in-noise-iso-1996-2}
+  - {sample: tone-1k-40-in-white-60, metric: tonal-audibility-iso-20065, quantity: dL, value: 3.72, source: tone-in-noise-iso-20065}
+  - {sample: tone-1k-50-in-white-60, metric: tonal-audibility-iso-20065, quantity: dL, value: 13.72, source: tone-in-noise-iso-20065}
+  - {sample: tone-1k-70-in-white-60, metric: tonal-audibility-iso-20065, quantity: dL, value: 33.72, source: tone-in-noise-iso-20065}
+  - {sample: tone-125-60-in-white-60, metric: tonal-audibility-iso-20065, quantity: dL, value: 24.97, source: tone-in-noise-iso-20065}

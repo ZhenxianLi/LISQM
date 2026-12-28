@@ -76,6 +76,12 @@ metrics:
         S = Sharpness_DIN45692_from_loudness(L.InstantaneousSpecificLoudness, 'DIN45692', L.time, 0, false),
         R = Roughness_Daniel1997(signal, fs, 0, false), FS = FluctuationStrength_Osses2016(signal, fs, 1, 0, false),
         K = Tonality_Aures1985(signal, fs, field, 0, false)
+  epnl:
+    reference: cfr-14-part-36
+    calls:
+      # Third-octave levels averaged over 0.5 s, and the part within 10 dB of the maximum for the duration correction
+      # (the defaults).
+      EPNL: EPNL_FAR_Part36(signal, fs).EPNL
   # In MATLAB only (see notes). One channel, with the functions' defaults; the single value of the whole signal that
   # each returns: the power average of the loudness, the 90th percentile of the roughness, the mean of the tonality.
   loudness-ecma-418-2:

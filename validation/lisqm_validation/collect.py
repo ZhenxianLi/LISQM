@@ -5,8 +5,9 @@ accepts only what the settings ask for (known metrics, samples and quantities, f
 derives the statistics that LISQM computes the same way for every implementation, as settings.yaml says for each
 quantity (`from`: N5, N50 and Nmax from a loudness-time series, K and K5 from a tonality-time series, R from a
 roughness-time series ...). Anything else in the file is refused, so a runner cannot put more than numbers on the
-website. The values of a metric are left out for the samples that are not run for it (`metrics` in samples.yaml),
-and the values of samples that are not in the inputs (removed from samples.yaml since the run) are left out too.
+website. The values of a metric are left out for the samples that are not run for it (`metrics` in samples.yaml,
+`samples` in settings.yaml), and the values of samples that are not in the inputs (removed from samples.yaml since
+the run) are left out too.
 
 A metric that is run in more than one edition has one entry per edition in settings.yaml, each with an `id` of its
 own: the raw output, runner.yaml and the results name the entry by that id (by the metric's id where the entry has
@@ -38,7 +39,7 @@ import yaml
 
 from . import DATA, ROOT
 from . import runners
-from .prepare import allowed_metrics, load_samples
+from .prepare import allowed_blocks, load_samples
 from .settings import blocks
 from .settings import load as settings  # noqa: F401 - also used by the tests
 
@@ -59,8 +60,16 @@ def _number(value: object) -> float:
     return float(value)
 
 
-def _round(x: float, digits: int = 6) -> float:
+def _number_or_none(value: object) -> float | None:
+    """The value of a quantity with `none` in settings.yaml: None says that the implementation found nothing to
+    measure in the sound (no tone, no impulse), which is a result and not an error."""
+    return None if value is None else _number(value)
+
+
+def _round(x: float | None, digits: int = 6) -> float | None:
     """Six significant digits: more than any implementation agrees with another, and stable in the diff."""
+    if x is None:
+        return None
     return 0.0 if x == 0 else round(x, digits - 1 - int(math.floor(math.log10(abs(x)))))
 
 
@@ -101,23 +110,31 @@ def _statistic(series: np.ndarray, rule: dict, sample: dict | None) -> float:
     raise ValueError(f"unknown statistic {kind!r}")
 
 
+def reported(block: dict) -> set[str]:
+    """What the results of an entry of settings.yaml may hold for a sample: its quantities, and the frequency of the
+    tone that a quantity is the value of (its `frequency`)."""
+    return {q["id"] for q in block["quantities"]} | {q["frequency"] for q in block["quantities"] if q.get("frequency")}
+
+
 def derive(block: dict | str, raw: dict, sample: dict | None = None,
-           problems: dict[str, str] | None = None) -> dict[str, float]:
+           problems: dict[str, str] | None = None) -> dict[str, float | None]:
     """The reported quantities of one sample from the raw values of a runner, for one entry of settings.yaml (or
     its id). A quantity with `from` is computed by LISQM from the time series that it names, the same way for every
     implementation; `sample` is the sample's entry in the manifest (its skipped edges and its duration, for the
     statistics that leave the edges out, as the reference values of ISO 532-1 Annex B leave them out). A quantity
-    that the raw values give directly is taken as it is; where they give both, the series counts. Keys that the
-    entry does not name are returned as they are, for the caller to refuse. A value that is not a finite number, or
-    a series that gives no statistic, raises a ValueError; with `problems`, its message is put there under the id of
-    each quantity that it concerns, and the other quantities are returned."""
+    that the raw values give directly is taken as it is; where they give both, the series counts. The value of a
+    quantity with `none` may be None: nothing found. Keys that the entry does not name are returned as they are, for
+    the caller to refuse. A value that is not a finite number, or a series that gives no statistic, raises a
+    ValueError; with `problems`, its message is put there under the id of each quantity that it concerns, and the
+    other quantities are returned."""
     if isinstance(block, str):
         block = blocks()[block]
     rules = {q["id"]: q["from"] for q in block["quantities"] if q.get("from")}
     names = {rule["series"] for rule in rules.values()}
-    out: dict[str, float] = {}
+    may_be_none = {q["id"] for q in block["quantities"] if q.get("none")}
+    out: dict[str, float | None] = {}
 
-    def keep(quantity: str, compute: Callable[..., float], *given: object) -> None:
+    def keep(quantity: str, compute: Callable[..., float | None], *given: object) -> None:
         # The last one counts: the series, where the raw values give the quantity directly too.
         out.pop(quantity, None)
         if problems is not None:
@@ -131,7 +148,7 @@ def derive(block: dict | str, raw: dict, sample: dict | None = None,
 
     for key, value in raw.items():
         if key not in names:
-            keep(key, _number, value)
+            keep(key, _number_or_none if key in may_be_none else _number, value)
     for name in sorted(names & set(raw)):
         try:
             series, refused = _series(raw[name]), None
@@ -186,25 +203,24 @@ def _with_problems(message: str, problems: dict[str, str]) -> str:
     return f"{own}; {added}" if own else added
 
 
-def results(runner_id: str, raw: dict, manifest: dict, allowed: dict[str, list[str] | None] | None = None) -> dict:
+def results(runner_id: str, raw: dict, manifest: dict, allowed: dict[str, list[str]] | None = None) -> dict:
     """The `metrics` of a runner's results, from its raw output: per metric, the edition and the calls that
     runner.yaml names, and per sample the values (derived, six significant digits) and the errors: of the calls that
     failed, and of the quantities that could not be derived from what the calls gave. Stops at anything the settings
     do not ask for. The values and errors of a metric are left out for the samples that are not run for it; `allowed`
-    gives the metrics of each sample (by default from samples.yaml).
+    gives the entries of settings.yaml that each sample is run for (by default those that `allowed_blocks` finds).
     Samples that are not in the manifest are left out: a run on an earlier, larger set of the same files gives the
     same values for the samples that remain. A metric without a value or an error for any sample was not run, and
     is left out."""
     spec = runners.load(runner_id)
     samples = {s["id"]: s for s in manifest["samples"]}
     entries = blocks()
-    wanted = {block: {q["id"] for q in m["quantities"]} for block, m in entries.items()}
+    wanted = {block: reported(m) for block, m in entries.items()}
     if allowed is None:
-        allowed = allowed_metrics(load_samples())
+        allowed = allowed_blocks(load_samples())
 
     def run_for(sample: str, block: str) -> bool:
-        # samples.yaml limits a sample by metric: every edition of the metric that is run is then allowed.
-        return allowed.get(sample) is None or entries[block]["metric"] in allowed[sample]
+        return sample not in allowed or block in allowed[sample]
 
     metrics: dict[str, dict] = {}
     given, failed = raw.get("values") or {}, raw.get("errors") or {}
@@ -369,26 +385,30 @@ def inputs_text(manifest: dict) -> str:
 
 # --- compare: a run against the published results, writing nothing ----------------------------------------------
 
-def relative(a: float, b: float) -> float:
-    """The difference of two values in proportion to the larger of them (0 when both are 0)."""
-    scale = max(abs(a), abs(b))
+def relative(a: float, b: float, least: float = 0.0) -> float:
+    """The difference of two values in proportion to the larger of them (0 when both are 0), or to `least` where
+    both are smaller."""
+    scale = max(abs(a), abs(b), least)
     return abs(a - b) / scale if scale else 0.0
 
 
 def differences(new: dict, old: dict) -> list[dict]:
     """The values of two results side by side (their `metrics`: those derived from a raw output, and the published
     ones), per metric and quantity: how many samples have a value in both, the largest relative difference and its
-    sample, and the samples with a value in one of them only."""
+    sample, and the samples with a value in one of them only. The difference of two levels in dB, which may be close
+    to 0 dB, is taken in proportion to 1 dB at least. A sample in which nothing was found (None) has no value."""
+    entries = blocks()
     rows = []
     for metric in sorted(new.keys() | old.keys()):
         a, b = ((side.get(metric) or {}).get("values") or {} for side in (new, old))
+        levels = {q["id"] for q in entries.get(metric, {}).get("quantities", []) if q.get("level")}
         for quantity in sorted({q for values in (*a.values(), *b.values()) for q in values}):
-            x = {sample: v[quantity] for sample, v in a.items() if quantity in v}
-            y = {sample: v[quantity] for sample, v in b.items() if quantity in v}
+            x = {sample: v[quantity] for sample, v in a.items() if v.get(quantity) is not None}
+            y = {sample: v[quantity] for sample, v in b.items() if v.get(quantity) is not None}
             both = sorted(x.keys() & y.keys())
             largest, where = 0.0, ""
             for sample in both:
-                difference = relative(x[sample], y[sample])
+                difference = relative(x[sample], y[sample], 1.0 if quantity in levels else 0.0)
                 if difference > largest:
                     largest, where = difference, sample
             rows.append({"metric": metric, "quantity": quantity, "compared": len(both), "largest": largest,

@@ -31,7 +31,8 @@ quantities = {
     'tonality-aures', 'K_t'
     'psychoacoustic-annoyance', 'PA'
     'psychoacoustic-annoyance--more-2010', 'PA'
-    'psychoacoustic-annoyance--di-2016', 'PA'};
+    'psychoacoustic-annoyance--di-2016', 'PA'
+    'epnl', 'EPNL'};
 if ~octave  % Octave cannot read the "arguments" blocks of SQAT's functions for ECMA-418-2
     quantities = [quantities; {
         'loudness-ecma-418-2', 'N'
@@ -148,6 +149,9 @@ switch quantity
                 v = PsychoacousticAnnoyance_Di2016_from_percentile(L.N5, S.S5, R.R5, FS.FS5, K.K5);
             end
         end
+    case 'epnl/EPNL'
+        out = EPNL_FAR_Part36(x, fs);
+        v = out.EPNL;
     case 'loudness-ecma-418-2/N'
         out = Loudness_ECMA418_2(x, fs, ear);
         v = out.loudnessPowAvg;

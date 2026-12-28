@@ -1,8 +1,7 @@
 """LISQM runner for MoSQITo: python -I run.py INPUTS OUTPUT (see validation/README.md).
 
 Reads INPUTS/manifest.json and the prepared WAV files (sound pressure in Pa, 48 kHz), calls MoSQITo as listed in
-runner.yaml (for the sound field the manifest names), and writes the raw values to OUTPUT as JSON. The blocks of
-LATER (runner.yaml, `later`) are run only for the samples whose `metrics` in the manifest name them.
+runner.yaml (for the sound field the manifest names), and writes the raw values to OUTPUT as JSON.
 """
 
 import json
@@ -35,22 +34,20 @@ CALLS = {
     "roughness-ecma-418-2--ecma-418-2-ed2": {
         "R": lambda x, fs, field: roughness_ecma(x, fs)[0],
     },
-}
-
-
-def largest(values):
-    """The largest of the values that MoSQITo returns for the tones it finds."""
-    if len(values) == 0:
-        raise ValueError("no tone found")
-    return max(values)
-
-
-LATER = {
-    "tone-to-noise-prominence-ratio": {
-        "TNR": lambda x, fs, field: largest(tnr_ecma_st(x, fs)[1]),
-        "PR": lambda x, fs, field: largest(pr_ecma_st(x, fs)[1]),
+    "tone-to-noise-prominence-ratio--ecma-74-ed17": {
+        "TNR": lambda x, fs, field: strongest("TNR", *tnr_ecma_st(x, fs, prominence=False)),
+        "PR": lambda x, fs, field: strongest("PR", *pr_ecma_st(x, fs, prominence=False)),
     },
 }
+
+
+def strongest(name, total, ratios, prominent, frequencies):
+    """The largest ratio among the tones that MoSQITo finds, and the frequency of that tone (`name`_f); None for a
+    sound in which it finds none."""
+    if len(ratios) == 0:
+        return {name: None}
+    n = int(np.argmax(np.asarray(ratios, dtype=float)))
+    return {name: ratios[n], f"{name}_f": frequencies[n]}
 
 
 def read(path):
@@ -75,7 +72,9 @@ def read(path):
 
 
 def plain(value):
-    """A float or a list of floats."""
+    """A float, a list of floats, or several of them by the names of their quantities (None stays None)."""
+    if isinstance(value, dict):
+        return {k: None if v is None else plain(v) for k, v in value.items()}
     a = np.asarray(value, dtype=float)
     return float(a) if a.ndim == 0 else [float(v) for v in a.ravel()]
 
@@ -136,19 +135,16 @@ def main(inputs, output):
     errors = {m: {} for m in CALLS}
     for sample in manifest["samples"]:
         fs, x = read(f"{inputs}/{sample['file']}")
-        for metric, calls in {**CALLS, **LATER}.items():
-            if metric in LATER and metric not in sample.get("metrics", []):
-                continue  # a block of the second step, run only where the manifest names it
+        for metric, calls in CALLS.items():
             if "metrics" in sample and metric not in sample["metrics"]:
                 continue  # the manifest limits the metrics that this sample is run for
-            values.setdefault(metric, {})
-            errors.setdefault(metric, {})
             for quantity, call in calls.items():
                 # In a process of its own, each call also has its own copy of the signal: the ECMA-418-2 functions
                 # fade in the first 5 ms of the array they are given in place, which would change the input of the
                 # calls after them.
                 kind, result = alone(call, x, fs, sample.get("field", "free"))
-                (values if kind == "value" else errors)[metric].setdefault(sample["id"], {})[quantity] = result
+                (values if kind == "value" else errors)[metric].setdefault(sample["id"], {}).update(
+                    result if isinstance(result, dict) else {quantity: result})
     packages = {d.metadata["Name"]: d.version for d in metadata.distributions()}
     with open(output, "w", encoding="utf-8") as f:
         json.dump({"runtime": f"Python {platform.python_version()}", "platform": platform.platform(),

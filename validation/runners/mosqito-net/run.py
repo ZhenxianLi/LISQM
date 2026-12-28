@@ -20,6 +20,7 @@ CALLS = {
     "roughness-daniel-weber": ["R_t"],
     "loudness-ecma-418-2--ecma-418-2-ed2": ["N"],
     "roughness-ecma-418-2--ecma-418-2-ed2": ["R"],
+    "tone-to-noise-prominence-ratio--ecma-74-ed17": ["TNR", "PR"],
 }
 
 
@@ -46,7 +47,8 @@ def read(path):
 
 
 def call(x, field, name):
-    """What the program returns for one quantity of a signal: the runtime that it names, and the value."""
+    """What the program returns for one quantity of a signal: the runtime that it names, and the value (for the tones
+    of a sound, the largest of their ratios and the frequency of that tone)."""
     done = subprocess.run([str(PROGRAM), field, name], input=x.astype("<f8").tobytes(), capture_output=True)
     if done.returncode:
         text = " ".join(done.stderr.decode(errors="replace").split())
@@ -70,7 +72,13 @@ def main(inputs, output):
                 try:
                     runtime, value = call(x, sample.get("field", "free"), f"{metric}/{quantity}")
                     runtimes.add(runtime)
-                    values[metric].setdefault(sample["id"], {})[quantity] = value
+                    if isinstance(value, dict):  # the ratio (None: no tone found) and the frequency of the tone
+                        found = {quantity: value["ratio"]}
+                        if "frequency" in value:
+                            found[f"{quantity}_f"] = value["frequency"]
+                    else:
+                        found = {quantity: value}
+                    values[metric].setdefault(sample["id"], {}).update(found)
                 except Exception as e:  # noqa: BLE001 - every failure is reported, not raised
                     errors[metric].setdefault(sample["id"], {})[quantity] = f"{type(e).__name__}: {e}"
     # The packages of this adapter are not the project's, so they are not recorded as such.

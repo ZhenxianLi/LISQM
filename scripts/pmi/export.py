@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from . import validation as V
 from .data import ACCESS, GROUPS, IMPL_STATUS_LONG, KINDS, STANDING, VALIDATION_LONG, Index, update_anchor
-from .describe import coverage, is_preview, preview_version, run_days
+from .describe import coverage, is_preview, preview_version, run_days, run_settings
 from .paths import (ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS, UPDATES,
                     VALIDATION_PAGE,
                     absolute, metric_path, project_path, run_path)
@@ -348,12 +348,35 @@ CSV_FIELDS = [
 ]
 
 
+# The column of the differences for levels, which are not compared in per cent, and the columns that only the
+# quantities have that belong to a tone or that can have no value.
+LEVEL_FIELD = ("difference", "The value's difference from the median, in the unit of the quantity (to 6 significant "
+                             "digits); empty for a sample with one value.")
+FREQUENCY_FIELD = ("frequency", "The frequency of the tone that the value belongs to, in Hz.")
+NONE_FIELD = ("found", "“{none}” where the implementation finds none in the sample: a result without a value, not "
+                       "an error. Empty otherwise.")
+
+
+def _difference_key(r: dict) -> str:
+    """The name of the differences from the median in the files of a block."""
+    return LEVEL_FIELD[0] if r["level"] else "difference_percent"
+
+
+def _tones(r: dict) -> list[tuple[str, str]]:
+    """The extra columns of a block (see FREQUENCY_FIELD and NONE_FIELD)."""
+    none = next((q["none"] for q in r["quantities"] if q.get("none")), "")
+    return ([FREQUENCY_FIELD] if any(q.get("frequency") for q in r["quantities"]) else []) + (
+        [(NONE_FIELD[0], NONE_FIELD[1].format(none=none))] if none else [])
+
+
 def csv_fields(r: dict) -> list[tuple[str, str]]:
     """The columns as the results page of a block describes them: with one implementation there is no median."""
-    if len(r["runs"]) > 1:
-        return CSV_FIELDS
-    return ([(k, t) for k, t in CSV_FIELDS if k not in ("median", "difference_percent")]
-            + [("median, difference_percent", "Empty here: the values of a single implementation are not compared.")])
+    fields = [LEVEL_FIELD if k == "difference_percent" and r["level"] else (k, t) for k, t in CSV_FIELDS]
+    if len(r["runs"]) < 2:
+        key = _difference_key(r)
+        fields = [(k, t) for k, t in fields if k not in ("median", key)]
+        fields.append((f"median, {key}", "Empty here: the values of a single implementation are not compared."))
+    return fields + _tones(r)
 
 
 def _sig(x: float | None, digits: int) -> float | None:
@@ -390,10 +413,10 @@ def run_json(index: Index, mid: str) -> str:
                  f"run {run_days(r['runs'], iso=True)}. "
                  + absolute(index, run_path(mid))),
         "inputs": inputs.get("set_sha256", ""),
-        "settings": r["spec"].get("settings") or [],
+        "settings": run_settings(r["spec"]),
         # How the values are compared: nothing to say with one implementation.
         "comparison": (index.validation["settings"].get("comparison") or []) if len(r["runs"]) > 1 else [],
-        "quantities": [{k: q[k] for k in ("id", "name", "unit", "text", "stationary") if k in q}
+        "quantities": [{k: q[k] for k in ("id", "name", "unit", "text", "stationary", "level", "none") if k in q}
                        for q in r["quantities"]],
         "implementations": [{
             "runner": run["result"]["runner"], "project": run["project"]["id"], "name": run["project"]["name"],
@@ -406,16 +429,21 @@ def run_json(index: Index, mid: str) -> str:
                      "category": s["category"], "sample_source": s["source"],
                      **({"outside": V.outside(s, r)} if V.outside(s, r) else {}),
                      **({} if s["_stationary"] else {"stationary": False})} for s in r["samples"]],
-        "values": r["table"],
+        # null: the implementation found nothing (`none` of the quantity: no tone), which is a result.
+        "values": {q: {s["id"]: {**by.get(s["id"], {}), **dict.fromkeys(r["absent"][q].get(s["id"], []))}
+                       for s in r["samples"] if s["id"] in by or s["id"] in r["absent"][q]}
+                   for q, by in r["table"].items()},
+        # The frequency of the tone that each value belongs to, in Hz.
+        **({"frequency": {q: by for q, by in r["frequency"].items() if by}} if any(r["frequency"].values()) else {}),
         "median": {q: {s: _sig(x, 10) for s, x in by.items()} for q, by in r["median"].items()},
-        "difference_percent": {q: {s: {k: _sig(d, 6) for k, d in ds.items()} for s, ds in by.items()}
-                               for q, by in r["diff"].items()},
+        _difference_key(r): {q: {s: {k: _sig(d, 6) for k, d in ds.items()} for s, ds in by.items()}
+                             for q, by in r["diff"].items()},
         "errors": {run["result"]["runner"]: run["errors"] for run in r["runs"] if run["errors"]},
         # Values published with some samples (not part of the median), each with its source.
         "published": [{**{k: x[k] for k in ("sample", "quantity", "value", "low", "high", "note") if k in x},
                        "source": x["_source"].get("name", x["source"]), "kind": x["_source"].get("kind", ""),
                        "url": x["_source"].get("url", ""),
-                       "difference_percent": {k: _sig(d, 6) for k, d in x["_diff"].items()},
+                       _difference_key(r): {k: _sig(d, 6) for k, d in x["_diff"].items()},
                        **({"within": x["_within"]} if x["_within"] else {})}
                       for q in r["quantities"] for x in r["published"].get(q["id"], [])],
     }
@@ -442,15 +470,20 @@ def run_csv(index: Index, mid: str) -> str:
     """The same values as one table: a row per sample, quantity and implementation, with a row also where an
     implementation returned no value (its error in the column error)."""
     r = index.runs[mid]
-    lines = ["sample,class,category,sample_source,quantity,unit,implementation,version,value,error,median,"
-             "difference_percent"]
+    extra = [k for k, _ in _tones(r)]
+    lines = [",".join(["sample,class,category,sample_source,quantity,unit,implementation,version,value,error,median",
+                       _difference_key(r), *extra])]
     for q in r["quantities"]:
         for s in r["samples"]:
             values = r["table"][q["id"]].get(s["id"], {})
+            tones = r["frequency"][q["id"]].get(s["id"], {})
             for run in r["runs"]:
                 rid = run["result"]["runner"]
+                nothing = rid in r["absent"][q["id"]].get(s["id"], [])
                 if rid in values:
                     value, error = float(values[rid]), None
+                elif nothing:
+                    value, error = None, None
                 elif s["id"] in run["errors"]:
                     value, error = None, run["errors"][s["id"]]
                 else:
@@ -459,7 +492,8 @@ def run_csv(index: Index, mid: str) -> str:
                 d = r["diff"][q["id"]].get(s["id"], {}).get(rid)
                 lines.append(_csv([s["id"], s["_category"]["_class"]["id"], s["category"], s["source"], q["id"],
                                    q["unit"], rid, str(run["result"]["version"]), value, error, _sig(med, 10),
-                                   _sig(d, 6)]))
+                                   _sig(d, 6), *([tones.get(rid)] if "frequency" in extra else []),
+                                   *([q["none"] if nothing else None] if "found" in extra else [])]))
     return "\n".join(lines) + "\n"
 
 

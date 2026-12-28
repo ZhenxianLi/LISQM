@@ -432,7 +432,8 @@ Values that come with some samples, shown apart from the implementations' values
 ```yaml
 sources:
   - id: iso-532-1-annex-b
-    kind: standard                            # standard, definition or dataset
+    kind: standard                            # standard, definition, calculated (by LISQM, from the parameters of
+                                              # one of its own signals) or dataset
     reference: iso-532-1-2017                 # optional: an id of references.yaml
     name: ISO 532-1:2017, Annex B
     url: https://…                            # optional: where the values are published
@@ -459,12 +460,21 @@ metrics:                                      # one entry per metric and edition
                                               # that is run in several editions has one entry for each, the others
                                               # with the id <metric>--<reference>
     reference: iso-532-1-2017                 # the edition run; it must be one of the metric's references
+    samples:                                  # optional: the samples it is run on, by category of samples.yaml (all
+      leave_out: [silence, …]                 # when not given): all but these, or `only` these
+      text: markdown                          # why, shown with the settings
     settings: [markdown, …]                   # the settings every implementation is called with
     quantities:                               # the values reported for each sample, in this order
       - id: N5
         name: N5
         unit: sone                            # "" for a number without a unit
         stationary: true                      # optional: computed by a stationary method (see categories above)
+        level: true                           # optional: a level or level difference, compared in dB and not in per
+                                              # cent; all quantities of an entry, or none
+        none: no tone                         # optional: what it means when an implementation returns no value because
+                                              # it found nothing (null in the raw output and in the results)
+        frequency: TNR_f                      # optional: the name under which the adapters return the frequency (Hz)
+                                              # of the tone that the value belongs to
         from:                                 # optional: LISQM computes the quantity from a time series that the
           series: N_t                         # adapters return, the same way for every implementation
           statistic: percentile               # mean, max or percentile
@@ -502,7 +512,7 @@ One file per runner, named after its folder in `validation/runners/`:
 | `source` | where the code came from: the package and version, or the repository, tag and commit |
 | `environment_kind`, `environment` | `python`, `julia` or `matlab`; the runtime, the platform and the installed packages, as the run reported them |
 | `date`, `inputs`, `harness`, `run` | the date of the run, the `set_sha256` of its inputs, the commit of the harness, the workflow run |
-| `metrics.<id>` | per entry of `settings.yaml` (by its id): `reference` (the edition, as in the project's row), `calls` (what was called), `values` (per sample, per quantity, six significant digits), `errors` (per sample, the message of a call that failed) |
+| `metrics.<id>` | per entry of `settings.yaml` (by its id): `reference` (the edition, as in the project's row), `calls` (what was called), `values` (per sample, per quantity, six significant digits; null where the implementation found no tone or no onset, and the frequency of a tone under the name that `frequency` gives), `errors` (per sample, the message of a call that failed) |
 
 The build checks that the project and its row for the metric and edition exist, and that every sample and quantity
 is in the two files above. Results whose `inputs` differ from `inputs.json` were computed from other inputs: they
