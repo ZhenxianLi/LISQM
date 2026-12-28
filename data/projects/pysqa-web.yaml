@@ -19,6 +19,8 @@ license_note: >-
   `backend/psychoacoustics/ecma_fast/` from sottek-hearing-model (AGPL-3.0-only), `fluctuation_ecma.py` from
   ecma418-torch (MIT), `tonality_aures.py` from SQAT (GPL-3.0) and `ecma74_tonal.py` from MoSQITo (Apache-2.0).
 maintainers: [Henrique Alende da Silveira]
+cite:
+  cff: https://github.com/henriquealende/PySQA-web/blob/main/CITATION.cff
 summary: >-
   Web application for sound quality analysis, the web version of the author's PySQA: waveform, spectrum and
   spectrogram views, filtering, recording, frequency response functions, listening tests and a Batch page that
@@ -328,6 +330,7 @@ sources:
   - https://github.com/henriquealende/PySQA-web/blob/main/CHANGELOG.md
   - https://github.com/henriquealende/PySQA-web/releases
   - https://github.com/henriquealende/PySQA-web/blob/main/LICENSE
+  - https://github.com/henriquealende/PySQA-web/blob/main/CITATION.cff
   - https://github.com/henriquealende/PySQA-web/blob/main/docs/DEPLOYMENT.md
   - https://github.com/henriquealende/PySQA-web/blob/main/backend/requirements.txt
   - https://github.com/henriquealende/PySQA-web/blob/main/backend/services/audio_service.py

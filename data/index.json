@@ -7713,6 +7713,9 @@
       "maintainers": [
         "Henrique Alende da Silveira"
       ],
+      "cite": {
+        "cff": "https://github.com/henriquealende/PySQA-web/blob/main/CITATION.cff"
+      },
       "summary": "Web application for sound quality analysis, the web version of the author's PySQA: waveform, spectrum and spectrogram views, filtering, recording, frequency response functions, listening tests and a Batch page that compares files. Its Zwicker loudness and sharpness (DIN 45692, Aures, von Bismarck, Fastl), Daniel & Weber roughness and ECMA-74 TNR and PR come from MoSQITo, its ECMA-418-2 loudness, roughness and tonality from sottek-hearing-model, its ECMA-418-2 fluctuation strength from ecma418-torch and its Aures tonality from SQAT; the ISO/TS 20065 tonal audibility is written from the standard.",
       "ai_assistance": "disclosed",
       "ai_note": "The repository contains a `CLAUDE.md` file (\"Project Memory\") for Claude Code, and `dev-tests/README.md` mentions the Edit tool.",
@@ -8014,6 +8017,7 @@
         "https://github.com/henriquealende/PySQA-web/blob/main/CHANGELOG.md",
         "https://github.com/henriquealende/PySQA-web/releases",
         "https://github.com/henriquealende/PySQA-web/blob/main/LICENSE",
+        "https://github.com/henriquealende/PySQA-web/blob/main/CITATION.cff",
         "https://github.com/henriquealende/PySQA-web/blob/main/docs/DEPLOYMENT.md",
         "https://github.com/henriquealende/PySQA-web/blob/main/backend/requirements.txt",
         "https://github.com/henriquealende/PySQA-web/blob/main/backend/services/audio_service.py",

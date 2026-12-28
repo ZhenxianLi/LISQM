@@ -4636,7 +4636,7 @@ Web application for sound quality analysis, the web version of the author's PySQ
 - **GitHub stars:** 1
 - **Maintainers:** Henrique Alende da Silveira
 - **AI assistance:** disclosed — The repository contains a `CLAUDE.md` file ("Project Memory") for Claude Code, and `dev-tests/README.md` mentions the Edit tool.
-- **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
+- **How to cite:** The repository has a [CITATION.cff](https://github.com/henriquealende/PySQA-web/blob/main/CITATION.cff) file. Name the version or commit you used.
 - **Run by LISQM:** version 0.7.0, 28 December 2026: [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html), [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html), [Sottek Hearing Model roughness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html), [Tone-to-noise ratio and prominence ratio, ECMA-74:2019 (17th ed.)](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html), [Audibility of tones in noise (ISO/TS 20065)](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-20065.html)
 - **Entry checked:** 2026-12-28
 
@@ -4769,6 +4769,7 @@ Implementations of the same metric can give different numbers without either bei
 - https://github.com/henriquealende/PySQA-web/blob/main/CHANGELOG.md
 - https://github.com/henriquealende/PySQA-web/releases
 - https://github.com/henriquealende/PySQA-web/blob/main/LICENSE
+- https://github.com/henriquealende/PySQA-web/blob/main/CITATION.cff
 - https://github.com/henriquealende/PySQA-web/blob/main/docs/DEPLOYMENT.md
 - https://github.com/henriquealende/PySQA-web/blob/main/backend/requirements.txt
 - https://github.com/henriquealende/PySQA-web/blob/main/backend/services/audio_service.py
