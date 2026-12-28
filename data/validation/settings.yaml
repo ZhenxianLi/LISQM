@@ -90,7 +90,7 @@ metrics:
         three in series, and its comment says that this follows the MATLAB code
         ([`metrics_loudness.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_loudness.py#L185-L206)).
       - >-
-        Kirin Hypha v1.1.59 and SoundPalette v0.8.0 compute the loudness over time only, so they have no N.
+        Kirin Hypha v1.1.59 computes the loudness over time only, so it has no N.
       - >-
         The engine of Kirin Hypha was adapted from MoSQITo 1.2.1
         ([THIRD_PARTY_NOTICES.md](https://github.com/heyalohaloha/kirin_hypha/blob/68af3ee6f0223db2b1fbd2b64ee0f20c1a9f6f3b/THIRD_PARTY_NOTICES.md?plain=1#L7-L26)).
@@ -105,6 +105,11 @@ metrics:
         ([`loudness_iso532_1.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/loudness_iso532_1.cpp#L288-L292)),
         and smooths the levels and the loudness over time with time constants of its own
         ([the constants](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/loudness_iso532_1.cpp#L265-L278)).
+        It has no setting for the sound field, so its values of test signal 15 are for a free field, too
+        ([`psycho_internal.h`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/psycho_internal.h#L18-L22)).
+        Its N is that of its stationary function, computed as its tests compute it to compare it with MoSQITo's; the
+        program itself does not give this value
+        ([`test_psycho.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/tests/unit/test_psycho.cpp#L30-L44)).
       - >-
         ZwickerLoudnessAudio.jl 0.3.0 computes the third-octave levels, and calls ZwickerLoudness.jl for the loudness.
         For the loudness over time its source calls them a "faithful transcription" of MoSQITo's code
@@ -125,8 +130,8 @@ metrics:
         text: Sharpness from the stationary specific loudness.
     differences:
       - >-
-        SoundPalette v0.8.0 has no stationary method: it takes the sharpness from the mean over time of its time-varying
-        specific loudness ([`psycho.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/psycho.cpp#L48-L55)).
+        SoundPalette v0.8.0 takes the sharpness from the mean over time of its time-varying specific loudness, not from
+        its stationary function ([`psycho.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/psycho.cpp#L48-L55)).
       - >-
         PsychoacousticMetrics.jl 0.5.0 divides by the sum of the specific loudness over its 240 steps of 0.1 Bark, not
         by the total loudness of the loudness calculation; its documentation says that the two differ by about 1 %
@@ -281,13 +286,15 @@ metrics:
         text: Loudness of the whole signal, as each implementation gives it.
     differences:
       - >-
-        MoSQITo 1.2.1 computes the specific loudness of the hearing model of Clause 5 and sums it over the bands; it
-        does not compute the specific loudness of Clause 8
-        ([`loudness_ecma`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_ecma/loudness_ecma.py#L25-L30)).
+        MoSQITo 1.2.1 and Mosqito.NET compute the specific loudness of the hearing model of Clause 5 and sum it over
+        the bands; they do not compute the specific loudness of Clause 8
+        ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_ecma/loudness_ecma.py#L25-L30),
+        [Mosqito.NET](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Loudness/LoudnessEcma.cs#L18-L30)).
       - >-
-        Its single value is a mean of the loudness over time with the exponent 1/log10(2), for which its code names
+        Their single value is a mean of the loudness over time with the exponent 1/log10(2), for which their code names
         Formula 117, over all blocks: the start of the signal and the blocks over the zero padding are included
-        ([`loudness_ecma`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_ecma/loudness_ecma.py#L131-L137)).
+        ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/loudness/loudness_ecma/loudness_ecma.py#L131-L137),
+        [Mosqito.NET](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Loudness/LoudnessEcma.cs#L398-L403)).
   - metric: loudness-ecma-418-2
     id: loudness-ecma-418-2--ecma-418-2-ed1
     reference: ecma-418-2-ed1
@@ -372,12 +379,13 @@ metrics:
         text: Roughness of the whole signal, as each implementation gives it.
     differences:
       - >-
-        MoSQITo 1.2.1 takes the 90th percentile of the roughness over time over the whole signal, the start
-        included
-        ([`roughness_ecma`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/roughness/roughness_ecma/roughness_ecma.py#L195-L201)).
+        MoSQITo 1.2.1 and Mosqito.NET take the 90th percentile of the roughness over time over the whole signal, the
+        start included
+        ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/roughness/roughness_ecma/roughness_ecma.py#L195-L201),
+        [Mosqito.NET](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Roughness/RoughnessEcma.cs#L249-L256)).
       - >-
-        Of the maxima in the modulation spectrum of a band, both keep at most ten: MoSQITo 1.2.1 in rising order of
-        their prominence
+        Of the maxima in the modulation spectrum of a band, both keep at most ten. Where there are more, MoSQITo puts
+        the ten in rising order of their prominence
         ([`_peak_picking.py`](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/roughness/roughness_ecma/_peak_picking.py#L49-L53)),
         Mosqito.NET in falling order
         ([`RoughnessEcma.cs`](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Roughness/RoughnessEcma.cs#L380-L396)).
@@ -482,12 +490,13 @@ metrics:
         and pySQAT compute at 48 kHz.
       - >-
         SQAT v2.0 and fluctuation-strength-TUe 1.0 were run in GNU Octave 11.1.0, with two functions that LISQM gives
-        it to do what MATLAB documents: Octave's own `buffer` cuts the signal into one frame more, filled up with
-        zeros, and its `interp1` does not extrapolate
+        it to do what MATLAB documents: Octave's own `buffer` cuts a signal of up to 2 s, and a longer one whose
+        length is a multiple of 0.2 s, into one frame more, filled up with zeros, and its `interp1` does not
+        extrapolate
         ([the functions](https://github.com/ZhenxianLi/LISQM/tree/main/validation/runners/sqat/octave)).
       - >-
         PsychoacousticMetrics.jl 0.5.0 is written to give the values of SQAT's function in GNU Octave with Octave's own
-        `buffer` and `interp1`: it has the one frame more, filled up with zeros
+        `buffer` and `interp1`: it has the same frame more for the same signals
         ([`_fs_frames`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/fluctuation_strength_osses.jl#L8-L42)), and takes the correlation
         between the bands from the nearest band at both ends of the scale, where SQAT's code extrapolates it
         ([`_fs_cross_covariance`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/fluctuation_strength_osses.jl#L227-L262)).
@@ -750,8 +759,8 @@ metrics:
     reference: widmann-1992
     settings:
       - >-
-        Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
-        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
+        Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound with its
+        defaults, the loudness, sharpness, roughness and fluctuation strength included.
       - >-
         SQAT has a function for this edition too, which its function for Zwicker and Fastl (1999) calls: its values
         are on the page of that edition.

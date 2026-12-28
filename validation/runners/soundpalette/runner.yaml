@@ -25,6 +25,8 @@ metrics:
   loudness-zwicker:
     reference: iso-532-1-2017
     calls:
+      # The stationary loudness as the project's tests compute it (tests/unit/test_psycho.cpp).
+      N: sp::psycho::loudness_from_third_octave(sp::psycho::analyze_time_varying(signal, fs).stationary_levels, nullptr)
       # One value every 2 ms: the series from which compute_psycho takes sones_n5.
       N_t: sp::psycho::analyze_time_varying(signal, fs).n_track
   sharpness:

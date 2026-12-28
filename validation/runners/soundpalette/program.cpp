@@ -38,7 +38,11 @@ int main(int argc, char **argv) {
     }
     std::vector<double> series;
     double value = 0.0;
-    if (quantity == "loudness-zwicker/N_t") {
+    if (quantity == "loudness-zwicker/N") {
+        // As the project's tests compute it (stationary_sones in tests/unit/test_psycho.cpp).
+        const sp::psycho::TvAnalysis analysis = sp::psycho::analyze_time_varying(signal, 48000);
+        value = sp::psycho::loudness_from_third_octave(analysis.stationary_levels, nullptr);
+    } else if (quantity == "loudness-zwicker/N_t") {
         series = sp::psycho::analyze_time_varying(signal, 48000).n_track;
     } else {
         sp::AudioBuffer buffer;

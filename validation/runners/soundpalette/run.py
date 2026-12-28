@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 PROGRAM = Path(sys.executable).parent / "lisqm-soundpalette"
-CALLS = {"loudness-zwicker": ["N_t"], "sharpness": ["S"], "roughness-daniel-weber": ["R"]}
+CALLS = {"loudness-zwicker": ["N", "N_t"], "sharpness": ["S"], "roughness-daniel-weber": ["R"]}
 
 
 def read(path):
