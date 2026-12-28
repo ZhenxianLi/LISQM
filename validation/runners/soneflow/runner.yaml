@@ -1,11 +1,11 @@
 # soneflow, run by LISQM (validation/README.md). Not on PyPI or crates.io: its Python module is built from the
 # source at the commit below with maturin, and run.py calls the functions below on every input.
 project: soneflow
-version: 0.4.0
+version: 0.6.0
 source:
   git: https://github.com/cclin99/soneflow-rs
-  ref: v0.4.0
-  commit: 5ea009e3617b202cb1d94a37df4715ee51b4ed36
+  ref: v0.6.0
+  commit: 2c9c9f9bbb2c06f55ff0624bcf4cbcea18823587
 environment:
   kind: python
   python: "3.13"
@@ -33,5 +33,5 @@ metrics:
       N: loudness_zwst(signal, fs, field_type=field)[0]
       N_t: loudness_zwtv(signal, fs, field_type=field)[0]
 notes:
-  - Version 0.4.0 also computes DIN 45692 sharpness, which the list does not record yet; it is run once the list
+  - Version 0.6.0 also computes DIN 45692 sharpness, which the list does not record yet; it is run once the list
     has the row.

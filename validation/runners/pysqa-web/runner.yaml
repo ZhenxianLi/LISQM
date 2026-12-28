@@ -1,0 +1,50 @@
+# PySQA Web, run by LISQM (validation/README.md). A web application: run.py calls the functions of its Python server
+# (`backend/psychoacoustics/`) from a checkout of the release below, on every input; the server itself is not started.
+project: pysqa-web
+version: 0.6.0
+source:
+  git: https://github.com/henriquealende/PySQA-web
+  ref: v0.6.0
+  commit: 81d64ac6204524dd97d03578317b7f77c1bb14ed
+environment:
+  kind: python
+  python: "3.12"
+  # The container that the Validation workflow installs the packages and runs the adapter in.
+  image: python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+  # The packages that these functions import, at the versions that backend/requirements.txt pins; Python 3.12 is the
+  # version that its requirements-lock.txt was made for.
+  direct: [numpy==2.5.3, scipy==1.18.1, mosqito==1.2.1, sottek-hearing-model==0.1.13, bottleneck==1.6.1, matplotlib==3.11.2]
+  requirements: requirements.txt
+command: ["{interpreter}", "-I", "run.py", "{source}"]
+# Parts run at a time (validation/README.md).
+jobs: 4
+metrics:
+  loudness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel. The power mean of the loudness over time (loudness_powavg), from the project's own copy of the
+      # tonality of sottek-hearing-model (ecma_fast).
+      N: Loudness().loudnessECMA(signal, fs, field_type=field)[1]
+  tonality-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # One channel. The value of the whole signal (tonality_avg), in the default, exact mode.
+      T: TonalityECMA().tonalityECMA_Shm(signal, fs, field_type=field)[1]
+  fluctuation-strength-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      # The 90th percentile of the fluctuation strength over time (50 Hz), without its first 36 values.
+      FS: fluctuation_strength(signal, fs, soundfield=field)["single"]
+  tonality-aures:
+    reference: aures-1985-euphony
+    calls:
+      # Frames of 250 ms (Hann window) every 125 ms, every complete frame from the start.
+      K_t: tonality_aures(signal, fs, field_type=field)["time_data"]["values"]
+notes:
+  - >-
+    The functions are those that the server calls for its metrics (`backend/services/audio_service.py`), with the
+    signal in pascals and the sound field; their results are taken before the server rounds them. The number of
+    threads of the loudness and the tonality is set to one (PYSQA_ECMA_THREADS=1), which the project provides for.
+  - >-
+    Not run: its Zwicker loudness, DIN 45692 sharpness and Daniel & Weber roughness, and in this release its ECMA-418-2
+    roughness, which call MoSQITo and sottek-hearing-model; and its annoyance models, which the browser computes.
