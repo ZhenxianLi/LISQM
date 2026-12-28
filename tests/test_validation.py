@@ -525,6 +525,9 @@ class RunsTest(unittest.TestCase):
                 values += [x for row in r["table"][q["id"]].values() for x in row.values()]
                 values += r["median"][q["id"]].values()
         self.assertEqual(run("fmtValue", (), "fmtValue(x)", values), [describe.fmt_value(x) for x in values])
+        gaps = [-1.6449, 0.004, 99.994, 99.996, 135.54, -200, 999.6, 5544.4, 9999.9, 255096.4]
+        for sign, call in ((True, "fmtDiff(x)"), (False, "fmtDiff(x, false)")):
+            self.assertEqual(run("fmtDiff", (), call, gaps), [describe.fmt_diff(d, sign) for d in gaps])
         # The largest difference, as validation.summed takes it, from (per cent, in the unit): under ties, and
         # without those from 1 % that are not marked.
         lists = [[(200.0, 0.5), (1.0, 0.1), (-200.00000000000003, -0.5)],
@@ -655,6 +658,9 @@ class RunsTest(unittest.TestCase):
                 self.assertIn(text, render_md.run_line(self.index, row))
 
     def test_texts(self) -> None:
+        self.assertEqual([describe.fmt_diff(d) for d in (5544.4, 9999.9, 255096.4)],
+                         ["+5,544\u00a0%", "+10,000\u00a0%", "over +10,000\u00a0%"])
+        self.assertEqual(describe.fmt_diff(255096.4, sign=False), "over 10,000\u00a0%")
         self.assertEqual(describe.fmt_diff(-1.6449), "−1.64\u00a0%")
         self.assertEqual(describe.fmt_diff(0.004), "0.00\u00a0%")
         self.assertEqual([describe.fmt_diff(d) for d in (99.994, 99.996, 135.54, -200)],

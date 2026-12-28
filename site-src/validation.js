@@ -172,9 +172,10 @@
   function fmtDiff(d, sign) {
     if (!isFinite(d)) return '—';
     if (Math.abs(d) < 0.005) return '0.00\u00a0%';
-    var size = Math.abs(d).toFixed(2);
-    var text = (+size >= 100 ? Math.abs(d).toFixed(0) : size) + '\u00a0%';  // from 100 % without decimals
-    return sign === false ? text : (d > 0 ? '+' : '−') + text;
+    var size = Math.abs(d).toFixed(2), before = sign === false ? '' : d > 0 ? '+' : '−';
+    if (Math.abs(d) > 10000) return 'over ' + before + '10,000\u00a0%';
+    // From 100 % without decimals, and with a comma between the thousands.
+    return before + (+size >= 100 ? Math.abs(d).toFixed(0).replace(/\B(?=\d{3}$)/, ',') : size) + '\u00a0%';
   }
 
   // The largest of these differences ({s: sample, a and b: the values, d: difference}, in the order of the samples),
@@ -519,21 +520,20 @@
         ] });
       });
     });
-    // The largest difference, named on the chart when it reaches the stronger mark in per cent.
-    // On a narrow screen, and past the end of the axis, only the difference, beside the mark (the text above the chart
-    // names the sample): there the names of the implementations, or other marks, take the place above the marks.
+    // The largest difference, named on the chart when it reaches the stronger mark in per cent: with its sample above the
+    // mark or, on a narrow screen and past the end of the axis, only the difference beside it. `fit` keeps the first
+    // of these labels that covers no mark, or none: the text above the chart says the same.
     if (worst && Math.abs(worst.p.d) >= MARKS[1]) {
-      var at = worst.p, toLeft = at.x > (x0 + x1) / 2;
+      var at = worst.p, toLeft = at.x > (x0 + x1) / 2, anchor = toLeft ? 'end' : 'start';
       if (wide && !at.past) {
-        var lx = at.x + (toLeft ? -10 : 10), ly = at.y - 14;
-        el('line', { x1: at.x + (toLeft ? -4 : 4), y1: at.y - 3, x2: lx, y2: ly + 3, 'class': 'extreme-line' }, s);
-        text(s, lx + (toLeft ? -3 : 3), ly, largestSample(worst) + ': ' + fmtLargest(worst), 'extreme',
-             toLeft ? 'end' : 'start');
-      } else {
-        text(s, (at.past ? x1 + 4 : at.x) + (toLeft ? -7 : 7), at.y + 4, fmtLargest(worst), 'extreme',
-             toLeft ? 'end' : 'start');
+        var lx = at.x + (toLeft ? -10 : 10), ly = at.y - 14, named = el('g', { 'class': 'largest' }, s);
+        el('line', { x1: at.x + (toLeft ? -4 : 4), y1: at.y - 3, x2: lx, y2: ly + 3, 'class': 'extreme-line' }, named);
+        text(named, lx + (toLeft ? -3 : 3), ly, largestSample(worst) + ': ' + fmtLargest(worst), 'extreme', anchor);
       }
+      text(el('g', { 'class': 'largest' }, s), (at.past ? x1 + 4 : at.x) + (toLeft ? -7 : 7), at.y + 4, fmtLargest(worst),
+           'extreme', anchor);
     }
+    s.marks = points;
     xAxis(s, scale, map, top + rows.length * rowH, x0, x1,
           'Difference from ' + name(x) + (x === MEDIAN ? ' (%)' : ' (% of the mean of the two)'),
           function (t) { return fmtTick(t, scale.step); });
@@ -683,7 +683,8 @@
   }
 
   // A label that reaches over the edge of its chart (the band's, a tick's or the largest difference's, where the
-  // mark is at the edge) is moved in. Measured once the chart is on the page.
+  // mark is at the edge) is moved in; of the labels of the largest difference, the first that covers no mark is kept.
+  // Measured once the chart is on the page.
   function fit(c) {
     var W = +c.getAttribute('width');
     Array.prototype.slice.call(c.querySelectorAll('text')).forEach(function (t) {
@@ -693,6 +694,14 @@
       if (!b.width || b.width > W - 2) return;
       var shift = b.x < 1 ? 1 - b.x : b.x + b.width > W - 1 ? W - 1 - b.x - b.width : 0;
       if (shift) t.setAttribute('x', +t.getAttribute('x') + shift);
+    });
+    var kept = false;
+    Array.prototype.slice.call(c.querySelectorAll('.largest')).forEach(function (g) {
+      var b = g.lastChild.getBBox();
+      kept = kept || !c.marks.some(function (p) {
+        return p.x > b.x - 3 && p.x < b.x + b.width + 3 && p.y > b.y - 1 && p.y < b.y + b.height + 1;
+      }) && g;
+      if (kept !== g) g.remove();
     });
   }
 
