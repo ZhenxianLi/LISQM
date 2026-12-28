@@ -160,7 +160,7 @@ Projects whose code could not be opened, for example because the repository need
 
 Are you looking for an open-source way to calculate psychoacoustic metrics such as loudness, sharpness, roughness and tonality? One you can trust, and that fits your coding environment, whether Python, MATLAB, C/C++, Rust, Julia or another language? LISQM lists the open-source implementations of each metric under the standard it follows, together with the validation each one reports.
 
-LISQM stands for List of Implementations of Sound Quality Metrics. LISQM does not compute anything itself; it lists the implementations and compares what they state. The listed implementations publish their source code, most under an open-source licence; a few have no licence file, or a source-available or non-commercial licence: they are tagged on the metric pages and the Languages page, and each project's page gives the details. The data of LISQM is open, but many of the standards the implementations follow are not free.
+LISQM stands for List of Implementations of Sound Quality Metrics. LISQM is not an implementation itself; it lists the implementations and compares what they state and, in its own runs, the numbers they give. The listed implementations publish their source code, most under an open-source licence; a few have no licence file, or a source-available or non-commercial licence: they are tagged on the metric pages and the Languages page, and each project's page gives the details. The data of LISQM is open, but many of the standards the implementations follow are not free.
 
 ## Why I built LISQM
 

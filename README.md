@@ -7,8 +7,8 @@
 LISQM stands for List of Implementations of Sound Quality Metrics. It lists open-source implementations of
 psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation
 strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard
-edition or model paper it follows. Any programming language. Refreshed monthly. LISQM computes nothing
-itself; it lists and compares the implementations.
+edition or model paper it follows. Any programming language. Refreshed monthly. LISQM is not an
+implementation itself; it lists and compares the implementations.
 
 Developed by Zhenxian LI with assistance from Claude Code.
 

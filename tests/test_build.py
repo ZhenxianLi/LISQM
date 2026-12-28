@@ -295,11 +295,17 @@ class BuildTest(unittest.TestCase):
         saved = self.index.runs
         self.index.runs = {}
         try:
-            planned = render_html.validation_page(self.index)
+            planned, about = render_html.validation_page(self.index), render_html.about_page(self.index)
         finally:
             self.index.runs = saved
         self.assertIn("Planned for version 0.7", planned)
         self.assertNotIn('id="results"', planned)
+        # The About page says that LISQM computes nothing only while it has no runs of its own.
+        self.assertIn("does not compute anything itself", about)
+        for page in ("about.html", "about.md"):
+            text = (self.site / page).read_text(encoding="utf-8")
+            self.assertNotIn("does not compute anything itself", text, page)
+            self.assertIn("in its own runs, the numbers they give", text, page)
         for template in ("validation-idea.yml", "sound-sample.yml"):
             self.assertIn(f'name="template" value="{template}"', html)
             form = yaml.safe_load((ROOT / ".github" / "ISSUE_TEMPLATE" / template).read_text(encoding="utf-8"))

@@ -1201,11 +1201,11 @@ def about_page(index: Index) -> str:
                 return f"**{m.group(0)}**" if p and p["_super"] else m.group(0)
             return re.sub(r"(?<!\*\*)\[([^\]]+)\]\([^)\s]*projects/([a-z0-9-]+)\.(?:html|md)\)", bold, text)
         lines += [absolute_links(" ".join(site["about_lead"].split())), "",
-                  f"{site['name']} stands for {site['title']}. {name_note(site)}", "",
+                  f"{site['name']} stands for {site['title']}. {name_note(site, bool(index.runs))}", "",
                   f"## Why I built {site['name']}", "", absolute_links(site["about_story"].strip()), "",
                   f"— {site['maintainer']['name']}", ""]
     else:
-        lines += [introduce(site), "", name_note(site), ""]
+        lines += [introduce(site), "", name_note(site, bool(index.runs)), ""]
     lines += ["## What is included", "",
               "The list includes open-source code that computes a psychoacoustic metric and says which model or "
               "standard edition it follows. Quantities: "

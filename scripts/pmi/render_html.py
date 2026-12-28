@@ -1549,10 +1549,11 @@ def about_page(index: Index) -> str:
     parts = [
         f"<h1>About {esc(site['name'])}</h1>",
         *([f'<p class="lead">{inline(site["about_lead"])}</p>',
-           f"<p>{esc(site['name'])} stands for {esc(site['title'])}. {esc(name_note(site))}</p>",
+           f"<p>{esc(site['name'])} stands for {esc(site['title'])}. "
+           f"{esc(name_note(site, bool(index.runs)))}</p>",
            f'<h2 id="why">Why I built {esc(site["name"])}</h2>', _bold_super_links(index, blocks(site["about_story"])),
            f'<p class="muted">— {esc(site["maintainer"]["name"])}</p>'] if site.get("about_story") else
-          [f'<p class="lead">{esc(introduce(site))}</p>', f"<p>{esc(name_note(site))}</p>"]),
+          [f'<p class="lead">{esc(introduce(site))}</p>', f"<p>{esc(name_note(site, bool(index.runs)))}</p>"]),
 
         '<h2 id="scope">What is included</h2>',
         f"<p>The list includes open-source code that computes a psychoacoustic metric and says which model or "

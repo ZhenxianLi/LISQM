@@ -246,11 +246,15 @@ def introduce(site: dict) -> str:
     return f"{site['name']} stands for {site['title']}. It is {text[:1].lower()}{text[1:]}"
 
 
-def name_note(site: dict) -> str:
-    """That the list computes nothing itself, and what is open."""
-    return (f"{site['name']} does not compute anything itself; it lists the implementations and compares what they "
-            "state. The listed implementations publish their source code, most under an open-source licence; a few "
-            "have no licence file, or a source-available or non-commercial licence: they are tagged on the metric "
+def name_note(site: dict, runs: bool = False) -> str:
+    """That the list is no implementation itself, what it compares (`runs`: also the results of its own runs), and
+    what is open."""
+    compares = (f"{site['name']} is not an implementation itself; it lists the implementations and compares what they "
+                "state and, in its own runs, the numbers they give." if runs else
+                f"{site['name']} does not compute anything itself; it lists the implementations and compares what "
+                "they state.")
+    return (f"{compares} The listed implementations publish their source code, most under an open-source licence; a "
+            "few have no licence file, or a source-available or non-commercial licence: they are tagged on the metric "
             "pages and the Languages page, and each project's page gives the details. "
             f"The data of {site['name']} is open, but many of the standards the implementations follow are not free.")
 
