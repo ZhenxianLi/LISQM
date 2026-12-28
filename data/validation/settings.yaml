@@ -545,8 +545,8 @@ metrics:
         SQAT ([`FluctuationStrength_Osses2016.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/FluctuationStrength_Osses2016/FluctuationStrength_Osses2016.m#L439)),
         pySQAT ([`metrics_fluctuation.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_fluctuation.py#L385)) and PsychoacousticMetrics.jl
         ([`fluctuation_strength_osses.jl`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/fluctuation_strength_osses.jl#L273)) do. For a signal below 2 s its Hann
-        window is as long as the signal: the steady tone of 0.25 s gets 0.91 vacil, against 0.13 and 0.14 vacil in pySQAT
-        and PsychoacousticMetrics.jl, which use the ramps.
+        window is as long as the signal: the steady tone of 0.25 s gets 0.91 vacil, against 0.13 vacil in the code of the
+        authors, SQAT and pySQAT and 0.14 vacil in PsychoacousticMetrics.jl, which use the ramps.
       - >-
         phonometry 4.1.0 does not use the constant of the paper. Its documentation says that the constant is derived
         from the tone that defines 1 vacil, run through its own implementation, so that this tone returns exactly
@@ -577,6 +577,9 @@ metrics:
         ([`_fs_frames`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/fluctuation_strength_osses.jl#L8-L42)), and takes the correlation
         between the bands from the nearest band at both ends of the scale, where SQAT's code extrapolates it
         ([`_fs_cross_covariance`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/fluctuation_strength_osses.jl#L227-L262)).
+        LISQM ran SQAT with these two functions of Octave on 14 samples, and got the values of PsychoacousticMetrics.jl
+        within 0.001 % for twelve of them. The other two are a little shorter than 2 s: Octave's `buffer` gives them one
+        frame, PsychoacousticMetrics.jl two.
   - metric: loudness-moore-glasberg
     reference: iso-532-2-2017
     settings:
