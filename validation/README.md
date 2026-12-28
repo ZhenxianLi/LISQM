@@ -261,13 +261,14 @@ In their containers, the adapters themselves run without network.
 |---|---|---|
 | `.cache/validation/downloads/` | The downloaded archives and files | 374 MB |
 | `.cache/validation/inputs/` | The prepared inputs | 195 MB |
-| `.cache/validation/containers/` | The environments of the Python runners for the containers: 5.7 GB for ecma418-torch and 5.0 GB for torch-amt, as PyTorch's packages for Linux bring those for NVIDIA's processors; 80 to 600 MB for each of the others | 13.6 GB |
-| `.cache/validation/src/` | The sources from GitHub, the largest of them pySQAT and soneflow | 0.9 GB |
-| `.cache/validation/raw/` | The raw outputs | 0.2 GB |
+| `.cache/validation/containers/` | The environments of the runners for the containers: 5.6 GB for ecma418-torch and 4.9 GB for torch-amt, as PyTorch's packages for Linux bring those for NVIDIA's processors; 80 to 600 MB for each of the others | 14.4 GB |
+| `.cache/validation/src/` | The sources from GitHub, the largest of them Julia's registry of packages, Kirin Hypha and pySQAT | 1.6 GB |
+| `.cache/validation/raw/` | The raw outputs | 0.3 GB |
 
-Docker keeps the images in its own folder, about 190 MB for each version of Python and 1.3 GB for Rust. A run of
-every runner, with containers, thus needs about 17 GB; without the two that use PyTorch, about 7 GB. Without
-`--container`, the environments are in `.cache/validation/envs/` and take about as much.
+Docker keeps the images in its own folder: about 190 MB for each version of Python, and 1 to 2 GB each for GNU Octave,
+Rust, GCC, the .NET SDK and Julia. A run of every runner, with containers, thus needs about 24 GB; without the two
+that use PyTorch, about 13.5 GB. Without `--container`, the environments are in `.cache/validation/envs/` and take
+about as much.
 
 **Time**, measured on a Linux machine with four cores (Intel Xeon, 2.1 GHz), the Python runners in containers:
 
