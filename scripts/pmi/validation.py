@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import statistics
 from pathlib import Path
 from typing import Any
@@ -276,6 +277,15 @@ def check(index) -> list[str]:
     return problems
 
 
+def called_rows(rows: list[dict], calls: dict[str, str]) -> list[dict]:
+    """The rows of a project that a run covers, of all its rows for the metric and edition: where there are several
+    (stationary and time-varying loudness), those with a function that the run calls, or the first if none has."""
+    if len(rows) < 2:
+        return rows
+    words = {w for call in calls.values() for w in re.findall(r"\w+", call)}
+    return [i for i in rows if words & {f.split(".")[-1] for f in i.get("functions") or []}] or rows[:1]
+
+
 def lineage(index, pid: str, mid: str, seen: frozenset = frozenset()) -> list[str]:
     """Listed projects whose code for this metric the project's code was ported or adapted from, through ports of
     ports (the rows' `derived_from`, else the project's `based_on`), nearest first."""
@@ -420,10 +430,11 @@ def enrich(index) -> None:
             if not res:
                 continue
             p = index.project[r["project"]]
-            row = next((i for i in p["_impls"] if i["metric"] == m["id"] and i["reference"] == res["reference"]), None)
+            rows = called_rows([i for i in p["_impls"] if i["metric"] == m["id"]
+                                and i["reference"] == res["reference"]], res.get("calls") or {})
             # Only the samples that are run for this metric (the results may hold others from earlier runs).
             ok = {s["id"] for s in samples if allowed(s, m["id"])}
-            runs.append({"result": r, "project": p, "row": row, "block": bid,
+            runs.append({"result": r, "project": p, "row": rows[0] if rows else None, "rows": rows, "block": bid,
                          "values": {k: x for k, x in (res.get("values") or {}).items() if k in ok},
                          "errors": {k: x for k, x in (res.get("errors") or {}).items() if k in ok},
                          "calls": res.get("calls") or {}})
@@ -487,8 +498,8 @@ def enrich(index) -> None:
             # Code ported from, or to, another implementation that was run: their agreement is not independent.
             run["related"] = [(other["project"], rel) for other in runs if other is not run
                               and (rel := relation(index, run["project"]["id"], other["project"]["id"], m["id"]))]
-            if run["row"]:
-                run["row"]["_run"] = run
+            for i in run["rows"]:
+                i["_run"] = run
             run["project"]["_runs"].append({"metric": m, **run})
         # Values published with the samples, and each implementation's difference from them (and whether it lies
         # within the published tolerance, where there is one).

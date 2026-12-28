@@ -27,7 +27,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        run_environment, run_errors,
                        run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
                        samples_run,
-                       run_short, sample_flag, sample_source_short,
+                       run_short, run_shown, sample_flag, sample_source_short,
                        spread_line, spread_short, worst_sample)
 from . import relations as RL
 from . import validation as V
@@ -137,8 +137,8 @@ def _validation_section(index: Index, impls: list[dict], on_metric: bool) -> lis
     lines = [f"## How {'they were' if on_metric else 'it was'} validated", "",
              f"{reported} Two implementations that agree can still share the same error.", ""]
     # A row that LISQM has run gets an entry even when its project states nothing, so that its run can follow.
-    groups += [[i] for i in silent if i.get("_run")]
-    silent = [i for i in silent if not i.get("_run")]
+    groups += [[i] for i in silent if run_shown(i)]
+    silent = [i for i in silent if not run_shown(i)]
     place = {id(i): n for n, i in enumerate(impls)}
     groups.sort(key=lambda g: min(place[id(j)] for j in g))  # in the order of the rows, as before
     if not on_metric and impls and impls[0]["_project"].get("maintainer_check"):
@@ -163,7 +163,7 @@ def _validation_section(index: Index, impls: list[dict], on_metric: bool) -> lis
             lines.append(f"  - {maintainer_check(index, p)}")
             checked_by_maintainer.add(p["id"])
         for j in group:
-            if j.get("_run"):
+            if run_shown(j):
                 lines.append(f"  - {run_line(index, j, named=len(group) > 1 and not on_metric)}")
     if groups:
         lines.append("")

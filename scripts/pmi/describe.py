@@ -166,6 +166,12 @@ def validation_groups(impls: list[dict], key: Callable[[dict], str]) -> tuple[li
     return list(groups.values()), silent
 
 
+def run_shown(i: dict) -> bool:
+    """Whether LISQM's run is shown with a row: a run that covers several rows of a project (stationary and
+    time-varying loudness) is shown once, with the last of them."""
+    return bool(i.get("_run")) and i["_run"]["rows"][-1] is i
+
+
 def silent_line(impls: list[dict], groups: list[list[dict]], silent: list[dict], on_metric: bool) -> str:
     """The implementations whose projects state nothing about validation, in one sentence. A project page names
     the metric and edition; a metric page names the project, with the editions when the project has others there."""
@@ -906,8 +912,12 @@ def run_related(run: dict, name: Callable[[dict], str]) -> str:
         bits.append(f"its code was ported or adapted from that of {join_words(sources)}")
     if ports:
         bits.append(f"the code of {join_words(ports)} was ported or adapted from it")
-    bits += [f"it and {name(o)} both come from the code of {name(via)}" for o, (kind, via) in run["related"]
-             if kind == "shared"]
+    shared: dict[str, tuple[dict, list[str]]] = {}
+    for o, (kind, via) in run["related"]:
+        if kind == "shared":
+            shared.setdefault(via["id"], (via, []))[1].append(name(o))
+    bits += [f"{join_words(['it', *names])} {'both' if len(names) == 1 else 'all'} come from the code of {name(via)}"
+             for via, names in shared.values()]
     return "; ".join(bits) + ", so agreement between them is not an independent check" if bits else ""
 
 
@@ -1118,9 +1128,13 @@ def check_lines(r: dict, run: dict | None = None) -> list[str]:
 
 def origins_line(r: dict, name: Fmt, t: Esc = str) -> str:
     """Where the code of the implementations run comes from, as the projects state (inline Markdown through
-    `name` and `t`; empty when none says)."""
-    bits = [f"{name(run['project'])} from {join_words(derived_names(run['row'], name, t))}" for run in r["runs"]
-            if run["row"] and run["row"].get("_derived")]
+    `name` and `t`; empty when none says). Of a run that covers several rows, a row is named by its function."""
+    bits = []
+    for run in r["runs"]:
+        for i in run["rows"]:
+            if i.get("_derived"):
+                which = f" (`{i['functions'][0]}`)" if len(run["rows"]) > 1 and i.get("functions") else ""
+                bits.append(f"{name(run['project'])}{which} from {join_words(derived_names(i, name, t))}")
     if not bits:
         return ""
     return ("Where the code comes from, as the projects state: " + "; ".join(bits) + "."

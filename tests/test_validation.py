@@ -623,6 +623,26 @@ class RunsTest(unittest.TestCase):
         self.assertLess(len(metrics), len(self.index.runs))
         self.assertIn(f" of {len(metrics)} metrics on ", describe.runs_byline(self.index))
 
+    def test_a_run_that_covers_several_rows(self) -> None:
+        """ZwickerLoudnessAudio.jl has a row for stationary and one for time-varying loudness, and its run calls the
+        functions of both: it is shown once, neither row counts as not run, and the origin of the code is given with
+        the function that it holds for."""
+        rows = [{"functions": ["a.steady", "levels"]}, {"functions": ["varying"]}, {}]
+        self.assertEqual(V.called_rows(rows, {"N": "steady(x, fs)", "N_t": "x.varying(fs)"}), rows[:2])
+        self.assertEqual(V.called_rows(rows, {"N": "unsteady(x)"}), rows[:1])
+        self.assertEqual(V.called_rows(rows[1:2], {}), rows[1:2])
+        r = self.index.runs["loudness-zwicker"]
+        run = r["by_id"]["zwickerloudnessaudio-jl"]
+        self.assertEqual([i["functions"][0] for i in run["rows"]], ["loudness_zwst", "loudness_zwtv"])
+        self.assertEqual([describe.run_shown(i) for i in run["rows"]], [False, True])
+        waiting, rest = describe.not_run(self.index)
+        self.assertNotIn("zwickerloudnessaudio-jl", {p["id"] for x in (*(rows for _, rows in waiting), rest) for p, _ in x})
+        for page, box in (("projects/zwickerloudnessaudio-jl.html", 'class="run-head"'),
+                          ("projects/zwickerloudnessaudio-jl.md", "\n  - **Run by LISQM")):
+            self.assertEqual((self.site / page).read_text(encoding="utf-8").count(box), 1, page)
+        self.assertIn("; ZwickerLoudnessAudio.jl (`loudness_zwtv`) from MoSQITo",
+                      describe.origins_line(r, lambda p: p["name"]))
+
     def test_a_run_with_nothing_to_compare_with(self) -> None:
         """The box of a single implementation says whether it is the only one, or the only one of its edition."""
         seen = set()

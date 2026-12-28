@@ -33,7 +33,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
                        run_environment, run_errors,
                        run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
                        samples_run,
-                       run_short, runs_byline, same_as,
+                       run_short, run_shown, runs_byline, same_as,
                        sample_flag, sample_source_short, spread_line, spread_short, worst_sample)
 from . import relations as RL
 from . import validation as V
@@ -379,8 +379,8 @@ def _validation_section(index: Index, path: str, impls: list[dict], ids: dict[in
         return head
 
     # A row that LISQM has run gets an entry even when its project states nothing, so that its run can follow.
-    groups += [[i] for i in silent if i.get("_run")]
-    silent = [i for i in silent if not i.get("_run")]
+    groups += [[i] for i in silent if run_shown(i)]
+    silent = [i for i in silent if not run_shown(i)]
     place = {id(i): n for n, i in enumerate(impls)}
     groups.sort(key=lambda g: min(place[id(j)] for j in g))  # in the order of the rows, as before
     entries = []
@@ -412,7 +412,7 @@ def _validation_section(index: Index, path: str, impls: list[dict], ids: dict[in
             check = _maintainer_check(index, i["_project"])
             checked_by_maintainer.add(i["_project"]["id"])
         runs = "".join(_run_box(index, path, j, named=len(group) > 1 and not on_metric) for j in group
-                       if j.get("_run"))
+                       if run_shown(j))
         entries.append(f'{names}\n<dd><p class="evidence">{evidence}</p>{source}{body}{check}{runs}</dd>')
     who = "each project" if on_metric else "the project"
     site = esc(index.site["name"])
