@@ -273,8 +273,9 @@ about as much.
 
 **Time and memory**, measured on a Linux machine with four cores (Intel Xeon, 2.1 GHz), every runner in containers. The
 processor time is that of one core for all samples: a run that makes one part at a time takes about as long, one that
-makes four at a time (`--jobs 4`) about a quarter of it. The memory is that of one part; a runner whose parts need more
-than 8 GB makes one at a time.
+makes four at a time (`--jobs 4`) about a quarter of it. LoudnessModel uses every core by itself, so that one part at
+a time takes about a quarter too. The memory is that of one part; a runner whose parts need more than 8 GB makes one at
+a time.
 
 | Runner | Processor time | Memory |
 |---|---|---|
@@ -296,7 +297,7 @@ than 8 GB makes one at a time.
 | pySQAT | 4.5 hours | 0.9 GB |
 | SQAT, in GNU Octave | 4.5 hours | 1.1 GB |
 | fluctuation-strength-TUe, in GNU Octave | 5 hours | 0.5 GB |
-| LoudnessModel | 9 hours | 0.9 GB |
+| LoudnessModel | 8 hours | 0.9 GB |
 
 MATLAB is expected to run SQAT and fluctuation-strength-TUe much faster than GNU Octave, but this has not been measured.
 
