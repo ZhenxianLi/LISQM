@@ -517,10 +517,21 @@ metrics:
         ([`model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L260-L270));
         LISQM doubles it for the same signal at both ears.
       - >-
-        It scales the spectrum of the signal so that the level grows with the length of the signal
+        NumpyLibforPsychoAcoustic scales the spectrum of the signal so that the level grows with the length of the signal
         ([`model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L38)):
         a steady tone of T seconds enters the model with a level that is 10 log10(2T) dB above its own, 3 dB for a second
         and 13 dB for 10 seconds.
+      - >-
+        NumpyLibforPsychoAcoustic gives the outer and middle ear four times the gain of its table in decibels, for example
+        14 dB instead of 3.5 dB at 2 kHz
+        ([`Filter.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/Filter.py#L23-L43)).
+      - >-
+        The table of the threshold in quiet in NumpyLibforPsychoAcoustic ends at 1 kHz, and its interpolation gives 0
+        outside a table
+        ([`_dataPreparator.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/_dataPreparator.py#L19-L22)).
+        Above 1 kHz the exponent of the model is therefore 0, and so is the specific loudness, except where the
+        excitation is above 100 dB
+        ([`model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L252-L258)).
   - metric: loudness-moore-glasberg-time-varying
     reference: iso-532-3-2023
     settings:
@@ -653,6 +664,21 @@ metrics:
         them by that distance
         ([`model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L329-L334)):
         a steady tone enters the model with a level that is 11.9 dB below its own.
+      - >-
+        NumpyLibforPsychoAcoustic gives the outer and middle ear four times the gain of its table in decibels, for example
+        14 dB instead of 3.5 dB at 2 kHz
+        ([`Filter.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/Filter.py#L23-L43)).
+      - >-
+        The table of the threshold in quiet in NumpyLibforPsychoAcoustic ends at 1 kHz, and its interpolation gives 0
+        outside a table
+        ([`_dataPreparator.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/_dataPreparator.py#L19-L22)).
+        Above 1 kHz the exponent of the model is therefore 0, and so is the specific loudness, except where the
+        excitation is above 100 dB
+        ([`model.py`](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic/blob/b748c06a7ee8eb7602885e1de351ee3daa503ec5/Models/model.py#L252-L258)).
+      - >-
+        NumpyLibforPsychoAcoustic has no value for the three samples of about 30 s or longer: its function needs about
+        0.5 GB of memory for a second of sound, more than the 14 GB that each run can be given, and the call ends with a
+        `MemoryError`.
   - metric: psychoacoustic-annoyance
     reference: zwicker-fastl-1999
     settings:
