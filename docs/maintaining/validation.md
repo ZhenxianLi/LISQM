@@ -1,11 +1,11 @@
 # LISQM's own runs (validation)
 
-The independent validation of version 0.7: LISQM runs every listed implementation of a metric on the same sound
-samples, with the same settings, and publishes the numbers side by side, apart from what the projects report. How
-the runs are made, and how the code of others is kept apart, is in [validation/README.md](../../validation/README.md);
-the fields of `data/validation/` are in [data/SCHEMA.md](../../data/SCHEMA.md#validation-lisqms-own-runs). Until
-the owner releases 0.7, the results are a preview (`status: preview` in `data/validation/settings.yaml`), and the
-pages say so.
+The independent validation, published since version 0.7: LISQM runs every listed implementation of a metric on the
+same sound samples, with the same settings, and publishes the numbers side by side, apart from what the projects
+report. How the runs are made, and how the code of others is kept apart, is in [validation/README.md](../../validation/README.md);
+the fields of `data/validation/` are in [data/SCHEMA.md](../../data/SCHEMA.md#validation-lisqms-own-runs). With
+`status: preview` in `data/validation/settings.yaml`, as before the release of 0.7, the pages say that the results are
+a preview.
 
 ## Who does what
 
@@ -76,7 +76,7 @@ Before results are published for the first time, or when they change by more tha
 - A row that cannot be run, or is not run on purpose: its reason goes under `not_run` in `settings.yaml`, so that
   the Validation page lists no row without one.
 
-## After the release of 0.7 (to turn on with the owner)
+## To turn on with the owner
 
 - **Monthly runs**: uncomment the `schedule` of `.github/workflows/validation.yml`.
 - **Review issue**: Refresh adds a section *Validation* from `python validation/run.py status --report …`, so that
@@ -85,10 +85,5 @@ Before results are published for the first time, or when they change by more tha
   job of Review, which runs no model, starts the Validation workflow for those runners
   (`gh workflow run validation.yml -f runners="<ids>"`, which needs `actions: write`). The agent never runs a
   project's code itself; the numbers come only from the Validation workflow.
-- **Announcements**: the `planned` item of `data/site.yaml` (the Updates page lists the validation under "In the
-  future") goes, and an entry of `data/updates.yaml` says what is new. The other texts (README, `CITATION.cff`,
-  About, the FAQ, For AI agents, the issue forms) already say that LISQM runs the implementations and keeps the
-  numbers apart from what the projects state.
-- **Preview**: remove `status: preview` from `data/validation/settings.yaml`; the tag "preview of 0.7", the
-  "(preview)" of the run boxes and the `status` of the CSV and JSON files go with it. Whether the results of a
-  release are kept frozen at a version, apart from later runs, is for the owner to decide.
+- **Frozen results**: whether the results of a release are kept at a version, apart from later runs, is for the owner
+  to decide.

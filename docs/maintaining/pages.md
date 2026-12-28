@@ -97,9 +97,9 @@ Built by `metric_page()` from the metric in `data/metrics.yaml`, its editions in
   licence tag, `unreleased`, `PR` or `partial`, the project it is computed by or uses, the row's `note`).
 - **How they were validated**: as reported by each project. The owner's own check (`maintainer_check`) appears
   apart, under the project's first entry. Under each implementation that LISQM ran, a box *Run by LISQM*, set
-  apart from what the project reports (with the tag "preview" until 0.7): the date, the version and the number of
-  samples it was run on, then a small table of its differences from the median of all, per quantity: typical and
-  largest (signed), and on how many samples they are marked (the Markdown twin gives them of the samples compared);
+  apart from what the project reports (with the tag "preview" while `settings.yaml` has `status: preview`): the date,
+  the version and the number of samples it was run on, then a small table of its differences from the median of all,
+  per quantity: typical and largest (signed), and on how many samples they are marked (the Markdown twin gives them of the samples compared);
   the sample of the largest (and how many more have that size), its check against a standard's reference
   values, whether its code is related to another one run, and a note when MATLAB code was run in GNU Octave; with a
   link to the results page. Where no implementation was run, the section says that LISQM has not run the code.

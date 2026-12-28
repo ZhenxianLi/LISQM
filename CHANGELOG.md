@@ -2,6 +2,24 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-28: Version 0.7.0: independent validation, the listed implementations on the same sounds
+
+LISQM now runs listed implementations itself: 24 implementations of 17 metrics, on the same 224 sound samples and
+with the same settings. The numbers are side by side on the
+[Validation page](https://zhenxianli.github.io/LISQM/validation.html), apart from what each project reports about
+itself:
+
+- for each metric and edition, how far apart the implementations are, each of them against the median of all and
+  against every other one, and against the values that a standard or the definition of a unit gives;
+- levels in dB, such as the tone-to-noise ratio and the tonal audibility, compared by their difference in dB, with
+  the number of samples in which each implementation finds a tone;
+- what the code of the implementations does differently, with links to the lines, and how each one was called;
+- every value to download (CSV and JSON), the sound samples, and what is needed to repeat the runs.
+
+Agreement shows that implementations compute the same numbers, not that they are right, and this is not a test of
+conformance. Implementations that have not been run are listed with the reason. Corrections, sound samples and
+runners for other implementations are welcome.
+
 ## 2026-12-19: Version 0.6.1: PySQA Web checked again
 
 [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) has made its first releases (v0.4.0 to

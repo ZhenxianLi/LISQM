@@ -2,9 +2,6 @@
 # derives the reported values from them. Fields are described in data/SCHEMA.md; how the runs are made is in
 # validation/README.md.
 
-# preview: the first runs, shown while the shared set of samples is being settled (the Validation page says so).
-status: preview
-
 # What every implementation receives, whatever its own defaults are.
 input:
   - Calibrated sound pressure in pascals, as prepared by LISQM from the samples (`validation/run.py prepare`).
