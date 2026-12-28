@@ -2,6 +2,17 @@
 # Body: Markdown paragraphs and "- " bullet lists. See data/SCHEMA.md.
 
 - date: 2026-12-28
+  title: "Version 0.7.1: PySQA Web 0.7.0"
+  body: |
+    The entry of [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) now describes its release
+    v0.7.0 of 2026-12-27, the version that LISQM ran for its validation:
+
+    - its validation suite now also has the test signals of ISO 532-1 (Annex B.4 and B.5) and of DIN 45692, 77
+      modulated tones for the Daniel & Weber roughness and more tones for TNR and PR;
+    - N5 of ISO 532-1 loudness leaves out the silence at the start and the end of a file, and the overall TNR and PR
+      are those of the largest tone, prominent or not.
+
+- date: 2026-12-28
   title: "Version 0.7.0: independent validation, the listed implementations on the same sounds"
   body: |
     LISQM now runs listed implementations itself: 24 implementations of 17 metrics, on the same 224 sound samples and

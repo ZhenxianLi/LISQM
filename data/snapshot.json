@@ -594,11 +594,11 @@
         "description": "Web app for sound quality analysis: psychoacoustic metrics (ISO 532-1, ECMA-418-2, DIN 45692), spectra, filtering and auralization. FastAPI + React. AGPL-3.0.",
         "forks": 1,
         "full_name": "henriquealende/PySQA-web",
-        "last_commit": "2026-12-15",
+        "last_commit": "2026-12-27",
         "latest_release": {
-          "date": "2026-12-12",
-          "tag": "v0.6.0",
-          "url": "https://github.com/henriquealende/PySQA-web/releases/tag/v0.6.0"
+          "date": "2026-12-27",
+          "tag": "v0.7.0",
+          "url": "https://github.com/henriquealende/PySQA-web/releases/tag/v0.7.0"
         },
         "license": "AGPL-3.0",
         "open_issues": 22,

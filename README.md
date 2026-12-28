@@ -159,7 +159,7 @@ Which languages have an implementation of each metric.
 | [NumpyLibforPsychoAcoustic](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic) | newly released, not yet seen to be widely used | Python | none | no release | 2026-06-07 | active |
 | [phonometry](https://github.com/jmrplens/phonometry) | newly released, not yet seen to be widely used | Python | MIT | v4.1.0 (2026-12) | 2026-12-15 | active |
 | [PsychoacousticMetrics.jl](https://github.com/slink/PsychoacousticMetrics.jl) | newly released, not yet seen to be widely used | Julia | MIT | v0.5.0 (2026-09) | 2026-09-03 | active |
-| [PySQA Web](https://github.com/henriquealende/PySQA-web) | newly released, not yet seen to be widely used | Python | AGPL-3.0-only | v0.6.0 (2026-12) | 2026-12-15 | active |
+| [PySQA Web](https://github.com/henriquealende/PySQA-web) | newly released, not yet seen to be widely used | Python | AGPL-3.0-only | v0.7.0 (2026-12) | 2026-12-27 | active |
 | [rota-order](https://github.com/ZhenxianLi/rota-order) | newly released, not yet seen to be widely used | Python | GPL-3.0-or-later | v0.8.0 (2026-10) | 2026-10-28 | active |
 | [soneflow](https://github.com/cclin99/soneflow-rs) | newly released, not yet seen to be widely used | Rust, C, Python | Apache-2.0 | v0.6.0 (2026-12) | 2026-12-13 | active |
 | [SoundPalette](https://github.com/onyx-prismantium/soundpalette) | newly released, not yet seen to be widely used | C++ | FSL-1.1-Apache-2.0 | v0.8.0 (2026-09) | 2026-09-27 | active |
