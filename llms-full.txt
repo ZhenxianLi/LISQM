@@ -148,6 +148,7 @@ Projects whose code could not be opened, for example because the repository need
 - [Psychoacoustic annoyance, Widmann (1992): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.json)
 - [Psychoacoustic annoyance, More (2010): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.json)
 - [Psychoacoustic annoyance, Di et al. (2016): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.json)
+- [Tone-to-noise ratio and prominence ratio: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.json)
 - [Tonal audibility (ISO 1996-2): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.json)
 - [Sound samples of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/samples.md): what each sample is, where it comes from, its licence and its calibration; also as [CSV](https://zhenxianli.github.io/LISQM/validation/samples.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/samples.json)
 - [Source repository](https://github.com/ZhenxianLi/LISQM)
@@ -922,7 +923,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html), ECMA-418-2:2020 (1st ed.): standard or paper data
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (the author's own code).
   - Validation scripts compare the ear filter and model output with figures and values from ECMA-418-2 and ECMA-74 Annex F.
-  - **Run by LISQM (preview):** 22 December 2026, MoSQITo-FDP commit f6b9665, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.html).
+  - **Run by LISQM (preview):** 28 December 2026, MoSQITo-FDP commit f6b9665, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.html).
 
 Not stated by PsychoBox.
 
@@ -962,7 +963,7 @@ Neither the median nor any implementation is a reference value: agreement shows 
 
 ### ECMA-418-2:2020 (1st ed.)
 
-LISQM ran one implementation of ECMA-418-2:2020 (1st ed.) on 200 sound samples, on 22 December 2026.
+LISQM ran one implementation of ECMA-418-2:2020 (1st ed.) on 200 sound samples, on 28 December 2026.
 
 [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html) commit f6b9665 is the only implementation of this edition that has been run, so its values are shown without a comparison.
 
@@ -2047,7 +2048,7 @@ On the map without a line, as no relation to another project listed for tone-to-
 
 ## How they were validated
 
-As reported by each project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by each project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, ECMA-74:2019 (17th ed.): not stated
   - The documentation marks it as available but not validated.
@@ -2068,6 +2069,15 @@ As reported by each project; LISQM has not run the code. Two implementations tha
 - [MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html), ECMA-74:2019 (17th ed.): own tests only
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**.
   - The README lists TNR/PR as available but not validated; the tests use synthetic tones in white noise.
+  - **Run by LISQM (preview):** 28 December 2026, MoSQITo-FDP commit f6b9665, 105 sound samples. No other implementation has been run yet, so there is nothing to compare with. TNR: MoSQITo-FDP commit f6b9665 finds a tone in 21 of 105 samples. PR: MoSQITo-FDP commit f6b9665 finds a tone in 101 of 105 samples. Against the values calculated for a tone in white noise: TNR at most −0.14 dB (4 samples) and PR at most +2.66 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html).
+
+## Run by LISQM (preview)
+
+LISQM ran one implementation of ECMA-74:2019 (17th ed.) on 105 sound samples, on 28 December 2026.
+
+[MoSQITo-FDP](https://zhenxianli.github.io/LISQM/projects/mosqito-fdp.html) commit f6b9665 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+
+[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html)
 
 ## Before you compare numbers
 
@@ -5652,7 +5662,7 @@ Archived Python snapshot of a MoSQITo fork made for a final-degree project. It a
 - **Maintainers:** Daniel Jiménez-Caminero Costa
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
-- **Run by LISQM:** version commit f6b9665, 22 December 2026: [Sottek Hearing Model loudness, ECMA-418-2:2020 (1st ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.html)
+- **Run by LISQM:** version commit f6b9665, 28 December 2026: [Sottek Hearing Model loudness, ECMA-418-2:2020 (1st ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.html), [Tone-to-noise ratio and prominence ratio](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html)
 - **Entry checked:** 2026-10-08
 
 ## What it implements
@@ -5669,10 +5679,11 @@ As reported by the project. Where LISQM has run the code itself, the result of i
 - [Sottek Hearing Model loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html), ECMA-418-2:2020 (1st ed.): standard or paper data
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (the author's own code).
   - Validation scripts compare the ear filter and model output with figures and values from ECMA-418-2 and ECMA-74 Annex F.
-  - **Run by LISQM (preview):** 22 December 2026, MoSQITo-FDP commit f6b9665, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.html).
+  - **Run by LISQM (preview):** 28 December 2026, MoSQITo-FDP commit f6b9665, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.html).
 - [Tone-to-noise ratio and prominence ratio](https://zhenxianli.github.io/LISQM/metrics/tone-to-noise-prominence-ratio.html), ECMA-74:2019 (17th ed.): own tests only
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**.
   - The README lists TNR/PR as available but not validated; the tests use synthetic tones in white noise.
+  - **Run by LISQM (preview):** 28 December 2026, MoSQITo-FDP commit f6b9665, 105 sound samples. No other implementation has been run yet, so there is nothing to compare with. TNR: MoSQITo-FDP commit f6b9665 finds a tone in 21 of 105 samples. PR: MoSQITo-FDP commit f6b9665 finds a tone in 101 of 105 samples. Against the values calculated for a tone in white noise: TNR at most −0.14 dB (4 samples) and PR at most +2.66 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html).
 
 ## Project map
 

@@ -8,13 +8,13 @@
   "commit": "f6b966523156731bd82cfeb9b1d38aeb69e89106"
  },
  "environment_kind": "python",
- "date": "2026-12-22",
+ "date": "2026-12-28",
  "inputs": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
- "harness": "72111ad771c52ed2db124486d3b1b683e4332743",
+ "harness": "738f0a51d1f141fa51e1f97978cab6c22a22b3a2",
  "run": "",
  "environment": {
   "runtime": "Python 3.13.18",
-  "platform": "Linux-6.18.44-fc-v4990-x86_64-with-glibc2.36",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.36",
   "packages": {
    "contourpy": "1.4.0",
    "cycler": "0.12.1",
@@ -637,6 +637,558 @@
     },
     "white-60": {
      "N": 9.38717
+    }
+   },
+   "errors": {}
+  },
+  "tone-to-noise-prominence-ratio--ecma-74-ed17": {
+   "reference": "ecma-74-ed17",
+   "calls": {
+    "TNR": "max(comp_tnr(True, signal, fs, prominence=False)[\"values\"])",
+    "PR": "max(comp_pr(True, signal, fs, prominence=False)[\"values\"])"
+   },
+   "values": {
+    "am-white-4hz-60": {
+     "PR": 4.24428,
+     "PR_f": 9941.0,
+     "TNR": null
+    },
+    "am-white-70hz-60": {
+     "PR": 3.39163,
+     "PR_f": 10372.0,
+     "TNR": null
+    },
+    "antwerp-0566": {
+     "PR": 1.69515,
+     "PR_f": 9683.0,
+     "TNR": null
+    },
+    "antwerp-0571": {
+     "PR": 4.16255,
+     "PR_f": 122.0,
+     "TNR": null
+    },
+    "antwerp-0668": {
+     "PR": 2.18937,
+     "PR_f": 906.0,
+     "TNR": null
+    },
+    "antwerp-0960": {
+     "PR": 5.85512,
+     "PR_f": 547.0,
+     "TNR": null
+    },
+    "antwerp-1558": {
+     "PR": 3.74867,
+     "PR_f": 377.0,
+     "TNR": null
+    },
+    "band-1k-2560hz-60": {
+     "PR": 0.339609,
+     "PR_f": 2900.0,
+     "TNR": null
+    },
+    "band-1k-30hz-60": {
+     "PR": 120.881,
+     "PR_f": 1009.0,
+     "TNR": null
+    },
+    "band-1k-60": {
+     "PR": 2.28335,
+     "PR_f": 1075.0,
+     "TNR": null
+    },
+    "band-1k-640hz-60": {
+     "PR": null,
+     "TNR": null
+    },
+    "band-1k-80": {
+     "PR": 3.15318,
+     "PR_f": 1079.0,
+     "TNR": null
+    },
+    "band-250-60": {
+     "PR": 3.83371,
+     "PR_f": 300.0,
+     "TNR": null
+    },
+    "band-4k-60": {
+     "PR": 4.42573,
+     "PR_f": 4359.0,
+     "TNR": null
+    },
+    "band-8k-60": {
+     "PR": 4.68915,
+     "PR_f": 9476.0,
+     "TNR": null
+    },
+    "ccsm-001": {
+     "PR": 4.1667,
+     "PR_f": 206.0,
+     "TNR": null
+    },
+    "ccsm-002": {
+     "PR": 139.022,
+     "PR_f": 200.0,
+     "TNR": 6.42052,
+     "TNR_f": 200.0
+    },
+    "ccsm-003": {
+     "PR": 3.57349,
+     "PR_f": 9251.0,
+     "TNR": null
+    },
+    "ccsm-004": {
+     "PR": 4.64076,
+     "PR_f": 504.0,
+     "TNR": null
+    },
+    "ccsm-005": {
+     "PR": 2.78049,
+     "PR_f": 258.0,
+     "TNR": null
+    },
+    "ccsm-006": {
+     "PR": 3.62164,
+     "PR_f": 8679.0,
+     "TNR": null
+    },
+    "ccsm-007": {
+     "PR": 10.7492,
+     "PR_f": 828.0,
+     "TNR": null
+    },
+    "ccsm-008": {
+     "PR": 2.41005,
+     "PR_f": 285.0,
+     "TNR": null
+    },
+    "ccsm-009": {
+     "PR": 3.01768,
+     "PR_f": 9400.0,
+     "TNR": null
+    },
+    "ccsm-010": {
+     "PR": 9.63175,
+     "PR_f": 1199.0,
+     "TNR": null
+    },
+    "ccsm-011": {
+     "PR": 3.91308,
+     "PR_f": 8756.0,
+     "TNR": null
+    },
+    "ccsm-012": {
+     "PR": 3.80109,
+     "PR_f": 1172.0,
+     "TNR": null
+    },
+    "ccsm-013": {
+     "PR": 9.72776,
+     "PR_f": 2577.0,
+     "TNR": null
+    },
+    "ccsm-014": {
+     "PR": 3.45865,
+     "PR_f": 2506.0,
+     "TNR": null
+    },
+    "ccsm-015": {
+     "PR": 3.36808,
+     "PR_f": 9260.0,
+     "TNR": null
+    },
+    "ccsm-016": {
+     "PR": 8.47978,
+     "PR_f": 4155.0,
+     "TNR": null
+    },
+    "ccsm-017": {
+     "PR": 2.67639,
+     "PR_f": 3895.0,
+     "TNR": null
+    },
+    "ccsm-018": {
+     "PR": 4.32582,
+     "PR_f": 8917.0,
+     "TNR": null
+    },
+    "ccsm-019": {
+     "PR": 11.1046,
+     "PR_f": 5990.0,
+     "TNR": null
+    },
+    "ccsm-020": {
+     "PR": 4.00287,
+     "PR_f": 5821.0,
+     "TNR": null
+    },
+    "ccsm-021": {
+     "PR": 3.8673,
+     "PR_f": 8857.0,
+     "TNR": null
+    },
+    "ccsm-022": {
+     "PR": 3.4655,
+     "PR_f": 9677.0,
+     "TNR": null
+    },
+    "ccsm-068": {
+     "PR": 2.49154,
+     "PR_f": 9224.0,
+     "TNR": null
+    },
+    "ccsm-072": {
+     "PR": 6.50386,
+     "PR_f": 8890.0,
+     "TNR": null
+    },
+    "ccsm-073": {
+     "PR": 4.7595,
+     "PR_f": 226.0,
+     "TNR": null
+    },
+    "ccsm-083": {
+     "PR": 3.59576,
+     "PR_f": 4725.0,
+     "TNR": null
+    },
+    "ccsm-086": {
+     "PR": 9.22658,
+     "PR_f": 4755.0,
+     "TNR": 7.42907,
+     "TNR_f": 92.0
+    },
+    "ccsm-087": {
+     "PR": 11.5344,
+     "PR_f": 1051.0,
+     "TNR": 11.8363,
+     "TNR_f": 394.0
+    },
+    "ccsm-090": {
+     "PR": 5.87445,
+     "PR_f": 9498.0,
+     "TNR": 2.26817,
+     "TNR_f": 1768.0
+    },
+    "ccsm-103": {
+     "PR": 5.87323,
+     "PR_f": 9071.0,
+     "TNR": null
+    },
+    "ccsm-104": {
+     "PR": 8.36813,
+     "PR_f": 1163.0,
+     "TNR": null
+    },
+    "ccsm-131": {
+     "PR": 9.7776,
+     "PR_f": 211.0,
+     "TNR": 3.25015,
+     "TNR_f": 423.0
+    },
+    "ccsm-133": {
+     "PR": 1.7016,
+     "PR_f": 1043.0,
+     "TNR": null
+    },
+    "ccsm-135": {
+     "PR": 5.07675,
+     "PR_f": 97.0,
+     "TNR": null
+    },
+    "ccsm-137": {
+     "PR": 10.1556,
+     "PR_f": 141.0,
+     "TNR": null
+    },
+    "ccsm-141": {
+     "PR": 27.8063,
+     "PR_f": 256.0,
+     "TNR": 27.989,
+     "TNR_f": 256.0
+    },
+    "ccsm-142": {
+     "PR": 4.00814,
+     "PR_f": 1508.0,
+     "TNR": 4.04812,
+     "TNR_f": 754.0
+    },
+    "ccsm-144": {
+     "PR": 5.86807,
+     "PR_f": 260.0,
+     "TNR": 8.27013,
+     "TNR_f": 260.0
+    },
+    "ccsm-152": {
+     "PR": 10.8385,
+     "PR_f": 445.0,
+     "TNR": 21.956,
+     "TNR_f": 445.0
+    },
+    "ccsm-153": {
+     "PR": 9.15636,
+     "PR_f": 6480.0,
+     "TNR": 17.0912,
+     "TNR_f": 145.0
+    },
+    "chalmers-combustion-2": {
+     "PR": 4.00451,
+     "PR_f": 2180.0,
+     "TNR": null
+    },
+    "chalmers-multi-tone-2": {
+     "PR": 107.209,
+     "PR_f": 1831.0,
+     "TNR": 30.8833,
+     "TNR_f": 1003.0
+    },
+    "chalmers-noise-2": {
+     "PR": 9.05457,
+     "PR_f": 596.0,
+     "TNR": null
+    },
+    "chalmers-two-tone-2": {
+     "PR": 121.342,
+     "PR_f": 1371.0,
+     "TNR": 12.0105,
+     "TNR_f": 342.0
+    },
+    "ecma-busy-street": {
+     "PR": 4.2017,
+     "PR_f": 411.0,
+     "TNR": null
+    },
+    "ecma-park-drone": {
+     "PR": 3.97941,
+     "PR_f": 279.0,
+     "TNR": null
+    },
+    "ecma-train-station": {
+     "PR": 8.59609,
+     "PR_f": 89.0,
+     "TNR": null
+    },
+    "ev-100": {
+     "PR": 8.27222,
+     "PR_f": 90.0,
+     "TNR": null
+    },
+    "ev-132": {
+     "PR": 6.47446,
+     "PR_f": 118.0,
+     "TNR": null
+    },
+    "ev-40": {
+     "PR": 3.60232,
+     "PR_f": 114.0,
+     "TNR": null
+    },
+    "events-pink-fast": {
+     "PR": 2.48733,
+     "PR_f": 94.0,
+     "TNR": null
+    },
+    "events-pink-slow": {
+     "PR": 5.76648,
+     "PR_f": 137.0,
+     "TNR": null
+    },
+    "flyover-2-a319": {
+     "PR": 4.24213,
+     "PR_f": 6973.0,
+     "TNR": null
+    },
+    "flyover-3-b737": {
+     "PR": 3.94334,
+     "PR_f": 6564.0,
+     "TNR": null
+    },
+    "flyover-4-b737": {
+     "PR": 2.27752,
+     "PR_f": 6838.0,
+     "TNR": null
+    },
+    "flyover-6-f70": {
+     "PR": 4.8971,
+     "PR_f": 147.0,
+     "TNR": null
+    },
+    "hummer-measured": {
+     "PR": 33.8002,
+     "PR_f": 424.0,
+     "TNR": null
+    },
+    "hummer-model": {
+     "PR": 71.0829,
+     "PR_f": 424.0,
+     "TNR": null
+    },
+    "icev-100": {
+     "PR": 15.437,
+     "PR_f": 141.0,
+     "TNR": 0.103226,
+     "TNR_f": 141.0
+    },
+    "icev-132": {
+     "PR": 12.1824,
+     "PR_f": 187.0,
+     "TNR": 1.70988,
+     "TNR_f": 187.0
+    },
+    "icev-40": {
+     "PR": 5.02467,
+     "PR_f": 113.0,
+     "TNR": null
+    },
+    "mosqito-tones-noise-st": {
+     "PR": 30.7218,
+     "PR_f": 442.0,
+     "TNR": 31.4018,
+     "TNR_f": 442.0
+    },
+    "mosqito-tones-noise-tv": {
+     "PR": 30.6339,
+     "PR_f": 442.0,
+     "TNR": 30.3099,
+     "TNR_f": 442.0
+    },
+    "pink-100": {
+     "PR": null,
+     "TNR": null
+    },
+    "pink-60": {
+     "PR": null,
+     "TNR": null
+    },
+    "rwth-a-10-p1-r1": {
+     "PR": 8.81587,
+     "PR_f": 143.0,
+     "TNR": null
+    },
+    "rwth-a-10-p2-r1": {
+     "PR": 5.51877,
+     "PR_f": 144.0,
+     "TNR": null
+    },
+    "rwth-a-30-p1-r1": {
+     "PR": 4.29354,
+     "PR_f": 144.0,
+     "TNR": null
+    },
+    "rwth-a-30-p4-r1": {
+     "PR": 2.82072,
+     "PR_f": 1014.0,
+     "TNR": null
+    },
+    "rwth-a-50-p1-r1": {
+     "PR": 2.32965,
+     "PR_f": 10188.0,
+     "TNR": null
+    },
+    "rwth-a-50-p4-r1": {
+     "PR": 7.21695,
+     "PR_f": 237.0,
+     "TNR": null
+    },
+    "rwth-b-10-p1-r1": {
+     "PR": 6.87174,
+     "PR_f": 142.0,
+     "TNR": null
+    },
+    "rwth-b-10-p4-r1": {
+     "PR": 3.18539,
+     "PR_f": 144.0,
+     "TNR": null
+    },
+    "rwth-b-30-p1-r1": {
+     "PR": 4.80423,
+     "PR_f": 9354.0,
+     "TNR": null
+    },
+    "rwth-b-30-p4-r1": {
+     "PR": 11.0761,
+     "PR_f": 9911.0,
+     "TNR": null
+    },
+    "rwth-b-50-p1-r1": {
+     "PR": 3.79733,
+     "PR_f": 105.0,
+     "TNR": null
+    },
+    "rwth-b-50-p4-r1": {
+     "PR": 3.89571,
+     "PR_f": 9752.0,
+     "TNR": null
+    },
+    "step-pink-50-70": {
+     "PR": 2.74353,
+     "PR_f": 10222.0,
+     "TNR": null
+    },
+    "step-pink-70-50": {
+     "PR": 2.92189,
+     "PR_f": 9651.0,
+     "TNR": null
+    },
+    "tone-125-60-in-white-60": {
+     "PR": 25.5885,
+     "PR_f": 125.0,
+     "TNR": 22.8789,
+     "TNR_f": 125.0
+    },
+    "tone-1k-40-in-white-60": {
+     "PR": 3.65457,
+     "PR_f": 1000.0,
+     "TNR": 0.94074,
+     "TNR_f": 1000.0
+    },
+    "tone-1k-50-in-white-60": {
+     "PR": 11.311,
+     "PR_f": 1000.0,
+     "TNR": 10.8145,
+     "TNR_f": 1000.0
+    },
+    "tone-1k-70-in-white-60": {
+     "PR": 30.9167,
+     "PR_f": 1000.0,
+     "TNR": 30.762,
+     "TNR_f": 1000.0
+    },
+    "tones-1000-1060-in-white-60": {
+     "PR": 18.9136,
+     "PR_f": 1060.0,
+     "TNR": 18.6378,
+     "TNR_f": 1060.0
+    },
+    "train-13": {
+     "PR": 9.48642,
+     "PR_f": 113.0,
+     "TNR": null
+    },
+    "train-15": {
+     "PR": 6.0175,
+     "PR_f": 1641.0,
+     "TNR": null
+    },
+    "train-20": {
+     "PR": 6.4058,
+     "PR_f": 104.0,
+     "TNR": null
+    },
+    "white-20-3k-60": {
+     "PR": 0.46776,
+     "PR_f": 2988.0,
+     "TNR": null
+    },
+    "white-3k-20k-60": {
+     "PR": null,
+     "TNR": null
+    },
+    "white-60": {
+     "PR": 0.12388,
+     "PR_f": 860.0,
+     "TNR": null
     }
    },
    "errors": {}
