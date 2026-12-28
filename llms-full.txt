@@ -148,9 +148,11 @@ Projects whose code could not be opened, for example because the repository need
 - [Psychoacoustic annoyance, Widmann (1992): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.json)
 - [Psychoacoustic annoyance, More (2010): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--more-2010.json)
 - [Psychoacoustic annoyance, Di et al. (2016): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--di-2016.json)
-- [Tone-to-noise ratio and prominence ratio: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.json)
+- [Tone-to-noise ratio and prominence ratio, ECMA-418-1:2024 (3rd ed.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.json)
+- [Tone-to-noise ratio and prominence ratio, ECMA-74:2019 (17th ed.): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.json)
 - [Audibility of tones in noise (ISO/TS 20065): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-20065.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-20065.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-20065.json)
 - [Tonal audibility (ISO 1996-2): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-1996-2.json)
+- [Impulse prominence: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/impulsiveness.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/impulsiveness.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/impulsiveness.json)
 - [Perceived noise level and EPNL: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/epnl.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/epnl.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/epnl.json)
 - [Sound samples of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/samples.md): what each sample is, where it comes from, its licence and its calibration; also as [CSV](https://zhenxianli.github.io/LISQM/validation/samples.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/samples.json)
 - [Source repository](https://github.com/ZhenxianLi/LISQM)
@@ -2059,6 +2061,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ECMA-418-1:2024 (3rd ed.): standard or paper data (formula examples; no published TNR or PR value)
   - Tests check worked examples printed in ECMA-418-1:2024: the critical band at 500 Hz and 1 kHz (Clause 10, Formula 2), its band edges at 1 kHz (Clause 12.2) and the proximity spacing at 150 and 850 Hz (Clause 11.6, Formula 14).
   - TNR and PR of a 1 kHz tone in white noise are compared with the values expected from the standard's formulas (within 0.4 dB for TNR and 0.1 dB for PR); no TNR or PR value published in the standard is checked.
+  - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 105 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. Against the values calculated for a tone in white noise: TNR at most +0.10 dB (4 samples) and PR at most −0.03 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html).
 - [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html), ECMA-418-1:2024 (3rd ed.): standard or paper data (formula examples; no published TNR or PR value); also compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**
   - Tests check worked examples printed in ECMA-418-1:2024: the critical bandwidth at 500 Hz and 1 kHz (Clause 10), the band edges at 1 kHz (Clause 12.2) and the proximity spacing at 150 and 850 Hz (Clause 11.6). The criteria are checked at 100 Hz, 1 kHz and 5 kHz.
   - TNR and PR of tones at 140 Hz, 1 kHz and 3 kHz in white noise are compared with the values that the standard's formulas give for the known tone and noise powers, within 0.5 dB; on spectra built line by line they agree to within 1e-9 dB for TNR and 0.03 dB for PR. No TNR or PR value published in the standard is checked.
@@ -2077,6 +2080,16 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - **Run by LISQM (preview):** 28 December 2026, MoSQITo-FDP commit f6b9665, 105 sound samples. From the median of 2 implementations: TNR typically 0.00 dB, at most −3.83 dB (Combustion-engine vehicle, 132 km/h, left ear; 6 of 21 samples marked, 4 strongly); PR typically 0.00 dB, at most +6.93 dB (Combustion-engine vehicle, 100 km/h, left ear; 37 of 98 samples marked, 21 strongly). TNR: MoSQITo-FDP commit f6b9665 finds a tone in 21 of 105 samples. PR: MoSQITo-FDP commit f6b9665 finds a tone in 101 of 105 samples. Against the values calculated for a tone in white noise: TNR at most −0.14 dB (4 samples) and PR at most +2.66 dB (4 samples). It and [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) both come from the code of **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html).
 
 ## Run by LISQM (preview)
+
+### ECMA-418-1:2024 (3rd ed.)
+
+LISQM ran one implementation of ECMA-418-1:2024 (3rd ed.) on 105 sound samples, on 28 December 2026.
+
+[phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+
+[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html)
+
+### ECMA-74:2019 (17th ed.)
 
 LISQM ran 2 implementations of ECMA-74:2019 (17th ed.) on the same 105 sound samples, on 28 December 2026, with the same settings. The values of TNR lie typically 0.00 dB apart, at most 7.65 dB; those of PR typically 0.00 dB apart, at most 13.85 dB.
 
@@ -2343,9 +2356,20 @@ The current edition is ISO/PAS 1996-3:2022. Open-source implementations of it: [
 
 ## How they were validated
 
-As reported by each project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by each project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
-None of these projects says how its code was validated.
+- [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ISO/PAS 1996-3:2022: not stated
+  - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. P: phonometry 4.1.0 finds an onset in 113 of 200 samples. [Every value](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html).
+
+Not stated by phonometry for NT ACOU 112.
+
+## Run by LISQM (preview)
+
+LISQM ran one implementation of ISO/PAS 1996-3:2022 on 200 sound samples, on 28 December 2026.
+
+[phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+
+[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html)
 
 ## References
 
@@ -4328,7 +4352,7 @@ Python acoustics library (formerly PyOctaveBand) that added a large psychoacoust
 - **Maintainers:** José M. Requena Plens
 - **AI assistance:** disclosed — The draft paper (`paper/paper.md`) has an AI usage disclosure: language models drafted code, tests and documentation from the author's clause-by-clause readings, under the author's direction and review. 34 commits from July 2026 contain Claude Code session links.
 - **How to cite:** Software DOI: [10.5281/zenodo.21215280](https://doi.org/10.5281/zenodo.21215280). The repository has a [CITATION.cff](https://github.com/jmrplens/phonometry/blob/main/CITATION.cff) file. Name the version or commit you used.
-- **Run by LISQM:** version 4.1.0, 28 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html), [Sottek Hearing Model roughness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html), [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html), [Moore–Glasberg loudness, ISO 532-2:2017](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html), [Time-varying loudness (Moore–Glasberg–Schlittenlacher), ISO 532-3:2023](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html), [Psychoacoustic annoyance, Zwicker & Fastl (1999)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html)
+- **Run by LISQM:** version 4.1.0, 28 December 2026: [Zwicker loudness](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html), [Sottek Hearing Model roughness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html), [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html), [Moore–Glasberg loudness, ISO 532-2:2017](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html), [Time-varying loudness (Moore–Glasberg–Schlittenlacher), ISO 532-3:2023](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html), [Psychoacoustic annoyance, Zwicker & Fastl (1999)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html), [Tone-to-noise ratio and prominence ratio, ECMA-418-1:2024 (3rd ed.)](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html), [Impulse prominence](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html)
 - **Entry checked:** 2026-11-01
 
 ## What it implements
@@ -4392,9 +4416,12 @@ As reported by the project. Where LISQM has run the code itself, the result of i
 - [Tone-to-noise ratio and prominence ratio](https://zhenxianli.github.io/LISQM/metrics/tone-to-noise-prominence-ratio.html), ECMA-418-1:2024 (3rd ed.): standard or paper data (formula examples; no published TNR or PR value)
   - Tests check worked examples printed in ECMA-418-1:2024: the critical band at 500 Hz and 1 kHz (Clause 10, Formula 2), its band edges at 1 kHz (Clause 12.2) and the proximity spacing at 150 and 850 Hz (Clause 11.6, Formula 14).
   - TNR and PR of a 1 kHz tone in white noise are compared with the values expected from the standard's formulas (within 0.4 dB for TNR and 0.1 dB for PR); no TNR or PR value published in the standard is checked.
+  - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 105 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. Against the values calculated for a tone in white noise: TNR at most +0.10 dB (4 samples) and PR at most −0.03 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html).
 - [Audibility of tones in noise (ISO/TS 20065)](https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iso-20065.html), ISO/PAS 20065:2016: standard or paper data; also compared with DIN 45681 Annex J reference program
   - Reproduces the Annex E worked example.
   - Parts are checked against DIN 45681:2005 and its Annex J reference program.
+- [Impulse prominence](https://zhenxianli.github.io/LISQM/metrics/impulsiveness.html), ISO/PAS 1996-3:2022: not stated
+  - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. P: phonometry 4.1.0 finds an onset in 113 of 200 samples. [Every value](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html).
 - [Psychoacoustic annoyance](https://zhenxianli.github.io/LISQM/metrics/psychoacoustic-annoyance.html), Zwicker & Fastl (1999): own tests only
   - Tests compare one set of inputs (N5 = 30 sone, S = 2.0 acum, F = 0.5 vacil, R = 0.3 asper) with the value worked out by hand from Eqs. 16.2–16.4 (37.0478, within 0.001) and check the terms of the formula; no published example is used.
   - **Run by LISQM (preview):** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 3 implementations: PA typically +1.45 %, at most +940 % (One 2 kHz tone burst of 5 ms, 65 dB SPL during the burst; 165 of 199 samples marked, 73 strongly). [Results and charts](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html).
@@ -4403,7 +4430,7 @@ As reported by the project. Where LISQM has run the code itself, the result of i
 - [Perceived noise level and EPNL](https://zhenxianli.github.io/LISQM/metrics/epnl.html), ICAO Annex 16, Vol. I: standard or paper data
   - Tested with the EPNL example of ICAO Doc 9501 (Environmental Technical Manual).
 
-Not stated for Tonal audibility (ISO 1996-2) · ISO 1996-2:2017; Tonal audibility (ISO 1996-2) · ISO 1996-2:2007; Tonal audibility of wind turbines (IEC 61400-11) · IEC 61400-11:2012+AMD1:2018; Impulse prominence · ISO/PAS 1996-3:2022; Impulse prominence · NT ACOU 112.
+Not stated for Tonal audibility (ISO 1996-2) · ISO 1996-2:2017; Tonal audibility (ISO 1996-2) · ISO 1996-2:2007; Tonal audibility of wind turbines (IEC 61400-11) · IEC 61400-11:2012+AMD1:2018; Impulse prominence · NT ACOU 112.
 
 ## Project map
 
@@ -4591,7 +4618,7 @@ Web application for sound quality analysis, the web version of the author's PySQ
 - **Maintainers:** Henrique Alende da Silveira
 - **AI assistance:** disclosed — The repository contains a `CLAUDE.md` file ("Project Memory") for Claude Code, and `dev-tests/README.md` mentions the Edit tool.
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
-- **Run by LISQM:** version 0.7.0, 28 December 2026: [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html), [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html), [Sottek Hearing Model roughness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html), [Tone-to-noise ratio and prominence ratio](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html), [Audibility of tones in noise (ISO/TS 20065)](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-20065.html)
+- **Run by LISQM:** version 0.7.0, 28 December 2026: [Tonality (Aures)](https://zhenxianli.github.io/LISQM/validation/tonality-aures.html), [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html), [Sottek Hearing Model roughness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html), [Tone-to-noise ratio and prominence ratio, ECMA-74:2019 (17th ed.)](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html), [Audibility of tones in noise (ISO/TS 20065)](https://zhenxianli.github.io/LISQM/validation/tonal-audibility-iso-20065.html)
 - **Entry checked:** 2026-12-19
 
 ## What it implements
@@ -5696,7 +5723,7 @@ Archived Python snapshot of a MoSQITo fork made for a final-degree project. It a
 - **Maintainers:** Daniel Jiménez-Caminero Costa
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
-- **Run by LISQM:** version commit f6b9665, 28 December 2026: [Sottek Hearing Model loudness, ECMA-418-2:2020 (1st ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.html), [Tone-to-noise ratio and prominence ratio](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html)
+- **Run by LISQM:** version commit f6b9665, 28 December 2026: [Sottek Hearing Model loudness, ECMA-418-2:2020 (1st ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2--ecma-418-2-ed1.html), [Tone-to-noise ratio and prominence ratio, ECMA-74:2019 (17th ed.)](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio--ecma-74-ed17.html)
 - **Entry checked:** 2026-10-08
 
 ## What it implements

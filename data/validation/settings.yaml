@@ -1024,7 +1024,13 @@ metrics:
       - >-
         phonometry 4.1.0 does not search the spectrum for tones: without a frequency given, it assesses the highest line
         of the spectrum from 89.1 Hz to 11.2 kHz ([`tonality.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L285-L299)).
-        So it gives a ratio for every sound, also for a noise without a tone, where the ratio lies near or below 0 dB.
+        So it gives both ratios for every sound, also for a noise without a tone. TNR is then mostly below 0 dB; PR, which
+        compares a critical band with the two beside it, is high for a noise that lies within one band.
+      - >-
+        Where the power of the tone, or that of the noise around it, comes out at zero or below, the code puts the
+        smallest positive number in its place ([tone](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L420),
+        [noise](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L454)).
+        TNR then lies about 3000 dB below or above 0 dB, as for two samples with narrow bands of noise.
       - >-
         Its spectrum is the average over spectra of 1 s that overlap by half, with lines 1 Hz apart; a sound shorter
         than 1 s is refused ([the code](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L259-L282)).
