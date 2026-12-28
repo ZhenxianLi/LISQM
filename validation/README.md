@@ -287,6 +287,7 @@ a time.
 | Kirin Hypha, soneflow | under a minute | 0.4 GB |
 | SoundPalette, ZwickerLoudnessAudio.jl | 2 minutes | 0.1 and 1.4 GB |
 | MoSQITo-FDP | 4 minutes | 0.9 GB |
+| acoustic-toolbox, python-acoustics | 4 and 5 minutes | 0.1 GB |
 | MoSQITo, pull request #97 | 10 minutes | 0.2 GB |
 | MetaSona | under 30 minutes | 0.2 GB |
 | NumpyLibforPsychoAcoustic | 50 minutes | 12.4 GB |
