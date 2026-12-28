@@ -1834,6 +1834,19 @@ def _summary_cell(x: dict | None, sign: bool = True, link: str = "") -> str:
     return f"<td>{text}</td>"
 
 
+def _breakable(html: str) -> str:
+    """Long names (PsychoacousticParametersMeasurer) that may break between their words, so that on a phone the names
+    of a table leave room for its numbers. Tags and attributes stay as they are."""
+    return re.sub(r"(?<=>)[^<>]{17,}(?=<)", lambda m: re.sub(r"(?<=[a-z])(?=[A-Z])", "<wbr>", m.group(0)), html)
+
+
+def _sideways(names: list[str]) -> str:
+    """On phones: which quantities of a table are out of view until it is scrolled."""
+    if len(names) < 2:
+        return ""
+    return f'<p class="small muted phone-only">Scroll the table sideways for {esc(join_words(names[1:]))}.</p>'
+
+
 def _against_median(path: str, r: dict, cls: str = "summary") -> str:
     """Each implementation against the median of all, a column per quantity: typical · largest difference, and how
     many samples are marked."""
@@ -1842,10 +1855,10 @@ def _against_median(path: str, r: dict, cls: str = "summary") -> str:
     rows = []
     for run in r["runs"]:
         cells = "".join(_summary_cell(run["summary"].get(q["id"])) for q in qs)
-        rows.append(f'<tr><th scope="row">{_project_link(path, run["project"])} <span class="unit">'
+        rows.append(f'<tr><th scope="row">{_breakable(_project_link(path, run["project"]))} <span class="unit">'
                     f'{esc(run["result"]["version"])}</span></th>{cells}</tr>')
-    return (f'<div class="table-wrap"><table class="grid {cls}"><thead><tr><td></td>{head}</tr></thead>'
-            f'<tbody>{"".join(rows)}</tbody></table></div>')
+    return (f'{_sideways([q["name"] for q in qs])}<div class="table-wrap"><table class="grid {cls}"><thead><tr>'
+            f'<td></td>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
 MANY_PAIRS = 15  # more pairs of implementations than this (seven or more of them) are folded away
@@ -1868,11 +1881,11 @@ def _pairs_table(path: str, r: dict, links: bool = False) -> str:
                         f'title="{esc(q["name"])}: {esc(run_name(b))} against {esc(run_name(a))}, in the charts"'
                         if links and x else "")
                 cells.append(_summary_cell(x, link=link))
-            rows.append(f'<tr><th scope="row" title="{esc(run_name(b))} against {esc(run_name(a))}">'
-                        f'{esc(b["project"]["name"])} <span class="muted">against</span> '
-                        f'{esc(a["project"]["name"])}</th>{"".join(cells)}</tr>')
-    table = (f'<div class="table-wrap"><table class="grid summary pairs"><thead><tr><td></td>{head}</tr></thead>'
-             f'<tbody>{"".join(rows)}</tbody></table></div>')
+            names = (f'<th scope="row" title="{esc(run_name(b))} against {esc(run_name(a))}">'
+                     f'{esc(b["project"]["name"])} <span class="muted">against</span> {esc(a["project"]["name"])}</th>')
+            rows.append(f'<tr>{_breakable(names)}{"".join(cells)}</tr>')
+    table = (f'{_sideways([q["name"] for q in qs])}<div class="table-wrap"><table class="grid summary pairs"><thead>'
+             f'<tr><td></td>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
     if len(rows) <= MANY_PAIRS:
         return table
     return f'<details class="fold"><summary><span class="q">All {len(rows)} pairs</span></summary>{table}</details>'
@@ -1908,10 +1921,10 @@ def _checks_table(path: str, r: dict, sid: str) -> str:
                          f'<br><span class="small"><span class="outside">✗</span> {outside} outside the '
                          "tolerance</span>")
             cells.append(f"<td>{text}</td>")
-        rows.append(f'<tr><th scope="row">{_project_link(path, run["project"])} <span class="unit">'
+        rows.append(f'<tr><th scope="row">{_breakable(_project_link(path, run["project"]))} <span class="unit">'
                     f'{esc(run["result"]["version"])}</span></th>{"".join(cells)}</tr>')
-    return (f'<div class="table-wrap"><table class="grid summary checks"><thead><tr><td></td>{"".join(head)}</tr>'
-            f'</thead><tbody>{"".join(rows)}</tbody></table></div>')
+    return (f'{_sideways([q["name"] for q in qs])}<div class="table-wrap"><table class="grid summary checks"><thead>'
+            f'<tr><td></td>{"".join(head)}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
 def _run_box(index: Index, path: str, i: dict, named: bool = False) -> str:

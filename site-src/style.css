@@ -1999,6 +1999,7 @@ table.run-box thead th:first-child {
   text-align: left;
   font-weight: 400;
   color: var(--muted);
+  white-space: normal; /* so that a phone shows more than one quantity beside it */
 }
 
 table.run-box tbody th {
@@ -2929,6 +2930,35 @@ dl.quantities dd {
 
   :is(table.runs, table.run-hub, table.samples, table.calls) td:first-child {
     font-size: 1rem;
+  }
+
+  /* The summary tables with two quantities or more: the names stay in view while the quantities scroll. */
+  table.summary:has(thead th:nth-child(3)) :is(thead td:first-child, tbody th) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 7.4rem;
+    max-width: 7.4rem;
+    background: var(--bg);
+    box-shadow: 1px 0 0 var(--hairline);
+  }
+
+  table.summary:has(thead th:nth-child(3)) td .count {
+    max-width: 7rem;
+  }
+
+  /* LISQM's run in a small table: with four quantities it is set smaller, so that the last one is in view too. */
+  table.run-box th,
+  table.run-box td {
+    padding-right: .6rem;
+  }
+
+  table.run-box:has(th:nth-child(5)) {
+    font-size: .78rem;
+  }
+
+  table.run-box:has(th:nth-child(5)) :is(th, td) {
+    padding-right: .35rem;
   }
 
   table.run-values tbody th[scope="row"] {
