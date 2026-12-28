@@ -21,6 +21,7 @@ environment:
     command: [sh, /runner/build.sh, "{out}"]
     program: lisqm-deeuu-loudness
 command: ["{interpreter}", "-I", "run.py"]
+jobs: 4
 metrics:
   loudness-moore-glasberg-time-varying--glasberg-moore-2002:
     reference: glasberg-moore-2002
