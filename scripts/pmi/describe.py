@@ -1129,7 +1129,7 @@ def spread_line(r: dict, q: dict) -> str:
         return ""
     marked = (f"marked on {x['marked']} of {plural(x['n'], 'sample')}"
               + (f", {x['strong']} strongly" if x["strong"] else "")) if x["marked"] else "none marked"
-    where = f" ({worst_sample(r, x, q)})" if x["worst"] else ""
+    where = f" ({worst_sample(r, x, q)})" if x["worst"] and x["max"] else ""
     split = split_samples(r, q) if q.get("none") else 0
     more = f"; on {plural(split, 'sample')} only some of them find {nothing_found(q)}" if split else ""
     return (f"{q['name']}: typically {fmt_diff(x['typical'], sign=False, unit=x['unit'])}, at most "

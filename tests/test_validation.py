@@ -464,6 +464,9 @@ class RunsTest(unittest.TestCase):
                 top = [sid for sid, size in sizes.items() if size == max(sizes.values())]
                 first = next(sid for sid in top if gaps[sid] == max(gaps[x] for x in top))
                 self.assertEqual((spread["worst"], spread["ties"]), (first, len(top)), mid)
+                # Where every value agrees, no sample is named.
+                line = describe.spread_line(r, q)
+                self.assertEqual(f"({describe.worst_sample(r, spread, q)})" in line, bool(spread["max"]), line)
 
     def test_the_largest_difference_leaves_out_values_too_close_to_be_marked(self) -> None:
         """0 and 0.0005 sone are 200 % apart, but not marked: they do not hide the largest difference that counts."""
