@@ -1061,7 +1061,7 @@ metrics:
           largest among the tones found.
     differences:
       - >-
-        The four search for tones in the same way: MoSQITo-FDP and Mosqito.NET have their own versions of MoSQITo's
+        The four search for tones by the same method: MoSQITo-FDP and Mosqito.NET have their own versions of MoSQITo's
         search, and PySQA Web calls the one of MoSQITo. A tone counts from 89.1 Hz to 11.2 kHz, and with a ratio above
         0 dB ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/tonality/tone_to_noise_ecma/_tnr_main_calc.py#L195)).
       - >-

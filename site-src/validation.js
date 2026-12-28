@@ -75,8 +75,8 @@
   var NS = 'http://www.w3.org/2000/svg';
   var MEDIAN = '';
   var MARKS = data.marks || [1, 5], FLOORS = data.floors || [0.01, 0.1], DB_MARKS = data.db || [0.1, 1];
-  var groupIndex = {};
-  data.groups.forEach(function (g, n) { groupIndex[g.id] = n; });
+  var groupIndex = {}, groupMark = {};  // the lane of a class of samples on this page, and its mark on every page
+  data.groups.forEach(function (g, n) { groupIndex[g.id] = n; groupMark[g.id] = g.mark; });
   var lanes = Math.max(1, Math.min(4, data.groups.length));
   var runner = {};
   data.runners.forEach(function (r) { runner[r.id] = r; });
@@ -363,7 +363,7 @@
 
   // A sample's mark: its class's colour and shape (hollow when flagged).
   function mark(parent, x, y, s, q) {
-    var n = groupIndex.hasOwnProperty(s.group) ? Math.min(groupIndex[s.group], 3) : 3;
+    var n = groupMark.hasOwnProperty(s.group) ? groupMark[s.group] : 3;
     var cls = 'pt g' + (n + 1) + (flagged(s, q) ? ' flagged' : '');
     if (n === 0) return el('circle', { cx: x, cy: y, r: 3.6, 'class': cls }, parent);
     if (n === 1) return el('path', { d: 'M' + x + ' ' + (y - 4.6) + 'l4.6 4.6l-4.6 4.6l-4.6-4.6z', 'class': cls }, parent);

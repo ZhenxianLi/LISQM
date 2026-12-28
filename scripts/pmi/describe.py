@@ -984,6 +984,14 @@ def call_label(key: str) -> str:
     return key[:-2] + "(t)" if key.endswith("_t") else key
 
 
+def call_words(r: dict) -> list[tuple[str, str]]:
+    """The names that the calls of a comparison use for what LISQM gives the implementation, with their meaning."""
+    words = [("signal", "the input in pascals"), ("fs", "its sampling rate (48 kHz)")]
+    if any(re.search(r"\bfield\b", str(c)) for run in r["runs"] for c in run["calls"].values()):
+        words.append(("field", "the sound field"))
+    return words
+
+
 def series_note(r: dict, site: str) -> str:
     """The sentence under the calls of a block whose runners return time series (empty for the others), with a
     leading space: " N(t) is the time series from which N5, N50 and Nmax are computed by LISQM the same way for

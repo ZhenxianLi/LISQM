@@ -522,6 +522,9 @@ class PartsTest(unittest.TestCase):
         self.assertEqual((merged["runtime"], merged["date"]), ("Python 3.13.1", "2026-12-22"))
         with self.assertRaises(SystemExit):
             runners.merge([one, {**two, "packages": {"x": "2"}}])
+        # A part for whose samples the adapter started no program does not know the runtime.
+        for parts in ([one, {**two, "runtime": ""}], [{**one, "runtime": ""}, two]):
+            self.assertEqual(runners.merge(parts)["runtime"], "Python 3.13.1")
         # Only the version of Linux may differ (a machine that was updated between two parts), and is left out.
         on = lambda text: {**two, "platform": text}  # noqa: E731
         linux = "Linux-{}-{}-with-glibc2.36"

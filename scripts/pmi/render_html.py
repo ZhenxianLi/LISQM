@@ -30,7 +30,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
                        difference_of, error_rows, fmt_diff, fmt_frequency,
                        fmt_largest, fmt_ratio, fmt_seconds, fmt_value, found_line, marks_from, nothing_found,
                        only_count, run_settings,
-                       follows_what, in_unit, not_run, published_intro, series_note,
+                       follows_what, in_unit, call_words, not_run, published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
                        run_environment, run_errors,
                        run_days, run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
@@ -2281,11 +2281,11 @@ GROUP_SHAPES = ['<circle cx="7" cy="7" r="4.6"/>', '<path d="M7 1l6 6l-6 6l-6-6z
                 '<path d="M7 1.5l5.6 10H1.4z"/>', '<rect x="2.5" y="2.5" width="9" height="9"/>']
 
 
-def _values_table(path: str, r: dict, q: dict) -> tuple[str, int]:
+def _values_table(path: str, r: dict, q: dict, classes: list[str]) -> tuple[str, int]:
     """Every value of one quantity, one line per sample (value and difference from the median), under rows for the
-    classes and categories of the samples; and how many samples have a marked difference."""
+    classes and categories of the samples; and how many samples have a marked difference. `classes` are the ids of all
+    classes in their order, so that a class has the same mark on every page."""
     samples = relative(path, SAMPLES_PAGE)
-    classes = {}
     single = len(r["runs"]) == 1  # one implementation: its values, with no median and no differences
     unit = V.diff_unit(q)
     ncol = len(r["runs"]) + (1 if single else 2)
@@ -2294,8 +2294,7 @@ def _values_table(path: str, r: dict, q: dict) -> tuple[str, int]:
         k = s["_category"]["_class"]
         if k is not last_class:
             last_class = k
-            n = classes.setdefault(k["id"], len(classes))
-            body.append(f'<tr class="class-row"><th colspan="{ncol}" scope="rowgroup">{_class_mark(n)}'
+            body.append(f'<tr class="class-row"><th colspan="{ncol}" scope="rowgroup">{_class_mark(classes.index(k["id"]))}'
                         f'{esc(k["name"])}</th></tr>')
         if s["category"] != last_cat:
             last_cat = s["category"]
@@ -2432,15 +2431,17 @@ def run_page(index: Index, mid: str) -> str:
 
     # Comparison charts (site-src/validation.js); the tables below hold the same numbers.
     data = V.chart_data(index, mid)
-    data["groups"] = [{"id": k["id"], "name": k["name"]} for k in index.validation["samples"].get("classes") or []
+    classes = [k["id"] for k in index.validation["samples"].get("classes") or []]
+    data["groups"] = [{"id": k["id"], "name": k["name"], "mark": min(n, 3)}
+                      for n, k in enumerate(index.validation["samples"].get("classes") or [])
                       if any(s["_category"]["_class"] is k for s in r["samples"])]
     options = '<option value="">the median of all</option>' + "".join(
         f'<option value="{esc(x["id"])}">{esc(x["name"])} {esc(x["version"])}</option>' for x in data["runners"])
     quantities = "".join(f'<option value="{esc(q["id"])}">{esc(q["name"] + in_unit(q))}</option>'
                          for q in r["quantities"])
     legend = "".join(f'<span class="key"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" '
-                     f'class="g{min(n, 3) + 1}">{GROUP_SHAPES[min(n, 3)]}</svg>{esc(g["name"])}</span>'
-                     for n, g in enumerate(data["groups"]))
+                     f'class="g{g["mark"] + 1}">{GROUP_SHAPES[g["mark"]]}</svg>{esc(g["name"])}</span>'
+                     for g in data["groups"])
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     script = f'<script src="{relative(path, "validation.js")}?v={CHARTS_VERSION}" defer></script>'
     parts += [script] if single else [
@@ -2481,7 +2482,7 @@ def run_page(index: Index, mid: str) -> str:
                      f'<span class="diff d5">from {second}</span>. Column heads keep each project\'s spelling of its '
                      "name.</p>")
     for n, q in enumerate(r["quantities"]):
-        table, marked = _values_table(path, r, q)
+        table, marked = _values_table(path, r, q, classes)
         what = ("" if single else ' <span class="muted small">· '
                 + (f"{plural(marked, 'sample')} marked" if marked else "no marked difference") + "</span>")
         text = f'<p class="small muted">{inline(q["text"])}</p>' if q.get("text") else ""
@@ -2517,8 +2518,9 @@ def run_page(index: Index, mid: str) -> str:
                      f'<a href="{repo}/tree/main/validation/runners/{esc(res["runner"])}">runner</a>'])
     parts.append(_table("calls", ["Implementation", "Run in", "Calls", "Code"], rows))
     series = series_note(r, site)
-    parts.append('<p class="small muted"><code>signal</code> is the input in pascals, <code>fs</code> its sampling '
-                 f"rate (48 kHz) and <code>field</code> the sound field.{series}</p>")
+    words = join_words([f"<code>{word}</code>{' is' if n == 0 else ''} {text}"
+                        for n, (word, text) in enumerate(call_words(r))])
+    parts.append(f'<p class="small muted">{words}.{series}</p>')
     title = f"Validation correction: {r['name']}"
     parts.append(f'<p class="small">Maintain {"this project" if single else "one of these projects"}? If a call, a '
                  f'version or a setting is wrong, '

@@ -467,7 +467,9 @@ def merge(parts: list[dict]) -> dict:
             merged["made"]["samples"].update(made["samples"])
         for key in ENVIRONMENT:
             value = raw.get(key)
-            if key in merged and merged[key] != value:
+            if value == "" and merged.get(key):  # an adapter learns the runtime from its program, which was not started
+                continue                         # for a part whose samples are not run for any of the metrics
+            if merged.get(key, "") != "" and merged[key] != value:
                 value = common(key, merged[key], value)
                 if value is None:
                     raise SystemExit(f"the parts of the run differ in their {key}")

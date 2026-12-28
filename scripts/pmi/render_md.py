@@ -24,7 +24,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        difference_of, error_rows, fmt_diff, fmt_frequency,
                        fmt_largest, fmt_ratio, fmt_seconds, fmt_value, found_line, nothing_found, only_count,
                        run_settings,
-                       follows_what, in_unit, not_run, published_intro, series_note,
+                       follows_what, in_unit, call_words, not_run, published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
                        run_environment, run_errors,
                        run_days, run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
@@ -1063,8 +1063,9 @@ def run_page(index: Index, mid: str) -> str:
                      f"[runner]({repo}/tree/main/validation/runners/{res['runner']})"])
     lines += _table(["Implementation", "Run in", "Calls", "Code"], rows) + [""]
     series = series_note(r, site)
-    lines += [f"`signal` is the input in pascals, `fs` its sampling rate (48 kHz) and `field` the sound field.{series}",
-              "", f"Maintain {'this project' if single else 'one of these projects'}? If a call, a version or a "
+    words = join_words([f"`{word}`{' is' if n == 0 else ''} {text}" for n, (word, text) in enumerate(call_words(r))])
+    lines += [f"{words}.{series}", "",
+              f"Maintain {'this project' if single else 'one of these projects'}? If a call, a version or a "
               "setting is wrong, please say so: "
               f"[suggest a correction on GitHub]({repo}/issues/new?template=validation-correction.yml&title="
               f"{quote('Validation correction: ' + r['name'])}&page={quote(absolute(index, run_path(mid)), safe='')})"
