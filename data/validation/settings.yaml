@@ -105,6 +105,12 @@ metrics:
         ([`loudness_iso532_1.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/loudness_iso532_1.cpp#L288-L292)),
         and smooths the levels and the loudness over time with time constants of its own
         ([the constants](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/loudness_iso532_1.cpp#L265-L278)).
+      - >-
+        ZwickerLoudnessAudio.jl 0.3.0 computes the third-octave levels, and calls ZwickerLoudness.jl for the loudness.
+        For the loudness over time its source calls them a "faithful transcription" of MoSQITo's code
+        ([`zwtv_frontend.jl`](https://github.com/slink/ZwickerLoudnessAudio.jl/blob/3619396a753efc8b3dc81b4f01f8010254ae6555/src/zwtv_frontend.jl#L6-L17)); those of its stationary method come
+        from Butterworth filters, "the same approach MoSQITo uses"
+        ([`band_levels`](https://github.com/slink/ZwickerLoudnessAudio.jl/blob/3619396a753efc8b3dc81b4f01f8010254ae6555/src/ZwickerLoudnessAudio.jl#L89-L109)).
   - metric: sharpness
     reference: din-45692-2009
     settings:
@@ -121,6 +127,10 @@ metrics:
       - >-
         SoundPalette v0.8.0 has no stationary method: it takes the sharpness from the mean over time of its time-varying
         specific loudness ([`psycho.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/psycho.cpp#L48-L55)).
+      - >-
+        PsychoacousticMetrics.jl 0.5.0 divides by the sum of the specific loudness over its 240 steps of 0.1 Bark, not
+        by the total loudness of the loudness calculation; its documentation says that the two differ by about 1 %
+        ([`sharpness`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/sharpness.jl#L37-L41)).
   - metric: tonality-aures
     reference: aures-1985-euphony
     settings:
@@ -208,6 +218,10 @@ metrics:
         leave out the last complete frame of the signal
         ([pySQAT](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_roughness.py#L71-L95),
         [SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Roughness_Daniel1997/Roughness_Daniel1997.m#L143-L147)).
+      - >-
+        PsychoacousticMetrics.jl 0.5.0 computes the roughness "as implemented by MoSQITo", which differs from the MATLAB
+        code of the model, as its documentation says, in that the weighting of the bands stands outside the square
+        ([`roughness_dw`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/roughness_dw.jl#L163-L166)).
   - metric: loudness-ecma-418-2
     reference: ecma-418-2-ed4
     settings:
@@ -420,7 +434,8 @@ metrics:
       - >-
         Fluctuation strength in frames of 2 s, the length that the authors of the model use, with each
         implementation's defaults otherwise. The frames overlap by 50 % in phonometry and by 90 % in the others (in
-        SQAT and pySQAT with their method for time-varying sounds). A signal of up to 2 s is one frame.
+        SQAT and pySQAT with their method for time-varying sounds). A signal of up to 2 s is one frame, and two in
+        PsychoacousticMetrics.jl.
       - FS is computed by LISQM as the mean of the frames.
       - The functions have no setting for the sound field.
     quantities:
@@ -458,6 +473,12 @@ metrics:
         it to do what MATLAB documents: Octave's own `buffer` cuts the signal into one frame more, filled up with
         zeros, and its `interp1` does not extrapolate
         ([the functions](https://github.com/ZhenxianLi/LISQM/tree/main/validation/runners/sqat/octave)).
+      - >-
+        PsychoacousticMetrics.jl 0.5.0 is written to give the values of SQAT's function in GNU Octave with Octave's own
+        `buffer` and `interp1`: it has the one frame more, filled up with zeros
+        ([`_fs_frames`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/fluctuation_strength_osses.jl#L8-L42)), and takes the correlation
+        between the bands from the nearest band at both ends of the scale, where SQAT's code extrapolates it
+        ([`_fs_cross_covariance`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/fluctuation_strength_osses.jl#L227-L262)).
   - metric: loudness-moore-glasberg
     reference: iso-532-2-2017
     settings:
@@ -661,6 +682,27 @@ metrics:
         Of a signal longer than 2 s they compute the fluctuation strength in windows of 2 s, of any other in one
         window.
   - metric: psychoacoustic-annoyance
+    id: psychoacoustic-annoyance--widmann-1992
+    reference: widmann-1992
+    settings:
+      - >-
+        Psychoacoustic annoyance of the whole signal as each implementation computes it from the sound, with its
+        defaults: the loudness, sharpness, roughness and fluctuation strength are its own.
+      - >-
+        SQAT has a function for this edition too, which its function for Zwicker and Fastl (1999) calls: its values
+        are on the page of that edition.
+    quantities:
+      - id: PA
+        name: PA
+        unit: ""
+        text: Psychoacoustic annoyance of the whole signal (a number without a unit).
+    differences:
+      - >-
+        PsychoacousticMetrics.jl 0.5.0 combines the values exceeded 5 % of the time of the Zwicker loudness of
+        ZwickerLoudnessAudio.jl, of the DIN 45692 sharpness computed from it, and of its own roughness after Daniel and
+        Weber and fluctuation strength after Osses et al.
+        ([the code](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/psychoacoustic_annoyance.jl#L302-L312)).
+  - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--more-2010
     reference: more-2010
     settings:
@@ -783,8 +825,11 @@ not_run:
     projects: [aarae, amt, haw-specific-loudness, ita-toolbox, psysound3, rapid-loudness-sharpness,
                refmap-psychoacoustics]
   - text: >-
-      Julia packages, for which no runner is written yet.
-    projects: [psychoacousticmetrics-jl, zwickerloudness-jl]
+      Not computed from a sound: the functions of ZwickerLoudness.jl take third-octave band levels, and its README says
+      that they do not accept an audio signal
+      ([README](https://github.com/slink/ZwickerLoudness.jl/blob/77c311c7bafb7430bc8f0ba59f18ef1292487d57/README.md?plain=1#L125-L135)). ZwickerLoudnessAudio.jl
+      computes the levels from a sound and calls them, and is run.
+    projects: [zwickerloudness-jl]
   - text: >-
       A C program that is published as an archive on SourceForge, for which no runner is written yet.
     projects: [zwickerloudness-sourceforge]

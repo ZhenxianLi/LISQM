@@ -14,6 +14,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -833,6 +834,18 @@ class RunnersTest(unittest.TestCase):
                 self.assertIn("--hash=sha256:", req, rid)
                 self.assertTrue((runners.RUNNERS / rid / "run.py").exists(), rid)
                 self.assertIn("-I", spec["command"], f"{rid}: the adapter runs isolated (python -I)")
+            elif env["kind"] == "julia":
+                self.assertRegex(env["image"], pinned, rid)
+                self.assertRegex(env["registry"], r"^[0-9a-f]{40}$", rid)
+                locked = tomllib.loads((runners.RUNNERS / rid / "Manifest.toml").read_text(encoding="utf-8"))["deps"]
+                package = next(x["name"] for x in index.project[spec["project"]]["packages"] if x["registry"] == "julia")
+                self.assertEqual(locked[package][0]["version"], spec["version"], rid)
+                self.assertRegex(locked[package][0]["git-tree-sha1"], r"^[0-9a-f]{40}$", rid)
+                adapter = (runners.RUNNERS / rid / "run.jl").read_text(encoding="utf-8")
+                for bid, m in spec["metrics"].items():
+                    self.assertIn(f'"{bid}" => Dict(', adapter, rid)
+                    for quantity in m["calls"]:
+                        self.assertIn(f'"{quantity}" => (x, fs, field) ->', adapter, f"{rid}: {bid}")
             else:
                 self.assertEqual(env["kind"], "matlab", rid)
                 for field in ("{inputs}", "{output}", "{source}"):

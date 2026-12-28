@@ -6,9 +6,10 @@ files, calls the project, and writes the raw values to OUTPUT (see validation/RE
 own environment, never in the one that collects and publishes the results.
 
 With `container=True` (as in the Validation workflow) the environment is made and the adapter run in containers of
-images pinned by digest: the packages are installed from wheels with their checksums, a project without packages
-is built from its source in a container of its own, and the adapter then runs with no network, a read-only file
-system, no capabilities, as an unprivileged user, and the inputs read-only.
+images pinned by digest: the packages are installed from wheels with their checksums (those of a Julia runner from
+their repositories, with their checksums), a project without packages is built from its source in a container of its
+own, and the adapter then runs with no network, a read-only file system, no capabilities, as an unprivileged user,
+and the inputs read-only.
 
 What an adapter writes is not trusted: the harness reads it without following links and up to a size limit, and
 writes the raw output itself, with a record of what made it (`made`).
@@ -40,6 +41,10 @@ import yaml
 from . import CACHE, RUNNERS
 
 PYPI = "https://pypi.org/pypi/{name}/{version}/json"
+# Julia's registry of packages (their repositories and the checksum of each version), used at the commit that the
+# runner names, and the files of a Julia runner that say what is installed: the packages, and their lock file.
+REGISTRY = "https://github.com/JuliaRegistries/General"
+JULIA_FILES = ("Project.toml", "Manifest.toml")
 MAX_OUTPUT = 1 << 30  # bytes of one raw output (1 GiB); the largest real ones are about 20 MB
 
 
@@ -210,11 +215,13 @@ def _python(version: str) -> str:
 def lock(runner_id: str) -> Path:
     """Resolve the runner's direct requirements to exact versions and write requirements.txt with the SHA-256 of
     every file of each release on PyPI. Only wheels are considered and nothing is installed, so no code of the
-    packages runs."""
+    packages runs. For a Julia runner, see `_lock_julia`."""
     spec = load(runner_id)
     env = spec["environment"]
+    if env["kind"] == "julia":
+        return _lock_julia(spec)
     if env["kind"] != "python":
-        raise SystemExit(f"{runner_id}: lock handles Python environments only")
+        raise SystemExit(f"{runner_id}: lock handles Python and Julia environments only")
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([_python(env["python"]), "-m", "venv", tmp], check=True)
         pip = str(Path(tmp) / "bin" / "pip")
@@ -257,6 +264,8 @@ def environment(runner_id: str, cache: Path = CACHE) -> Path:
     written) is removed and made again."""
     spec = load(runner_id)
     env = spec["environment"]
+    if env["kind"] == "julia":
+        raise SystemExit(f"{runner_id}: its Julia packages are installed in a container only: use --container")
     if env["kind"] != "python":
         raise SystemExit(f"{runner_id}: a {env['kind']} environment is set up by the Validation workflow "
                          f"(see validation/README.md)")
@@ -281,17 +290,21 @@ def environment(runner_id: str, cache: Path = CACHE) -> Path:
 def checkout(spec: dict, cache: Path = CACHE) -> Path:
     """The project's source at the commit named in runner.yaml (fetched once, read-only use)."""
     src = spec["source"]
-    where = cache / "src" / f"{spec['id']}-{src['commit'][:12]}"
+    return _at_commit(cache / "src" / f"{spec['id']}-{src['commit'][:12]}", src["git"], src["commit"], spec["id"])
+
+
+def _at_commit(where: Path, git_url: str, commit: str, runner_id: str) -> Path:
+    """The files of a repository at one commit, in the folder `where` (fetched once)."""
     if not (where / ".git").exists():
         where.mkdir(parents=True, exist_ok=True)
         git = ["git", "-C", str(where), "-c", "advice.detachedHead=false"]
         subprocess.run([*git, "init", "-q"], check=True)
-        subprocess.run([*git, "fetch", "-q", "--depth", "1", src["git"], src["commit"]], check=True)
+        subprocess.run([*git, "fetch", "-q", "--depth", "1", git_url, commit], check=True)
         subprocess.run([*git, "checkout", "-q", "FETCH_HEAD"], check=True)
     head = subprocess.run(["git", "-C", str(where), "rev-parse", "HEAD"], capture_output=True, text=True,
                           check=True).stdout.strip()
-    if head != src["commit"]:
-        raise SystemExit(f"{spec['id']}: the checkout is at {head}, not at {src['commit']}")
+    if head != commit:
+        raise SystemExit(f"{runner_id}: the checkout is at {head}, not at {commit}")
     return where
 
 
@@ -521,7 +534,7 @@ def run_in_parts(runner_id: str, inputs: Path, output: Path, interpreter: str | 
             raise SystemExit(f"{runner_id}: {e}") from None
     parts_dir = output.parent / f"{runner_id}.parts"
     parts_dir.mkdir(parents=True, exist_ok=True)
-    if not container and spec["environment"]["kind"] == "python" and interpreter is None:
+    if not container and spec["environment"]["kind"] != "matlab" and interpreter is None:
         environment(runner_id)  # made once, before the parts start
     elif container:
         container_environment(spec)
@@ -668,11 +681,13 @@ def image(ref: str) -> str:
 def container_environment(spec: dict, cache: Path = CACHE) -> tuple[str, Path]:
     """The runner's image and a virtual environment with exactly the locked packages, made in a container of that
     image (once per lock file and image and, for a project that is built, commit and recipe). Installing wheels runs
-    none of their code. The file `installed`, written last, says that it is complete."""
+    none of their code; for the packages of a Julia runner, see `_install_julia`. The file `installed`, written last,
+    says that it is complete."""
     env = spec["environment"]
     ref = image(env["image"])
-    req = spec["dir"] / env["requirements"]
-    digest = hashlib.sha256(req.read_bytes() + env["image"].encode() + _build_key(spec)).hexdigest()[:12]
+    julia = env["kind"] == "julia"
+    files = b"".join((spec["dir"] / name).read_bytes() for name in (JULIA_FILES if julia else [env["requirements"]]))
+    digest = hashlib.sha256(files + env["image"].encode() + _build_key(spec)).hexdigest()[:12]
     where = (cache / "containers" / f"{spec['id']}-{digest}").resolve()
     venv = where / "venv"
     done = where / "installed"
@@ -680,6 +695,10 @@ def container_environment(spec: dict, cache: Path = CACHE) -> tuple[str, Path]:
         if where.exists():
             shutil.rmtree(where)
         venv.mkdir(parents=True)
+        if julia:
+            _install_julia(spec, ref, venv, cache)
+            done.write_text(ref + "\n", encoding="utf-8")
+            return ref, venv
         mounts = ["-v", f"{venv}:/venv", "-v", f"{spec['dir'].resolve()}:/runner:ro"]
         steps = ["python -m venv /venv",
                  f"/venv/bin/pip install -q --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r /runner/{env['requirements']}"]
@@ -692,6 +711,52 @@ def container_environment(spec: dict, cache: Path = CACHE) -> tuple[str, Path]:
         _docker("run", "--rm", *_downloads(), *mounts, ref, "sh", "-c", " && ".join(steps))
         done.write_text(ref + "\n", encoding="utf-8")
     return ref, venv
+
+
+# Julia's settings in a container. Its packages are in /venv/depot (and those that come with Julia where the last
+# colon stands), the locked environment in /venv/project. The package manager takes them from their repositories,
+# not from Julia's package server, and compiles them only when it is told to.
+JULIA_ENV = {"JULIA_DEPOT_PATH": "/venv/depot:", "JULIA_PROJECT": "/venv/project", "JULIA_PKG_SERVER": "",
+             "JULIA_PKG_PRECOMPILE_AUTO": "0"}
+
+
+def _julia(spec: dict, ref: str, folder: Path, cache: Path, code: str, *options: str) -> None:
+    """Run a statement of Julia's package manager in a container of the runner's image, on the environment in
+    `folder` (/venv), with the registry at the commit that runner.yaml names."""
+    commit = spec["environment"]["registry"]
+    registry = _at_commit(cache / "src" / f"julia-registry-{commit[:12]}", REGISTRY, commit, spec["id"])
+    variables = [x for k, v in JULIA_ENV.items() for x in ("-e", f"{k}={v}")]
+    _docker("run", "--rm", *options, *variables, "-v", f"{folder.resolve()}:/venv",
+            "-v", f"{registry.resolve()}:/venv/depot/registries/General:ro", ref,
+            "julia", "--startup-file=no", "-e", f"import Pkg; {code}")
+
+
+def _install_julia(spec: dict, ref: str, venv: Path, cache: Path) -> None:
+    """Install the packages of a Julia runner's lock file, in two containers. The first fetches them: each from the
+    repository that the registry names, checked against the checksum in the lock file, and the libraries that come
+    with some of them, checked against the checksums in these packages; it runs no build script. The second compiles
+    them, which runs code of theirs, with no network. It leaves out what it cannot compile without the network, a
+    package that the others only need on request (MKL for FFTW.jl)."""
+    (venv / "project").mkdir()
+    for name in JULIA_FILES:
+        shutil.copyfile(spec["dir"] / name, venv / "project" / name)
+    _julia(spec, ref, venv, cache,
+           "Pkg.instantiate(; update_registry=false, allow_build=false, allow_autoprecomp=false)", *_downloads())
+    _julia(spec, ref, venv, cache, "Pkg.precompile()", "--network", "none", "--cap-drop", "ALL",
+           "--security-opt", "no-new-privileges")
+
+
+def _lock_julia(spec: dict, cache: Path = CACHE) -> Path:
+    """Resolve the packages of a Julia runner's Project.toml, which is written by hand, to exact versions of the
+    registry at the commit that runner.yaml names, and write Manifest.toml with the checksum of each. The package
+    manager reads the packages to do this, and runs none of their code."""
+    with tempfile.TemporaryDirectory() as tmp:
+        project = Path(tmp) / "project"
+        project.mkdir()
+        shutil.copyfile(spec["dir"] / "Project.toml", project / "Project.toml")
+        _julia(spec, image(spec["environment"]["image"]), Path(tmp), cache, "Pkg.resolve()", *_downloads())
+        shutil.copyfile(project / "Manifest.toml", spec["dir"] / "Manifest.toml")
+    return spec["dir"] / "Manifest.toml"
 
 
 def _binaries(recipe: dict, cache: Path) -> Path:
@@ -765,7 +830,7 @@ def _built(spec: dict, folder: Path) -> Path:
 def check_container(spec: dict) -> None:
     """Stops for a runner that cannot run in a container (MATLAB)."""
     kind = spec["environment"]["kind"]
-    if kind != "python":
+    if kind == "matlab":
         raise SystemExit(f"{spec['id']}: a {kind} runner is run in the Validation workflow or with "
                          f"--interpreter (see validation/README.md)")
 
@@ -792,8 +857,12 @@ def run_in_container(spec: dict, inputs: Path, cache: Path = CACHE) -> dict:
                   "-v", f"{venv}:/venv:ro", "-v", f"{work}:/out"]
         if uses_source(spec):  # the project's source at the pinned commit, read-only
             mounts += ["-v", f"{checkout(spec, cache).resolve()}:/source:ro"]
-        variables = [x for k, v in CLEAN_ENV.items() for x in ("-e", f"{k}={v}")]
-        command = [part.format(interpreter="/venv/bin/python", source="/source") for part in spec["command"]]
+        named, interpreter = CLEAN_ENV, "/venv/bin/python"
+        if spec["environment"]["kind"] == "julia":  # it can write to the first folder of its path only
+            named = {**CLEAN_ENV, **JULIA_ENV, "JULIA_DEPOT_PATH": "/tmp/depot:/venv/depot:"}
+            interpreter = "julia"
+        variables = [x for k, v in named.items() for x in ("-e", f"{k}={v}")]
+        command = [part.format(interpreter=interpreter, source="/source") for part in spec["command"]]
         _docker("run", "--rm", *LOCKED, *bound, *variables, *mounts, "-w", "/runner", ref, *command, "/inputs",
                 "/out/raw.json")
         return read_raw(work / "raw.json")

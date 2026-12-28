@@ -836,6 +836,82 @@ class RawOutputTest(unittest.TestCase):
             runners.environment("x", self.root)
             self.assertEqual(len(commands), 4)  # complete: used as it is
 
+    def julia(self) -> dict:
+        spec = self.spec()
+        for name in ("Project.toml", "Manifest.toml"):
+            (spec["dir"] / name).write_text(f"# {name}\n", encoding="utf-8")
+        return {**spec, "environment": {"kind": "julia", "image": PINNED, "registry": "1" * 40},
+                "command": ["{interpreter}", "run.jl"]}
+
+    def test_julia_packages_are_compiled_without_a_network(self) -> None:
+        """Fetched in one container, compiled in another one that has no network; an installation that was cut off is
+        made again, a complete one is used as it is."""
+        from lisqm_validation import runners
+        spec, calls = self.julia(), []
+
+        def docker(*args: str, **_) -> None:
+            calls.append(" ".join(args))
+            if len(calls) == 1:
+                raise subprocess.CalledProcessError(1, "docker")
+
+        with mock.patch.object(runners, "_at_commit", return_value=self.root) as registry, \
+                mock.patch.object(runners, "image", return_value="ref"), mock.patch.object(runners, "_docker", docker):
+            with self.assertRaises(subprocess.CalledProcessError):
+                runners.container_environment(spec, self.root)
+            ref, venv = runners.container_environment(spec, self.root)
+            self.assertEqual(registry.call_args.args[1:3], (runners.REGISTRY, "1" * 40))
+            self.assertEqual({p.name for p in (venv / "project").iterdir()}, {"Project.toml", "Manifest.toml"})
+            _, fetch, compile_ = calls
+            self.assertRegex(fetch, r"ref julia --startup-file=no -e import Pkg; Pkg\.instantiate\(.*allow_build=false")
+            self.assertNotIn("--network none", fetch)
+            self.assertRegex(compile_, r"^run --rm --network none --cap-drop ALL .* import Pkg; Pkg\.precompile\(\)$")
+            for call in (fetch, compile_):
+                self.assertIn(f"{venv}:/venv -v {self.root}:/venv/depot/registries/General:ro", call)
+            self.assertEqual(runners.container_environment(spec, self.root), (ref, venv))
+            self.assertEqual(len(calls), 3)
+            (spec["dir"] / "Manifest.toml").write_text("# other versions\n", encoding="utf-8")
+            self.assertNotEqual(runners.container_environment(spec, self.root)[1], venv)
+
+    def test_a_julia_runner_runs_in_a_container_only(self) -> None:
+        from lisqm_validation import runners
+        spec, calls = self.julia(), []
+
+        def docker(*args: str, **_) -> None:
+            calls.append(" ".join(args))
+            out = next(a for a in args if a.endswith(":/out"))
+            (Path(out.removesuffix(":/out")) / "raw.json").write_text('{"values": {}}', encoding="utf-8")
+
+        with mock.patch.object(runners, "load", return_value=spec), \
+                mock.patch.object(runners, "container_environment", return_value=("ref", self.root / "venv")), \
+                mock.patch.object(runners, "_docker", docker):
+            for options in ({}, {"jobs": 2}):
+                with self.assertRaisesRegex(SystemExit, "x: its Julia packages are installed in a container only"):
+                    runners.run("x", self.inputs, self.raw, **options)
+            self.assertEqual(calls, [])
+            runners.run("x", self.inputs, self.raw, container=True)
+        for text in (*runners.LOCKED[:2], "-e JULIA_DEPOT_PATH=/tmp/depot:/venv/depot:", "-e JULIA_PROJECT=/venv/project"):
+            self.assertIn(text, calls[0])
+        self.assertTrue(calls[0].endswith(" ref julia run.jl /inputs /out/raw.json"), calls[0])
+        self.assertEqual(json.loads(self.raw.read_text(encoding="utf-8"))["made"]["how"], f"container {PINNED}")
+
+    def test_the_lock_file_of_a_julia_runner(self) -> None:
+        """Made from Project.toml and the registry at the pinned commit."""
+        from lisqm_validation import runners
+        spec, calls = self.julia(), []
+
+        def docker(*args: str, **_) -> None:
+            calls.append(" ".join(args))
+            project = Path(next(a for a in args if a.endswith(":/venv")).removesuffix(":/venv")) / "project"
+            self.assertEqual([p.name for p in project.iterdir()], ["Project.toml"])
+            (project / "Manifest.toml").write_text("# locked\n", encoding="utf-8")
+
+        with mock.patch.object(runners, "load", return_value=spec), \
+                mock.patch.object(runners, "_at_commit", return_value=self.root), \
+                mock.patch.object(runners, "image", return_value="ref"), mock.patch.object(runners, "_docker", docker):
+            path = runners.lock("x")
+        self.assertEqual((path, path.read_text(encoding="utf-8")), (spec["dir"] / "Manifest.toml", "# locked\n"))
+        self.assertTrue(calls[0].endswith("import Pkg; Pkg.resolve()"), calls[0])
+
     def test_a_build_without_its_marker_is_made_again(self) -> None:
         from lisqm_validation import runners
         spec = self.spec(build={"image": PINNED, "tools": [], "command": ["build", "{out}"]})

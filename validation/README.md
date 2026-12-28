@@ -29,7 +29,7 @@ which allows their use in their original form for the purposes of the standard.
 | `data/validation/results/<runner>.json` | Written by `collect`: the numbers of one runner, the version run, its environment and the run it came from. |
 | `validation/run.py` | The command line of the harness (below). |
 | `validation/lisqm_validation/` | The harness: `signals.py` makes the synthetic signals, `prepare.py` the inputs, `runners.py` the environments and the runs, `collect.py` checks the outputs and writes the results, `status.py` reports runners behind their project's latest release. It never imports a project's code. |
-| `validation/runners/<id>/` | One folder per runner: `runner.yaml`, the locked environment (`requirements.txt`) and the adapter (`run.py`, or `lisqm_run.m` for MATLAB) that calls the project; for a project in Rust, C# or C++ also LISQM's program that the adapter starts, with its build. `octave/` in the folder of a MATLAB runner holds functions of MATLAB for GNU Octave (*MATLAB code in GNU Octave*, below). |
+| `validation/runners/<id>/` | One folder per runner: `runner.yaml`, the locked environment (`requirements.txt`, or `Project.toml` and `Manifest.toml` for Julia) and the adapter (`run.py`, `run.jl` for Julia, or `lisqm_run.m` for MATLAB) that calls the project; for a project in Rust, C# or C++ also LISQM's program that the adapter starts, with its build. `octave/` in the folder of a MATLAB runner holds functions of MATLAB for GNU Octave (*MATLAB code in GNU Octave*, below). |
 | `validation/octave/` | A container of GNU Octave, in which the MATLAB runners are run locally. |
 | `.github/workflows/validation.yml` | The Validation workflow: each runner in its own job, then `collect`, which commits the results. The same steps can be run by hand (*Reproduce a run*, below). |
 
@@ -106,6 +106,11 @@ The projects' code is untrusted, and it runs only as described here.
   runner's direct requirements (`direct` in `runner.yaml`) to exact versions and writes `requirements.txt` with the
   SHA-256 of every wheel of each release on PyPI; nothing is installed and no package code runs. The environment is
   then installed with `pip --require-hashes --only-binary=:all:` (wheels only, so no build script runs).
+- **Julia runners**: `Project.toml` names what the adapter uses, with the version of the project, and `run.py lock <id>`
+  resolves it to exact versions of the commit of Julia's General registry that `runner.yaml` names (`registry`). It
+  writes `Manifest.toml`, with a checksum of each package's files. The packages are installed in containers only: one
+  fetches them from their repositories and checks them, together with the libraries that some of them bring, and runs
+  no build script; the next one compiles them, without network.
 - **Containers** (`--container`, as in the workflow): the packages are installed in a container of the runner's
   image, pinned by digest (`environment.image`). A project that is not published as a package is built from its
   source at the pinned commit in a container of its build image (`environment.build`), with its build tools taken
@@ -160,9 +165,9 @@ their start. GNU Octave 8.4 runs neither SQAT's roughness and fluctuation streng
 
 ## The output of an adapter
 
-An adapter is started as `<interpreter> <adapter> INPUTS OUTPUT` (Python; `<adapter> SOURCE INPUTS OUTPUT` when
-the runner's `command` names `{source}`, the checkout of the project at the pinned commit) or as the MATLAB call in
-`runner.yaml`. It writes one JSON object:
+An adapter is started as `<interpreter> <adapter> INPUTS OUTPUT` (Python and Julia; `<adapter> SOURCE INPUTS OUTPUT`
+when the runner's `command` names `{source}`, the checkout of the project at the pinned commit) or as the MATLAB call
+in `runner.yaml`. It writes one JSON object:
 
 ```json
 {
@@ -211,7 +216,7 @@ python validation/run.py stamp sqat --interpreter matlab # record what made an o
 python validation/run.py compare mosqito                 # its values against the published ones; writes nothing
 python validation/run.py collect mosqito                 # check the output, write the results
 python validation/run.py status                          # runners behind their project's latest release
-python validation/run.py lock mosqito                    # lock a Python runner's environment again
+python validation/run.py lock mosqito                    # lock the environment of a Python or Julia runner again
 ```
 
 `stamp` is only for the Validation workflow, which starts MATLAB through MathWorks' action and not through `run`:
@@ -226,12 +231,12 @@ Anyone can run the implementations on the same inputs and compare their numbers 
 clone of this repository (the commands are run at its root).
 
 **What it needs.** Python 3.13 with the packages of `validation/requirements.txt`, Git, and Docker for the locked
-containers (`--container`) in which the Python runners are run. For the MATLAB runners (SQAT,
+containers (`--container`) in which the Python and Julia runners are run. For the MATLAB runners (SQAT,
 fluctuation-strength-TUe), Docker for the container of GNU Octave, or MATLAB with its Signal Processing Toolbox, or
 GNU Octave 11.1 with its signal package (the packages `octave` and `octave-signal` of Ubuntu 26.04). Without Docker,
 `run` installs the same locked packages in local virtual environments, and soneflow is then built with the
 machine's own Rust toolchain; the runners with a program of LISQM's (deeuu/loudness, Kirin Hypha, Mosqito.NET and
-SoundPalette) run in containers only.
+SoundPalette) and those in Julia (PsychoacousticMetrics.jl, ZwickerLoudnessAudio.jl) run in containers only.
 
 **Where it downloads from.** Each sample file is checked against its SHA-256; the packages, images and sources are
 pinned as described under *Running the code of others safely*.
@@ -242,13 +247,13 @@ pinned as described under *Running the code of others safely*.
 | `standards.iso.org` | The test signals of ISO 532-1 |
 | `raw.githubusercontent.com` | The sound files taken from the repositories of MoSQITo and phonometry |
 | `pypi.org`, `files.pythonhosted.org` | The packages of the harness and of the Python runners, and maturin, which builds soneflow |
-| `github.com` | The source of the projects that are not run from PyPI, among them SQAT, pySQAT and LoudnessModel, at the commits that their `runner.yaml` names (`source`), and KissFFT for SoundPalette |
-| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.11-slim-bookworm` to `python:3.14-slim-bookworm`, whichever the `runner.yaml` names, and, to build the others, `rust:1.97.0-slim-bookworm` (soneflow, Kirin Hypha), `gcc:14-bookworm` (SoundPalette) and `ubuntu:26.04` (deeuu/loudness, GNU Octave); when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
+| `github.com` | The source of the projects that are not run from PyPI, among them SQAT, pySQAT and LoudnessModel, at the commits that their `runner.yaml` names (`source`), and KissFFT for SoundPalette; Julia's registry of packages, and the packages and libraries of the Julia runners (also from `api.github.com`) |
+| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.11-slim-bookworm` to `python:3.14-slim-bookworm`, whichever the `runner.yaml` names, and, to build the others, `rust:1.97.0-slim-bookworm` (soneflow, Kirin Hypha), `gcc:14-bookworm` (SoundPalette) and `ubuntu:26.04` (deeuu/loudness, GNU Octave), and `julia:1.12.7-bookworm` for the Julia runners; when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
 | `index.crates.io`, `static.crates.io` | The Rust crates that the `Cargo.lock` of soneflow and of Kirin Hypha lists |
 | `mcr.microsoft.com`, `api.nuget.org` | The .NET SDK (`dotnet/sdk:8.0-bookworm-slim`) and the packages that Mosqito.NET is built with |
 | `archive.ubuntu.com`, `security.ubuntu.com` | The packages of Ubuntu with GNU Octave, and those that deeuu/loudness is built with |
 
-In their containers, the Python adapters themselves run without network.
+In their containers, the adapters themselves run without network.
 
 **Disk space**, measured after runs of every runner:
 
@@ -331,6 +336,10 @@ Then, for the maintainers only:
      name of the `program` that it leaves in `{out}`. The adapter starts the program that is beside its interpreter; the
      program reads the signal from its standard input (Pa, 64-bit floats) and prints the runtime and the value as JSON.
      Copy the folder of Kirin Hypha (Rust), Mosqito.NET (C#) or SoundPalette (C++).
+   - A Julia runner has a `Project.toml` with the packages that its adapter uses and the version of the project's
+     package (`"=0.5.0"`), and names the image of Julia and the commit of the registry; the version in the registry
+     must have the files of the `commit` in `source`: its `git-tree-sha1` in the registry is
+     `git rev-parse <commit>^{tree}` in the project's repository.
    - A MATLAB runner names its release of MATLAB (`release`) and the toolboxes to install with it (`products`, as
      MathWorks' `setup-matlab` action spells them, such as `Signal_Processing_Toolbox`).
    - `jobs` is the number of parts that a long run makes at a time (*How a run is made*, step 2); leave it out

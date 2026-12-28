@@ -125,8 +125,9 @@ def main() -> None:
             print(runners.lock(r))
     if args.command in ("run", "all"):
         for r in chosen:
-            if args.command == "all" and runners.load(r)["environment"]["kind"] != "python":
-                print(f"{r}: skipped here ({runners.load(r)['environment']['kind']} runs in the workflow)")
+            kind = runners.load(r)["environment"]["kind"]
+            if args.command == "all" and kind != "python" and not (kind == "julia" and args.container):
+                print(f"{r}: skipped here ({kind} runs in the workflow)")
                 continue
             raw = raw_output(args.raw, r, chosen)
             named = runners.load(r).get("jobs")  # a runner that names its jobs runs in parts, also one at a time

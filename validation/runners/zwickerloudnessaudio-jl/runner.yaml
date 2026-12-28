@@ -1,0 +1,22 @@
+# ZwickerLoudnessAudio.jl, run by LISQM (validation/README.md). It computes the third-octave levels of a sound, and
+# calls ZwickerLoudness.jl for the loudness. A package of Julia's General registry: the version there has the files of
+# the commit named here.
+project: zwickerloudnessaudio-jl
+version: "0.3.0"
+source:
+  git: https://github.com/slink/ZwickerLoudnessAudio.jl
+  ref: v0.3.0
+  commit: 3619396a753efc8b3dc81b4f01f8010254ae6555
+environment:
+  kind: julia
+  # The container in which the packages are installed and the adapter is run.
+  image: julia:1.12.7-bookworm@sha256:709daad7eccdb0363b080df203601988cff8c6a9581162668b76804cca407888
+  # The commit of Julia's General registry (JuliaRegistries/General) that Manifest.toml was made from.
+  registry: 1f8dfe7fd8b6542e260aaa752582244b9a69602d
+command: ["{interpreter}", "--startup-file=no", "run.jl"]
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N: loudness_zwst(signal, fs; field_type=field).loudness
+      N_t: loudness_zwtv(signal, fs; field_type=field).loudness_over_time

@@ -1,0 +1,37 @@
+# PsychoacousticMetrics.jl, run by LISQM (validation/README.md). A package of Julia's General registry: the version
+# there has the files of the commit named here.
+project: psychoacousticmetrics-jl
+version: "0.5.0"
+source:
+  git: https://github.com/slink/PsychoacousticMetrics.jl
+  ref: v0.5.0
+  commit: 123b4c1917a6a5d23ca0180e3ee23585efff93f5
+environment:
+  kind: julia
+  # The container in which the packages are installed and the adapter is run.
+  image: julia:1.12.7-bookworm@sha256:709daad7eccdb0363b080df203601988cff8c6a9581162668b76804cca407888
+  # The commit of Julia's General registry (JuliaRegistries/General) that Manifest.toml was made from.
+  registry: 1f8dfe7fd8b6542e260aaa752582244b9a69602d
+command: ["{interpreter}", "--startup-file=no", "run.jl"]
+jobs: 4
+metrics:
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      S: sharpness(loudness_zwst(signal, fs; field_type=field))
+  roughness-daniel-weber:
+    reference: daniel-weber-1997
+    calls:
+      R_t: roughness_dw(signal, fs).roughness_over_time
+  fluctuation-strength-osses:
+    reference: osses-2016
+    calls:
+      FS_t: fluctuation_strength_osses(signal, fs).fluctuation_strength_over_time
+  psychoacoustic-annoyance--widmann-1992:
+    reference: widmann-1992
+    calls:
+      PA: psychoacoustic_annoyance_widmann(signal, fs, loudness_zwtv(signal, fs; field_type=field)).pa
+notes:
+  - >-
+    The loudness comes from ZwickerLoudnessAudio.jl 0.3.0, as in the package's README: it is no dependency of
+    PsychoacousticMetrics.jl, whose functions take the loudness that ZwickerLoudness.jl computes from band levels.
