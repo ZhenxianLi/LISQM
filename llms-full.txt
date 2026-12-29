@@ -128,6 +128,7 @@ Projects whose code could not be opened, for example because the repository need
 - [Independent validation](https://zhenxianli.github.io/LISQM/validation.md): LISQM's own runs of the implementations on the same sound samples; ideas and sound samples are welcome
 - [Zwicker loudness, ISO 532-1:2017: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.md): 12 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.json)
 - [Zwicker loudness, Chalupper & Fastl (2002): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--chalupper-fastl-2002.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--chalupper-fastl-2002.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--chalupper-fastl-2002.json)
+- [Zwicker loudness, DIN 45631:1991: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--din-45631-1991.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--din-45631-1991.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--din-45631-1991.json)
 - [Sharpness, DIN 45692:2009: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/sharpness.md): 9 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/sharpness.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/sharpness.json)
 - [Sharpness, Fastl & Zwicker (2007): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/sharpness--fastl-zwicker-2007.md): 1 implementation, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/sharpness--fastl-zwicker-2007.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/sharpness--fastl-zwicker-2007.json)
 - [Tonality (Aures): results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/tonality-aures.md): 5 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/tonality-aures.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/tonality-aures.json)
@@ -479,6 +480,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - [zwickerloudness](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-sourceforge.html), DIN 45631:1991: own tests only
   - Ported or adapted from BASIC program of DIN 45631 (Zwicker et al., 1991).
   - The documentation in the release archive says that tests with "classical cases", such as the included test WAV files, "seems to give correct results", and invites users to compare the output with that of the original BASIC program.
+  - **Run by LISQM:** 29 December 2026, zwickerloudness 020, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: N +43.91 %. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--din-45631-1991.html).
 - [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) (via ZwickerLoudness.jl), ISO 532-1:2017 (stationary, from a waveform or WAV file): standard or paper data
   - ISO 532-1 Annex B signals 2–5, synthesised in-process, are within the standard's ±5 % (+2.9 %, +3.6 %, +0.5 % and +2.6 % per the README).
 - [ZwickerLoudnessAudio.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html) (via ZwickerLoudness.jl), ISO 532-1:2017 (time-varying, from a waveform or WAV file at 48 kHz): standard or paper data; also compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (its source)
@@ -530,6 +532,14 @@ LISQM ran 2 implementations of Chalupper & Fastl (2002) on the same 200 sound sa
 Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the model.
 
 [Every value, the charts and the settings](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--chalupper-fastl-2002.html)
+
+### DIN 45631:1991
+
+LISQM ran one implementation of DIN 45631:1991 on 200 sound samples, on 29 December 2026.
+
+[zwickerloudness](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-sourceforge.html) 020 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+
+[Every value and the settings](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--din-45631-1991.html)
 
 ## Before you compare numbers
 
@@ -6345,6 +6355,7 @@ Console program in C, for BSD, Linux and Windows, that calculates the loudness o
 - **Maintainers:** V. Portet
 - **AI assistance:** not stated
 - **How to cite:** The project does not say how to cite it. Cite the repository with the version or commit you used.
+- **Run by LISQM:** version 020, 29 December 2026: [Zwicker loudness, DIN 45631:1991](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--din-45631-1991.html)
 - **Entry checked:** 2026-10-08
 
 ## What it implements
@@ -6355,11 +6366,12 @@ Console program in C, for BSD, Linux and Windows, that calculates the loudness o
 
 ## How it was validated
 
-As reported by the project; LISQM has not run the code. Two implementations that agree can still share the same error.
+As reported by the project. Where LISQM has run the code itself, the result of its run follows, set apart ([independent validation](https://zhenxianli.github.io/LISQM/validation.html)). Two implementations that agree can still share the same error.
 
 - [Zwicker loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-zwicker.html), DIN 45631:1991: own tests only
   - Ported or adapted from BASIC program of DIN 45631 (Zwicker et al., 1991).
   - The documentation in the release archive says that tests with "classical cases", such as the included test WAV files, "seems to give correct results", and invites users to compare the output with that of the original BASIC program.
+  - **Run by LISQM:** 29 December 2026, zwickerloudness 020, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: N +43.91 %. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--din-45631-1991.html).
 
 ## Project map
 
