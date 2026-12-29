@@ -777,16 +777,16 @@ metrics:
         defines 1 sone, where it gives 1.0000 at 32 kHz
         ([`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L44-L56)).
       - >-
-        tv2018 filters the signal with coefficients from a file, for the outer and the middle ear
+        iso532-3 (tv2018.m) filters the signal with coefficients from a file, for the outer and the middle ear
         ([`SoundField2Cochlea.m`](https://github.com/js2251/iso532-3/blob/8acf77ae98e866e7320c17230015596839fd7540/TVL%202018/tv2018/SoundField2Cochlea.m#L1-L9));
         they make a tone of 20 Hz weaker by 33.9 dB and one of 50 Hz by 18.1 dB. phonometry computes its filter from
         the table of the standard
         ([`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L805-L826)):
-        39.3 dB and 18.5 dB. LISQM ran a copy of phonometry with the filter of tv2018: STLmax of the 20 Hz tone is
-        then that of tv2018 within 0.4 %, and otherwise 12 % lower.
+        39.3 dB and 18.5 dB. LISQM ran a copy of phonometry with the filter of tv2018.m: its STLmax of the 20 Hz tone
+        is then that of tv2018.m within 0.4 %, and otherwise 12 % lower.
       - >-
         The short-term loudness of a sound that is cut off can rise at its very end. For a signal of a whole number of
-        milliseconds tv2018 gives one value more than phonometry, that of the time at which the signal ends
+        milliseconds tv2018.m gives one value more than phonometry, that of the time at which the signal ends
         ([`FilteredSignal2MonauralInstantaneousSpecificLoudness.m`](https://github.com/js2251/iso532-3/blob/8acf77ae98e866e7320c17230015596839fd7540/TVL%202018/tv2018/FilteredSignal2MonauralInstantaneousSpecificLoudness.m#L36),
         [`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L905-L916)).
         STLmax of three samples differs by more than 3 % for this reason: by 5.6 % for the combustion-engine vehicle
