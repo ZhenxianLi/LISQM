@@ -10,12 +10,17 @@ name: Validation
 #   collect  runs no project code: it checks each JSON file, keeps only the numbers that the settings ask for,
 #            and commits the results. The website shows them from its next build. An output that is refused keeps
 #            the previous results of its runner and fails the job at its end, after the others are committed.
+# With from_run, the outputs that an earlier run has made and kept (30 days) are collected, and nothing is run.
 
 on:
   workflow_dispatch:
     inputs:
       runners:
         description: "Runner ids, separated by spaces (empty: every runner)"
+        type: string
+        default: ""
+      from_run:
+        description: "Number of an earlier run: collect the outputs that it kept, run nothing (empty: run)"
         type: string
         default: ""
   # Once a month (the owner turns this on):
@@ -66,6 +71,7 @@ jobs:
 
   run:
     needs: prepare
+    if: ${{ !inputs.from_run }}
     name: run ${{ matrix.runner.id }}
     runs-on: ubuntu-24.04
     # The runners with many metrics take hours; they run in parts, as many at a time as their runner.yaml says (jobs).
@@ -134,6 +140,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+      actions: read # the outputs of an earlier run (from_run)
     outputs:
       committed: ${{ steps.commit.outputs.committed }}
     steps:
@@ -155,17 +162,28 @@ jobs:
           path: ${{ runner.temp }}/inputs
 
       - uses: actions/download-artifact@v8
+        if: ${{ !inputs.from_run }}
         with:
           pattern: raw-*
           path: ${{ runner.temp }}/raw
+
+      - uses: actions/download-artifact@v8
+        if: ${{ inputs.from_run }}
+        with:
+          pattern: raw-*
+          path: ${{ runner.temp }}/raw
+          run-id: ${{ inputs.from_run }}
+          github-token: ${{ github.token }}
 
       - name: Check and collect the results
         id: collect
         # Only the runners of this run, each from its own artifact; collect reads JSON and runs no project code. It
         # writes nothing when it refuses an output: the loop goes on, and the last step of the job fails. The
-        # download gives each artifact a folder of its own, but unpacks a single one into raw/ itself.
+        # download gives each artifact a folder of its own, but unpacks a single one into raw/ itself. The results
+        # name the run that made them.
         env:
           RUNNERS: ${{ needs.prepare.outputs.runners }}
+          FROM_RUN: ${{ inputs.from_run }}
         run: |
           {
             echo "## Results"
@@ -177,7 +195,7 @@ jobs:
             [ -d "$raw" ] || raw="$RUNNER_TEMP/raw"
             if [ ! -f "$raw/$id.json" ]; then
               echo "- $id: no output (the run failed; see its job)" >> "$GITHUB_STEP_SUMMARY"
-            elif python validation/run.py collect "$id" --inputs "$RUNNER_TEMP/inputs" --raw "$raw"; then
+            elif GITHUB_RUN_ID="${FROM_RUN:-$GITHUB_RUN_ID}" python validation/run.py collect "$id" --inputs "$RUNNER_TEMP/inputs" --raw "$raw"; then
               echo "- $id: collected" >> "$GITHUB_STEP_SUMMARY"
             else
               refused="$refused $id"
@@ -195,6 +213,10 @@ jobs:
 
       - name: Commit the results
         id: commit
+        # The generated files that the build has changed are not committed here. They are dropped before the results
+        # are put on top of commits pushed in the meantime, as git does not rebase over changed files.
+        env:
+          FROM_RUN: ${{ inputs.from_run }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -206,12 +228,12 @@ jobs:
           {
             echo "Validation results: $(date -u +%F)"
             echo
-            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/${FROM_RUN:-$GITHUB_RUN_ID}"
             echo
             git diff --cached --name-only | sed 's/^/- /'
           } > "$RUNNER_TEMP/message.txt"
           git commit -F "$RUNNER_TEMP/message.txt"
-          git push || { git pull --rebase origin "$GITHUB_REF_NAME" && git push; } || exit 1
+          git push || { git reset -q --hard && git pull --rebase origin "$GITHUB_REF_NAME" && git push; } || exit 1
           echo "committed=true" >> "$GITHUB_OUTPUT"
 
       - name: Fail when an output was refused

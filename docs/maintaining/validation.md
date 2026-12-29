@@ -75,6 +75,9 @@ Before results are published for the first time, or when they change by more tha
   metric and edition), then each runner that has an implementation of it lists it.
 - A row that cannot be run, or is not run on purpose: its reason goes under `not_run` in `settings.yaml`, so that
   the Validation page lists no row without one.
+- When the runs of the workflow were made but their results were not committed, nothing has to be computed again: start
+  it with the same `runners` and, as `from_run`, the number of that run (in its address). It keeps the outputs of a run
+  for 30 days.
 
 ## To turn on with the owner
 
