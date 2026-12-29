@@ -11,7 +11,8 @@ quantities = {
     'tonality-ecma-418-2', 'T'
     'sharpness', 'S'
     'psychoacoustic-annoyance--widmann-1992', 'PA'};
-lisqm_samples(inputs, output, quantities, @value, {'signal', 'audio', 'dsp', 'stats'}, 4);
+% The functions for ECMA-418-2 need several gigabytes for a long sound: those of more than 5 s are run one by one.
+lisqm_samples(inputs, output, quantities, @value, {'signal', 'audio', 'dsp', 'stats'}, 4, 5);
 end
 
 function [v, done] = value(entry, ~, x, fs, s, done)

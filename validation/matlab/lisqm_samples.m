@@ -1,4 +1,4 @@
-function lisqm_samples(inputs, output, quantities, value, toolboxes, workers)
+function lisqm_samples(inputs, output, quantities, value, toolboxes, workers, longest)
 % Runs the adapter of a MATLAB runner on every sample and writes its output as JSON (validation/README.md, "The output
 % of an adapter"). It is called from the runner's lisqm_run.m, in MATLAB and in GNU Octave.
 %   inputs      folder with manifest.json and the prepared WAV files (sound pressure in Pa, 48 kHz)
@@ -11,7 +11,9 @@ function lisqm_samples(inputs, output, quantities, value, toolboxes, workers)
 %               empty struct at the start of each sample, keeps what several quantities share
 %   toolboxes   the toolboxes to name in the output, as `ver` names their folders ({'signal'})
 %   workers     how many samples are run at a time in MATLAB, each in a process of its own (1: one after the other)
+%   longest     optional: samples of more than this many seconds are run one after the other, for the memory they need
 
+if nargin < 7, longest = Inf; end
 octave = exist('OCTAVE_VERSION', 'builtin') ~= 0;
 manifest = jsondecode(fileread(fullfile(inputs, 'manifest.json')));
 samples = manifest.samples;
@@ -26,19 +28,18 @@ values = cell(size(quantities, 1), numel(samples));  % one row per quantity, one
 errors = values;
 for workers = unique([quantities{:, 3}], 'stable')
     rows = find([quantities{:, 3}] == workers);
-    if octave || workers == 1
-        for k = 1:numel(samples)
-            [values(rows, k), errors(rows, k)] = one_sample(inputs, samples{k}, quantities(rows, :), value);
-        end
-        continue
+    alone = octave | workers == 1 | reshape(cellfun(@(s) s.duration, samples) > longest, 1, []);
+    for k = find(alone)
+        [values(rows, k), errors(rows, k)] = one_sample(inputs, samples{k}, quantities(rows, :), value);
     end
+    if all(alone), continue; end
     cluster = parcluster();  % the default: processes on this machine
     cluster.NumWorkers = workers;
     pool = parpool(cluster, workers);
-    [v, e] = at_a_time(pool, inputs, samples, quantities(rows, :), value);
+    [v, e] = at_a_time(pool, inputs, samples(~alone), quantities(rows, :), value);
     delete(pool);
-    values(rows, :) = [v{:}];
-    errors(rows, :) = [e{:}];
+    values(rows, ~alone) = [v{:}];
+    errors(rows, ~alone) = [e{:}];
 end
 
 % JSON written by hand: the same in MATLAB and Octave, with every digit of each value.
