@@ -1358,6 +1358,13 @@ not_run:
     projects: [amt]
     references: [moore-1997]
   - text: >-
+      `glasberg2002` of the Auditory Modeling Toolbox 1.6.0 gave almost no loudness on the four samples that LISQM
+      tried it on, such as less than 10⁻¹⁴ sone for the tone of 1 kHz at 60 dB. It compares the excitation in Pa² with thresholds that
+      are relative to 20 µPa ([`glasberg2002.m`](https://sourceforge.net/p/amtoolbox/code/ci/1.6.0/tree/models/glasberg2002.m#l201)),
+      and its header marks the function "Verification: Untrusted". It is not run on the other samples.
+    projects: [amt]
+    references: [glasberg-moore-2002]
+  - text: >-
       These functions give the loudness over time, and no loudness of the whole signal as a stationary sound, which is
       compared here. They are run under Glasberg and Moore (2002).
     projects: [aarae, psysound3]

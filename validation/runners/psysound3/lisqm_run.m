@@ -23,6 +23,7 @@ quantities = {
     'loudness-moore-glasberg-time-varying--glasberg-moore-2002', 'LTL_t'
     'loudness-moore-glasberg-time-varying--glasberg-moore-2002', 'STL_t'};
 lisqm_samples(inputs, output, quantities, @(varargin) value(inputs, varargin{:}), {'signal'}, 4);
+rmpath(folder, parts{:});
 rmdir(folder, 's');
 end
 

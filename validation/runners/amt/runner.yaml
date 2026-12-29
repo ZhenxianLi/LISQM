@@ -1,4 +1,4 @@
-# The Auditory Modeling Toolbox, run by LISQM (validation/README.md). The adapter lisqm_run.m calls the models below on
+# The Auditory Modeling Toolbox, run by LISQM (validation/README.md). The adapter lisqm_run.m calls moore2016 on
 # every input.
 project: amt
 version: "1.6.0"
@@ -23,17 +23,9 @@ environment:
 call: lisqm_run('{inputs}', '{output}', '{source}')
 notes:
   - >-
-    The signal is passed in Pa. glasberg2002 resamples it to 32 kHz itself; moore2016 takes only 32 kHz, so that its
-    input is resampled with MATLAB's resample.
-  - >-
-    glasberg2002 makes four arrays of 149 by 1025 numbers for each millisecond of the signal, about 5 GB for a second.
-    It is run on the samples of up to 2.6 s, for which the 16 GB of the workflow's machine are enough.
+    The signal is passed in Pa, as moore2016 asks for it, and resampled with MATLAB's resample to the 32 kHz that it
+    takes.
 metrics:
-  loudness-moore-glasberg-time-varying--glasberg-moore-2002:
-    reference: glasberg-moore-2002
-    calls:
-      LTL_t: glasberg2002(x, fs).LTL
-      STL_t: glasberg2002(x, fs).STL
   loudness-moore-glasberg-time-varying--moore-2016:
     reference: moore-2016
     calls:

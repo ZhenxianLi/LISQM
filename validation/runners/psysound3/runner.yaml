@@ -7,9 +7,11 @@ source:
   commit: f4f95d2d1c69da8894ed3ef694d4077888609ed7
 environment:
   # MATLAB, as the code is written for it (its class folders are not read by GNU Octave), with the Signal Processing
-  # Toolbox. The Parallel Computing Toolbox is the adapter's: it runs four samples at a time.
+  # Toolbox. The Parallel Computing Toolbox is the adapter's: it runs four samples at a time. From R2025a on, MATLAB
+  # stops with an error where two of the analysers build a range from operands that are not scalars (LoudnessCF and
+  # RoughnessDW: "Colon operands must be real scalars"); R2024b is the last release that runs them.
   kind: matlab
-  release: R2021a
+  release: R2024b
   products: [Signal_Processing_Toolbox, Statistics_and_Machine_Learning_Toolbox, Parallel_Computing_Toolbox]
   shared: true
 call: lisqm_run('{inputs}', '{output}', '{source}')

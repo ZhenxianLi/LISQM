@@ -5,39 +5,21 @@ function lisqm_run(inputs, output, source)
 % archive named in runner.yaml. The raw values are written to OUTPUT as JSON.
 addpath(fullfile(pwd, '..', '..', 'matlab'));
 addpath(fullfile(source, 'amtoolbox-1.6.0'));
-% The last column says how many samples are run at a time: glasberg2002 needs the memory of the whole machine.
 quantities = {
-    'loudness-moore-glasberg-time-varying--moore-2016', 'LTL_t', 4
-    'loudness-moore-glasberg-time-varying--moore-2016', 'STL_t', 4
-    'loudness-moore-glasberg-time-varying--glasberg-moore-2002', 'LTL_t', 1
-    'loudness-moore-glasberg-time-varying--glasberg-moore-2002', 'STL_t', 1};
+    'loudness-moore-glasberg-time-varying--moore-2016', 'LTL_t'
+    'loudness-moore-glasberg-time-varying--moore-2016', 'STL_t'};
 lisqm_samples(inputs, output, quantities, @value, {'signal', 'stats'}, 4);
 end
 
-function [v, done] = value(entry, quantity, x, fs, ~, done)
+function [v, done] = value(~, quantity, x, fs, ~, done)
 persistent started  % once in each process
 if isempty(started)
     amt_start('silent');
     started = true;
 end
-if ~isfield(done, entry_name(entry))
-    if strcmp(entry, 'loudness-moore-glasberg-time-varying--moore-2016')
-        [series.STL_t, series.LTL_t] = moore2016(resample(x, 32000, fs));
-    else
-        % Four arrays of 149 filters by 1025 frequencies for each millisecond.
-        if 4 * 8 * 149 * 1025 * ceil(1000 * numel(x) / fs) > 13e9
-            error(['glasberg2002 needs about 5 GB of memory for each second of sound: for this one more than the ' ...
-                   '16 GB of the machine']);
-        end
-        results = glasberg2002(x, fs);
-        series = struct('LTL_t', results.LTL, 'STL_t', results.STL);
-    end
-    done.(entry_name(entry)) = series;
+if ~isfield(done, 'LTL_t')
+    [done.STL_t, done.LTL_t] = moore2016(resample(x, 32000, fs));
 end
-v = done.(entry_name(entry)).(quantity);
+v = done.(quantity);
 v = v(:)';
-end
-
-function name = entry_name(entry)
-name = strrep(entry, '-', '_');
 end
