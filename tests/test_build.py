@@ -3,6 +3,7 @@ Markdown twin, structured data parses, and the README markers are intact."""
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import html
 import io
@@ -86,6 +87,13 @@ class BuildTest(unittest.TestCase):
         parser = _Links()
         parser.feed(page.read_text(encoding="utf-8"))
         return parser
+
+    def test_no_function_is_defined_twice(self) -> None:
+        """A second function of the same name would silently take the place of the first one in its module."""
+        for path in sorted((ROOT / "scripts").rglob("*.py")):
+            names = [n.name for n in ast.parse(path.read_text(encoding="utf-8")).body
+                     if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
+            self.assertEqual(sorted(names), sorted(set(names)), path.name)
 
     def test_every_metric_and_project_has_a_page(self) -> None:
         for m in self.index.metrics:

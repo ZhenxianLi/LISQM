@@ -902,9 +902,9 @@ class RunsTest(unittest.TestCase):
             elif len(r["runs"]) > 1:
                 hint = f'phone-only">Scroll the table sideways for {describe.join_words(names[1:])}.</p>'
                 self.assertGreaterEqual(page.count(hint), 2, mid)
-        self.assertEqual(render_html._breakable('<a href="NumpyLibforPsychoAcoustic">NumpyLibforPsychoAcoustic</a> x'),
+        self.assertEqual(render_html._breakable_names('<a href="NumpyLibforPsychoAcoustic">NumpyLibforPsychoAcoustic</a> x'),
                          '<a href="NumpyLibforPsychoAcoustic">Numpy<wbr>Libfor<wbr>Psycho<wbr>Acoustic</a> x')
-        self.assertEqual(render_html._breakable("<b>SoundPalette</b>"), "<b>SoundPalette</b>")
+        self.assertEqual(render_html._breakable_names("<b>SoundPalette</b>"), "<b>SoundPalette</b>")
 
     def test_runs_follow_what_the_projects_report(self) -> None:
         """On a metric page, each run comes after the project's own statement, set apart; a metric that LISQM has

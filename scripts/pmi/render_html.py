@@ -1845,7 +1845,7 @@ def _summary_cell(x: dict | None, q: dict, sign: bool = True, link: str = "") ->
     return f"<td>{text}</td>"
 
 
-def _breakable(html: str) -> str:
+def _breakable_names(html: str) -> str:
     """Long names (PsychoacousticParametersMeasurer) that may break between their words, so that on a phone the names
     of a table leave room for its numbers. Tags and attributes stay as they are."""
     return re.sub(r"(?<=>)[^<>]{17,}(?=<)", lambda m: re.sub(r"(?<=[a-z])(?=[A-Z])", "<wbr>", m.group(0)), html)
@@ -1866,7 +1866,7 @@ def _against_median(path: str, r: dict, cls: str = "summary") -> str:
     rows = []
     for run in r["runs"]:
         cells = "".join(_summary_cell(run["summary"].get(q["id"]), q) for q in qs)
-        rows.append(f'<tr><th scope="row">{_breakable(_project_link(path, run["project"]))} <span class="unit">'
+        rows.append(f'<tr><th scope="row">{_breakable_names(_project_link(path, run["project"]))} <span class="unit">'
                     f'{esc(run["result"]["version"])}</span></th>{cells}</tr>')
     return (f'{_sideways([q["name"] for q in qs])}<div class="table-wrap"><table class="grid {cls}"><thead><tr>'
             f'<td></td>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
@@ -1894,7 +1894,7 @@ def _pairs_table(path: str, r: dict, links: bool = False) -> str:
                 cells.append(_summary_cell(x, q, link=link))
             names = (f'<th scope="row" title="{esc(run_name(b))} against {esc(run_name(a))}">'
                      f'{esc(b["project"]["name"])} <span class="muted">against</span> {esc(a["project"]["name"])}</th>')
-            rows.append(f'<tr>{_breakable(names)}{"".join(cells)}</tr>')
+            rows.append(f'<tr>{_breakable_names(names)}{"".join(cells)}</tr>')
     table = (f'{_sideways([q["name"] for q in qs])}<div class="table-wrap"><table class="grid summary pairs"><thead>'
              f'<tr><td></td>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
     if len(rows) <= MANY_PAIRS:
@@ -1932,7 +1932,7 @@ def _checks_table(path: str, r: dict, sid: str) -> str:
                          f'<br><span class="small"><span class="outside">✗</span> {outside} outside the '
                          "tolerance</span>")
             cells.append(f"<td>{text}</td>")
-        rows.append(f'<tr><th scope="row">{_breakable(_project_link(path, run["project"]))} <span class="unit">'
+        rows.append(f'<tr><th scope="row">{_breakable_names(_project_link(path, run["project"]))} <span class="unit">'
                     f'{esc(run["result"]["version"])}</span></th>{"".join(cells)}</tr>')
     return (f'{_sideways([q["name"] for q in qs])}<div class="table-wrap"><table class="grid summary checks"><thead>'
             f'<tr><td></td>{"".join(head)}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
