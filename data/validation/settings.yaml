@@ -136,6 +136,11 @@ metrics:
       - >-
         Each implementation's loudness over time, for normal hearing and with its defaults otherwise. N5, N50 and Nmax are
         computed by LISQM from the loudness-time series, the same way for all.
+    samples:
+      leave_out: [iso-532-1-ts15]
+      text: >-
+        Not run on the sample for a diffuse sound field (test signal 15 of ISO 532-1), as the implementations have no
+        setting for one.
     quantities:
       - id: N5
         name: N5
@@ -1340,17 +1345,32 @@ not_run:
     projects: [sqat]
     references: [ecma-418-2-ed3]
   - text: >-
-      `tv2018` of iso532-3 is MATLAB code that draws a figure at every call
-      ([the line](https://github.com/js2251/iso532-3/blob/8acf77ae98e866e7320c17230015596839fd7540/tv2018.m#L53)), and
-      the GNU Octave in which LISQM tried it has no graphics; the computation itself took about 45 s for one second of a
-      pure tone and 3 minutes for one second of noise, which would be more than a day for the samples. It waits for a run
-      in MATLAB by the Validation workflow.
-    projects: [js2251-iso532-3]
+      Not computed from a sound: `chen2011` of the Auditory Modeling Toolbox takes the frequencies and the levels of the
+      components of a spectrum, not a signal
+      ([`chen2011.m`](https://sourceforge.net/p/amtoolbox/code/ci/1.6.0/tree/models/chen2011.m)).
+    projects: [amt]
+    references: [chen-2011]
   - text: >-
-      MATLAB code, some of it also for GNU Octave or with ports to Python beside it, for which no runner is
-      written yet. Runs in MATLAB are made by the Validation workflow.
-    projects: [aarae, amt, haw-specific-loudness, ita-toolbox, psysound3, rapid-loudness-sharpness,
-               refmap-psychoacoustics]
+      These functions give the loudness over time, and no loudness of the whole signal as a stationary sound, which is
+      compared here. They are run under Glasberg and Moore (2002).
+    projects: [aarae, psysound3]
+    references: [moore-1997]
+  - text: >-
+      Not computed from a sound: the functions `morePA` and `diPA` of refmap-psychoacoustics take the values of loudness,
+      sharpness, roughness, fluctuation strength and tonality, not a signal
+      ([`psych_annoy.py`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/refmap_psychoacoustics/metrics/psych_annoy.py#L127)).
+    projects: [refmap-psychoacoustics]
+    references: [more-2010, di-2016]
+  - text: >-
+      MATLAB code in the GitLab of RWTH Aachen University, which could not be reached for these runs: since 22 December
+      2026 the university asks for a connection through its own network when its services do not answer
+      ([its message](https://maintenance.itc.rwth-aachen.de/ticket/status/messages/487/show_incident/30487?locale=en)).
+      The toolbox will be run when its repository can be fetched again.
+    projects: [ita-toolbox]
+  - text: >-
+      MATLAB code on MATLAB File Exchange, which gives the files only to users who are signed in, so that the Validation
+      workflow cannot fetch them. No runner is written for it yet.
+    projects: [rapid-loudness-sharpness]
   - text: >-
       Not computed from a sound: the functions of ZwickerLoudness.jl take third-octave band levels, and its README says
       that they do not accept an audio signal

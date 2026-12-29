@@ -36,8 +36,9 @@ on:
 permissions:
   contents: read
 
+# One run at a time, as each can commit results. A trial commits nothing and waits for no other run.
 concurrency:
-  group: validation
+  group: validation${{ inputs.samples && github.run_id || '' }}
   cancel-in-progress: false
 
 jobs:
