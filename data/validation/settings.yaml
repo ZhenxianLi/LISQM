@@ -159,43 +159,6 @@ metrics:
         unit: sone
         from: {series: N_t, statistic: max}
         text: Maximum of the loudness over time.
-  - metric: loudness-zwicker
-    id: loudness-zwicker--din-45631-1991
-    reference: din-45631-1991
-    settings:
-      - Free sound field, except for the samples that name a diffuse field (test signal 15 of ISO 532-1).
-      - The whole signal as one stationary sound, with the defaults of the implementation otherwise.
-    quantities:
-      - id: N
-        name: N
-        unit: sone
-        text: Total loudness of the whole signal, as a stationary sound.
-  - metric: loudness-zwicker
-    id: loudness-zwicker--din-45631-a1-2010
-    reference: din-45631-a1-2010
-    settings:
-      - Free sound field, except for the samples that name a diffuse field (test signal 15 of ISO 532-1).
-      - >-
-        The implementation's loudness over time, with its defaults otherwise. N5, N50 and Nmax are computed by LISQM from
-        the loudness-time series, as for ISO 532-1.
-    quantities:
-      - id: N5
-        name: N5
-        unit: sone
-        from: {series: N_t, statistic: percentile, percentile: 95}
-        text: >-
-          Percentile loudness: the value exceeded 5 % of the time (the 95th percentile of the loudness over time, NumPy's
-          linear interpolation).
-      - id: N50
-        name: N50
-        unit: sone
-        from: {series: N_t, statistic: percentile, percentile: 50}
-        text: The value exceeded 50 % of the time (the median of the loudness over time).
-      - id: Nmax
-        name: Nmax
-        unit: sone
-        from: {series: N_t, statistic: max}
-        text: Maximum of the loudness over time.
   - metric: sharpness
     reference: din-45692-2009
     settings:
@@ -1170,21 +1133,6 @@ metrics:
         Where the lines of a single tone hold all the energy of its critical band, Mosqito.NET sets the noise to −200 dB
         ([`TnrEcma.cs`](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Tonality/TnrEcma.cs#L269-L274)), and PySQA Web leaves the tone out
         ([the lines](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma74_tonal.py#L72-L74)).
-  - metric: tonality-din-45681
-    reference: din-45681-2002-draft
-    samples: *tones_in_noise
-    settings:
-      - One averaged spectrum of the whole signal, with the defaults of the implementation otherwise.
-    quantities:
-      - id: dL
-        name: ΔL
-        unit: dB
-        level: true
-        stationary: true
-        none: no tone
-        frequency: dL_f
-        text: >-
-          Largest tonal audibility among the tones of the spectrum. The frequency is that of the tone it belongs to.
   - metric: tonal-audibility-iso-20065
     reference: iso-ts-20065-2022
     samples: *tones_in_noise
@@ -1427,6 +1375,12 @@ not_run:
       ([`psych_annoy.py`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/refmap_psychoacoustics/metrics/psych_annoy.py#L127)).
     projects: [refmap-psychoacoustics]
     references: [more-2010, di-2016]
+  - text: >-
+      MATLAB code in the GitLab of RWTH Aachen University, which could not be reached for these runs: since 22 December
+      2026 the university asks for a connection through its own network when its services do not answer
+      ([its message](https://maintenance.itc.rwth-aachen.de/ticket/status/messages/487/show_incident/30487?locale=en)).
+      The toolbox will be run when its repository can be fetched again.
+    projects: [ita-toolbox]
   - text: >-
       MATLAB code on MATLAB File Exchange, which gives the files only to users who are signed in, so that the Validation
       workflow cannot fetch them. No runner is written for it yet.
