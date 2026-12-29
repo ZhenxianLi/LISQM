@@ -509,7 +509,7 @@ One file per runner, named after its folder in `validation/runners/`:
 | Field | Contents |
 |---|---|
 | `runner`, `project`, `version` | the runner, the project id (`data/projects/<id>.yaml`) and the version run |
-| `source` | where the code came from: the package and version, or the repository, tag and commit |
+| `source` | where the code came from: the package and version, the repository, tag and commit, or the archive and its SHA-256 |
 | `environment_kind`, `environment` | `python`, `julia` or `matlab`; the runtime, the platform and the installed packages, as the run reported them |
 | `date`, `inputs`, `harness`, `run` | the date of the run, the `set_sha256` of its inputs, the commit of the harness, the workflow run |
 | `metrics.<id>` | per entry of `settings.yaml` (by its id): `reference` (the edition, as in the project's row), `calls` (what was called), `values` (per sample, per quantity, six significant digits; null where the implementation found no tone or no onset, and the frequency of a tone under the name that `frequency` gives), `errors` (per sample, the message of a call that failed) |
