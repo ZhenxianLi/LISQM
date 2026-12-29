@@ -1351,6 +1351,13 @@ not_run:
     projects: [amt]
     references: [chen-2011]
   - text: >-
+      The documentation of `moore1997` in the Auditory Modeling Toolbox 1.6.0 calls the meaning of its loudness output
+      "unclear" and says that it "remains here for backward compatibility only". The function is for excitation patterns
+      ([`moore1997.m`](https://sourceforge.net/p/amtoolbox/code/ci/1.6.0/tree/models/moore1997.m)), so there is no
+      loudness to compare.
+    projects: [amt]
+    references: [moore-1997]
+  - text: >-
       These functions give the loudness over time, and no loudness of the whole signal as a stationary sound, which is
       compared here. They are run under Glasberg and Moore (2002).
     projects: [aarae, psysound3]

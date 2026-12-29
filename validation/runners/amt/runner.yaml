@@ -22,14 +22,13 @@ environment:
   shared: true
 call: lisqm_run('{inputs}', '{output}', '{source}')
 notes:
-  - The signal is passed in Pa. moore1997 and glasberg2002 resample it to 32 kHz themselves; moore2016 takes only 32 kHz,
-    so that its input is resampled with MATLAB's resample.
-  - moore1997 returns the loudness in one ear (monauralLoudness); LISQM doubles it for the same signal at both ears.
+  - >-
+    The signal is passed in Pa. glasberg2002 resamples it to 32 kHz itself; moore2016 takes only 32 kHz, so that its
+    input is resampled with MATLAB's resample.
+  - >-
+    glasberg2002 makes four arrays of 149 by 1025 numbers for each millisecond of the signal, about 5 GB for a second.
+    It is run on the samples of up to 2.6 s, for which the 16 GB of the workflow's machine are enough.
 metrics:
-  loudness-moore-glasberg--moore-1997:
-    reference: moore-1997
-    calls:
-      N: 2 * moore1997(x, fs).monauralLoudness
   loudness-moore-glasberg-time-varying--glasberg-moore-2002:
     reference: glasberg-moore-2002
     calls:
