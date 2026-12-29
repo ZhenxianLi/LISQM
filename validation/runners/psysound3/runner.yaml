@@ -1,0 +1,37 @@
+# PsySound3, run by LISQM (validation/README.md). The adapter lisqm_run.m runs the analysers below on every input.
+project: psysound3
+version: "commit f4f95d2"
+source:
+  git: https://github.com/densilcabrera/psysound3
+  ref: master
+  commit: f4f95d2d1c69da8894ed3ef694d4077888609ed7
+environment:
+  # MATLAB, as the code is written for it (its class folders are not read by GNU Octave), with the Signal Processing
+  # Toolbox. The Parallel Computing Toolbox is the adapter's: it runs four samples at a time.
+  kind: matlab
+  release: R2025b
+  products: [Signal_Processing_Toolbox, Statistics_and_Machine_Learning_Toolbox, Parallel_Computing_Toolbox]
+  shared: true
+call: lisqm_run('{inputs}', '{output}', '{source}')
+notes:
+  - >-
+    The analysers are run without the window of PsySound3, from the command line, as its own scripts do: a handle of the
+    file with a calibration coefficient of 1 (the files are in Pa), the analyser, and its process method, with the
+    preferences that PsySound3 sets when it is first started.
+  - >-
+    PsySound3 reads its files with wavread, which MATLAB no longer has since R2015b. The runner gives it a function of
+    that name (the folder matlab/) that reads the same samples with audioread. The project's code is not changed.
+metrics:
+  loudness-zwicker--chalupper-fastl-2002:
+    reference: chalupper-fastl-2002
+    calls:
+      N_t: process(LoudnessCF(file), file, []) (its output "Loudness")
+  roughness-daniel-weber:
+    reference: daniel-weber-1997
+    calls:
+      R_t: process(RoughnessDW(file), file, []) (its output "Roughness")
+  loudness-moore-glasberg-time-varying--glasberg-moore-2002:
+    reference: glasberg-moore-2002
+    calls:
+      LTL_t: process(LoudnessMGB(file), file, []) (its output "Long-term Loudness")
+      STL_t: process(LoudnessMGB(file), file, []) (its output "Short-term Loudness")

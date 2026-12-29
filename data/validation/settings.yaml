@@ -128,6 +128,32 @@ metrics:
         ([`zwtv_frontend.jl`](https://github.com/slink/ZwickerLoudnessAudio.jl/blob/3619396a753efc8b3dc81b4f01f8010254ae6555/src/zwtv_frontend.jl#L6-L17)); those of its stationary method come
         from Butterworth filters, "the same approach MoSQITo uses"
         ([`band_levels`](https://github.com/slink/ZwickerLoudnessAudio.jl/blob/3619396a753efc8b3dc81b4f01f8010254ae6555/src/ZwickerLoudnessAudio.jl#L89-L109)).
+  - metric: loudness-zwicker
+    id: loudness-zwicker--chalupper-fastl-2002
+    reference: chalupper-fastl-2002
+    settings:
+      - Free sound field.
+      - >-
+        Each implementation's loudness over time, for normal hearing and with its defaults otherwise. N5, N50 and Nmax are
+        computed by LISQM from the loudness-time series, the same way for all.
+    quantities:
+      - id: N5
+        name: N5
+        unit: sone
+        from: {series: N_t, statistic: percentile, percentile: 95}
+        text: >-
+          Percentile loudness: the value exceeded 5 % of the time (the 95th percentile of the loudness over time, NumPy's
+          linear interpolation).
+      - id: N50
+        name: N50
+        unit: sone
+        from: {series: N_t, statistic: percentile, percentile: 50}
+        text: The value exceeded 50 % of the time (the median of the loudness over time).
+      - id: Nmax
+        name: Nmax
+        unit: sone
+        from: {series: N_t, statistic: max}
+        text: Maximum of the loudness over time.
   - metric: sharpness
     reference: din-45692-2009
     settings:
@@ -157,6 +183,20 @@ metrics:
         reference sound of DIN 45692 a sharpness of 1 acum
         ([`sharpness.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/sharpness.py#L136-L144)).
         For every sample its sharpness is 1.9 % lower than that of MetaSona, which multiplies by 0.11.
+  - metric: sharpness
+    id: sharpness--fastl-zwicker-2007
+    reference: fastl-zwicker-2007
+    settings:
+      - Free sound field.
+      - >-
+        Sharpness over time, from the specific loudness over time of the implementation. S is its mean over the whole
+        signal, computed by LISQM.
+    quantities:
+      - id: S
+        name: S
+        unit: acum
+        from: {series: S_t, statistic: mean}
+        text: Mean of the sharpness over time.
   - metric: tonality-aures
     reference: aures-1985-euphony
     settings:

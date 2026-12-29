@@ -1,0 +1,29 @@
+# tv2018 of the repository iso532-3, run by LISQM (validation/README.md). The adapter lisqm_run.m calls the function
+# below on every input.
+project: js2251-iso532-3
+version: "commit 8acf77a"
+source:
+  git: https://github.com/js2251/iso532-3
+  ref: main
+  commit: 8acf77ae98e866e7320c17230015596839fd7540
+environment:
+  # MATLAB, as the code is written for it, with the Signal Processing Toolbox (resample). The Parallel Computing
+  # Toolbox is the adapter's: it runs four samples at a time.
+  kind: matlab
+  release: R2025b
+  products: [Signal_Processing_Toolbox, Parallel_Computing_Toolbox]
+  octave: "11.1"
+  shared: true
+call: lisqm_run('{inputs}', '{output}', '{source}')
+notes: >-
+  The signal is passed in Pa at 48 kHz, the same for both ears; the function resamples it to 32 kHz. Its calibration
+  level is the level of a sinusoid with an amplitude of 1 Pa, 90.97 dB, and its filter is that of the sample's sound
+  field (ff_32000.mat or df_32000.mat).
+metrics:
+  loudness-moore-glasberg-time-varying:
+    reference: iso-532-3-2023
+    calls:
+      LTL_t: >-
+        tv2018(name, 20*log10(1/sqrt(2)/20e-6), 'ff_32000.mat', [x x], fs) (third output, LongTermLoudness)
+      STL_t: >-
+        tv2018(name, 20*log10(1/sqrt(2)/20e-6), 'ff_32000.mat', [x x], fs) (second output, ShortTermLoudness)

@@ -9,13 +9,14 @@
     python validation/run.py run mosqito --container --jobs 4   # in parts, four at a time; can be started again
     python validation/run.py run sqat --interpreter octave   # a MATLAB runner, in GNU Octave
     python validation/run.py stamp sqat --interpreter matlab   # record what made MATLAB's output (workflow only)
+    python validation/run.py show mosqito            # the values of its raw output; writes nothing
     python validation/run.py compare mosqito         # its values against the published ones; writes nothing
     python validation/run.py collect mosqito         # check its output, write data/validation/results/
     python validation/run.py all                     # prepare, run and collect every Python runner
     python validation/run.py status                  # runners behind the latest release of their project
 
 The harness needs NumPy, SciPy and PyYAML (validation/requirements.txt); `list`, `matrix`, `matlab`, `stamp`,
-`lock`, `run` and `status` need only PyYAML. `run` and `all` make one run of a runner at a time per cache: a second
+`lock`, `run`, `show` and `status` need only PyYAML. `run` and `all` make one run of a runner at a time per cache: a second
 run of the same runner stops. `stamp` is only for a MATLAB runner that was started outside `run`, right after it
 and in the same job; `run` records by itself what made its output. The harness never imports the code of a listed
 project: each runner runs in its own environment, started with a clean set of environment variables.
@@ -52,8 +53,8 @@ def manifest_path(inputs: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["sounds", "prepare", "lock", "run", "collect", "compare", "all", "list",
-                                            "matrix", "matlab", "stamp", "status"])
+    parser.add_argument("command", choices=["sounds", "prepare", "lock", "run", "show", "collect", "compare", "all",
+                                            "list", "matrix", "matlab", "stamp", "status"])
     parser.add_argument("runner", nargs="*", help="runner ids (default: every runner)")
     parser.add_argument("--inputs", type=Path, default=CACHE / "inputs", help="prepared inputs")
     parser.add_argument("--raw", type=Path, default=CACHE / "raw",
@@ -142,6 +143,9 @@ def main() -> None:
             raw = raw_output(args.raw, r, chosen)
             if raw.exists():
                 print(collect.collect(r, raw, manifest_path(args.inputs)))
+    if args.command == "show":
+        for r in chosen:
+            print(runners.shown(runners.read_raw(raw_output(args.raw, r, chosen))), end="")
     if args.command == "compare":
         # A runner's values, derived from its raw output as collect derives them, against its published results.
         from lisqm_validation import collect

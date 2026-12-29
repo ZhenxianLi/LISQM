@@ -1,0 +1,42 @@
+# The Auditory Modeling Toolbox, run by LISQM (validation/README.md). The adapter lisqm_run.m calls the models below on
+# every input.
+project: amt
+version: "1.6.0"
+source:
+  # The full release, which has the toolboxes that the AMT needs (LTFAT) beside its own code.
+  archive: https://downloads.sourceforge.net/project/amtoolbox/AMT%201.x/amtoolbox-full-1.6.0.zip
+  sha256: 7d350b442f98f4f6fa6349fd38f8e53123f77039d89565caedfae21ce26a3135
+  url: https://sourceforge.net/projects/amtoolbox/files/AMT%201.x/
+  # The filter of moore2016, which the AMT downloads at the first call. Its server has it for release 1.0.0 only, and
+  # amt_load looks through the releases from 1.6.0 back to that one.
+  files:
+    - path: amtoolbox-1.6.0/auxdata/moore2016/ff_32000.mat
+      url: https://amtoolbox.org/amt-1.0.0/auxdata/moore2016/ff_32000.mat
+      sha256: ec695773cdaeb3acf1422e1c4ae74e388566c65adf13ecc2888bc3ad8b7a8d71
+environment:
+  # MATLAB, for which the AMT is written first (GNU Octave runs it with its package io), with the Signal Processing
+  # Toolbox. The Parallel Computing Toolbox is the adapter's: it runs several samples at a time.
+  kind: matlab
+  release: R2025b
+  products: [Signal_Processing_Toolbox, Statistics_and_Machine_Learning_Toolbox, Parallel_Computing_Toolbox]
+  shared: true
+call: lisqm_run('{inputs}', '{output}', '{source}')
+notes:
+  - The signal is passed in Pa. moore1997 and glasberg2002 resample it to 32 kHz themselves; moore2016 takes only 32 kHz,
+    so that its input is resampled with MATLAB's resample.
+  - moore1997 returns the loudness in one ear (monauralLoudness); LISQM doubles it for the same signal at both ears.
+metrics:
+  loudness-moore-glasberg--moore-1997:
+    reference: moore-1997
+    calls:
+      N: 2 * moore1997(x, fs).monauralLoudness
+  loudness-moore-glasberg-time-varying--glasberg-moore-2002:
+    reference: glasberg-moore-2002
+    calls:
+      LTL_t: glasberg2002(x, fs).LTL
+      STL_t: glasberg2002(x, fs).STL
+  loudness-moore-glasberg-time-varying--moore-2016:
+    reference: moore-2016
+    calls:
+      LTL_t: moore2016(resample(x, 32000, fs)) (second output, lLoud)
+      STL_t: moore2016(resample(x, 32000, fs)) (first output, sLoud)

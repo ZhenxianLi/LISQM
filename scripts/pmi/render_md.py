@@ -1056,7 +1056,7 @@ def run_page(index: Index, mid: str) -> str:
         res = run["result"]
         src = res.get("source") or {}
         where = src.get("package") or (f"{src.get('git', '')} at {str(src.get('commit', ''))[:12]}"
-                                        if src.get("git") else "")
+                                        if src.get("git") else src.get("url") or src.get("archive", ""))
         env = run_environment(run) + (" (not in MATLAB)" if run_octave(run) else "")
         rows.append([f"{name(run['project'])} {res['version']} ({where})", env,
                      "; ".join(f"{call_label(k)}: `{c}`" for k, c in run["calls"].items()),

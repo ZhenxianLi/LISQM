@@ -1,0 +1,33 @@
+# The loudness tool of HAW Hamburg, run by LISQM (validation/README.md). The adapter lisqm_run.m takes the steps of the
+# tool's program for every input, as the program asks for its settings at the keyboard or in a window.
+project: haw-specific-loudness
+version: "1"
+source:
+  archive: https://zenodo.org/records/7361480/files/Lautheit_Sabr.zip
+  sha256: 26b13ed404c9dcff880fcc338dd59802114851c310f246329794d9c466e335b6
+  url: https://zenodo.org/records/7361480
+environment:
+  # MATLAB, as the code is written for it, with the Signal Processing Toolbox (resample, by which the adapter gives the
+  # tool the 32 kHz that it needs). The Parallel Computing Toolbox is the adapter's: it runs four samples at a time.
+  kind: matlab
+  release: R2025b
+  products: [Signal_Processing_Toolbox, Parallel_Computing_Toolbox]
+  octave: "11.1"
+  shared: true
+call: lisqm_run('{inputs}', '{output}', '{source}')
+notes:
+  - >-
+    The program of the tool asks for its settings, so the adapter calls its functions in the order of matlab_loud.m and
+    loud.m: the spectral analysis "h" (FFT with Hann windows) and the temporal processing "l", the long-term loudness of
+    Glasberg and Moore, for the sample's sound field and the same signal at both ears.
+  - >-
+    The tool takes only a sampling rate of 32 kHz, so each input is resampled from 48 kHz with MATLAB's resample. The
+    level of a sinusoid at full scale, which the program asks for, is given as 90.97 dB, that of an amplitude of 1 Pa.
+  - The tool gives the short-term or the long-term loudness, as the user chooses; LISQM runs the long-term loudness.
+metrics:
+  loudness-moore-glasberg-time-varying--glasberg-moore-2002:
+    reference: glasberg-moore-2002
+    calls:
+      LTL_t: >-
+        transmOutMidEar(scale_sig(x, 90.97), 'f'), pspec, expatloudh, then lt_moore(st_moore(…)) for each band,
+        times 2 for both ears, and the sum over the bands times 0.25, as loud.m does for "h" and "l"

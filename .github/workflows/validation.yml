@@ -11,6 +11,8 @@ name: Validation
 #            and commits the results. The website shows them from its next build. An output that is refused keeps
 #            the previous results of its runner and fails the job at its end, after the others are committed.
 # With from_run, the outputs that an earlier run has made and kept (30 days) are collected, and nothing is run.
+# With samples, the run is a trial on these samples only, to try a runner before its first whole run: the values are
+# printed in the log of its job, and nothing is collected.
 
 on:
   workflow_dispatch:
@@ -21,6 +23,10 @@ on:
         default: ""
       from_run:
         description: "Number of an earlier run: collect the outputs that it kept, run nothing (empty: run)"
+        type: string
+        default: ""
+      samples:
+        description: "A trial: sample ids, separated by spaces; nothing is collected (empty: every sample)"
         type: string
         default: ""
   # Once a month (the owner turns this on):
@@ -53,7 +59,9 @@ jobs:
         run: pip install -r validation/requirements.txt
 
       - name: Download the samples and prepare the inputs
-        run: python validation/run.py prepare --inputs "$RUNNER_TEMP/inputs"
+        env:
+          SAMPLES: ${{ inputs.samples }}
+        run: python validation/run.py prepare --inputs "$RUNNER_TEMP/inputs" ${SAMPLES:+--only $SAMPLES}
 
       - name: List the runners
         id: matrix
@@ -125,6 +133,10 @@ jobs:
         if: matrix.runner.kind == 'matlab'
         run: python validation/run.py stamp "$LISQM_RUNNER" --interpreter matlab --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw"
 
+      - name: Show the values of a trial
+        if: ${{ inputs.samples }}
+        run: python validation/run.py show "$LISQM_RUNNER" --raw "$RUNNER_TEMP/raw"
+
       - uses: actions/upload-artifact@v7
         with:
           name: raw-${{ matrix.runner.id }}
@@ -135,7 +147,7 @@ jobs:
   collect:
     needs: [prepare, run]
     # The results of the runners that succeeded are kept even when another one failed.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && !inputs.samples }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

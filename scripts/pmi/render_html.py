@@ -2506,8 +2506,8 @@ def run_page(index: Index, mid: str) -> str:
         res = run["result"]
         src = res.get("source") or {}
         where = src.get("package") or (f'{src.get("git", "")} at {str(src.get("commit", ""))[:12]}'
-                                        if src.get("git") else "")
-        url = src.get("url") or src.get("git") or ""
+                                        if src.get("git") else src.get("url") or src.get("archive", ""))
+        url = src.get("url") or src.get("git") or src.get("archive") or ""
         where = f'<a href="{esc(url)}">{esc(where)}</a>' if url else esc(where)
         calls = "<br>".join(f'<span class="call-label">{esc(call_label(k))}:</span> <code>{esc(c)}</code>'
                             for k, c in run["calls"].items())

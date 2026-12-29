@@ -1003,12 +1003,20 @@ class RunnersTest(unittest.TestCase):
                 self.assertEqual(env["kind"], "matlab", rid)
                 for field in ("{inputs}", "{output}", "{source}"):
                     self.assertIn(field, spec["call"], rid)
+                adapter = (runners.RUNNERS / rid / "lisqm_run.m").read_text(encoding="utf-8")
+                self.assertEqual(bool(env.get("shared")), "lisqm_samples(" in adapter, rid)
+                for bid, m in spec["metrics"].items():
+                    for quantity in m["calls"]:
+                        self.assertRegex(adapter, rf"'{bid}',\s*'{quantity}'", f"{rid}: {bid}")
             if "build" in env:
                 self.assertRegex(env["build"]["image"], pinned, rid)
                 for tool in env["build"].get("binaries", []):
                     self.assertRegex(tool["sha256"], r"^[0-9a-f]{64}$", rid)
             if "git" in spec["source"]:
                 self.assertRegex(str(spec["source"].get("commit", "")), r"^[0-9a-f]{40}$", rid)
+            if "archive" in spec["source"]:
+                for item in [spec["source"], *spec["source"].get("files", [])]:
+                    self.assertRegex(str(item.get("sha256", "")), r"^[0-9a-f]{64}$", rid)
 
     def test_the_adapters_run_locked(self) -> None:
         """No network, a read-only file system, no capabilities, an unprivileged user."""

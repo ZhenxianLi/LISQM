@@ -15,6 +15,7 @@ import sys
 import tempfile
 import types
 import unittest
+import zipfile
 from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
@@ -688,6 +689,55 @@ class RawOutputTest(unittest.TestCase):
                 "environment": {"kind": "python", "python": "3.13", "image": PINNED,
                                 "requirements": "requirements.txt", **environment},
                 "command": ["{interpreter}", "-I", "run.py"], "metrics": {"sharpness": {}}}
+
+    def test_a_source_that_is_an_archive(self) -> None:
+        """Unpacked once, with the files that the project would download; what does not have its checksum, or would be
+        written outside the folder, stops the run and leaves nothing."""
+        from lisqm_validation import runners
+        served = self.root / "served"
+        served.mkdir()
+
+        def archive(name: str, *items: tuple[str, str]) -> dict:
+            with zipfile.ZipFile(served / name, "w") as z:
+                for item, text in items:
+                    z.writestr(item, text)
+            return {"archive": (served / name).as_uri(),
+                    "sha256": hashlib.sha256((served / name).read_bytes()).hexdigest()}
+
+        (served / "filter.mat").write_bytes(b"filter")
+        extra = {"path": "code/aux/filter.mat", "url": (served / "filter.mat").as_uri(),
+                 "sha256": hashlib.sha256(b"filter").hexdigest()}
+        spec = {"id": "x", "source": {**archive("good.zip", ("code/run.m", "x = 1;")), "files": [extra]}}
+        folder = runners.checkout(spec, self.root)
+        self.assertEqual(((folder / "code" / "run.m").read_text(), (folder / "code/aux/filter.mat").read_bytes()),
+                         ("x = 1;", b"filter"))
+        shutil.rmtree(served / "good.zip", ignore_errors=True)
+        self.assertEqual(runners.checkout(spec, self.root), folder)
+        for source, message in (({**archive("bad.zip", ("a", "b")), "sha256": "0" * 64}, "SHA-256 differs"),
+                                (archive("out.zip", ("../../out.txt", "b")), "leads out of it")):
+            with self.assertRaisesRegex(SystemExit, message):
+                runners.checkout({"id": "x", "source": source}, self.root)
+        self.assertEqual([p.name for p in (self.root / "src").iterdir()], [folder.name])
+        self.assertEqual(list(self.root.rglob("out.txt")), [])
+
+    def test_the_shared_functions_count_for_the_runners_that_use_them(self) -> None:
+        from lisqm_validation import runners
+        shared = self.root / "matlab"
+        shared.mkdir()
+        (shared / "lisqm_samples.m").write_text("% 1", encoding="utf-8")
+        with mock.patch.object(runners, "SHARED", shared):
+            before = [runners.runner_record(self.spec(**env))["files"] for env in ({}, {"shared": True})]
+            (shared / "lisqm_samples.m").write_text("% 2", encoding="utf-8")
+            after = [runners.runner_record(self.spec(**env))["files"] for env in ({}, {"shared": True})]
+        self.assertEqual(before[0], after[0])
+        self.assertNotEqual(before[1], after[1])
+
+    def test_show(self) -> None:
+        from lisqm_validation import runners
+        text = runners.shown({"runtime": "MATLAB", "values": {"m": {"a": {"N": 1.5, "N_t": [3.0, 1.0, float("nan")]}}},
+                              "errors": {"m": {"b": {"N": "no value"}}}})
+        self.assertIn("  a: N 1.5; N_t 3 values (2 numbers), median 3, largest 3\n", text)
+        self.assertIn("m: errors\n  b: N no value\n", text)
 
     def test_only_a_regular_file_of_a_reasonable_size_is_read(self) -> None:
         from lisqm_validation import runners

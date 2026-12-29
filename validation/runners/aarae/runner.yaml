@@ -1,0 +1,48 @@
+# AARAE, run by LISQM (validation/README.md). The adapter lisqm_run.m calls the analysers below on every input.
+project: aarae
+version: "commit 15f78ad"
+source:
+  git: https://github.com/densilcabrera/aarae
+  ref: master
+  commit: 15f78ad97fa4ce3e673eddc3f6c672ef3923523c
+environment:
+  # MATLAB, as the code is written for it, with the toolboxes that the project names for these analysers. The Parallel
+  # Computing Toolbox is the adapter's: it runs four samples at a time.
+  kind: matlab
+  release: R2025b
+  products: [Signal_Processing_Toolbox, Statistics_and_Machine_Learning_Toolbox, Audio_Toolbox, DSP_System_Toolbox,
+             Parallel_Computing_Toolbox]
+  octave: "11.1"
+  shared: true
+call: lisqm_run('{inputs}', '{output}', '{source}')
+notes:
+  - >-
+    The analysers are called without the window of AARAE. They hand their time series to the window with two functions,
+    doresultleaf and disptables; the runner has two of the same names that keep the data for the adapter instead (the
+    folder window/). The analysers themselves are not changed.
+  - >-
+    The signal is passed in Pa at 48 kHz, with the calibration level of a signal with an RMS value of 1 Pa, 93.98 dB.
+    The other settings are those that the dialogs of AARAE propose.
+metrics:
+  loudness-zwicker:
+    reference: iso-532-1-2017
+    calls:
+      N: Loudness_ISO532_1(IN, 0, 0, 0) (stationary; the loudness in its table)
+      N_t: Loudness_ISO532_1(IN, 0, 1, 0) (time-varying; its result "Time_varying_loudness")
+  loudness-zwicker--chalupper-fastl-2002:
+    reference: chalupper-fastl-2002
+    calls:
+      N_t: LoudnessCF(IN, zeros(1,24), 0, fs, 93.98) (its result "Time_varying_loudness")
+  sharpness--fastl-zwicker-2007:
+    reference: fastl-zwicker-2007
+    calls:
+      S_t: LoudnessCF(IN, zeros(1,24), 0, fs, 93.98) (its result "Time_varying_sharpness", from sharpness_Fastl)
+  roughness-daniel-weber:
+    reference: daniel-weber-1997
+    calls:
+      R_t: RoughnessDW(IN, fs, 93.98, 4096) (its result "Time_varying_roughness")
+  loudness-moore-glasberg-time-varying--glasberg-moore-2002:
+    reference: glasberg-moore-2002
+    calls:
+      LTL_t: Loudness_MGB2b(x, fs, 1, 93.98, 1, 1000, 0) (fourth output)
+      STL_t: Loudness_MGB2b(x, fs, 1, 93.98, 1, 1000, 0) (third output)

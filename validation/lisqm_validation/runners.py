@@ -45,6 +45,7 @@ PYPI = "https://pypi.org/pypi/{name}/{version}/json"
 # runner names, and the files of a Julia runner that say what is installed: the packages, and their lock file.
 REGISTRY = "https://github.com/JuliaRegistries/General"
 JULIA_FILES = ("Project.toml", "Manifest.toml")
+SHARED = RUNNERS.parent / "matlab"  # the functions that the adapters of the MATLAB runners share
 MAX_OUTPUT = 1 << 30  # bytes of one raw output (1 GiB); the largest real ones are about 20 MB
 
 
@@ -130,11 +131,16 @@ def write_file(path: Path, text: str) -> None:
 
 
 def _hash_folder(h, spec: dict, leave_out: tuple[str, ...] = ()) -> None:
-    """Add the names and the contents of the files of the runner's folder to a checksum."""
-    for path in sorted(p for p in spec["dir"].rglob("*") if p.is_file() and "__pycache__" not in p.parts):
-        name = path.relative_to(spec["dir"]).as_posix()
-        if name not in leave_out:
-            h.update(name.encode() + b"\0" + path.read_bytes() + b"\0")
+    """Add the names and the contents of the files of the runner's folder to a checksum and, for a MATLAB runner
+    whose adapter uses it (`shared` in runner.yaml), of the folder with the functions that such adapters share."""
+    folders = [spec["dir"]]
+    if (spec.get("environment") or {}).get("shared"):
+        folders.append(SHARED)
+    for folder in folders:
+        for path in sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+            name = path.relative_to(folder).as_posix()
+            if name not in leave_out:
+                h.update(name.encode() + b"\0" + path.read_bytes() + b"\0")
 
 
 def runner_record(spec: dict) -> dict:
@@ -194,6 +200,27 @@ def stamp(runner_id: str, inputs: Path, output: Path, interpreter: str) -> None:
     except OutputError as e:
         raise SystemExit(f"{runner_id}: {e}") from None
     write_file(output, json.dumps({**raw, "made": made_by(spec, _samples(inputs), how_run(spec, interpreter))}))
+
+
+def shown(raw: dict) -> str:
+    """A raw output as lines of text: the runtime, and for each metric, sample and quantity the value (of a series its
+    length, median and largest value) or the message of the call that failed."""
+    def brief(value: object) -> str:
+        if not isinstance(value, list):
+            return f"{value:.6g}" if isinstance(value, int | float) else str(value)
+        numbers = sorted(v for v in value if isinstance(v, int | float) and v == v)
+        if not numbers:
+            return f"{len(value)} values, none a number"
+        return (f"{len(value)} values{f' ({len(numbers)} numbers)' if len(numbers) < len(value) else ''}, "
+                f"median {numbers[len(numbers) // 2]:.6g}, largest {numbers[-1]:.6g}")
+
+    lines = [f"{raw.get('runtime')}, {raw.get('platform')}, {raw.get('packages')}"]
+    for part in ("values", "errors"):
+        for metric, samples in (raw.get(part) or {}).items():
+            lines.append(f"{metric}: {part}")
+            for sample, quantities in samples.items():
+                lines.append(f"  {sample}: " + "; ".join(f"{q} {brief(v)}" for q, v in quantities.items()))
+    return "\n".join(lines) + "\n"
 
 
 def _samples(inputs: Path) -> list[dict]:
@@ -288,8 +315,11 @@ def environment(runner_id: str, cache: Path = CACHE) -> Path:
 
 
 def checkout(spec: dict, cache: Path = CACHE) -> Path:
-    """The project's source at the commit named in runner.yaml (fetched once, read-only use)."""
+    """The project's source at the commit named in runner.yaml or, for a project that is published as an archive
+    only, the unpacked archive with the checksum that runner.yaml names (fetched once, read-only use)."""
     src = spec["source"]
+    if src.get("archive"):
+        return _unpacked(cache / "src" / f"{spec['id']}-{src['sha256'][:12]}", src, spec["id"], cache)
     return _at_commit(cache / "src" / f"{spec['id']}-{src['commit'][:12]}", src["git"], src["commit"], spec["id"])
 
 
@@ -305,6 +335,43 @@ def _at_commit(where: Path, git_url: str, commit: str, runner_id: str) -> Path:
                           check=True).stdout.strip()
     if head != commit:
         raise SystemExit(f"{runner_id}: the checkout is at {head}, not at {commit}")
+    return where
+
+
+def _download(url: str, sha256: str, cache: Path) -> Path:
+    """A file from the web, kept under its SHA-256, which is checked before it is used."""
+    path = cache / "downloads" / sha256
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        request = urllib.request.Request(url, headers={"User-Agent": "LISQM-validation"})
+        with urllib.request.urlopen(request, timeout=600) as r:
+            path.write_bytes(r.read())
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        path.unlink()
+        raise SystemExit(f"{url}: SHA-256 differs from the one in runner.yaml")
+    return path
+
+
+def _unpacked(where: Path, src: dict, runner_id: str, cache: Path) -> Path:
+    """The files of a ZIP archive (`archive`: its address, `sha256`: its checksum) in the folder `where`, with the
+    `files` that the project downloads when it runs (each with a `path` in the folder, a `url` and a `sha256`). The
+    folder is there only once all of them are. A name that leads out of it, or a link, stops the run."""
+    if where.exists():
+        return where
+    archive = _download(src["archive"], src["sha256"], cache)
+    where.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=where.parent) as tmp, zipfile.ZipFile(archive) as z:
+        files = Path(tmp) / "files"
+        for item in z.infolist():
+            target = (files / item.filename).resolve()
+            if not target.is_relative_to(files.resolve()) or stat.S_ISLNK(item.external_attr >> 16):
+                raise SystemExit(f"{runner_id}: the archive has a name or a link that leads out of it: "
+                                 f"{item.filename!r}")
+        z.extractall(files)
+        for item in src.get("files", []):
+            (files / item["path"]).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(_download(item["url"], item["sha256"], cache), files / item["path"])
+        os.replace(files, where)
     return where
 
 
@@ -618,7 +685,7 @@ def _quoted(path: Path) -> str:
 
 def matlab_call(spec: dict, inputs: Path, output: Path) -> str:
     """The MATLAB statement that runs a MATLAB runner's adapter (in its folder) on the inputs: the project's source
-    is checked out at the pinned commit first."""
+    is fetched first (`checkout`)."""
     output.parent.mkdir(parents=True, exist_ok=True)
     return spec["call"].format(inputs=_quoted(inputs), output=_quoted(output), source=_quoted(checkout(spec)))
 
@@ -770,15 +837,7 @@ def _binaries(recipe: dict, cache: Path) -> Path:
         target = folder / tool["name"]
         if target.exists():
             continue
-        archive = cache / "downloads" / tool["sha256"]
-        if not archive.exists():
-            archive.parent.mkdir(parents=True, exist_ok=True)
-            request = urllib.request.Request(tool["url"], headers={"User-Agent": "LISQM-validation"})
-            with urllib.request.urlopen(request, timeout=600) as r:
-                archive.write_bytes(r.read())
-        if hashlib.sha256(archive.read_bytes()).hexdigest() != tool["sha256"]:
-            archive.unlink()
-            raise SystemExit(f"{tool['url']}: SHA-256 differs from the one in runner.yaml")
+        archive = _download(tool["url"], tool["sha256"], cache)
         folder.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(archive) as z:
             target.write_bytes(z.read(tool["member"]))

@@ -7,8 +7,9 @@
 # INPUTS, SOURCE and the runner's folder, and writes in the folder of OUTPUT, which the harness makes for each part.
 for call; do :; done
 path() { printf '%s' "$call" | cut -d "'" -f "$1"; }
+shared=$(cd "$PWD/../../matlab" && pwd)  # the functions that the adapters share
 inputs=$(path 2) output=$(dirname "$(path 4)") source=$(path 6)
 exec docker run --rm --network none --read-only --tmpfs /tmp:rw,size=2g --cap-drop ALL \
   --security-opt no-new-privileges --pids-limit 512 --memory 8g --user "$(id -u):$(id -g)" \
-  -e HOME=/tmp -e OMP_NUM_THREADS=1 -v "$PWD:$PWD:ro" -v "$inputs:$inputs:ro" -v "$source:$source:ro" \
+  -e HOME=/tmp -e OMP_NUM_THREADS=1 -v "$PWD:$PWD:ro" -v "$shared:$shared:ro" -v "$inputs:$inputs:ro" -v "$source:$source:ro" \
   -v "$output:$output" -w "$PWD" lisqm-octave octave "$@"

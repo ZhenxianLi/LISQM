@@ -1,0 +1,41 @@
+# refmap-psychoacoustics, run by LISQM (validation/README.md). The adapter lisqm_run.m calls the functions below on every
+# input.
+project: refmap-psychoacoustics
+version: "commit 55a05e2"
+source:
+  git: https://github.com/acoustics-code-salford/refmap-psychoacoustics
+  ref: main
+  commit: 55a05e24ec572f67ee3f1f6feae964bb4a2bfb60
+environment:
+  # MATLAB, as the functions check their arguments in a way that GNU Octave does not read, with the toolboxes that
+  # their headers name. The Parallel Computing Toolbox is the adapter's: it runs four samples at a time.
+  kind: matlab
+  release: R2025b
+  products: [Signal_Processing_Toolbox, Audio_Toolbox, DSP_System_Toolbox, Statistics_and_Machine_Learning_Toolbox,
+             Parallel_Computing_Toolbox]
+  shared: true
+call: lisqm_run('{inputs}', '{output}', '{source}')
+notes: >-
+  The signal is passed in Pa at 48 kHz, one channel along the first axis, with the sample's sound field ('freeFrontal'
+  or 'diffuse'). The progress bars and the figures are off.
+metrics:
+  loudness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      N: acousticSHMLoudness(x, fs, 1, 'freeFrontal', false, false, false) (loudnessPowAvg)
+  roughness-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      R: acousticSHMRoughness(x, fs, 1, 'freeFrontal', false, false, false) (roughness90Pc)
+  tonality-ecma-418-2:
+    reference: ecma-418-2-ed4
+    calls:
+      T: acousticSHMTonality(x, fs, 1, 'freeFrontal', false, false) (tonalityAvg)
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      S: acousticSharpnessSHM(x, fs, 1, 'freeFrontal', 'widmann', false, false, false) (sharpnessPowAvg)
+  psychoacoustic-annoyance--widmann-1992:
+    reference: widmann-1992
+    calls:
+      PA: acousticPsychAnnoy(x, fs, 1, 2, 'freeFrontal') (psychAnnoyFrom5Pc)
