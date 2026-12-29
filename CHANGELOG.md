@@ -2,6 +2,20 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-29: Version 0.7.5: zwickerloudness in the validation
+
+LISQM ran zwickerloudness, a program in C from 2011, on 200 of its sound samples. It is the only implementation of
+[Zwicker loudness according to DIN 45631:1991](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--din-45631-1991.html)
+in the validation, so its values have a page of their own and are not compared with those of another project:
+
+- a 1 kHz tone of 40 dB, which has 1 sone by definition, has 1.44 sone;
+- its loudness is typically twice the one that SQAT gives with ISO 532-1:2017. Most of this comes from its tool for the
+  band levels, which reads the peaks behind wide filters; eight constants that differ from those of deeuu/loudness
+  change little. The page has the details.
+
+The [overview](https://zhenxianli.github.io/LISQM/validation/overview.html) now has 105 of the 181 entries of the list
+as run, from 30 projects; 10 are missing.
+
 ## 2026-12-29: Version 0.7.4: an overview of what has been run
 
 A [new page of the validation](https://zhenxianli.github.io/LISQM/validation/overview.html) says which projects and

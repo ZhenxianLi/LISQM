@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -10259,6 +10259,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-29",
+      "title": "Version 0.7.5: zwickerloudness in the validation",
+      "body": "LISQM ran zwickerloudness, a program in C from 2011, on 200 of its sound samples. It is the only implementation of\n[Zwicker loudness according to DIN 45631:1991](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--din-45631-1991.html)\nin the validation, so its values have a page of their own and are not compared with those of another project:\n\n- a 1 kHz tone of 40 dB, which has 1 sone by definition, has 1.44 sone;\n- its loudness is typically twice the one that SQAT gives with ISO 532-1:2017. Most of this comes from its tool for the\n  band levels, which reads the peaks behind wide filters; eight constants that differ from those of deeuu/loudness\n  change little. The page has the details.\n\nThe [overview](https://zhenxianli.github.io/LISQM/validation/overview.html) now has 105 of the 181 entries of the list\nas run, from 30 projects; 10 are missing.\n"
+    },
     {
       "date": "2026-12-29",
       "title": "Version 0.7.4: an overview of what has been run",
