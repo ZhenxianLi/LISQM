@@ -1,0 +1,633 @@
+{
+ "runner": "haw-specific-loudness",
+ "project": "haw-specific-loudness",
+ "version": "1",
+ "source": {
+  "archive": "https://zenodo.org/records/7361480/files/Lautheit_Sabr.zip",
+  "sha256": "26b13ed404c9dcff880fcc338dd59802114851c310f246329794d9c466e335b6",
+  "url": "https://zenodo.org/records/7361480"
+ },
+ "environment_kind": "matlab",
+ "date": "2026-12-29",
+ "inputs": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
+ "harness": "f5d778a7fec11458609c5f0658a447b37653f256",
+ "run": "https://github.com/ZhenxianLi/LISQM/actions/runs/52492170345",
+ "environment": {
+  "runtime": "MATLAB 25.2.0.3360999 (R2025b) Update 7",
+  "platform": "GLNXA64",
+  "packages": {
+   "Signal Processing Toolbox": "25.2"
+  }
+ },
+ "metrics": {
+  "loudness-moore-glasberg-time-varying--glasberg-moore-2002": {
+   "reference": "glasberg-moore-2002",
+   "calls": {
+    "LTL_t": "transmOutMidEar(scale_sig(x, 90.97), 'f'), pspec, expatloudh, then lt_moore(st_moore(…)) for each band, times 2 for both ears, and the sum over the bands times 0.25, as loud.m does for \"h\" and \"l\""
+   },
+   "values": {
+    "am-1k-150hz-60": {
+     "LTLmax": 5.24636
+    },
+    "am-1k-16hz-70": {
+     "LTLmax": 8.78927
+    },
+    "am-1k-1hz-70": {
+     "LTLmax": 10.6598
+    },
+    "am-1k-30hz-60": {
+     "LTLmax": 4.28547
+    },
+    "am-1k-4hz-60": {
+     "LTLmax": 5.14565
+    },
+    "am-1k-4hz-70": {
+     "LTLmax": 10.0282
+    },
+    "am-1k-70hz-60": {
+     "LTLmax": 4.17936
+    },
+    "am-1k-70hz-60-m05": {
+     "LTLmax": 4.29194
+    },
+    "am-250-70hz-60": {
+     "LTLmax": 3.13145
+    },
+    "am-4k-70hz-60": {
+     "LTLmax": 7.32724
+    },
+    "am-white-4hz-60": {
+     "LTLmax": 19.4077
+    },
+    "am-white-70hz-60": {
+     "LTLmax": 15.3307
+    },
+    "antwerp-0566": {
+     "LTLmax": 50.1087
+    },
+    "antwerp-0571": {
+     "LTLmax": 60.6267
+    },
+    "antwerp-0668": {
+     "LTLmax": 47.8553
+    },
+    "antwerp-0960": {
+     "LTLmax": 73.0374
+    },
+    "antwerp-1558": {
+     "LTLmax": 57.7899
+    },
+    "band-1k-2560hz-60": {
+     "LTLmax": 14.4917
+    },
+    "band-1k-30hz-60": {
+     "LTLmax": 5.15543
+    },
+    "band-1k-60": {
+     "LTLmax": 4.77776
+    },
+    "band-1k-640hz-60": {
+     "LTLmax": 6.96598
+    },
+    "band-1k-80": {
+     "LTLmax": 18.74
+    },
+    "band-250-60": {
+     "LTLmax": 3.24195
+    },
+    "band-4k-60": {
+     "LTLmax": 7.88672
+    },
+    "band-8k-60": {
+     "LTLmax": 2.33714
+    },
+    "burst-2k-100ms-65": {
+     "LTLmax": 4.44703
+    },
+    "burst-2k-20ms-65": {
+     "LTLmax": 1.34344
+    },
+    "burst-2k-5ms-65": {
+     "LTLmax": 0.354077
+    },
+    "bursts-2k-65": {
+     "LTLmax": 7.28133
+    },
+    "ccsm-001": {
+     "LTLmax": 2.98471
+    },
+    "ccsm-002": {
+     "LTLmax": 3.02166
+    },
+    "ccsm-003": {
+     "LTLmax": 6.23798
+    },
+    "ccsm-004": {
+     "LTLmax": 3.97181
+    },
+    "ccsm-005": {
+     "LTLmax": 4.36512
+    },
+    "ccsm-006": {
+     "LTLmax": 6.28813
+    },
+    "ccsm-007": {
+     "LTLmax": 4.20329
+    },
+    "ccsm-008": {
+     "LTLmax": 4.97442
+    },
+    "ccsm-009": {
+     "LTLmax": 6.19363
+    },
+    "ccsm-010": {
+     "LTLmax": 3.61621
+    },
+    "ccsm-011": {
+     "LTLmax": 5.94253
+    },
+    "ccsm-012": {
+     "LTLmax": 5.19585
+    },
+    "ccsm-013": {
+     "LTLmax": 4.96364
+    },
+    "ccsm-014": {
+     "LTLmax": 6.04005
+    },
+    "ccsm-015": {
+     "LTLmax": 5.47477
+    },
+    "ccsm-016": {
+     "LTLmax": 4.14501
+    },
+    "ccsm-017": {
+     "LTLmax": 6.33622
+    },
+    "ccsm-018": {
+     "LTLmax": 4.35407
+    },
+    "ccsm-019": {
+     "LTLmax": 3.4543
+    },
+    "ccsm-020": {
+     "LTLmax": 6.38515
+    },
+    "ccsm-021": {
+     "LTLmax": 2.93919
+    },
+    "ccsm-022": {
+     "LTLmax": 6.51122
+    },
+    "ccsm-023": {
+     "LTLmax": 4.26377
+    },
+    "ccsm-024": {
+     "LTLmax": 3.13254
+    },
+    "ccsm-025": {
+     "LTLmax": 4.50016
+    },
+    "ccsm-026": {
+     "LTLmax": 2.89549
+    },
+    "ccsm-027": {
+     "LTLmax": 3.69611
+    },
+    "ccsm-028": {
+     "LTLmax": 4.15488
+    },
+    "ccsm-029": {
+     "LTLmax": 4.53849
+    },
+    "ccsm-030": {
+     "LTLmax": 5.06434
+    },
+    "ccsm-031": {
+     "LTLmax": 3.08953
+    },
+    "ccsm-032": {
+     "LTLmax": 3.79628
+    },
+    "ccsm-033": {
+     "LTLmax": 3.19849
+    },
+    "ccsm-034": {
+     "LTLmax": 3.74045
+    },
+    "ccsm-035": {
+     "LTLmax": 3.36419
+    },
+    "ccsm-036": {
+     "LTLmax": 3.61368
+    },
+    "ccsm-037": {
+     "LTLmax": 3.7104
+    },
+    "ccsm-038": {
+     "LTLmax": 4.04438
+    },
+    "ccsm-039": {
+     "LTLmax": 4.67705
+    },
+    "ccsm-040": {
+     "LTLmax": 3.51565
+    },
+    "ccsm-041": {
+     "LTLmax": 3.67136
+    },
+    "ccsm-042": {
+     "LTLmax": 3.49276
+    },
+    "ccsm-043": {
+     "LTLmax": 3.75841
+    },
+    "ccsm-045": {
+     "LTLmax": 3.62199
+    },
+    "ccsm-046": {
+     "LTLmax": 3.8685
+    },
+    "ccsm-048": {
+     "LTLmax": 4.62686
+    },
+    "ccsm-050": {
+     "LTLmax": 3.53346
+    },
+    "ccsm-051": {
+     "LTLmax": 3.57344
+    },
+    "ccsm-052": {
+     "LTLmax": 3.66633
+    },
+    "ccsm-053": {
+     "LTLmax": 3.56664
+    },
+    "ccsm-054": {
+     "LTLmax": 3.48175
+    },
+    "ccsm-055": {
+     "LTLmax": 4.07258
+    },
+    "ccsm-056": {
+     "LTLmax": 3.62566
+    },
+    "ccsm-057": {
+     "LTLmax": 3.77135
+    },
+    "ccsm-058": {
+     "LTLmax": 4.31135
+    },
+    "ccsm-059": {
+     "LTLmax": 4.1249
+    },
+    "ccsm-060": {
+     "LTLmax": 4.58984
+    },
+    "ccsm-061": {
+     "LTLmax": 4.63692
+    },
+    "ccsm-062": {
+     "LTLmax": 3.81167
+    },
+    "ccsm-063": {
+     "LTLmax": 4.12759
+    },
+    "ccsm-064": {
+     "LTLmax": 4.70798
+    },
+    "ccsm-065": {
+     "LTLmax": 4.96214
+    },
+    "ccsm-066": {
+     "LTLmax": 5.09632
+    },
+    "ccsm-067": {
+     "LTLmax": 4.75814
+    },
+    "ccsm-068": {
+     "LTLmax": 16.2984
+    },
+    "ccsm-069": {
+     "LTLmax": 3.67495
+    },
+    "ccsm-070": {
+     "LTLmax": 5.41377
+    },
+    "ccsm-072": {
+     "LTLmax": 5.93372
+    },
+    "ccsm-073": {
+     "LTLmax": 6.03775
+    },
+    "ccsm-075": {
+     "LTLmax": 4.16189
+    },
+    "ccsm-076": {
+     "LTLmax": 4.03382
+    },
+    "ccsm-077": {
+     "LTLmax": 3.73567
+    },
+    "ccsm-083": {
+     "LTLmax": 17.3946
+    },
+    "ccsm-086": {
+     "LTLmax": 17.7523
+    },
+    "ccsm-087": {
+     "LTLmax": 16.2041
+    },
+    "ccsm-090": {
+     "LTLmax": 16.3929
+    },
+    "ccsm-103": {
+     "LTLmax": 17.0201
+    },
+    "ccsm-104": {
+     "LTLmax": 16.7181
+    },
+    "ccsm-115": {
+     "LTLmax": 4.12599
+    },
+    "ccsm-116": {
+     "LTLmax": 4.91997
+    },
+    "ccsm-117": {
+     "LTLmax": 3.69851
+    },
+    "ccsm-118": {
+     "LTLmax": 4.54158
+    },
+    "ccsm-119": {
+     "LTLmax": 3.61493
+    },
+    "ccsm-120": {
+     "LTLmax": 4.01755
+    },
+    "ccsm-121": {
+     "LTLmax": 3.75932
+    },
+    "ccsm-122": {
+     "LTLmax": 3.86961
+    },
+    "ccsm-123": {
+     "LTLmax": 4.07306
+    },
+    "ccsm-124": {
+     "LTLmax": 3.77228
+    },
+    "ccsm-125": {
+     "LTLmax": 4.58984
+    },
+    "ccsm-126": {
+     "LTLmax": 3.8121
+    },
+    "ccsm-127": {
+     "LTLmax": 4.36386
+    },
+    "ccsm-128": {
+     "LTLmax": 4.19383
+    },
+    "ccsm-129": {
+     "LTLmax": 4.03951
+    },
+    "ccsm-130": {
+     "LTLmax": 4.77511
+    },
+    "ccsm-131": {
+     "LTLmax": 15.3455
+    },
+    "ccsm-133": {
+     "LTLmax": 16.2964
+    },
+    "ccsm-135": {
+     "LTLmax": 16.6481
+    },
+    "ccsm-137": {
+     "LTLmax": 16.331
+    },
+    "ccsm-141": {
+     "LTLmax": 15.5636
+    },
+    "ccsm-142": {
+     "LTLmax": 17.4755
+    },
+    "ccsm-144": {
+     "LTLmax": 17.0161
+    },
+    "ccsm-152": {
+     "LTLmax": 16.6557
+    },
+    "ccsm-153": {
+     "LTLmax": 16.1754
+    },
+    "chalmers-combustion-2": {
+     "LTLmax": 11.1633
+    },
+    "chalmers-multi-tone-2": {
+     "LTLmax": 10.7805
+    },
+    "chalmers-noise-2": {
+     "LTLmax": 12.349
+    },
+    "chalmers-two-tone-2": {
+     "LTLmax": 8.55497
+    },
+    "clicks-4hz": {
+     "LTLmax": 2.04707
+    },
+    "ecma-busy-street": {
+     "LTLmax": 22.045
+    },
+    "ecma-park-drone": {
+     "LTLmax": 18.1228
+    },
+    "ecma-train-station": {
+     "LTLmax": 41.4956
+    },
+    "ev-100": {
+     "LTLmax": 6.62866
+    },
+    "ev-132": {
+     "LTLmax": 10.1341
+    },
+    "ev-40": {
+     "LTLmax": 2.17756
+    },
+    "events-pink-fast": {
+     "LTLmax": 31.5358
+    },
+    "events-pink-slow": {
+     "LTLmax": 32.0638
+    },
+    "flyover-2-a319": {
+     "LTLmax": 125.184
+    },
+    "flyover-3-b737": {
+     "LTLmax": 113.086
+    },
+    "flyover-4-b737": {
+     "LTLmax": 112.624
+    },
+    "flyover-6-f70": {
+     "LTLmax": 88.5492
+    },
+    "fm-1500-4hz-70": {
+     "LTLmax": 19.7368
+    },
+    "fm-1600-70hz-60": {
+     "LTLmax": 7.79782
+    },
+    "harmonics-200-50": {
+     "LTLmax": 11.1122
+    },
+    "hummer-measured": {
+     "LTLmax": 3.90935
+    },
+    "hummer-model": {
+     "LTLmax": 2.39001
+    },
+    "icev-100": {
+     "LTLmax": 11.6701
+    },
+    "icev-132": {
+     "LTLmax": 14.6505
+    },
+    "icev-40": {
+     "LTLmax": 6.09117
+    },
+    "mosqito-tones-noise-st": {
+     "LTLmax": 4.1271
+    },
+    "mosqito-tones-noise-tv": {
+     "LTLmax": 4.47221
+    },
+    "pink-100": {
+     "LTLmax": 159.728
+    },
+    "pink-60": {
+     "LTLmax": 18.4216
+    },
+    "rwth-a-10-p1-r1": {
+     "LTLmax": 12.917
+    },
+    "rwth-a-10-p2-r1": {
+     "LTLmax": 13.0171
+    },
+    "rwth-a-30-p1-r1": {
+     "LTLmax": 18.3621
+    },
+    "rwth-a-30-p4-r1": {
+     "LTLmax": 21.2108
+    },
+    "rwth-a-50-p1-r1": {
+     "LTLmax": 25.766
+    },
+    "rwth-a-50-p4-r1": {
+     "LTLmax": 25.6219
+    },
+    "rwth-b-10-p1-r1": {
+     "LTLmax": 10.0122
+    },
+    "rwth-b-10-p4-r1": {
+     "LTLmax": 10.3648
+    },
+    "rwth-b-30-p1-r1": {
+     "LTLmax": 16.6603
+    },
+    "rwth-b-30-p4-r1": {
+     "LTLmax": 17.6267
+    },
+    "rwth-b-50-p1-r1": {
+     "LTLmax": 24.1915
+    },
+    "rwth-b-50-p4-r1": {
+     "LTLmax": 25.0181
+    },
+    "silence": {
+     "LTLmax": 1.37127e-26
+    },
+    "sine-100-70": {
+     "LTLmax": 2.18294
+    },
+    "sine-16k-60": {
+     "LTLmax": 1.37127e-26
+    },
+    "sine-1k-100": {
+     "LTLmax": 72.7901
+    },
+    "sine-1k-20": {
+     "LTLmax": 0.117034
+    },
+    "sine-1k-40": {
+     "LTLmax": 1.00106
+    },
+    "sine-1k-60": {
+     "LTLmax": 4.25571
+    },
+    "sine-1k-60-short": {
+     "LTLmax": 3.78995
+    },
+    "sine-1k-80": {
+     "LTLmax": 16.3145
+    },
+    "sine-20-90": {
+     "LTLmax": 0.427735
+    },
+    "sine-250-60": {
+     "LTLmax": 2.46907
+    },
+    "sine-4k-60": {
+     "LTLmax": 7.47996
+    },
+    "sine-50-60": {
+     "LTLmax": 0.168051
+    },
+    "sine-8k-60": {
+     "LTLmax": 2.11543
+    },
+    "step-pink-50-70": {
+     "LTLmax": 32.5545
+    },
+    "step-pink-70-50": {
+     "LTLmax": 32.6592
+    },
+    "tone-125-60-in-white-60": {
+     "LTLmax": 17.7702
+    },
+    "tone-1k-40-in-white-60": {
+     "LTLmax": 16.9353
+    },
+    "tone-1k-50-in-white-60": {
+     "LTLmax": 17.4375
+    },
+    "tone-1k-70-in-white-60": {
+     "LTLmax": 21.6985
+    },
+    "tones-1000-1060-in-white-60": {
+     "LTLmax": 18.358
+    },
+    "train-13": {
+     "LTLmax": 35.0751
+    },
+    "train-15": {
+     "LTLmax": 74.2069
+    },
+    "train-20": {
+     "LTLmax": 90.1472
+    },
+    "white-20-3k-60": {
+     "LTLmax": 15.5794
+    },
+    "white-3k-20k-60": {
+     "LTLmax": 9.27537
+    },
+    "white-60": {
+     "LTLmax": 16.6949
+    }
+   },
+   "errors": {}
+  }
+ }
+}
