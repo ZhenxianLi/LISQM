@@ -32,7 +32,7 @@ for workers = unique([quantities{:, 3}], 'stable')
         end
         continue
     end
-    cluster = parcluster('Processes');
+    cluster = parcluster();  % the default: processes on this machine
     cluster.NumWorkers = workers;
     pool = parpool(cluster, workers);
     [v, e] = at_a_time(pool, inputs, samples, quantities(rows, :), value);
@@ -114,6 +114,9 @@ for q = 1:size(quantities, 1)
     catch err
         errors{q} = err.message;
         if isempty(errors{q}), errors{q} = 'the call failed without a message'; end
+        for at = err.stack(1:min(end, 4))'  % for the log: where it failed
+            fprintf('%s, %s: %s, line %d\n', s.id, quantities{q, 1}, at.name, at.line);
+        end
     end
 end
 close('all');

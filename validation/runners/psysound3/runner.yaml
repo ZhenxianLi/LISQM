@@ -9,7 +9,7 @@ environment:
   # MATLAB, as the code is written for it (its class folders are not read by GNU Octave), with the Signal Processing
   # Toolbox. The Parallel Computing Toolbox is the adapter's: it runs four samples at a time.
   kind: matlab
-  release: R2025b
+  release: R2021a
   products: [Signal_Processing_Toolbox, Statistics_and_Machine_Learning_Toolbox, Parallel_Computing_Toolbox]
   shared: true
 call: lisqm_run('{inputs}', '{output}', '{source}')
