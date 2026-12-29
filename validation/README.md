@@ -320,8 +320,18 @@ a time.
 | fluctuation-strength-TUe, in GNU Octave | 5 hours | 0.5 GB |
 | LoudnessModel | 8 hours | 0.9 GB |
 
-In the Validation workflow, MATLAB R2025b took 2.2 hours for SQAT, with its functions for ECMA-418-2, and 23 minutes for
-fluctuation-strength-TUe.
+In the Validation workflow, with MATLAB R2025b unless noted:
+
+| Project | Time |
+|---|---|
+| fluctuation-strength-TUe | 23 minutes |
+| HAW loudness tool | 30 minutes |
+| AARAE | 36 minutes |
+| PsySound3 (R2024b) | 39 minutes |
+| refmap-psychoacoustics | 1.7 hours |
+| Auditory Modeling Toolbox, `moore2016` | 1.9 hours |
+| SQAT, with its functions for ECMA-418-2 | 2.2 hours |
+| iso532-3 (tv2018.m) | 3.7 hours |
 
 **Steps.**
 

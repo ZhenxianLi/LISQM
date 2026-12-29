@@ -2,6 +2,33 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-29: Version 0.7.3: six more MATLAB projects in the validation
+
+LISQM ran six more of the listed projects in MATLAB, on the same sounds and with the same settings as the others. The
+[Validation page](https://zhenxianli.github.io/LISQM/validation.html) now has 30 implementations:
+
+- iso532-3 (tv2018.m), which its readme calls the reference code of ISO 532-3: its
+  [loudness](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html) and that of
+  phonometry are typically within 0.3 % of each other, and differ by up to 19 % for tones of 20 and 50 Hz;
+- AARAE and PsySound3: the
+  [loudness of Chalupper and Fastl (2002)](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--chalupper-fastl-2002.html),
+  new in the validation, typically 0.7 % apart; the Daniel & Weber
+  [roughness](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html); and the
+  [loudness of Glasberg and Moore (2002)](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--glasberg-moore-2002.html),
+  the same in both within 0.05 %. AARAE's ISO 532-1 loudness is within the tolerance of the standard for its five
+  stationary test signals;
+- the HAW loudness tool: the loudness of Glasberg and Moore (2002);
+- the Auditory Modeling Toolbox: the
+  [loudness of Moore et al. (2016)](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--moore-2016.html),
+  typically 21 % higher than that of iso532-3 (tv2018.m), as its scale takes every sound to be 3 dB louder;
+- refmap-psychoacoustics: the loudness, tonality and roughness of ECMA-418-2, with the same values as SQAT, whose code
+  for them comes from it; the
+  [psychoacoustic annoyance of Widmann (1992)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.html);
+  and a [sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html) that starts from the loudness of
+  ECMA-418-2 instead of Zwicker loudness, so that it differs more from the others than they do from each other.
+
+The pages say what the code of these projects does differently. ITA-Toolbox and the codes of Swift and Gee are not run yet.
+
 ## 2026-12-29: Version 0.7.2: SQAT and fluctuation-strength-TUe run in MATLAB
 
 The validation results of SQAT v2.0 and fluctuation-strength-TUe 1.0 now come from MATLAB R2025b, for which their

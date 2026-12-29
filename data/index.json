@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -10259,6 +10259,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-29",
+      "title": "Version 0.7.3: six more MATLAB projects in the validation",
+      "body": "LISQM ran six more of the listed projects in MATLAB, on the same sounds and with the same settings as the others. The\n[Validation page](https://zhenxianli.github.io/LISQM/validation.html) now has 30 implementations:\n\n- iso532-3 (tv2018.m), which its readme calls the reference code of ISO 532-3: its\n  [loudness](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html) and that of\n  phonometry are typically within 0.3 % of each other, and differ by up to 19 % for tones of 20 and 50 Hz;\n- AARAE and PsySound3: the\n  [loudness of Chalupper and Fastl (2002)](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker--chalupper-fastl-2002.html),\n  new in the validation, typically 0.7 % apart; the Daniel & Weber\n  [roughness](https://zhenxianli.github.io/LISQM/validation/roughness-daniel-weber.html); and the\n  [loudness of Glasberg and Moore (2002)](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--glasberg-moore-2002.html),\n  the same in both within 0.05 %. AARAE's ISO 532-1 loudness is within the tolerance of the standard for its five\n  stationary test signals;\n- the HAW loudness tool: the loudness of Glasberg and Moore (2002);\n- the Auditory Modeling Toolbox: the\n  [loudness of Moore et al. (2016)](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--moore-2016.html),\n  typically 21 % higher than that of iso532-3 (tv2018.m), as its scale takes every sound to be 3 dB louder;\n- refmap-psychoacoustics: the loudness, tonality and roughness of ECMA-418-2, with the same values as SQAT, whose code\n  for them comes from it; the\n  [psychoacoustic annoyance of Widmann (1992)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance--widmann-1992.html);\n  and a [sharpness](https://zhenxianli.github.io/LISQM/validation/sharpness.html) that starts from the loudness of\n  ECMA-418-2 instead of Zwicker loudness, so that it differs more from the others than they do from each other.\n\nThe pages say what the code of these projects does differently. ITA-Toolbox and the codes of Swift and Gee are not run yet.\n"
+    },
     {
       "date": "2026-12-29",
       "title": "Version 0.7.2: SQAT and fluctuation-strength-TUe run in MATLAB",

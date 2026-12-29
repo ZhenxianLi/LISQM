@@ -183,12 +183,29 @@ metrics:
         unit: sone
         from: {series: N_t, statistic: max}
         text: Maximum of the loudness over time.
+    differences:
+      - >-
+        AARAE took the model over from PsySound3. PsySound3 divides the signal by 2√10
+        ([`processWindow.m`](https://github.com/densilcabrera/psysound3/blob/f4f95d2d1c69da8894ed3ef694d4077888609ed7/AudioAnalysers/@LoudnessCF/processWindow.m#L14-L16)),
+        AARAE by a constant with which a tone of 1 kHz and 40 dB has 1 sone
+        ([`LoudnessCF.m`](https://github.com/densilcabrera/aarae/blob/15f78ad97fa4ce3e673eddc3f6c672ef3923523c/Analysers/Level%20and%20Strength/LoudnessCF.m#L99)):
+        that tone has 0.993 sone in PsySound3 and 1.000 sone in AARAE.
+      - >-
+        PsySound3 computes the loudness in windows of 49 ms, the last one filled up with zeros, one after the other
+        ([`dlm.m`](https://github.com/densilcabrera/psysound3/blob/f4f95d2d1c69da8894ed3ef694d4077888609ed7/AudioAnalysers/@LoudnessCF/private/dlm.m#L74-L116)),
+        AARAE on the whole signal at once. The loudness therefore falls faster after tone bursts in PsySound3 (their
+        N50 is 0.53 sone, in AARAE 0.77 sone), and a sound that is cut off can have its maximum at the very end (the
+        20 Hz tone: 3.36 sone, in AARAE 1.22 sone). LISQM ran the function of PsySound3 in GNU Octave on the whole
+        signal, with the constant of AARAE: for the bursts, a tone of 1 kHz and white noise it then gives N50 and Nmax
+        of AARAE within 0.02 %.
   - metric: sharpness
     reference: din-45692-2009
     settings:
       - Free sound field, except for the samples that name a diffuse field.
       - The weighting function of DIN 45692 (not that of Aures, von Bismarck, or Zwicker and Fastl).
-      - Sharpness of the whole signal, from its stationary specific loudness.
+      - >-
+        Sharpness of the whole signal, from its stationary specific loudness (refmap-psychoacoustics and SoundPalette
+        v0.8.0: from the specific loudness over time).
     quantities:
       - id: S
         name: S
@@ -196,6 +213,15 @@ metrics:
         stationary: true
         text: Sharpness from the stationary specific loudness.
     differences:
+      - >-
+        refmap-psychoacoustics computes the sharpness from the specific loudness over time of the Sottek Hearing Model
+        (ECMA-418-2), not from Zwicker loudness. It takes the weighting function of DIN 45692, on a scale of critical
+        bands after Volk (2015), and a factor with which a narrow-band noise at 1 kHz with 60 dB has 1 acum
+        ([`acousticSharpnessSHM.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/Metrics/acousticSharpnessSHM.m#L207-L240)).
+        Its S is an average over time that leaves out the first 57 values, 304 ms ([the same
+        file](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/Metrics/acousticSharpnessSHM.m#L291-L313));
+        for a signal of 300 ms or less it gives an error. The values of the other implementations alone lie typically
+        2.0 % apart, at most 26 %.
       - >-
         SoundPalette v0.8.0 takes the sharpness from the mean over time of its time-varying specific loudness, not from
         its stationary function ([`psycho.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/psycho.cpp#L48-L55)).
@@ -314,8 +340,9 @@ metrics:
     reference: daniel-weber-1997
     settings:
       - >-
-        Each implementation's roughness over time, with its defaults: frames of 200 ms every 100 ms, and no time
-        skipped at the start. SoundPalette gives one value for the whole signal instead.
+        Each implementation's roughness over time, with its defaults: frames of 200 ms every 100 ms (AARAE: 171 ms
+        every 85 ms; PsySound3: 171 ms, one after the other), and no time skipped at the start. SoundPalette gives one
+        value for the whole signal instead.
       - >-
         R is computed by LISQM as the mean of the roughness-time series of each implementation over the whole
         signal, the same way for all; for SoundPalette it is the value that it gives.
@@ -353,6 +380,17 @@ metrics:
         ([`RoughnessDW.m`](https://github.com/densilcabrera/aarae/blob/15f78ad97fa4ce3e673eddc3f6c672ef3923523c/Analysers/Level%20and%20Strength/RoughnessDW.m#L115-L143)).
         That frame is part of the mean: for the steady tone of 1 kHz and 60 dB it has a roughness of 0.15 asper, and
         every other frame 0.0015 asper.
+      - >-
+        PsySound3's frames of 8192 samples (171 ms), with a Blackman window, follow each other without overlap; the
+        first and the last are filled up with zeros
+        ([`processWindow.m`](https://github.com/densilcabrera/psysound3/blob/f4f95d2d1c69da8894ed3ef694d4077888609ed7/AudioAnalysers/@RoughnessDW/processWindow.m#L4-L8)).
+        Both are part of the mean: for the steady tone of 1 kHz and 60 dB they have 0.15 and 0.29 asper, and every
+        other frame 0.0012 asper. PsySound3 multiplies the signal by 1.71, as the tone that defines 1 asper had 0.91
+        asper without this factor, a comment in its code says ([the same
+        file](https://github.com/densilcabrera/psysound3/blob/f4f95d2d1c69da8894ed3ef694d4077888609ed7/AudioAnalysers/@RoughnessDW/processWindow.m#L20-L26)).
+        AARAE's analyser is a port of this one without the factor
+        ([`RoughnessDW.m`](https://github.com/densilcabrera/aarae/blob/15f78ad97fa4ce3e673eddc3f6c672ef3923523c/Analysers/Level%20and%20Strength/RoughnessDW.m#L146-L151)).
+        The frames within that tone have 0.94 asper in PsySound3 and 1.00 asper in AARAE.
   - metric: loudness-ecma-418-2
     reference: ecma-418-2-ed4
     settings:
@@ -368,14 +406,15 @@ metrics:
         text: Loudness of the whole signal, as each implementation gives it.
     differences:
       - >-
-        MetaSona 0.2.2, phonometry 4.1.0, sottek-hearing-model 0.1.14 and SQAT v2.0 all leave out the first 57 values
-        of the loudness over time (304 ms)
+        MetaSona 0.2.2, phonometry 4.1.0, refmap-psychoacoustics, sottek-hearing-model 0.1.14 and SQAT v2.0 all leave
+        out the first 57 values of the loudness over time (304 ms)
         ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L103),
         [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L905-L919),
+        [refmap-psychoacoustics](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMLoudness.m#L252-L254),
         [sottek-hearing-model](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_loudness_ecma.py#L638-L639),
         [SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Loudness_ECMA418_2/Loudness_ECMA418_2.m#L299-L325)).
-        Of a signal too short for an average phonometry takes all values: it returns a value for the sample of
-        250 ms, for which the others give an error.
+        Of a signal too short for an average phonometry takes all values: it returns a value for the sample of 250 ms,
+        for which the others give an error.
       - >-
         PySQA Web 0.7.0 takes the tonal and the noise loudness from its own copy of the tonality function of
         sottek-hearing-model, which it has rearranged to need less memory, and combines them with the function
@@ -383,23 +422,38 @@ metrics:
         ([`loudness_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/loudness_exact.py#L4-L12)).
       - >-
         The small number 1e-12 that is added where the autocorrelation is normalised (Formula (29) of the standard)
-        stands under the root in phonometry 4.1.0 ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
-        and after the root in MetaSona 0.2.2 ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)),
-        PySQA Web 0.7.0 ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)),
-        sottek-hearing-model 0.1.14 ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817)) and
-        SQAT v2.0 ([`Tonality_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_ECMA418_2/Tonality_ECMA418_2.m#L342-L343)).
-        LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root each
-        added up from its own end of the block, as sottek-hearing-model does: it then gives the loudness of
+        stands under the root in phonometry 4.1.0
+        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
+        and after the root in MetaSona 0.2.2
+        ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)),
+        PySQA Web 0.7.0
+        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)),
+        refmap-psychoacoustics
+        ([`acousticSHMTonality.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMTonality.m#L346-L348)),
+        sottek-hearing-model 0.1.14
+        ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817))
+        and SQAT v2.0
+        ([`Tonality_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_ECMA418_2/Tonality_ECMA418_2.m#L342-L343)).
+        LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root
+        each added up from its own end of the block, as sottek-hearing-model does: it then gives the loudness of
         sottek-hearing-model within 0.02 %, for the tone that defines 1 sone_HMS 1.000 instead of 0.985 sone_HMS.
-        phonometry's source calls its value "outside the +/-0.25 % adjustment the standard allows"
-        ([the same file](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L30-L40)).
+        phonometry's source calls its value "outside the +/-0.25 % adjustment the standard allows" ([the same
+        file](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L30-L40)).
       - >-
-        MetaSona 0.2.2 ([`ms_ecma.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma.c#L59)), sottek-hearing-model 0.1.14
-        ([`shm_subs.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_subs.py#L268-L270)) and SQAT v2.0
-        ([`shmBasisLoudness.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/utilities/ECMA418_2/shmBasisLoudness.m#L91-L92)) multiply the calibration constant 0.0211668 by 1.00132, for which
-        sottek-hearing-model and SQAT cite a footnote of the standard, and PySQA Web calls its function for this step
-        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L145)); phonometry 4.1.0 takes 0.0211964
-        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L154)). The two values are the same within 0.01 %.
+        MetaSona 0.2.2
+        ([`ms_ecma.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma.c#L59)),
+        refmap-psychoacoustics
+        ([`shmBasisLoudness.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/Subfunctions/shmBasisLoudness.m#L90-L91)),
+        sottek-hearing-model 0.1.14
+        ([`shm_subs.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_subs.py#L268-L270))
+        and SQAT v2.0
+        ([`shmBasisLoudness.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/utilities/ECMA418_2/shmBasisLoudness.m#L91-L92))
+        multiply the calibration constant 0.0211668 by 1.00132, for which refmap-psychoacoustics, sottek-hearing-model
+        and SQAT cite a footnote of the standard, and PySQA Web calls its function for this step
+        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L145));
+        phonometry 4.1.0 takes 0.0211964
+        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L154)).
+        The two values are the same within 0.01 %.
       - >-
         MetaSona 0.2.2 and sottek-hearing-model 0.1.14 take the loudness from the same analysis as the tonality
         (`ecma_tonal_analysis`, and `shm_loudness_ecma_from_comp` on the components that `shm_tonality_ecma`
@@ -476,11 +530,16 @@ metrics:
         text: Roughness of the whole signal, as each implementation gives it.
     differences:
       - >-
-        MetaSona 0.2.2, phonometry 4.1.0, sottek-hearing-model 0.1.14, SQAT v2.0 and ecma418-torch all leave out the
-        first 16 values of the roughness over time (320 ms) and take the 90th percentile of the rest. MetaSona
-        ([`_ecma.py`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L192)) and SQAT, with `prctile` of MATLAB
-        ([`Roughness_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Roughness_ECMA418_2/Roughness_ECMA418_2.m#L659-L679)), take the percentile by Hazen's rule;
-        the others take it with the default of NumPy and of PyTorch, linear interpolation
+        MetaSona 0.2.2, phonometry 4.1.0, refmap-psychoacoustics, sottek-hearing-model 0.1.14, SQAT v2.0 and
+        ecma418-torch all leave out the first 16 values of the roughness over time (320 ms) and take the 90th
+        percentile of the rest. MetaSona
+        ([`_ecma.py`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L192)),
+        and with `prctile` of MATLAB SQAT
+        ([`Roughness_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Roughness_ECMA418_2/Roughness_ECMA418_2.m#L659-L679))
+        and refmap-psychoacoustics
+        ([`acousticSHMRoughness.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMRoughness.m#L666-L668)),
+        take the percentile by Hazen's rule; the others take it with the default of NumPy and of PyTorch, linear
+        interpolation
         ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L644-L649),
         [sottek-hearing-model](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L669),
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/hearing.py#L314)).
@@ -495,19 +554,34 @@ metrics:
         None of the implementations applies the entropy weighting, which the standard gives as an option
         ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L168-L169),
         [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L32-L33),
-        [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L58-L59)); the code of sottek-hearing-model and that of SQAT do not name it.
+        [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L58-L59));
+        the code of refmap-psychoacoustics, of sottek-hearing-model and of SQAT does not name it.
       - >-
         ecma418-torch and phonometry 4.1.0 take the coefficients of the outer and middle ear filter as Table 1 of the
-        standard prints them, with six decimals ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L136-L148));
-        sottek-hearing-model 0.1.14 ([`shm_subs.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_subs.py#L399-L407)), MetaSona 0.2.2
-        ([`ms_ecma.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma.c#L13-L23)) and SQAT v2.0 ([`shmOutMidEarFilter.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/utilities/ECMA418_2/shmOutMidEarFilter.m#L91-L107)) take unrounded ones. The README of ecma418-torch gives this as the
-        rest of its difference from sottek-hearing-model
-        ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L28-L34)). ecma418-torch has no release; it was run at commit `b8361ac`.
+        standard prints them, with six decimals
+        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L136-L148));
+        sottek-hearing-model 0.1.14
+        ([`shm_subs.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_subs.py#L399-L407)),
+        MetaSona 0.2.2
+        ([`ms_ecma.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma.c#L13-L23)),
+        refmap-psychoacoustics
+        ([`shmOutMidEarFilter.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/Subfunctions/shmOutMidEarFilter.m#L101-L117))
+        and SQAT v2.0
+        ([`shmOutMidEarFilter.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/utilities/ECMA418_2/shmOutMidEarFilter.m#L91-L107))
+        take unrounded ones. The README of ecma418-torch gives this as the rest of its difference from
+        sottek-hearing-model
+        ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L28-L34)).
+        ecma418-torch has no release; it was run at commit `b8361ac`.
       - >-
         sottek-hearing-model 0.1.14
-        ([`shm_roughness_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L299-L301)) and SQAT v2.0
-        ([`Roughness_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Roughness_ECMA418_2/Roughness_ECMA418_2.m#L272-L273)) multiply the calibration constant 0.0180909 by 1/1.0011565, which makes 0.01807; phonometry 4.1.0, MetaSona 0.2.2
-        and ecma418-torch take 0.0180685 ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L111),
+        ([`shm_roughness_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L299-L301)),
+        SQAT v2.0
+        ([`Roughness_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Roughness_ECMA418_2/Roughness_ECMA418_2.m#L272-L273))
+        and refmap-psychoacoustics
+        ([`acousticSHMRoughness.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMRoughness.m#L224-L227))
+        multiply the calibration constant 0.0180909 by 1/1.0011565, which makes 0.01807; phonometry 4.1.0, MetaSona
+        0.2.2 and ecma418-torch take 0.0180685
+        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L111),
         [MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_rough.c#L310),
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/roughness.py#L28)).
   - metric: roughness-ecma-418-2
@@ -565,21 +639,36 @@ metrics:
     differences:
       - >-
         The small number 1e-12 that is added where the autocorrelation is normalised (Formula (29) of the standard)
-        stands under the root in phonometry 4.1.0 ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
-        and after the root in MetaSona 0.2.2 ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)),
-        PySQA Web 0.7.0 ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)),
-        sottek-hearing-model 0.1.14 ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817)) and
-        SQAT v2.0 ([`Tonality_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_ECMA418_2/Tonality_ECMA418_2.m#L342-L343)).
-        LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root each
-        added up from its own end of the block, as sottek-hearing-model does: it then gives the tonality of
+        stands under the root in phonometry 4.1.0
+        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
+        and after the root in MetaSona 0.2.2
+        ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)),
+        PySQA Web 0.7.0
+        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)),
+        refmap-psychoacoustics
+        ([`acousticSHMTonality.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMTonality.m#L346-L348)),
+        sottek-hearing-model 0.1.14
+        ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817))
+        and SQAT v2.0
+        ([`Tonality_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_ECMA418_2/Tonality_ECMA418_2.m#L342-L343)).
+        LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root
+        each added up from its own end of the block, as sottek-hearing-model does: it then gives the tonality of
         sottek-hearing-model within 0.01 %.
       - >-
-        sottek-hearing-model 0.1.14 ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L309-L311)), SQAT v2.0
-        ([`Tonality_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_ECMA418_2/Tonality_ECMA418_2.m#L261-L262)) and MetaSona 0.2.2
-        ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L259)) multiply the calibration constant by 1/0.9999043734252, for
-        which sottek-hearing-model and SQAT cite a footnote of the standard, and so does PySQA Web 0.7.0
-        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L278)); phonometry 4.1.0 takes the constant itself
-        ([`_tonality_ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_tonality_ecma.py#L75-L76)). This makes a difference of 0.01 %.
+        sottek-hearing-model 0.1.14
+        ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L309-L311)),
+        SQAT v2.0
+        ([`Tonality_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_ECMA418_2/Tonality_ECMA418_2.m#L261-L262)),
+        refmap-psychoacoustics
+        ([`acousticSHMTonality.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMTonality.m#L254-L255))
+        and MetaSona 0.2.2
+        ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L259))
+        multiply the calibration constant by 1/0.9999043734252, for which refmap-psychoacoustics, sottek-hearing-model
+        and SQAT cite a footnote of the standard, and so does PySQA Web 0.7.0
+        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L278));
+        phonometry 4.1.0 takes the constant itself
+        ([`_tonality_ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_tonality_ecma.py#L75-L76)).
+        This makes a difference of 0.01 %.
       - >-
         PySQA Web 0.7.0 computes the tonality with its own copy of the function of sottek-hearing-model, rearranged to
         need less memory and time: "Results must match the package"
@@ -858,6 +947,17 @@ metrics:
         [applied twice](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/ears.py#L1141-L1148)).
         Its gain for low levels, G, is above 0 dB from 700 Hz upwards, with 19 dB at 4 kHz
         ([`loudness.py`](https://github.com/StefanoGiacomelli/torch_amt/blob/v0.2.0/torch_amt/common/loudness.py#L1200-L1208)).
+      - >-
+        AMT 1.6.0 computes this model with the time constants of Moore et al. (2018), as its documentation says
+        ([`moore2016.m`](https://sourceforge.net/p/amtoolbox/code/ci/1.6.0/tree/models/moore2016.m#l19)). It asks for
+        a signal in Pa and takes 93.98 dB, the level of a sound pressure of 1 Pa, for its scale ([the same
+        file](https://sourceforge.net/p/amtoolbox/code/ci/1.6.0/tree/models/moore2016.m#l63)), where the function that
+        it calls asks for the level of a sinusoid with a peak of 1
+        ([`moore2016_monauralinstspecloudness.m`](https://sourceforge.net/p/amtoolbox/code/ci/1.6.0/tree/modelstages/moore2016_monauralinstspecloudness.m#l7)),
+        which is 90.97 dB for a peak of 1 Pa. The model so takes every sound to be 3 dB louder. LISQM ran a copy with
+        90.97 dB on a tone of 1 kHz and 60 dB and on white noise: its loudness is then that of iso532-3 (tv2018.m), on
+        the page of ISO 532-3:2023, within 0.1 %. With 93.98 dB the loudness of the samples is typically 21 % higher
+        than there, and a tone of 1 kHz and 40 dB has 1.26 sone.
   - metric: loudness-moore-glasberg-time-varying
     id: loudness-moore-glasberg-time-varying--glasberg-moore-2002
     reference: glasberg-moore-2002
@@ -950,10 +1050,15 @@ metrics:
         0.5 GB of memory for a second of sound, more than the 14 GB that each run can be given, and the call ends with a
         `MemoryError`.
       - >-
-        AARAE sets the level of the signal so that a tone of 1 kHz and 40 dB has 1 sone; the comment in its code says
-        that 0.89 dB could be added to it, for what the spectrum analysis takes away
+        AARAE's function is a port of that of PsySound3
+        ([`Loudness_MGB2b.m`](https://github.com/densilcabrera/aarae/blob/15f78ad97fa4ce3e673eddc3f6c672ef3923523c/Analysers/Level%20and%20Strength/Loudness_MGB2b.m#L4-L6)),
+        and the two give the same loudness within 0.05 %. Both set the level of the signal so that a tone of 1 kHz and
+        40 dB has 1 sone
+        ([`processWindow.m`](https://github.com/densilcabrera/psysound3/blob/f4f95d2d1c69da8894ed3ef694d4077888609ed7/AudioAnalysers/@LoudnessMGB/processWindow.m#L13)
+        of PsySound3); the comment in AARAE's code says that 0.89 dB could be added to it, for what the spectrum
+        analysis takes away
         ([`Loudness_MGB2b.m`](https://github.com/densilcabrera/aarae/blob/15f78ad97fa4ce3e673eddc3f6c672ef3923523c/Analysers/Level%20and%20Strength/Loudness_MGB2b.m#L210-L223)).
-        Its smallest loudness is 0.003 sone, also for silence ([the
+        Their smallest loudness is 0.003 sone, also for silence ([the
         constant](https://github.com/densilcabrera/aarae/blob/15f78ad97fa4ce3e673eddc3f6c672ef3923523c/Analysers/Level%20and%20Strength/Loudness_MGB2b.m#L510)).
       - >-
         The HAW loudness tool averages the loudness of every band over time by itself, and then adds up the bands
@@ -1027,6 +1132,16 @@ metrics:
         ZwickerLoudnessAudio.jl, of the DIN 45692 sharpness computed from it, and of its own roughness after Daniel and
         Weber and fluctuation strength after Osses et al.
         ([the code](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/psychoacoustic_annoyance.jl#L302-L312)).
+      - >-
+        refmap-psychoacoustics takes the loudness (ISO 532-1), the sharpness (DIN 45692), the roughness and the
+        fluctuation strength from the functions of MATLAB's Audio Toolbox, and multiplies each by a factor with which
+        the sound that defines its unit has the value 1
+        ([`acousticPsychAnnoy.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/Metrics/acousticPsychAnnoy.m#L228-L289)).
+        It combines the values exceeded 5 % of the time, without the first 2 s and the last 0.5 s ([the
+        code](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/Metrics/acousticPsychAnnoy.m#L338-L353));
+        for a signal of 2.5 s or less, as 117 of the samples are, it gives an error. Of the pink noise that falls from
+        70 to 50 dB after 1.5 s it so combines the quiet part only, and has a psychoacoustic annoyance of 7.1, where
+        PsychoacousticMetrics.jl has 47.7.
   - metric: psychoacoustic-annoyance
     id: psychoacoustic-annoyance--more-2010
     reference: more-2010
