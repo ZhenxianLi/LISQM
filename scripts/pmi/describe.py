@@ -1006,6 +1006,17 @@ def series_note(r: dict, site: str) -> str:
         for series, names in by_series.items())
 
 
+def _why_not_run(index: Index, i: dict) -> int | None:
+    """The first entry of `not_run` in settings.yaml that fits a row of the list, by its position, or None."""
+    for n, e in enumerate((index.validation.get("settings") or {}).get("not_run") or []):
+        if ((not e.get("projects") or i["_project"]["id"] in e["projects"])
+                and (not e.get("via") or i.get("via"))
+                and (not e.get("metrics") or i["metric"] in e["metrics"])
+                and (not e.get("references") or i["reference"] in e["references"])):
+            return n
+    return None
+
+
 def not_run(index: Index) -> tuple[list[tuple[str, list[tuple[dict, list[str]]]]], list[tuple[dict, list[str]]]]:
     """The rows of the list whose code is available and that LISQM has not run: grouped by the reason that
     settings.yaml gives (`not_run`: a text, and the projects, metrics and editions that it holds for, or `via` for
@@ -1023,19 +1034,96 @@ def not_run(index: Index) -> tuple[list[tuple[str, list[tuple[dict, list[str]]]]
             name = f"{i['_metric']['name']}, {i['_ref']['label']}"
             functions = i.get("functions") or []
             name += f" (`{functions[0]}`)" if len(twins) > 1 and functions else ""
-            where = rest
-            for n, e in enumerate(entries):
-                if ((not e.get("projects") or p["id"] in e["projects"])
-                        and (not e.get("via") or i.get("via"))
-                        and (not e.get("metrics") or i["metric"] in e["metrics"])
-                        and (not e.get("references") or i["reference"] in e["references"])):
-                    where = found[n]
-                    break
-            names = where.setdefault(p["id"], (p, []))[1]
+            n = _why_not_run(index, i)
+            names = (rest if n is None else found[n]).setdefault(p["id"], (p, []))[1]
             if name not in names:
                 names.append(name)
     waiting = [(e["text"], list(found[n].values())) for n, e in enumerate(entries) if found[n]]
     return waiting, list(rest.values())
+
+
+# The overview of what LISQM has run: the state of a row of the list, with what it means.
+RUN_STATES = {
+    "run": ("run", "called on the sound samples, with its values on the results pages"),
+    "missing": ("missing", "computes the metric from a sound, but there are no values from it yet"),
+    "via": ("through another project", "calls the code of another listed project, which is run under that project's name"),
+    "no": ("not run", "there is nothing to compare, because it takes no sound, for example, or is not released"),
+}
+
+
+def called_functions(i: dict, run: dict) -> tuple[list[str], list[str], bool]:
+    """The functions of a row that its run calls by name, the other functions listed with it, and whether the run
+    calls listed names at all. Texts in quotes in a call are its arguments, not functions; of two functions with the
+    same last name the first counts. Where the run calls none of the listed names (it takes a class of the listed
+    module, or the parts of a program with windows), the first name in each call stands for them."""
+    calls = [re.sub(r"\"[^\"]*\"|'[^']*'", "", c) for c in run["calls"].values()]
+    words = {w for c in calls for w in re.findall(r"\w+", c)}
+    called: dict[str, str] = {}
+    for f in i.get("functions") or []:
+        last = (re.findall(r"\w+", f) or [""])[-1]
+        if last in words:
+            called.setdefault(last, f)
+    names = list(called.values()) or list(dict.fromkeys(m.group(0) for c in calls if (m := re.match(r"[\w.:]+", c))))
+    return names, [f for f in i.get("functions") or [] if f not in names], bool(called)
+
+
+def runs_overview(index: Index) -> list[dict]:
+    """What LISQM has run of the list, project by project (those with a run first, then in the order of the site):
+    {project, runs, rows, n}, where each row has its state (a key of RUN_STATES), the functions that the run calls and
+    the other ones listed with it (`named`: whether the run calls listed names), the reason why it is not run in
+    short (`short`) and the number of that reason on the Validation page (`why`), and `n` counts the rows of each
+    state. Projects without rows are left out."""
+    entries = (index.validation.get("settings") or {}).get("not_run") or []
+    out = []
+    for p in index.projects_by_group():
+        rows, runs = [], []
+        for i in p["_impls"]:
+            row = {"impl": i, "run": i.get("_run"), "called": [], "other": i.get("functions") or [], "named": True,
+                   "short": "", "why": None}
+            if i.get("_run"):
+                row["state"] = "run"
+                row["called"], row["other"], row["named"] = called_functions(i, i["_run"])
+                if i["_run"]["result"]["runner"] not in {r["result"]["runner"] for r in runs}:
+                    runs.append(i["_run"])
+            elif i["status"] != "available":
+                row["state"] = "no"
+                row["short"] = "not released yet" if i["status"] == "unreleased" else "in a pull request, not released"
+            else:
+                n = _why_not_run(index, i)
+                e = entries[n] if n is not None else {"short": "no reason is recorded", "missing": True}
+                row["state"] = "missing" if e.get("missing") else "via" if e.get("via") else "no"
+                row["short"], row["why"] = e["short"], None if n is None else n + 1
+            rows.append(row)
+        if rows:
+            out.append({"project": p, "runs": runs, "rows": rows,
+                        "n": {s: sum(r["state"] == s for r in rows) for s in RUN_STATES}})
+    return sorted(out, key=lambda x: not x["runs"])
+
+
+def overview_counts(overview: list[dict]) -> dict[str, int]:
+    """How many rows of the list are in each state."""
+    return {s: sum(x["n"][s] for x in overview) for s in RUN_STATES}
+
+
+def cell_state(rows: list[dict]) -> str:
+    """The state of a project's rows for one metric, in several editions: the first of RUN_STATES that one of them
+    has, and "" without rows."""
+    return next((s for s in RUN_STATES if any(r["state"] == s for r in rows)), "")
+
+
+def missing_rows(overview: list[dict]) -> list[tuple[dict, list[dict]]]:
+    """The projects with missing rows, and these rows."""
+    return [(x["project"], [r for r in x["rows"] if r["state"] == "missing"]) for x in overview if x["n"]["missing"]]
+
+
+def overview_line(index: Index, overview: list[dict]) -> str:
+    """The overview in two sentences: "The list has 181 entries, each one the code of a project for one metric in one
+    edition. LISQM has run 104 of them, …"."""
+    n = overview_counts(overview)
+    return (f"The list has {sum(n.values())} entries, each one the code of a project for one metric in one edition. "
+            f"{index.site['name']} has run {n['run']} of them, from {sum(bool(x['runs']) for x in overview)} projects; "
+            f"{n['missing']} are missing; {n['via']} call the code of another listed project, which is run under that "
+            f"project's name; and {n['no']} are not run, because they take no sound, for example, or are not released.")
 
 
 def fmt_seconds(d: float) -> str:

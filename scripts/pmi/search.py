@@ -16,7 +16,7 @@ import re
 from .data import Index
 from .describe import faq
 from .text import plural
-from .paths import ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS, UPDATES, VALIDATION_PAGE, \
+from .paths import ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS, UPDATES, OVERVIEW_PAGE, VALIDATION_PAGE, \
     metric_path, project_path, run_path
 
 PAPERS = ("paper", "book", "thesis")
@@ -77,6 +77,9 @@ def search_index(index: Index, lang_codes: dict, about_sections: list, language_
     pages += [(question, f"{FAQ}#q{n}", "") for n, (question, _) in enumerate(questions, 1)]
     for title, url, words in pages:
         add("Page", title, url, words=[words])
+    if index.runs:
+        add("Page", f"What {index.site['name']} has run", OVERVIEW_PAGE, "Every listed project and function",
+            ["validation overview functions run missing not run coverage"])
     # The results of LISQM's own runs, one page per metric.
     for mid, r in index.runs.items():
         add("Page", f"{r['name']}: results of {index.site['name']}'s runs", run_path(mid),

@@ -11,8 +11,8 @@ from xml.sax.saxutils import escape as xml_escape
 from . import validation as V
 from .data import ACCESS, GROUPS, IMPL_STATUS_LONG, KINDS, STANDING, VALIDATION_LONG, Index, update_anchor
 from .describe import coverage, is_preview, preview_version, run_days, run_settings
-from .paths import (ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS, UPDATES,
-                    VALIDATION_PAGE,
+from .paths import (ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, OVERVIEW_PAGE, PROJECTS, SAMPLES_PAGE, STANDARDS,
+                    UPDATES, VALIDATION_PAGE,
                     absolute, metric_path, project_path, run_path)
 from .text import blocks, date_str, plain
 
@@ -312,7 +312,7 @@ def sitemap(index: Index) -> str:
     urls += [(absolute(index, metric_path(m)), as_of) for m in index.metrics]
     urls += [(absolute(index, run_path(mid)), r["date"]) for mid, r in index.runs.items()]
     if index.runs:
-        urls.append((absolute(index, SAMPLES_PAGE), as_of))
+        urls += [(absolute(index, p), as_of) for p in (OVERVIEW_PAGE, SAMPLES_PAGE)]
     urls += [(absolute(index, project_path(p)), max(date_str(p["checked"]), (p["_last_commit"] or "")[:10]))
              for p in index.projects]
     body = "\n".join(f"  <url><loc>{xml_escape(u)}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)

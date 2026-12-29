@@ -26,22 +26,24 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
                        licence_names, licence_terms, name_note,
                        only_related, ref_status, release_text, silent_line, standing_sentence, stated_conventions,
                        time_bins, timeline, validation_also, validation_groups, validation_label,
-                       COMPARED_SAMPLES, LICENCE_WORDS, REFERENCES, call_label, check_lines, check_short,
+                       COMPARED_SAMPLES, LICENCE_WORDS, REFERENCES, RUN_STATES, call_label, cell_state,
+                       check_lines, check_short,
                        difference_of, error_rows, fmt_diff, fmt_frequency,
                        fmt_largest, fmt_ratio, fmt_seconds, fmt_value, found_line, marks_from, nothing_found,
                        only_count, run_settings,
-                       follows_what, in_unit, call_words, not_run, published_intro, series_note,
+                       follows_what, in_unit, call_words, missing_rows, not_run, overview_counts, overview_line,
+                       published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
                        run_environment, run_errors,
                        run_days, run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
                        samples_run,
-                       run_short, run_shown, runs_byline, same_as,
+                       run_short, run_shown, runs_byline, runs_overview, same_as,
                        sample_flag, sample_source_short, spread_line, spread_short, worst_sample)
 from . import relations as RL
 from . import validation as V
 from .export import csv_fields
-from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS,
-                    UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, relative, run_path)
+from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, OVERVIEW_PAGE, PROJECTS, SAMPLES_PAGE,
+                    STANDARDS, UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, relative, run_path)
 from .text import blocks, esc, first_sentence, inline, join_words, long_date, month, plain, plural
 
 NAV = [("Home", HOME), ("Metrics", METRICS), ("Projects", PROJECTS), ("Languages", LANGUAGES), ("Standards", STANDARDS),
@@ -532,9 +534,11 @@ def _strong(p: dict, html: str) -> str:
     return f"<strong>{html}</strong>" if p["_super"] else html
 
 
-def _project_link(path: str, p: dict) -> str:
-    """A link to a project's page; the name of a super project is in bold, wherever it appears."""
-    name = f"<strong>{esc(p['name'])}</strong>" if p["_super"] else esc(p["name"])
+def _project_link(path: str, p: dict, narrow: bool = False) -> str:
+    """A link to a project's page; the name of a super project is in bold, wherever it appears. In a narrow column a
+    long name can break inside its words."""
+    name = _breakable(p["name"]) if narrow else esc(p["name"])
+    name = f"<strong>{name}</strong>" if p["_super"] else name
     return f'<a href="{relative(path, project_path(p))}">{name}</a>'
 
 
@@ -1782,6 +1786,8 @@ def _validation_side(index: Index, path: str, on_page: list[tuple[str, str]]) ->
     the list of sound samples."""
     blocks_ = [_side("On this page", [(f"#{a}", esc(h), False) for a, h in on_page])]
     if index.runs:
+        blocks_.append(_side("Overview", [(relative(path, OVERVIEW_PAGE), "Every project and function",
+                                             OVERVIEW_PAGE == path)]))
         blocks_.append(_side("Results", [(relative(path, run_path(mid)), esc(r["name"]),
                                           run_path(mid) == path) for mid, r in index.runs.items()],
                              href=relative(path, VALIDATION_PAGE) + "#results"))
@@ -2020,7 +2026,16 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
     v = index.validation
     repo = esc(index.site["repository"])
     site = esc(index.site["name"])
-    parts = ['<h2 id="results">Results by metric</h2>']
+    overview = runs_overview(index)
+    missing = missing_rows(overview)
+    parts = ['<h2 id="overview">What has been run</h2>',
+             f"<p>{esc(overview_line(index, overview))}</p>"]
+    if missing:
+        parts.append("<p>Missing: " + "; ".join(
+            f'{_project_link(path, p)} ({len(rows)}: {esc(join_words(list(dict.fromkeys(r["short"] for r in rows))))})'
+            for p, rows in missing) + ".</p>")
+    parts.append(f'<p><a href="{relative(path, OVERVIEW_PAGE)}">Every project and function, with the reasons</a></p>')
+    parts.append('<h2 id="results">Results by metric</h2>')
     rows = []
     for mid, r in index.runs.items():
         here = relative(path, run_path(mid))
@@ -2040,8 +2055,9 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
     if waiting or unexplained:
         parts.append(f"<p>Listed implementations that {site} has not run, and why. A row is counted here when its "
                      "code is available and no run of it is shown above.</p>")
+        number = {e["text"]: n for n, e in enumerate(v["settings"]["not_run"], 1)}
         for text, rows in waiting:
-            parts.append(f"<p>{inline(text)}</p><ul>" + "".join(
+            parts.append(f'<p id="why-{number[text]}">{inline(text)}</p><ul>' + "".join(
                 f"<li>{_project_link(path, p)}: {inline('; '.join(names))}.</li>" for p, names in rows) + "</ul>")
         if unexplained:
             parts.append("<p>Not run yet, with no reason recorded:</p><ul>" + "".join(
@@ -2090,9 +2106,147 @@ def _runs_hub(index: Index, path: str) -> tuple[list[str], list[tuple[str, str]]
 
     parts.append('<h2 id="method">How the runs are made</h2>')
     parts.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in run_method(index)) + "</ul>")
-    sections = [("results", "Results by metric"), ("not-run", "Not run yet"), ("sound-samples", "Sound samples"),
-                ("settings", "Settings"), ("method", "How the runs are made")]
+    sections = [("overview", "What has been run"), ("results", "Results by metric"), ("not-run", "Not run yet"),
+                ("sound-samples", "Sound samples"), ("settings", "Settings"), ("method", "How the runs are made")]
     return parts, sections
+
+
+def _state_mark(state: str, label: str = "", hidden: bool = False) -> str:
+    """The mark of a state in the overview of what was run: a full circle, an empty circle, an arrow or a dash."""
+    if not state:
+        return ""
+    label = label or RUN_STATES[state][0]
+    seen = 'aria-hidden="true"' if hidden else f'role="img" aria-label="{esc(label)}" title="{esc(label)}"'
+    if state == "via":
+        return f'<span class="state-via" {seen}>→</span>'
+    kind = {"run": "current", "missing": "missing", "no": "none"}[state]
+    return f'<span class="mark mark-{kind}" {seen}></span>'
+
+
+def _codes(names: list[str]) -> str:
+    """Names of functions, which can break after an underscore in a narrow column."""
+    return ", ".join("<code>" + esc(n).replace("_", "_<wbr>") + "</code>" for n in names)
+
+
+def overview_page(index: Index) -> str:
+    """What LISQM has run of the list: projects by metrics, what is missing, then every row with its functions."""
+    path = OVERVIEW_PAGE
+    hub = relative(path, VALIDATION_PAGE)
+    overview = runs_overview(index)
+    counts = overview_counts(overview)
+    on_page = [("glance", "Projects and metrics"), ("missing", "What is missing"), ("functions", "Every function")]
+    parts = [
+        _crumbs(f'<a href="{hub}">Independent validation</a>'),
+        "<h1>What has been run</h1>",
+        f'<p class="byline">{_preview_tag(index)}{esc(runs_byline(index, preview=False))}</p>',
+        _contents_line(on_page),
+        f'<p class="lead">{esc(overview_line(index, overview))}</p>',
+        '<h2 id="glance">Projects and metrics</h2>',
+        '<ul class="state-key">' + "".join(
+            f"<li>{_state_mark(s, hidden=True)} <strong>{esc(word)}</strong> ({counts[s]}): {esc(text)}</li>"
+            for s, (word, text) in RUN_STATES.items()) + "</ul>",
+        "<p>An empty cell means that the project is not listed for the metric. Where a project has several editions of "
+        "a metric, the mark is that of the edition that was run, if one was.</p>",
+    ]
+    metrics = [m for m in index.metrics if any(r["impl"]["metric"] == m["id"] for x in overview for r in x["rows"])]
+    first = {m["id"] for n, m in enumerate(metrics) if not n or metrics[n - 1]["family"] != m["family"]}
+    edge = lambda m: ' class="edge"' if m["id"] in first else ""  # noqa: E731
+    # A long addition in brackets ("Moore–Glasberg–Schlittenlacher") is left out of the narrow heads.
+    short = lambda m: re.sub(r" \([^()]{20,}\)$", "", m["name"])  # noqa: E731
+    head = ('<th scope="col">Project</th>' + "".join(
+        f'<th scope="col" title="{esc(m["name"])}"{edge(m)}><span>{_metric_link(path, m, short(m))}</span></th>'
+        for m in metrics)
+        + '<th scope="col" class="edge"><span>Entries run</span></th>')
+    bodies = []
+    for title, some in (("With a run", [x for x in overview if x["runs"]]),
+                        ("Without a run", [x for x in overview if not x["runs"]])):
+        if not some:
+            continue
+        rows = [f'<tr class="group-row"><th colspan="{len(metrics) + 2}" scope="rowgroup">{title} '
+                f"({plural(len(some), 'project')})</th></tr>"]
+        for x in some:
+            p = x["project"]
+            cells = []
+            for m in metrics:
+                mine = [r for r in x["rows"] if r["impl"]["metric"] == m["id"]]
+                state = cell_state(mine)
+                label = f"{p['name']}, {m['name']}: " + "; ".join(
+                    f"{r['impl']['_ref']['label']} {RUN_STATES[r['state']][0]}" for r in mine)
+                cells.append(f"<td{edge(m)}>{_state_mark(state, label)}</td>")
+            rows.append(f'<tr><th scope="row">{_project_link(path, p, True)}</th>{"".join(cells)}'
+                        f'<td class="edge"><a href="#p-{esc(p["id"])}">{x["n"]["run"]} of {len(x["rows"])}</a></td></tr>')
+        bodies.append("<tbody>" + "".join(rows) + "</tbody>")
+    parts.append(f'<div class="table-wrap"><table class="grid run-matrix"><colgroup><col class="c-project">'
+                 f'<col span="{len(metrics)}"><col class="c-count"></colgroup><thead><tr>{head}</tr></thead>'
+                 f'{"".join(bodies)}</table></div>')
+
+    parts.append('<h2 id="missing">What is missing</h2>')
+    missing = missing_rows(overview)
+    if missing:
+        parts.append(f"<p>{plural(counts['missing'], 'entry', 'entries')} of {plural(len(missing), 'project')} "
+                     f"{'computes' if counts['missing'] == 1 else 'compute'} a metric from a sound, and "
+                     f"{esc(index.site['name'])} has no values from them yet:</p><ul>")
+        for p, rows in missing:
+            parts.append(f'<li>{_project_link(path, p)}: ' + "; ".join(
+                f"{esc(r['impl']['_metric']['name'])}, {esc(r['impl']['_ref']['label'])}"
+                + (f" ({_codes(r['other'])})" if r["other"] else "") for r in rows)
+                + ". Why: " + "; ".join(f'<a href="{hub}#why-{why}">{esc(short)}</a>' if why else esc(short)
+                                        for why, short in dict.fromkeys((r["why"], r["short"]) for r in rows))
+                + ".</li>")
+        parts.append("</ul>")
+    else:
+        parts.append("<p>Nothing: every entry that computes a metric from a sound has been run.</p>")
+
+    parts.append('<h2 id="functions">Every function</h2>')
+    parts.append("<p>The functions are those named in the list. Under a run stand the functions that it calls; the "
+                 "other ones listed for the same metric, such as those that take a spectrum or a file, are not called "
+                 "directly. How each function is called, with its arguments, is on the results page.</p>")
+    body = []
+    for x in overview:
+        p = x["project"]
+        facts = [", ".join(esc(run["result"]["version"]) for run in x["runs"]), esc(", ".join(p["languages"])),
+                 f"{x['n']['run']} of {len(x['rows'])} run"]
+        body.append(f'<tr class="class-row" id="p-{esc(p["id"])}"><th colspan="3" scope="rowgroup">'
+                    f'{_project_link(path, p)} <span class="muted">· {" · ".join(f for f in facts if f)}</span></th></tr>')
+        for r in x["rows"]:
+            i = r["impl"]
+            if r["state"] == "run":
+                functions = _codes(r["called"])
+                if r["other"]:
+                    functions += (f'<br><span class="small muted">{"Not called directly" if r["named"] else "Listed as"}: '
+                                  f'{_codes(r["other"])}</span>')
+                block = index.runs[r["run"]["block"]]
+                state = f'<a href="{relative(path, run_path(r["run"]["block"]))}">Run</a>'
+                if len(x["runs"]) > 1:
+                    state += f', {esc(r["run"]["result"]["version"])}'
+                if r["run"]["errors"]:
+                    state += (f'<br><span class="small muted">no value for {len(r["run"]["errors"])} of '
+                              f'{plural(len(block["samples"]), "sample")}</span>')
+            else:
+                functions = _codes(r["other"]) or '<span class="muted">no function named</span>'
+                short = esc(r["short"])
+                if r["state"] == "via":
+                    short = f'calls <a href="#p-{esc(i["via"])}">{esc(index.project[i["via"]]["name"])}</a>'
+                elif r["why"]:
+                    short = f'<a href="{hub}#why-{r["why"]}">{short}</a>'
+                state = {"missing": "Missing: ", "via": "", "no": "Not run: "}[r["state"]] + short
+                state = state[:1].upper() + state[1:]
+            body.append(f'<tr class="state-{r["state"]}"><td data-label="Metric">{_metric_link(path, i["_metric"])}'
+                        f'<br><span class="small muted">{esc(i["_ref"]["label"])}</span></td>'
+                        f'<td data-label="Functions">{functions}</td>'
+                        f'<td data-label="State">{_state_mark(r["state"], hidden=True)}<span>{state}</span></td></tr>')
+    parts.append('<div class="table-wrap"><table class="grid run-rows"><colgroup><col class="c-metric">'
+                 '<col class="c-functions"><col class="c-state"></colgroup><thead><tr><th scope="col">Metric and edition'
+                 f'</th><th scope="col">Functions</th><th scope="col">State</th></tr></thead><tbody>{"".join(body)}'
+                 "</tbody></table></div>")
+    site = index.site["name"]
+    ld = [{"@type": "WebPage", "name": f"What {site} has run", "url": absolute(index, path),
+           "description": overview_line(index, overview)}]
+    return layout(index, path, title=f"What {site} has run: every project and function",
+                  description=(f"Which functions of the listed projects {site} has run on its sound samples, and which "
+                               "it has not, with the reason."),
+                  body="\n".join(parts), section="Validation", jsonld=ld,
+                  side=_validation_side(index, path, on_page), facts=_RUN_FACTS)
 
 
 def samples_page(index: Index) -> str:

@@ -74,7 +74,8 @@ Before results are published for the first time, or when they change by more tha
 - A new metric, or another edition of one: the owner chooses it and its settings in `settings.yaml` (one entry per
   metric and edition), then each runner that has an implementation of it lists it.
 - A row that cannot be run, or is not run on purpose: its reason goes under `not_run` in `settings.yaml`, so that
-  the Validation page lists no row without one.
+  the Validation page lists no row without one; with `missing: true` when it computes the metric from a sound and
+  should still be run, so that the overview (`validation/overview.html`) counts it as missing.
 - When the runs of the workflow were made but their results were not committed, nothing has to be computed again: start
   it with the same `runners` and, as `from_run`, the number of that run (in its address). It keeps the outputs of a run
   for 30 days.

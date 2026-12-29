@@ -24,18 +24,19 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
                        difference_of, error_rows, fmt_diff, fmt_frequency,
                        fmt_largest, fmt_ratio, fmt_seconds, fmt_value, found_line, nothing_found, only_count,
                        run_settings,
-                       follows_what, in_unit, call_words, not_run, published_intro, series_note,
+                       follows_what, in_unit, call_words, missing_rows, not_run, overview_counts, overview_line,
+                       published_intro, series_note,
                        is_preview, marked_count, nothing_to_compare, origins_line, preview_version,
                        run_environment, run_errors,
                        run_days, run_lead, run_links_label, run_method, run_name, run_octave, run_reading, run_related,
                        samples_run,
-                       run_short, run_shown, sample_flag, sample_source_short,
+                       run_short, run_shown, runs_byline, runs_overview, RUN_STATES, sample_flag, sample_source_short,
                        spread_line, spread_short, worst_sample)
 from . import relations as RL
 from . import validation as V
 from .export import csv_fields
-from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, STANDARDS,
-                    UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, run_path)
+from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, OVERVIEW_PAGE, PROJECTS, SAMPLES_PAGE,
+                    STANDARDS, UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, run_path)
 from .text import first_sentence, join_words, long_date, month, oneline, plain, plural
 
 def _plain(text: str) -> str:
@@ -777,7 +778,15 @@ def _runs_hub(index: Index) -> list[str]:
     v = index.validation
     name = _namer(index)
     repo = index.site["repository"]
-    lines = ["## Results by metric", ""]
+    overview = runs_overview(index)
+    lines = ["## What has been run", "", overview_line(index, overview), ""]
+    missing = missing_rows(overview)
+    if missing:
+        lines += ["Missing: " + "; ".join(
+            f"{name(p)} ({len(rows)}: {join_words(list(dict.fromkeys(r['short'] for r in rows)))})"
+            for p, rows in missing) + ".", ""]
+    lines += [f"[Every project and function, with the reasons]({absolute(index, OVERVIEW_PAGE)})", ""]
+    lines += ["## Results by metric", ""]
     rows = []
     for mid, r in index.runs.items():
         here = absolute(index, run_path(mid))
@@ -836,6 +845,55 @@ def _runs_hub(index: Index) -> list[str]:
     lines += [f"- {oneline(x)}" for x in settings.get("comparison") or []] + [""]
     lines += ["## How the runs are made", ""] + [f"- {x}" for x in run_method(index)] + [""]
     return lines
+
+
+def overview_page(index: Index) -> str:
+    """Markdown twin of the page that says what LISQM has run of the list."""
+    name = _namer(index)
+    overview = runs_overview(index)
+    counts = overview_counts(overview)
+    codes = lambda names: ", ".join(f"`{n}`" for n in names)  # noqa: E731
+    preview = f"Preview of version {preview_version(index)}. " if is_preview(index) else ""
+    lines = ["# What has been run", "", _header(index, OVERVIEW_PAGE), "",
+             f"*{preview}{runs_byline(index, preview=False)}.*", "", overview_line(index, overview), ""]
+    lines += [f"- **{word}** ({counts[s]}): {text}" for s, (word, text) in RUN_STATES.items()] + [""]
+    lines += ["## What is missing", ""]
+    missing = missing_rows(overview)
+    lines += [f"- {name(p)}: " + "; ".join(
+        f"{r['impl']['_metric']['name']}, {r['impl']['_ref']['label']}"
+        + (f" ({codes(r['other'])})" if r["other"] else "") for r in rows)
+        + f". Why: {join_words(list(dict.fromkeys(r['short'] for r in rows)))}." for p, rows in missing] or [
+            "Nothing: every entry that computes a metric from a sound has been run."]
+    lines += ["", "## Every function", "",
+              "The functions are those named in the list. Under a run stand the functions that it calls; the other "
+              "ones listed for the same metric, such as those that take a spectrum or a file, are not called "
+              "directly. How each function is called, with its arguments, is on the results page. The full reasons "
+              f"are on the [Validation page]({absolute(index, VALIDATION_PAGE)}#not-run).", ""]
+    for x in overview:
+        p = x["project"]
+        facts = [", ".join(run["result"]["version"] for run in x["runs"]), ", ".join(p["languages"]),
+                 f"{x['n']['run']} of {len(x['rows'])} run"]
+        lines += [f"### {p['name']}", "", " · ".join(f for f in facts if f), ""]
+        rows = []
+        for r in x["rows"]:
+            i = r["impl"]
+            if r["state"] == "run":
+                functions = codes(r["called"])
+                if r["other"]:
+                    functions += f" ({'not called directly' if r['named'] else 'listed as'}: {codes(r['other'])})"
+                state = f"[Run]({absolute(index, run_path(r['run']['block']))})"
+                state += f", {r['run']['result']['version']}" if len(x["runs"]) > 1 else ""
+                if r["run"]["errors"]:
+                    n = plural(len(index.runs[r["run"]["block"]]["samples"]), "sample")
+                    state += f"; no value for {len(r['run']['errors'])} of {n}"
+            else:
+                functions = codes(r["other"]) or "no function named"
+                state = f"calls {name(index.project[i['via']])}" if r["state"] == "via" else r["short"]
+                state = {"missing": "Missing: ", "via": "", "no": "Not run: "}[r["state"]] + state
+                state = state[:1].upper() + state[1:]
+            rows.append([_metric_link(index, i["_metric"]), i["_ref"]["label"], functions, state])
+        lines += _table(["Metric", "Edition", "Functions", "State"], rows) + [""]
+    return "\n".join(lines)
 
 
 def samples_page(index: Index) -> str:
@@ -1360,6 +1418,8 @@ def llms_txt(index: Index) -> str:
                    f"also as [CSV]({site['base_url']}validation/{mid}.csv) and "
                    f"[JSON]({site['base_url']}validation/{mid}.json)"
                    for mid, r in index.runs.items()]
+                + [f"- [What {site['name']} has run]({site['base_url']}{md_twin(OVERVIEW_PAGE)}): every listed project "
+                   "and function, run or not, with the reason"]
                 + [f"- [Sound samples of {site['name']}'s runs]({site['base_url']}{md_twin(SAMPLES_PAGE)}): what "
                    "each sample is, where it comes from, its licence and its calibration; also as "
                    f"[CSV]({site['base_url']}validation/samples.csv) and "

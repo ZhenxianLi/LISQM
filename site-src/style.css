@@ -1448,6 +1448,7 @@ table.coverage td:not(:first-child) {
 .mark-current { color: var(--current); background: currentColor; }
 .mark-new     { color: var(--new); background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 .mark-partial { color: var(--muted); background: transparent; }
+.mark-missing { color: var(--diff); background: transparent; }
 
 .mark-none {
   color: var(--faint);
@@ -2340,6 +2341,147 @@ table.sample-list tr.class-row th {
   border-bottom: 1px solid var(--rule-strong);
 }
 
+/* What LISQM has run: projects by metrics, then every row of the list with its functions. */
+.state-via {
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+ul.state-key {
+  max-width: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+
+ul.state-key li {
+  position: relative;
+  padding-left: 1.7rem;
+}
+
+ul.state-key li > :is(.mark, .state-via):first-child {
+  position: absolute;
+  left: .15rem;
+  top: .42em;
+}
+
+ul.state-key li > .mark-none:first-child { top: .78em; }
+ul.state-key li > .state-via:first-child { top: 0; }
+
+table.run-matrix {
+  table-layout: fixed;
+  min-width: 56rem;
+}
+
+table.run-matrix col.c-project { width: 21%; }
+table.run-matrix col.c-count { width: 6.5%; }
+
+table.run-matrix :is(th, td) {
+  padding: .22rem 0;
+}
+
+table.run-matrix thead th {
+  vertical-align: bottom;
+  text-align: left;
+}
+
+/* The names of the metrics read upwards, on two lines where they are long. */
+table.run-matrix thead th > span {
+  display: block;
+  height: 11.4rem;
+  margin: 0 auto;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--sans);
+  font-size: .74rem;
+  font-variant: normal;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+
+table.run-matrix thead th a {
+  text-decoration: none;
+}
+
+table.run-matrix thead th a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+table.run-matrix td {
+  text-align: center;
+}
+
+table.run-matrix td:last-child {
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: .78rem;
+}
+
+table.run-matrix tbody th[scope="row"] {
+  padding-left: 0;
+  font-weight: 400;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+table.run-matrix .edge {
+  border-left: 1px solid var(--hairline);
+}
+
+table.run-matrix tr.group-row th {
+  padding: .8rem 0 .25rem;
+  font-family: var(--sans);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+}
+
+table.run-rows {
+  table-layout: fixed;
+}
+
+table.run-rows col.c-metric { width: 31%; }
+table.run-rows col.c-functions { width: 41%; }
+table.run-rows col.c-state { width: 28%; }
+
+table.run-rows td {
+  overflow-wrap: anywhere;
+}
+
+table.run-rows td:last-child {
+  position: relative;
+  padding-left: 1.4rem;
+}
+
+table.run-rows td:last-child > :is(.mark, .state-via) {
+  position: absolute;
+  left: 0;
+  top: .85em;
+}
+
+table.run-rows td:last-child > .mark-none { top: 1.2em; }
+table.run-rows td:last-child > .state-via { top: .35em; }
+
+table.run-rows tr.class-row th {
+  padding: 1.1rem 0 .3rem;
+  font-family: var(--sans);
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--text);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+table.run-rows tr.class-row .muted {
+  font-weight: 400;
+}
+
 dl.quantities dt {
   font-weight: 700;
   margin-top: .5rem;
@@ -2895,6 +3037,47 @@ dl.quantities dd {
     display: inline-block;
     margin-right: 1rem;
   }
+
+  /* What LISQM has run: the names of the projects stay in view, and every row becomes a block. */
+  table.run-matrix tbody th[scope="row"],
+  table.run-matrix thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg);
+    box-shadow: 1px 0 0 var(--hairline);
+  }
+
+  table.run-matrix { min-width: 52rem; }
+  table.run-matrix col.c-project { width: 8.2rem; }
+
+  table.run-rows,
+  table.run-rows :is(tbody, tr, td, th) {
+    display: block;
+    width: auto !important;
+  }
+
+  table.run-rows :is(colgroup, thead) {
+    display: none;
+  }
+
+  table.run-rows tr:not(.class-row) {
+    padding: .5rem 0 .6rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  table.run-rows td {
+    padding: .1rem 0;
+    border: 0 !important;
+  }
+
+  table.run-rows td:last-child {
+    margin-top: .2rem;
+  }
+
+  table.run-rows td:last-child > .mark { top: .5em; }
+  table.run-rows td:last-child > .mark-none { top: .85em; }
+  table.run-rows td:last-child > .state-via { top: 0; }
 
   /* LISQM's runs: summaries, samples and calls as blocks; every value scrolls sideways with the samples in view. */
   :is(table.runs, table.run-hub, table.samples, table.calls) thead {

@@ -486,6 +486,9 @@ metrics:                                      # one entry per metric and edition
                                               # not tested
 not_run:                                      # why rows of the list are not run (the Validation page, Not run yet)
   - text: markdown                            # the reason, shown above the rows it applies to
+    short: text                               # the reason in a few words, for the overview (no Markdown, no full stop)
+    missing: true                             # optional: the rows compute the metric from a sound, so their values are
+                                              # missing; without it (and without via) there is nothing to compare
     projects: [id, …]                         # optional: only rows of these projects,
     metrics: [id, …]                          # of these metrics,
     references: [id, …]                       # of these editions,

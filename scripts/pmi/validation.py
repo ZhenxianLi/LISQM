@@ -255,8 +255,12 @@ def check(index) -> list[str]:
             for x in e.get(key) or []:
                 if x not in known:
                     add(f"{where}: {key} names {x!r}, which the list does not have")
-        if set(e) - {"text", "projects", "metrics", "references", "via"}:
-            add(f"{where}: unknown field {', '.join(sorted(set(e) - {'text', 'projects', 'metrics', 'references', 'via'}))}")
+        if not (isinstance(e.get("short"), str) and e["short"].strip()):
+            add(f"{where}: an entry needs the reason in short (short)")
+        if not isinstance(e.get("missing", False), bool):
+            add(f"{where}: missing must be true or false")
+        if unknown := set(e) - {"text", "short", "missing", "projects", "metrics", "references", "via"}:
+            add(f"{where}: unknown field {', '.join(sorted(unknown))}")
     for same in (s.get("same_as") or [] for s in samples.values()):
         for x in same:
             if x.get("sample") and x["sample"] not in samples:

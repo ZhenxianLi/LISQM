@@ -278,6 +278,49 @@ class RunsTest(unittest.TestCase):
         via = next(group for text, group in waiting if "call another listed implementation" in text)
         self.assertIn("soundscapy", {p["id"] for p, _ in via})
 
+    def test_overview_of_what_has_been_run(self) -> None:
+        """Every row of the list has one state in the overview, which agrees with the runs and with the reasons."""
+        overview = describe.runs_overview(self.index)
+        rows = [r for x in overview for r in x["rows"]]
+        self.assertEqual(len(rows), sum(len(p["_impls"]) for p in self.index.projects))
+        counts = describe.overview_counts(overview)
+        self.assertEqual(sum(counts.values()), len(rows))
+        self.assertEqual(counts["run"], sum(bool(i.get("_run")) for p in self.index.projects for i in p["_impls"]))
+        by_state = {s: {(r["impl"]["_project"]["id"], r["impl"]["metric"]) for r in rows if r["state"] == s}
+                    for s in describe.RUN_STATES}
+        self.assertIn(("mosqito", "loudness-zwicker"), by_state["run"])
+        self.assertIn(("soundscapy", "loudness-zwicker"), by_state["via"])
+        self.assertIn(("suave", "epnl"), by_state["no"])
+        for r in rows:
+            self.assertEqual(r["state"] == "run", bool(r["called"]), r["impl"]["_project"]["id"])
+            self.assertEqual(r["state"] == "run", not r["short"])
+            self.assertFalse(set(r["called"]) & set(r["other"]))
+            if r["state"] == "via":
+                self.assertIn(r["impl"]["via"], self.index.project)
+        page = (self.site / "validation" / "overview.html").read_text(encoding="utf-8")
+        hub = (self.site / "validation.html").read_text(encoding="utf-8")
+        twin = (self.site / "validation" / "overview.md").read_text(encoding="utf-8")
+        line = describe.overview_line(self.index, overview)
+        for text in (page, hub, twin):
+            self.assertIn(line.replace("'", "&#x27;") if text is not twin and "&#x27;" in text else line, text)
+        self.assertEqual(page.count('<tr class="state-'), len(rows))
+        for why in set(re.findall(r'validation\.html#(why-\d+)"', page)):
+            self.assertIn(f'id="{why}"', hub)
+        for x in overview:
+            self.assertIn(f'id="p-{x["project"]["id"]}"', page)
+            self.assertIn(f"\n### {x['project']['name']}\n", twin)
+        self.assertIn("validation/overview.html", (self.site / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertIn("validation/overview.md", (self.site / "llms.txt").read_text(encoding="utf-8"))
+
+    def test_functions_that_a_run_calls(self) -> None:
+        """The names of the list are looked for in the calls, without the texts in quotes and by their last part."""
+        def called(functions, **calls):
+            return describe.called_functions({"functions": functions}, {"calls": calls})
+        self.assertEqual(called(["a.steady", "steady_freq"], N="steady(x, fs)"), (["a.steady"], ["steady_freq"], True))
+        self.assertEqual(called(["sp::run", "load"], N="sp::run(x, 'load')"), (["sp::run"], ["load"], True))
+        self.assertEqual(called(["new.f", "old.f"], N="f(x)"), (["new.f"], ["old.f"], True))
+        self.assertEqual(called(["window"], N="inner(x)", S="inner(x)"), (["inner"], ["window"], False))
+
     def test_check_finds_bad_reasons_for_rows_not_run(self) -> None:
         tmp, root = copy_data()
         with tmp:
@@ -291,6 +334,7 @@ class RunsTest(unittest.TestCase):
         self.assertIn("not_run, entry 1: an entry needs a text", problems)
         self.assertIn("not_run, entry 2: metrics names 'no-such-metric'", problems)
         self.assertIn("not_run, entry 2: unknown field why", problems)
+        self.assertIn("not_run, entry 2: an entry needs the reason in short (short)", problems)
 
     def test_check_finds_bad_limits(self) -> None:
         tmp, root = copy_data()

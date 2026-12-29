@@ -227,6 +227,8 @@ Once there are results ([validation.md](validation.md)):
 - A byline with the tag "preview of 0.7" and the date of the latest run, while `data/validation/settings.yaml` has
   `status: preview`; then a lead that says what LISQM runs and that agreement is not proof of following the
   standard. Below 64rem, a line of contents under the lead takes the place of the side panel.
+- **What has been run**: in two sentences how many entries of the list are run, missing, computed by another listed
+  project or not run, then the missing ones with the reason in short, and a link to the overview.
 - **Results by metric**: per metric and edition (a metric that is run in several editions has one entry for
   each), the implementations run with their versions, in short how far apart the values lie and the check against
   the standard, and links to its results page, CSV and JSON; a paragraph on how to read them.
@@ -240,6 +242,22 @@ Once there are results ([validation.md](validation.md)):
 - Then the two boxes that ask for ideas and sound samples, each with a button that opens a GitHub issue form
   (`.github/ISSUE_TEMPLATE/validation-idea.yml`, `sound-sample.yml`, label `validation`).
 - *Check* after every run, and after a change of the samples or the settings.
+
+## Overview of what has been run (`validation/overview.html`)
+
+Built by `overview_page()` from `runs_overview()` in `describe.py`. An entry is one row of the list: the code of a
+project for one metric in one edition. Its state is one of four: *run*; *missing* (the reason in `not_run` has
+`missing: true`, or no reason is recorded); *through another project* (the row has `via` and the reason is the one for
+such rows); *not run*, because there is nothing to compare (also what is not released).
+
+- **Projects and metrics**: a table of the projects, those with a run first, and the metrics, with a mark for the state.
+  A project with several editions of a metric has the mark of the first of the states above.
+- **What is missing**: per project the entries that LISQM should run and could not yet, and why.
+- **Every function**: per project (`#p-<id>`) every entry with the functions named in the list. Those that the run calls
+  are found by their names in the `calls` of the results; the others are "not called directly". Where a run calls none
+  of the listed names, the first name of its calls is shown.
+- *Check* after a new runner, and after a change of the rows of a project or of `not_run`, at desktop width and at about
+  390 px (the table of marks scrolls sideways there, with the projects in view).
 
 ## Sound samples (`validation/samples.html`)
 
