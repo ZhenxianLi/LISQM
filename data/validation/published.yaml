@@ -166,6 +166,7 @@ values:
   - {sample: iso-532-1-ts25, metric: loudness-zwicker, quantity: Nmax, value: 7.2593, source: iso-532-1-annex-b}
   - {sample: iso-532-1-ts25, metric: loudness-zwicker, quantity: N5, value: 5.76142, source: iso-532-1-annex-b}
   - {sample: sine-1k-40, metric: loudness-zwicker, quantity: N, value: 1, source: sone}
+  - {sample: sine-1k-40, metric: loudness-zwicker--din-45631-1991, quantity: N, value: 1, source: sone}
   - {sample: band-1k-60, metric: sharpness, quantity: S, value: 1, source: acum}
   - {sample: sine-1k-60, metric: tonality-aures, quantity: K, value: 1, source: tonality-unit}
   - {sample: am-1k-70hz-60, metric: roughness-daniel-weber, quantity: R, value: 1, source: asper}

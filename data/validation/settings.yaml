@@ -198,6 +198,39 @@ metrics:
         20 Hz tone: 3.36 sone, in AARAE 1.22 sone). LISQM ran the function of PsySound3 in GNU Octave on the whole
         signal, with the constant of AARAE: for the bursts, a tone of 1 kHz and white noise it then gives N50 and Nmax
         of AARAE within 0.02 %.
+  - metric: loudness-zwicker
+    id: loudness-zwicker--din-45631-1991
+    reference: din-45631-1991
+    settings:
+      - Free sound field.
+      - The whole signal as one stationary sound, with the defaults of the implementation otherwise.
+      - >-
+        Not run on the test signals of ISO 532-1:2017, as their licence allows them for the purposes of that standard
+        only.
+    quantities:
+      - id: N
+        name: N
+        unit: sone
+        stationary: true
+        text: Total loudness of the whole signal, as a stationary sound.
+    differences:
+      - >-
+        zwickerloudness takes the levels of the one-third-octave bands from the largest and the smallest value behind 28
+        resonant filters, each with a quality factor of 12 (`bandsplitter.c` in its
+        [release 020](https://sourceforge.net/projects/zwickerloudness/files/zwickerloudness-020/)). A 1 kHz tone of
+        40 dB therefore has 25 and 27 dB in the bands beside its own, and the levels of pink noise are 3 to 14 dB higher
+        than the root-mean-square levels of the bands. LISQM gave its loudness program (`zwicker.c`) these
+        root-mean-square levels instead: the tone then has 0.95 sone instead of 1.44 sone, and pink noise of 60 dB
+        12.2 sone instead of 19.7 sone. Over 179 samples, the loudness is then typically 0.7 % lower than the one that
+        SQAT gives with ISO 532-1:2017; with the levels of `bandsplitter.c` it is typically twice as high.
+      - >-
+        Eight constants in `zwicker.c` are not those of deeuu/loudness, which ports the same BASIC program
+        ([its levels](https://github.com/deeuu/loudness/blob/82de790f79c5b358040861e8bdb906a55009b117/src/modules/MainLoudnessDIN456311991.cpp#L57-L58),
+        [its limits and slopes](https://github.com/deeuu/loudness/blob/82de790f79c5b358040861e8bdb906a55009b117/src/modules/InstantaneousLoudnessDIN456311991.cpp#L33-L60)):
+        the 12th and the 15th critical band end at 13.6 and 16.1 Bark instead of 13.8 and 18.1 Bark, and one level and
+        five slopes differ. The project's documentation says that some numbers of the printed program were not clearly
+        readable. With the constants of deeuu/loudness in a copy of the code, the loudness of these samples changes by
+        between −16 % and +3.5 %, typically by +0.4 %.
   - metric: sharpness
     reference: din-45692-2009
     settings:
@@ -1598,12 +1631,6 @@ not_run:
       computes the levels from a sound and calls them, and is run.
     short: takes band levels, not a sound
     projects: [zwickerloudness-jl]
-  - text: >-
-      A C program that reads one-third-octave band levels from files, with a companion tool that makes those files from
-      a WAV file, published as an archive on SourceForge. No runner is written for it yet.
-    short: no runner is written for it yet
-    missing: true
-    projects: [zwickerloudness-sourceforge]
 
 # How the values of different implementations are compared on the website.
 comparison:

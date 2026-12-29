@@ -1,0 +1,40 @@
+# zwickerloudness, run by LISQM (validation/README.md). The project has two console tools in C: bandsplitter takes the
+# levels of 28 one-third-octave bands from a WAV file, and zwicker computes the loudness from them. build.sh compiles
+# both, program.c, LISQM's own, starts them, and run.py calls it for every sound.
+project: zwickerloudness-sourceforge
+version: "020"
+source:
+  url: https://sourceforge.net/projects/zwickerloudness/files/zwickerloudness-020/
+  archive: https://downloads.sourceforge.net/project/zwickerloudness/zwickerloudness-020/loudness-020.tar.gz
+  sha256: 8d3190eba07d150d0e54e1bf9f677c83daf2d4122332533fb884dc07dfd0e352
+environment:
+  kind: python
+  python: "3.13"
+  # The container in which the adapter and the program are run.
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  direct: [numpy, scipy]
+  requirements: requirements.txt
+  build:
+    # Run in a copy of the archive's files, in a container of the GCC image.
+    image: gcc:14-bookworm@sha256:5e927c284bf55a7dc796262e311a0703344f62f41f5621eb56843111b1d37e15
+    files: [build.sh, program.c]
+    command: [sh, /runner/build.sh, "{out}"]
+    program: lisqm-zwickerloudness
+command: ["{interpreter}", "-I", "run.py"]
+metrics:
+  loudness-zwicker--din-45631-1991:
+    reference: din-45631-1991
+    calls:
+      N: bandsplitter sound.wav speaker.csv, then zwicker sound.csv (F or D for the sound field)
+notes:
+  - >-
+    Both tools of the project are run: bandsplitter takes the band levels from the sound, and zwicker computes the
+    loudness from them. The loudness is read from the program's variable N, as zwicker prints it with two decimals only.
+  - >-
+    bandsplitter reads 16-bit WAV files and recommends stereo files at 44.1 kHz with their amplitude at full scale. LISQM
+    resamples the signal from 48 kHz to 44.1 kHz with SciPy's resample_poly, scales it so that its largest value is full
+    scale, and writes it to both channels.
+  - >-
+    The sound pressure is given as the project's documentation describes it, with the levels of a loudspeaker
+    (speaker.csv): in every band the level of a tone whose amplitude is full scale. bandsplitter adds them to its own
+    levels, for which its help text says that such a tone gives 0 dB.

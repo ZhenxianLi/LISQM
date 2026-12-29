@@ -118,7 +118,7 @@ The projects' code is untrusted, and it runs only as described here.
   image, pinned by digest (`environment.image`). A project that is not published as a package is built from its
   source at the pinned commit in a container of its build image (`environment.build`), with its build tools taken
   from archives checked against their SHA-256; the build fetches the locked dependencies of the project. A project
-  in Rust, C# or C++ that has no package for Python is built the same way together with a small program of LISQM's,
+  in Rust, C#, C or C++ that has no package for Python is built the same way together with a small program of LISQM's,
   which calls the project's functions and which the adapter starts. The versions of what it is built with are those
   that the project names (its `Cargo.lock`, its project file, its commit of KissFFT); only the packages of Ubuntu
   for deeuu/loudness (GCC, FFTW, zlib) are the current ones of Ubuntu 26.04. The
@@ -254,8 +254,8 @@ toolboxes that `products` in their `runner.yaml` names (`--interpreter matlab`);
 instead Docker for the container of GNU Octave, or GNU Octave 11.1 with its signal package (the packages `octave` and
 `octave-signal` of Ubuntu 26.04). The other MATLAB runners are not made for Octave. Without Docker,
 `run` installs the same locked packages in local virtual environments, and soneflow is then built with the
-machine's own Rust toolchain; the runners with a program of LISQM's (deeuu/loudness, Kirin Hypha, Mosqito.NET and
-SoundPalette) and those in Julia (PsychoacousticMetrics.jl, ZwickerLoudnessAudio.jl) run in containers only.
+machine's own Rust toolchain; the runners with a program of LISQM's (deeuu/loudness, Kirin Hypha, Mosqito.NET,
+SoundPalette and zwickerloudness) and those in Julia (PsychoacousticMetrics.jl, ZwickerLoudnessAudio.jl) run in containers only.
 
 **Where it downloads from.** Each sample file is checked against its SHA-256; the packages, images and sources are
 pinned as described under *Running the code of others safely*.
@@ -263,12 +263,12 @@ pinned as described under *Running the code of others safely*.
 | Host | What |
 |---|---|
 | `zenodo.org` | The recordings of six datasets (CCSM, Chalmers, Driving-Speed-JND, ECMA-418-2, Osses et al., RWTH Aachen), and the HAW loudness tool |
-| `downloads.sourceforge.net`, `amtoolbox.org` | The Auditory Modeling Toolbox, and the filter that its `moore2016` downloads |
+| `downloads.sourceforge.net`, `amtoolbox.org` | The Auditory Modeling Toolbox and zwickerloudness, and the filter that `moore2016` of the toolbox downloads |
 | `standards.iso.org` | The test signals of ISO 532-1 |
 | `raw.githubusercontent.com` | The sound files taken from the repositories of MoSQITo and phonometry |
 | `pypi.org`, `files.pythonhosted.org` | The packages of the harness and of the Python runners, and maturin, which builds soneflow |
 | `github.com` | The source of the projects that are not run from PyPI, among them SQAT, pySQAT and LoudnessModel, at the commits that their `runner.yaml` names (`source`), and KissFFT for SoundPalette; Julia's registry of packages, and the packages and libraries of the Julia runners (also from `api.github.com`) |
-| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.10-slim-bookworm` to `python:3.14-slim-bookworm`, whichever the `runner.yaml` names, and, to build the others, `rust:1.97.0-slim-bookworm` (soneflow, Kirin Hypha), `gcc:14-bookworm` (SoundPalette) and `ubuntu:26.04` (deeuu/loudness, GNU Octave), and `julia:1.12.7-bookworm` for the Julia runners; when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
+| `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` (Docker Hub) | The images `python:3.10-slim-bookworm` to `python:3.14-slim-bookworm`, whichever the `runner.yaml` names, and, to build the others, `rust:1.97.0-slim-bookworm` (soneflow, Kirin Hypha), `gcc:14-bookworm` (SoundPalette, zwickerloudness) and `ubuntu:26.04` (deeuu/loudness, GNU Octave), and `julia:1.12.7-bookworm` for the Julia runners; when Docker Hub refuses a pull, the harness takes the same images from `mirror.gcr.io` or `public.ecr.aws` |
 | `index.crates.io`, `static.crates.io` | The Rust crates that the `Cargo.lock` of soneflow and of Kirin Hypha lists |
 | `mcr.microsoft.com`, `api.nuget.org` | The .NET SDK (`dotnet/sdk:8.0-bookworm-slim`) and the packages that Mosqito.NET is built with |
 | `archive.ubuntu.com`, `security.ubuntu.com` | The packages of Ubuntu with GNU Octave, and those that deeuu/loudness is built with |
@@ -299,7 +299,7 @@ a time.
 | Runner | Processor time | Memory |
 |---|---|---|
 | Kirin Hypha, soneflow | under a minute | 0.4 GB |
-| SoundPalette, ZwickerLoudnessAudio.jl | 2 minutes | 0.1 and 1.4 GB |
+| SoundPalette, zwickerloudness, ZwickerLoudnessAudio.jl | 2 minutes | 0.1, 0.2 and 1.4 GB |
 | acoustic-toolbox, python-acoustics | 4 and 5 minutes | 0.1 GB |
 | MoSQITo-FDP | 5 minutes | 0.9 GB |
 | MoSQITo, pull request #97 | 10 minutes | 0.2 GB |
@@ -396,7 +396,7 @@ Then, for the maintainers only:
      MathWorks' `setup-matlab` action spells them, such as `Signal_Processing_Toolbox`). Its `lisqm_run.m` sets the
      path, lists the values that it computes and hands them to `lisqm_samples` (`validation/matlab/`), with
      `shared: true` in `runner.yaml`. The adapters run the project from a copy where its code writes beside itself.
-   - A project that is published as an archive has `source` with `archive` (the address of the ZIP file) and its
+   - A project that is published as an archive has `source` with `archive` (the address of the ZIP or TAR file) and its
      `sha256`, `url` (the page for readers) and, where the project downloads a file at its first call, that file
      under `files` (`path`, `url`, `sha256`).
    - `jobs` is the number of parts that a long run makes at a time (*How a run is made*, step 2); leave it out

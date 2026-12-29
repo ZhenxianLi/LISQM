@@ -12,6 +12,7 @@ import runpy
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import types
 import unittest
@@ -716,7 +717,19 @@ class RawOutputTest(unittest.TestCase):
                          ("x = 1;", b"filter"))
         shutil.rmtree(served / "good.zip", ignore_errors=True)
         self.assertEqual(runners.checkout(spec, self.root), folder)
-        for source, message in (({**archive("bad.zip", ("a", "b")), "sha256": "0" * 64}, "SHA-256 differs"),
+        with tarfile.open(served / "good.tar.gz", "w:gz") as t:
+            t.add(served / "filter.mat", "code/filter.mat")
+        with tarfile.open(served / "link.tar", "w") as t:
+            link = tarfile.TarInfo("code/link")
+            link.type, link.linkname = tarfile.SYMTYPE, "/etc/passwd"
+            t.addfile(link)
+        tar = [{"archive": (served / n).as_uri(), "sha256": hashlib.sha256((served / n).read_bytes()).hexdigest()}
+               for n in ("good.tar.gz", "link.tar")]
+        unpacked = runners.checkout({"id": "t", "source": tar[0]}, self.root)
+        self.assertEqual((unpacked / "code" / "filter.mat").read_bytes(), b"filter")
+        shutil.rmtree(unpacked)
+        for source, message in ((tar[1], "leads out of it"),
+                                ({**archive("bad.zip", ("a", "b")), "sha256": "0" * 64}, "SHA-256 differs"),
                                 (archive("out.zip", ("../../out.txt", "b")), "leads out of it")):
             with self.assertRaisesRegex(SystemExit, message):
                 runners.checkout({"id": "x", "source": source}, self.root)
@@ -1157,6 +1170,7 @@ class AdaptersTest(unittest.TestCase):
         from lisqm_validation import runners
         recipes = {r: runners.load(r) for r in runners.ids()}
         with_program = {r: s for r, s in recipes.items() if s["environment"].get("build", {}).get("program")}
+        del with_program["zwickerloudness-sourceforge"]  # it has two tools, which read files: the next test
         self.assertEqual(set(with_program), {"deeuu-loudness", "kirin-hypha", "mosqito-net", "soundpalette"})
         for runner, spec in with_program.items():
             calls = {m: set(b["calls"]) for m, b in spec["metrics"].items()}
@@ -1182,6 +1196,50 @@ class AdaptersTest(unittest.TestCase):
             self.assertEqual(raw["runtime"], "Script diffuse" if runner == "deeuu-loudness" else
                              "Script diffuse, Script free")
             self.assertEqual(raw["packages"], {})
+
+    def test_zwickerloudness_gets_a_sound_and_the_levels_of_a_loudspeaker(self) -> None:
+        """Its first tool is given a 16-bit stereo file at 44.1 kHz at full scale, with the level of a tone at full
+        scale for every band; its second tool the file of the first one, and the sound field."""
+        from scipy.io import wavfile
+        script = """import json, sys
+from array import array
+tool, answers = sys.argv[1], sys.stdin.read().split()
+if tool == "bandsplitter":
+    data = open(sys.argv[2], "rb").read()
+    x = array("h", data[44:])
+    levels = [float(line.split(";")[1]) for line in open(sys.argv[3]).read().split()[1:]]
+    assert answers == ["1", "1"] and data[:4] == b"RIFF" and data[36:40] == b"data"
+    assert int.from_bytes(data[40:44], "little") == len(data) - 44 and len(x) == 882 and x[::2] == x[1::2]
+    assert (data[22], int.from_bytes(data[24:28], "little"), data[34]) == (2, 44100, 16), data[:44]
+    assert len(set(levels)) == 1 and max(map(abs, x)) in (0, 32767)
+    with open("sound.csv", "w") as f:
+        f.write("FREQ;SPL\\n" + f"25;{levels[0]}\\n" * 28)
+else:
+    level = float(open(sys.argv[2]).read().split(";")[2].split()[0]) + (1000 if answers == ["D"] else 0)
+    print(f"Loudness  N : {level:.2f} Sones GF")
+    print(json.dumps({"runtime": "Script", "N": level + SHIFT}))
+"""
+        for shift, silent in ((0, False), (0, True), (1, False)):
+            with self.subTest(shift=shift, silent=silent), tempfile.TemporaryDirectory() as tmp:
+                program = Path(tmp) / "lisqm-zwickerloudness"
+                program.write_text(f"#!{sys.executable}\n" + script.replace("SHIFT", str(shift)), encoding="utf-8")
+                program.chmod(0o755)
+                self.manifest(Path(tmp))
+                with mock.patch.object(sys, "executable", str(Path(tmp) / "python")):
+                    adapter = runpy.run_path(str(ROOT / "validation" / "runners" / "zwickerloudness-sourceforge" / "run.py"),
+                                             run_name="lisqm_adapter")
+                x = 0.0 if silent else 0.2 * np.sin(2 * np.pi * 1000 * np.arange(480) / 48000)
+                wavfile.write(Path(tmp) / "every.wav", 48000, (x + np.zeros(480)).astype(np.float32))
+                adapter["main"](tmp, str(Path(tmp) / "raw.json"))
+                raw = json.loads((Path(tmp) / "raw.json").read_text(encoding="utf-8"))
+            entry = "loudness-zwicker--din-45631-1991"
+            if shift:  # the variable is not what the tool printed
+                self.assertEqual(raw["values"][entry], {})
+                self.assertIn("is not that of its variable N", raw["errors"][entry]["every"]["N"])
+                continue
+            self.assertEqual((raw["errors"][entry], raw["runtime"], raw["packages"]), ({}, "Script", {}))
+            value = raw["values"][entry]["every"]["N"] - 1000  # the sample is for a diffuse field
+            self.assertAlmostEqual(value, 0 if silent else 76.99, delta=0.3)  # 0.2 Pa: 77 dB
 
     def test_numpylib_runs_in_a_folder_of_its_own(self) -> None:
         """Its code reads data/ from the folder that it is run in and writes to it: neither the checkout nor the folder

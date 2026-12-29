@@ -27,6 +27,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import urllib.request
@@ -281,7 +282,7 @@ def _build_key(spec: dict) -> bytes:
         return b""
     files = b"".join(name.encode() + b"\0" + (spec["dir"] / name).read_bytes() + b"\0"
                      for name in recipe.get("files", []))
-    return json.dumps([spec["source"]["commit"], recipe], sort_keys=True).encode() + files
+    return json.dumps([spec["source"].get("commit") or spec["source"]["sha256"], recipe], sort_keys=True).encode() + files
 
 
 def environment(runner_id: str, cache: Path = CACHE) -> Path:
@@ -353,21 +354,23 @@ def _download(url: str, sha256: str, cache: Path) -> Path:
 
 
 def _unpacked(where: Path, src: dict, runner_id: str, cache: Path) -> Path:
-    """The files of a ZIP archive (`archive`: its address, `sha256`: its checksum) in the folder `where`, with the
+    """The files of a ZIP or TAR archive (`archive`: its address, `sha256`: its checksum) in the folder `where`, with the
     `files` that the project downloads when it runs (each with a `path` in the folder, a `url` and a `sha256`). The
     folder is there only once all of them are. A name that leads out of it, or a link, stops the run."""
     if where.exists():
         return where
     archive = _download(src["archive"], src["sha256"], cache)
     where.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=where.parent) as tmp, zipfile.ZipFile(archive) as z:
+    with tempfile.TemporaryDirectory(dir=where.parent) as tmp:
         files = Path(tmp) / "files"
-        for item in z.infolist():
-            target = (files / item.filename).resolve()
-            if not target.is_relative_to(files.resolve()) or stat.S_ISLNK(item.external_attr >> 16):
-                raise SystemExit(f"{runner_id}: the archive has a name or a link that leads out of it: "
-                                 f"{item.filename!r}")
-        z.extractall(files)
+        zipped = zipfile.is_zipfile(archive)
+        with zipfile.ZipFile(archive) if zipped else tarfile.open(archive) as z:
+            items = ([(i.filename, stat.S_ISLNK(i.external_attr >> 16)) for i in z.infolist()] if zipped else
+                     [(i.name, not (i.isfile() or i.isdir())) for i in z.getmembers()])
+            for name, link in items:
+                if link or not (files / name).resolve().is_relative_to(files.resolve()):
+                    raise SystemExit(f"{runner_id}: the archive has a name or a link that leads out of it: {name!r}")
+            z.extractall(files, **({} if zipped else {"filter": "data"}))
         for item in src.get("files", []):
             (files / item["path"]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(_download(item["url"], item["sha256"], cache), files / item["path"])
