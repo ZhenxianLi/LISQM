@@ -149,9 +149,9 @@ not while reviewing the list.
 
 ## MATLAB code in GNU Octave
 
-The results of SQAT and fluctuation-strength-TUe published now were computed in GNU Octave 11.1.0 with its signal
-package 1.4.7, in the container of `validation/octave/`. They stay until the Validation workflow runs the two in
-MATLAB, for which their code is written. The projects' code is not changed. Where Octave does not do what MATLAB
+The published results of SQAT and fluctuation-strength-TUe come from MATLAB R2025b, for which their code is written,
+in the Validation workflow. Without MATLAB, the same adapters run in GNU Octave 11.1.0 with its signal package 1.4.7,
+in the container of `validation/octave/`. The projects' code is not changed. Where Octave does not do what MATLAB
 documents, the adapter gives it the function, from the folder `octave/` beside it (in MATLAB that folder is not
 used):
 
@@ -161,6 +161,14 @@ used):
 | `buffer(x, n)` (SQAT only, for its EPNL) | frames without overlap, the last one filled up with zeros | the same, but the function above takes its place |
 | `ifft(x, 'symmetric')` | the inverse transform of a spectrum taken as conjugate symmetric, a real signal | does not know the option |
 | `interp1` with the method `spline` or `pchip` | extrapolates outside the table | returns NA there |
+
+The two do not give the same numbers everywhere. SQAT's loudness, sharpness, tonality and EPNL are the same to the six
+digits that are published. Its roughness differs by more than 1 % in four of 199 samples: by 1.2 % in two, by 3.1 % in
+one of 0.015 asper, and by a fifth in a tone of 20 dB, whose roughness is about 0.000001 asper. The fluctuation strength
+differs by at most 1.2 % in SQAT and 1.3 % in fluctuation-strength-TUe, and the annoyance by at most 0.4 %. Where the
+envelope of a band is as small as the rounding errors of the Fourier transform, SQAT's roughness depends on that rounding,
+as a [comment in its code](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Roughness_Daniel1997/Roughness_Daniel1997.m#L346-L351)
+says: in Octave, changes of the input by about 1e-15 of its values moved it by up to 0.9 % in three of these samples.
 
 The adapter of SQAT leaves out its functions for ECMA-418-2 in Octave, which cannot read the `arguments` block at
 their start. GNU Octave 8.4 runs neither SQAT's roughness and fluctuation strength nor fluctuation-strength-TUe: its
@@ -302,11 +310,12 @@ a time.
 | phonometry | 3 hours | 9.9 GB |
 | Mosqito.NET | 3 hours | 8.5 GB |
 | pySQAT | 4.5 hours | 0.9 GB |
-| SQAT, in GNU Octave | 4.5 hours | 1.1 GB |
+| SQAT, in GNU Octave (without ECMA-418-2) | 4.5 hours | 1.1 GB |
 | fluctuation-strength-TUe, in GNU Octave | 5 hours | 0.5 GB |
 | LoudnessModel | 8 hours | 0.9 GB |
 
-MATLAB is expected to run SQAT and fluctuation-strength-TUe much faster than GNU Octave, but this has not been measured.
+In the Validation workflow, MATLAB R2025b took 2.2 hours for SQAT, with its functions for ECMA-418-2, and 23 minutes for
+fluctuation-strength-TUe.
 
 **Steps.**
 
@@ -335,7 +344,8 @@ python validation/run.py compare sqat
    with its sample, and the samples that have values on one side only. It writes nothing. It exits with 0 when
    every value agrees within the tolerance (`--tolerance`, a relative difference, 1e-6 unless given) and no sample
    has values on one side only, and with 1 otherwise. The values are compared as they are published, rounded to six
-   significant digits: a run on another machine may differ in the last digit, which `--tolerance 1e-5` allows.
+   significant digits: a run on another machine may differ in the last digit, which `--tolerance 1e-5` allows. A run
+   of SQAT or fluctuation-strength-TUe in GNU Octave differs by more (*MATLAB code in GNU Octave*, above).
    `--raw` names another raw output (a file, or the folder of `<runner>.json`), `--inputs` other prepared inputs.
 
 Then, for the maintainers only:

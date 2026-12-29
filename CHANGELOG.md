@@ -2,6 +2,22 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-29: Version 0.7.2: SQAT and fluctuation-strength-TUe run in MATLAB
+
+The validation results of SQAT v2.0 and fluctuation-strength-TUe 1.0 now come from MATLAB R2025b, for which their
+code is written, instead of GNU Octave 11.1.0:
+
+- SQAT's functions for ECMA-418-2, which GNU Octave cannot read, are now compared with the others: its
+  [loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) and
+  [tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html) are those of MetaSona, PySQA
+  Web and sottek-hearing-model within 0.001 %. Its
+  [roughness](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html) differs from that of
+  sottek-hearing-model by up to 1.6 % (less than 0.005 asper_HMS), as the two compute the percentile over time by
+  different rules;
+- SQAT's loudness, sharpness, Aures tonality and EPNL are the same in both programs. Its Daniel & Weber roughness,
+  which is sensitive to rounding errors in some sounds, changed by more than 1 % in four of 199 samples; the
+  fluctuation strength changed by at most 1.3 %, and the psychoacoustic annoyance by at most 0.4 %.
+
 ## 2026-12-28: Version 0.7.1: PySQA Web 0.7.0
 
 The entry of [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) now describes its release

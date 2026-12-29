@@ -12,8 +12,7 @@ environment:
   # Octave runs the same adapter locally (python validation/run.py run fluctuation-strength-tue --interpreter
   # validation/octave/octave), with its signal package and the two functions of the folder octave/: MATLAB's buffer
   # and interp1, where Octave does not do what MATLAB documents. GNU Octave 8.4 does not run it: its cov(x, y) returns
-  # one number where the code reads a matrix. The results published now come from GNU Octave 11.1.0, until the
-  # workflow runs the code in MATLAB.
+  # one number where the code reads a matrix. The published results come from MATLAB.
   kind: matlab
   release: R2025b
   products: [Signal_Processing_Toolbox]

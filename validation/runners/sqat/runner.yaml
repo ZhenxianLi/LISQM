@@ -11,7 +11,7 @@ environment:
   # (`products`), from which SQAT takes buffer, fir2, hann and resample. GNU Octave runs the same adapter locally
   # (python validation/run.py run sqat --interpreter validation/octave/octave), with its signal package and the three
   # functions of the folder octave/: MATLAB's buffer, ifft and interp1, where Octave does not do what MATLAB
-  # documents. The SQAT results published now come from GNU Octave 11.1.0, until the workflow runs SQAT in MATLAB.
+  # documents. The published results come from MATLAB.
   kind: matlab
   release: R2025b
   products: [Signal_Processing_Toolbox]
