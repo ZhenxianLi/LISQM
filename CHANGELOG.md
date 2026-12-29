@@ -2,6 +2,19 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-29: Version 0.7.4: an overview of what has been run
+
+A [new page of the validation](https://zhenxianli.github.io/LISQM/validation/overview.html) says which projects and
+functions of the list LISQM has run on its sound samples, and which it has not, with the reason:
+
+- a table of the projects and the metrics, with a mark for what is run, missing, computed by the code of another listed
+  project, or not run;
+- what is missing: 11 of the 181 entries of the list, from ITA-Toolbox, the codes of Swift and Gee,
+  PsychoacousticParametersMeasurer and zwickerloudness;
+- every function of the list, with a link to its results.
+
+Long names of projects break between their words again in the timeline and the side panels.
+
 ## 2026-12-29: Version 0.7.3: six more MATLAB projects in the validation
 
 LISQM ran six more of the listed projects in MATLAB, on the same sounds and with the same settings as the others. The
