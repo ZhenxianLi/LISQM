@@ -372,7 +372,7 @@ sources:                                      # where the samples come from
     name: LISQM's synthetic signals
     short: Made by LISQM                      # how a sample's source line names it
     text: markdown                            # who made or recorded them, their licence and calibration
-    metrics: [loudness-zwicker]               # optional: run for these metrics of settings.yaml only (all when
+    metrics: [loudness-zwicker]               # optional: run for these entries of settings.yaml only (all when
                                               # not given), as a licence may require
 samples:
   - id: sine-1k-40                            # kebab-case, never changes once published

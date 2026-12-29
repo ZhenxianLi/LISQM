@@ -221,7 +221,8 @@ class RunsTest(unittest.TestCase):
 
     def test_samples_outside_a_method_are_flagged(self) -> None:
         """Samples outside the range of a method, and sounds that are not stationary, are compared all the same and
-        flagged; the test signals of ISO 532-1 are run for loudness only, as their licence allows."""
+        flagged; the test signals of ISO 532-1 are run for the loudness of that standard only, as their licence
+        allows."""
         r = self.index.runs["loudness-zwicker"]
         outside = [s for s in r["samples"] if s["_outside"]]
         moving = [s for s in r["samples"] if not s["_stationary"]]
@@ -306,7 +307,7 @@ class RunsTest(unittest.TestCase):
             text = text.replace("stationary: false}", "stationary: no-thanks}", 1)
             path.write_text(text, encoding="utf-8")
             problems = "\n".join(Index(root).validate())
-        for expected in ("source iso-532-1: metrics must be a list of metric ids",
+        for expected in ("source iso-532-1: metrics must be a list of ids of entries",
                          "metrics names 'no-such-metric', which settings.yaml does not run",
                          "outside must say which range", "outside_of names 'no-such-metric'",
                          "stationary must be true or false"):
@@ -399,6 +400,10 @@ class RunsTest(unittest.TestCase):
         self.assertFalse(V.allowed(tone, {**spec, "samples": {"leave_out": ["pure-tones"]}}))
         self.assertTrue(V.allowed(tone, {**spec, "samples": {"only": ["a"]}}))
         self.assertFalse(V.allowed({**tone, "metrics": ["loudness-zwicker"]}, spec))
+        # What a licence allows for one edition holds for that entry only, not for the metric in another edition.
+        only = {**tone, "_source": {"metrics": ["loudness-zwicker"]}}
+        self.assertTrue(V.allowed(only, {"metric": "loudness-zwicker"}))
+        self.assertFalse(V.allowed(only, {"metric": "loudness-zwicker", "id": "loudness-zwicker--x"}))
 
     def test_summed_with_differences_from_zero(self) -> None:
         """Infinite differences are counted and marked, take part in the median, and are not the largest."""

@@ -365,10 +365,13 @@ class SamplesTest(unittest.TestCase):
                 "samples": [{"id": "a", "source": "iso", "category": "noises"},
                             {"id": "b", "source": "own", "category": "noises"},
                             {"id": "c", "source": "own", "category": "pure-tones"}]}
-        run = {"metrics": [{"metric": "loudness-zwicker"}, {"metric": "sharpness"},
+        run = {"metrics": [{"metric": "loudness-zwicker"},
+                           {"metric": "loudness-zwicker", "id": "loudness-zwicker--x", "samples": {"only": ["noises"]}},
+                           {"metric": "sharpness"},
                            {"metric": "sharpness", "id": "sharpness--x", "samples": {"leave_out": ["pure-tones"]}}]}
         self.assertEqual(prepare.allowed_blocks(spec, run),
-                         {"a": ["loudness-zwicker"], "b": ["loudness-zwicker", "sharpness", "sharpness--x"],
+                         {"a": ["loudness-zwicker"],
+                          "b": ["loudness-zwicker", "loudness-zwicker--x", "sharpness", "sharpness--x"],
                           "c": ["loudness-zwicker", "sharpness"]})
         # Tones are assessed in noise only, and the effective perceived noise level of what passes by.
         allowed = prepare.allowed_blocks(prepare.load_samples())

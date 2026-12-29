@@ -136,11 +136,9 @@ metrics:
       - >-
         Each implementation's loudness over time, for normal hearing and with its defaults otherwise. N5, N50 and Nmax are
         computed by LISQM from the loudness-time series, the same way for all.
-    samples:
-      leave_out: [iso-532-1-ts15]
-      text: >-
-        Not run on the sample for a diffuse sound field (test signal 15 of ISO 532-1), as the implementations have no
-        setting for one.
+      - >-
+        Not run on the test signals of ISO 532-1:2017, as their licence allows them for the purposes of that standard
+        only.
     quantities:
       - id: N5
         name: N5

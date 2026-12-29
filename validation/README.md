@@ -49,8 +49,8 @@ different editions are not compared with each other.
    recording), 48 kHz (other rates resampled once with SciPy's `resample_poly`), as a 32-bit float WAV file, listed
    in `manifest.json` with its SHA-256, the sound field it is evaluated for (free unless the sample names a diffuse
    field), the seconds left out of its percentiles and the entries of `settings.yaml` it is run for (`metrics`: the
-   test signals of ISO 532-1 are run for loudness only, as their licence allows them only for the purposes of that
-   standard, and `samples` of an entry can leave out some categories, such as pure tones where a method compares a
+   test signals of ISO 532-1 are run for the loudness of that standard only, as their licence allows them only for
+   its purposes, and `samples` of an entry can leave out some categories, such as pure tones where a method compares a
    tone with noise). LISQM's own signals are read from `validation/sounds/`, so the same files are used
    everywhere; `prepare` stops if they are no longer what their parameters make. The checksum of the whole set
    (`set_sha256`) names it; `metrics` is not part of it, as it changes no value.

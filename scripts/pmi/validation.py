@@ -218,10 +218,10 @@ def check(index) -> list[str]:
         if "metrics" in x:
             ms = x["metrics"]
             if not (isinstance(ms, list) and ms):
-                add(f"{where}: metrics must be a list of metric ids (leave it out for all)")
+                add(f"{where}: metrics must be a list of ids of entries of settings.yaml (leave it out for all)")
             else:
                 for mid in ms:
-                    if mid not in run_metrics:
+                    if mid not in blocks:
                         add(f"{where}: metrics names {mid!r}, which settings.yaml does not run")
     for s in samples.values():
         if "outside" in s and not (isinstance(s["outside"], str) and s["outside"].strip()):
@@ -444,10 +444,10 @@ def turned(x: dict) -> dict:
 
 def allowed(s: dict, spec: dict) -> bool:
     """Whether a sample is run for an entry of settings.yaml: a sample's `metrics`, else its source's, limit the
-    metrics (the test signals of a standard, which its licence allows for the purposes of that standard only), and
-    the entry's `samples` limit the samples."""
+    entries (the test signals of a standard, which its licence allows for the purposes of that standard only, not for
+    another edition or method), and the entry's `samples` limit the samples."""
     limit = s.get("metrics") or (s.get("_source") or {}).get("metrics")
-    return (not limit or spec["metric"] in limit) and covers(spec, s)
+    return (not limit or block_id(spec) in limit) and covers(spec, s)
 
 
 def outside(s: dict, r: dict) -> str:

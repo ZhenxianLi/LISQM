@@ -45,8 +45,9 @@ def load_samples() -> dict:
 
 
 def allowed_metrics(spec: dict) -> dict[str, list[str] | None]:
-    """The metrics that each sample of samples.yaml is run for: the sample's own `metrics`, else those of its
-    source, else every metric (None). The test signals of ISO 532-1, for example, may be used for loudness only."""
+    """The entries of settings.yaml that each sample of samples.yaml may be used for: the sample's own `metrics`,
+    else those of its source, else every entry (None). The test signals of ISO 532-1, for example, may be used for
+    the loudness of that standard only."""
     sources = {s["id"]: s for s in spec.get("sources", [])}
     allowed = {}
     for sample in spec["samples"]:
@@ -61,12 +62,12 @@ def allowed_metrics(spec: dict) -> dict[str, list[str] | None]:
 
 
 def allowed_blocks(spec: dict, run: dict | None = None) -> dict[str, list[str]]:
-    """The entries of settings.yaml that each sample of samples.yaml is run for, by their ids: those of the metrics
-    that it may be used for (`allowed_metrics`), without those whose `samples` leave it out."""
+    """The entries of settings.yaml that each sample of samples.yaml is run for, by their ids: those that it may be
+    used for (`allowed_metrics`), without those whose `samples` leave it out."""
     entries = settings.blocks(run)
     metrics = allowed_metrics(spec)
     return {s["id"]: [block for block, m in entries.items()
-                      if (metrics[s["id"]] is None or m["metric"] in metrics[s["id"]]) and settings.covers(m, s)]
+                      if (metrics[s["id"]] is None or block in metrics[s["id"]]) and settings.covers(m, s)]
             for s in spec["samples"]}
 
 

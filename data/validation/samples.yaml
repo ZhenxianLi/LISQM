@@ -6,7 +6,7 @@
 # publish it, at a fixed version, and checked against its SHA-256: LISQM does not host it. Recordings need a licence
 # that allows research use and sharing of results, a stated calibration, and no private person who can be
 # recognised. The test signals of ISO 532-1 Annex B are used under ISO's licence for electronic inserts: in their
-# original format, without any modifications, for the purposes of the standard (loudness only, see `metrics`).
+# original format, without any modifications, for the purposes of the standard (its loudness only, see `metrics`).
 # Of recordings that are nearly alike (repetitions, variants, the same kind of appliance at the same level), only a
 # few are used, so that no kind of sound outweighs the others in the summaries; each source says which.
 
@@ -59,7 +59,8 @@ sources:
     kind: standard
     name: ISO 532-1:2017, Annex B test signals
     short: ISO 532-1
-    # ISO's licence allows the files for the purposes of the standard only: they are not run for other metrics.
+    # ISO's licence allows the files for the purposes of the standard only: they are not run for other metrics or
+    # methods.
     metrics: [loudness-zwicker]
     text: >-
       The test signals of the standard itself, from its electronic insert on ISO's website
@@ -67,15 +68,15 @@ sources:
       "You are permitted to use the electronic insert(s) available on this site, in their original format without
       any modifications for the purposes specified in their respective ISO standard(s)." LISQM downloads the files
       at every run and does not host them; it uses them only as the standard does, to check implementations of
-      its loudness method, and not for sharpness. The files are read as they are: the calibrated copies given to
-      the implementations exist only in the temporary inputs of a run. Test signals 6 to 9 and 14 to 25 begin with
-      100 ms of silence, and all of them except 18, 22 and 24 end with 500 ms of silence; the standard's reference
-      values of N5 leave out these stretches, and LISQM leaves out the same ones (`skip`). Test signal 15 is
-      evaluated for a diffuse sound field, as in the standard. Test signal 1 is a set of third-octave levels, not a
-      sound file, so it is not among the samples. The 16-bit files are read at 2√2 Pa per full scale (a full-scale
-      sine is 100 dB SPL), so that the 1 kHz tone of test signal 3 (amplitude 0.01) is 60 dB SPL, as its name
-      says; the same scale gives test signals 2 to 13 the levels in their names, and lies within 0.03 dB of the
-      calibration signal that comes with the files (Annex C, 1 kHz at 60 dB).
+      its loudness method, and not for sharpness or for other methods. The files are read as they are: the
+      calibrated copies given to the implementations exist only in the temporary inputs of a run. Test signals 6 to
+      9 and 14 to 25 begin with 100 ms of silence, and all of them except 18, 22 and 24 end with 500 ms of silence;
+      the standard's reference values of N5 leave out these stretches, and LISQM leaves out the same ones (`skip`).
+      Test signal 15 is evaluated for a diffuse sound field, as in the standard. Test signal 1 is a set of
+      third-octave levels, not a sound file, so it is not among the samples. The 16-bit files are read at 2√2 Pa per
+      full scale (a full-scale sine is 100 dB SPL), so that the 1 kHz tone of test signal 3 (amplitude 0.01) is 60 dB
+      SPL, as its name says; the same scale gives test signals 2 to 13 the levels in their names, and lies within 0.03
+      dB of the calibration signal that comes with the files (Annex C, 1 kHz at 60 dB).
   - id: mosqito
     kind: recording
     name: Test files of MoSQITo
