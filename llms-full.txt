@@ -443,7 +443,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - Ported or adapted from ISO 532-1 Annex A reference program.
   - The tests check all 25 test signals of Annex B. Signals 10 to 25 are ISO's own files: their Nmax is within 0.1 % of ISO's results, and the N5 of the twelve technical signals (14 to 25) within 6 %. Signal 1 is computed from its band levels, and signals 2 to 9 are synthesized again.
   - The N5 of the tone pulses (signals 10 to 13) is not checked, because the project cannot derive ISO's values from ISO's own loudness traces.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 224 sound samples. From the median of 12 implementations: N typically 0.00 %, at most −0.74 %; N5 typically 0.00 %, at most +0.48 %; N50 typically 0.00 %, at most +0.48 %; Nmax typically 0.00 %, at most +0.48 %. ISO 532-1:2017, Annex B: N within the tolerance on the 5 samples that have one (at most −0.23 %); N5 at most 0.00 % (18 test signals) and Nmax at most 0.00 % (20 test signals), for which no tolerance is given. The sone: N −0.18 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 224 sound samples. From the median of 12 implementations: N typically 0.00 %, at most −0.74 %; N5 typically 0.00 %, at most +0.48 %; N50 typically 0.00 %, at most +0.48 %; Nmax typically 0.00 %, at most +0.48 %. ISO 532-1:2017, Annex B: N within the tolerance on the 5 samples that have one (at most −0.23 %); N5 at most 0.00 % (18 test signals) and Nmax at most 0.00 % (20 test signals), for which no tolerance is given. The sone: N −0.18 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html), ISO 532-1:2017: compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (its source)
   - Ported or adapted from **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**. It was compared with the code it was ported from, which checks the port only.
   - Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.3.0): total loudness within 4.7e-4 sone (stationary) and 1.7e-4 sone (time-varying, from MoSQITo's initial state; 3.9e-3 sone on a 60 to 80 dB step). Specific loudness differs by up to 2.2e-2 sone/Bark, which the README puts down to a slope that ends inside a 0.1 Bark cell being treated differently.
@@ -497,7 +497,7 @@ Not stated by PsychoBox and Soundscapy.
 
 ### ISO 532-1:2017
 
-LISQM ran 12 implementations of ISO 532-1:2017 on the same 224 sound samples, from 22 to 29 December 2026, with the same settings. The values of N lie typically 1.67 % apart, at most 80.89 %; those of N5 typically 9.65 % apart, at most 152 %; those of N50 typically 7.44 % apart, at most 195 %; those of Nmax typically 12.75 % apart, at most 78.22 %. On the 5 samples that have a tolerance in ISO 532-1:2017, Annex B, every value of N lies within it; this is one check of the standard, not a test of conformance.
+LISQM ran 12 implementations of ISO 532-1:2017 on the same 224 sound samples, from 22 to 30 December 2026, with the same settings. The values of N lie typically 1.67 % apart, at most 80.89 %; those of N5 typically 9.65 % apart, at most 152 %; those of N50 typically 7.44 % apart, at most 195 %; those of Nmax typically 12.75 % apart, at most 78.22 %. On the 5 samples that have a tolerance in ISO 532-1:2017, Annex B, every value of N lies within it; this is one check of the standard, not a test of conformance.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -509,7 +509,7 @@ LISQM ran 12 implementations of ISO 532-1:2017 on the same 224 sound samples, fr
 | [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 | 0.00 % · −0.74 % | 0.00 % · +0.48 % | 0.00 % · +0.48 % | 0.00 % · +0.48 % |
 | [Kirin Hypha](https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html) v1.1.59 | — | +0.03 % · +9.37 % (25 of 224 marked) | +0.03 % · +9.36 % (29 of 224 marked) | +0.09 % · +9.37 % (23 of 224 marked) |
 | [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.html) commit 28e1ac8 | −0.37 % · −1.83 % (7 of 224 marked) | 0.00 % · −0.21 % | 0.00 % · −0.35 % | 0.00 % · −0.25 % |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | 0.00 % · −0.74 % | 0.00 % · +0.48 % | 0.00 % · +0.48 % | 0.00 % · +0.48 % |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 | 0.00 % · −0.74 % | 0.00 % · +0.48 % | 0.00 % · +0.48 % | 0.00 % · +0.48 % |
 | [soneflow](https://zhenxianli.github.io/LISQM/projects/soneflow.html) 0.6.0 | −0.37 % · −1.88 % (7 of 224 marked) | 0.00 % · −0.21 % | 0.00 % · −0.19 % | 0.00 % · −0.25 % |
 | [SoundPalette](https://zhenxianli.github.io/LISQM/projects/soundpalette.html) v0.8.0 | −0.86 % · +131 % (121 of 224 marked, 4 strongly) | −7.36 % · +421 % (187 of 224 marked, 151 strongly) | −3.80 % · +5,544 % (186 of 224 marked, 125 strongly) | −10.36 % · −55.41 % (188 of 224 marked, 152 strongly) |
 | [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) commit 67cafd7 | +0.01 % · −0.73 % | +1.29 % · +52.67 % (146 of 224 marked, 10 strongly) | +1.23 % · +36.73 % (138 of 224 marked, 17 strongly) | +1.37 % · +18.06 % (146 of 224 marked, 13 strongly) |
@@ -646,7 +646,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ISO 532-2:2017: standard or paper data
   - The documentation says it reproduces the tones, noises, complexes and one-third-octave spectra of Annex B to within one unit of the last printed digit, except the one spectrum that the annex calls inaudible.
   - Different sounds at the two ears, of which the standard prints no example, are compared with the program that ISO publishes with the standard (Annex C).
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: N +0.01 %. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: N +0.01 %. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html).
 - [NumpyLibforPsychoAcoustic](https://zhenxianli.github.io/LISQM/projects/numpylib-psychoacoustic.html), Moore, Glasberg & Baer (1997): standard or paper data; also compared with [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) (its source)
   - Ported or adapted from [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html). It was compared with the code it was ported from, which checks the port only.
   - The implementation document says the model is compared with the results shown in the original article (plots of its Fig. 8 and Fig. 12).
@@ -663,9 +663,9 @@ Not stated by Swift & Gee codes and PsySound3.
 
 ### ISO 532-2:2017
 
-LISQM ran one implementation of ISO 532-2:2017 on 200 sound samples, on 28 December 2026.
+LISQM ran one implementation of ISO 532-2:2017 on 200 sound samples, on 30 December 2026.
 
-[phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+[phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
 
 [Every value and the settings](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html)
 
@@ -758,7 +758,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 
 - [iso532-3 (tv2018.m)](https://zhenxianli.github.io/LISQM/projects/js2251-iso532-3.html), ISO 532-3:2023: not stated
   - The folder "code for tables" has scripts that compute Table 5 (sone to phon) and the values of Annexes B and C (AnnexC.m is headed "Signals numbered as in ISO 532-2 Annex B"); the scripts do not name ISO 532-3.
-  - **Run by LISQM:** 29 December 2026, iso532-3 (tv2018.m) commit 8acf77a, 200 sound samples. From the median of 2 implementations: LTLmax typically +0.13 %, at most +9.66 % (Sine, 20 Hz, 90 dB SPL; 1 of 200 samples marked); STLmax typically +0.14 %, at most +6.13 % (Sine, 20 Hz, 90 dB SPL; 4 of 200 samples marked). The sone: LTLmax at most −0.09 % (1 sample) and STLmax at most −0.09 % (1 sample). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
+  - **Run by LISQM:** 29 December 2026, iso532-3 (tv2018.m) commit 8acf77a, 200 sound samples. From the median of 2 implementations: LTLmax typically +0.13 %, at most +9.56 % (Sine, 20 Hz, 90 dB SPL; 1 of 200 samples marked); STLmax typically +0.14 %, at most +6.19 % (Sine, 20 Hz, 90 dB SPL; 4 of 200 samples marked). The sone: LTLmax at most −0.09 % (1 sample) and STLmax at most −0.09 % (1 sample). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
 - [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html), Moore et al. (2016): not stated
   - There is no `exp_moore2016` experiment script on the develop branch.
   - **Run by LISQM:** 29 December 2026, AMT 1.6.0, 200 sound samples. From the median of 2 implementations: LTLmax typically −53.03 %, at most +100 % (Sine, 20 Hz, 90 dB SPL; 197 of 200 samples marked, 196 strongly); STLmax typically −53.42 %, at most +100 % (Sine, 50 Hz, 60 dB SPL; 196 of 200 samples marked, 193 strongly). The sone: LTLmax at most +26.00 % (1 sample) and STLmax at most +26.00 % (1 sample). The code of [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.html) was ported or adapted from it, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying--moore-2016.html).
@@ -770,7 +770,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ISO 532-3:2023: standard or paper data (Annex C and ISO's program; 1.4 phon off between table rows); also compared with ISO 532-3 reference program (tv2018, Annex A)
   - Annex C: the tests check the steady tones of C.1 within 0.2 phon, and the three complexes of C.3 within 0.1 phon. The waveform files of Annex B are not used; two of its signals are checked with synthesized tones.
   - Compared with the program published with the standard: at the rows of Table 1, steady tones from 50 Hz to 10 kHz agree within 0.5 %. Between the rows, for which the standard gives no rule, a tone in the free field differs by up to +0.78 phon (7.1 kHz) and −1.40 phon (13.2 kHz), because the program interpolates differently.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 2 implementations: LTLmax typically −0.13 %, at most −9.66 % (Sine, 20 Hz, 90 dB SPL; 1 of 200 samples marked); STLmax typically −0.14 %, at most −6.13 % (Sine, 20 Hz, 90 dB SPL; 4 of 200 samples marked). The sone: LTLmax at most −0.01 % (1 sample) and STLmax at most −0.01 % (1 sample). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 2 implementations: LTLmax typically −0.13 %, at most −9.56 % (Sine, 20 Hz, 90 dB SPL; 1 of 200 samples marked); STLmax typically −0.14 %, at most −6.19 % (Sine, 20 Hz, 90 dB SPL; 4 of 200 samples marked). The sone: LTLmax at most −0.01 % (1 sample) and STLmax at most −0.01 % (1 sample). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
 - [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.html), Moore et al. (2016); Glasberg & Moore (2002): compared with [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html) (its source)
   - Ported or adapted from [AMT](https://zhenxianli.github.io/LISQM/projects/amt.html). It was compared with the code it was ported from, which checks the port only.
   - Agreement with AMT is claimed in the documentation, without stored reference data.
@@ -800,14 +800,14 @@ Not stated by Swift & Gee codes.
 
 ### ISO 532-3:2023
 
-LISQM ran 2 implementations of ISO 532-3:2023 on the same 200 sound samples, from 28 to 29 December 2026, with the same settings. The values of LTLmax lie typically 0.29 % apart, at most 19.33 %; those of STLmax typically 0.32 % apart, at most 12.27 %.
+LISQM ran 2 implementations of ISO 532-3:2023 on the same 200 sound samples, from 29 to 30 December 2026, with the same settings. The values of LTLmax lie typically 0.29 % apart, at most 19.11 %; those of STLmax typically 0.32 % apart, at most 12.39 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
 | Implementation | LTLmax (typical · largest) | STLmax (typical · largest) |
 |---|---|---|
-| [iso532-3 (tv2018.m)](https://zhenxianli.github.io/LISQM/projects/js2251-iso532-3.html) commit 8acf77a | +0.13 % · +9.66 % (1 of 200 marked) | +0.14 % · +6.13 % (4 of 200 marked) |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | −0.13 % · −9.66 % (1 of 200 marked) | −0.14 % · −6.13 % (4 of 200 marked) |
+| [iso532-3 (tv2018.m)](https://zhenxianli.github.io/LISQM/projects/js2251-iso532-3.html) commit 8acf77a | +0.13 % · +9.56 % (1 of 200 marked) | +0.14 % · +6.19 % (4 of 200 marked) |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 | −0.13 % · −9.56 % (1 of 200 marked) | −0.14 % · −6.19 % (4 of 200 marked) |
 
 Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the standard.
 
@@ -976,7 +976,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal and two-ear ratio)
   - Gives 0.9998 sone_HMS for the calibration signal (1 kHz, 40 dB), within the 0.25 % the standard allows.
   - With one silent channel it gives √0.5 of the value with the same sound in both (Formula 118).
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 6 implementations: N typically −0.66 %, at most −4.63 % (Sine, 1 kHz, 20 dB SPL; 68 of 199 samples marked). The sone_HMS: N −1.54 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 6 implementations: N typically +0.01 %, at most +8.72 % (Pink noise, 20 Hz to 20 kHz, 100 dB SPL; 3 of 199 samples marked, 1 strongly). The sone_HMS: N 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html).
 - [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html), ECMA-418-2:2025 (4th ed.): standard or paper data (reference signal and binaural combination); also compared with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (its source)
   - Ported or adapted from **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)**. It was compared with the code it was ported from, which checks the port only.
   - The validation suite gives 1 sone_HMS for a 1 kHz tone at 40 dB in a free field, within 2 %.
@@ -1003,7 +1003,7 @@ Not stated by PsychoBox.
 
 ### ECMA-418-2:2025 (4th ed.)
 
-LISQM ran 6 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 29 December 2026, with the same settings. The values of N lie typically 0.67 % apart, at most 4.74 %.
+LISQM ran 6 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 30 December 2026, with the same settings. The values of N lie typically 0.01 % apart, at most 8.35 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -1013,7 +1013,7 @@ LISQM ran 6 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound s
 | **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** 0.1.14 | 0.00 % · 0.00 % |
 | [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) commit 55a05e2 | 0.00 % · 0.00 % |
 | [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 | 0.00 % · 0.00 % |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | −0.66 % · −4.63 % (68 of 199 marked) |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 | +0.01 % · +8.72 % (3 of 199 marked, 1 strongly) |
 | [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) 0.7.0 | 0.00 % · 0.00 % |
 
 Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the standard.
@@ -1166,7 +1166,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - **Run by LISQM:** 28 December 2026, Mosqito.NET commit 28e1ac8, 200 sound samples. From the median of 9 implementations: S typically −0.68 %, at most −2.54 % (Sine, 1 kHz, 20 dB SPL; 68 of 200 samples marked). The acum: S +0.31 %. Its code was ported or adapted from that of **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**, so agreement between them is not an independent check. [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), DIN 45692:2009: standard or paper data
   - All 21 values of Table A.2 and all 20 of Table A.3 are within the tolerance of clause 6 (5 % or 0.05 acum). The reference signal gives 1 acum by construction, because the constant is derived from it.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 9 implementations: S typically −1.74 %, at most −1.87 % (Experiment 1, 72_Spray_03_49dB; 158 of 200 samples marked). The acum: S +0.07 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 9 implementations: S typically −1.74 %, at most −1.87 % (Experiment 1, 72_Spray_03_49dB; 158 of 200 samples marked). The acum: S +0.07 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html), DIN 45692:2009: standard or paper data; also compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**
   - Tested against all 41 reference signals of DIN 45692:2009 chapter 6 (21 narrowband, 20 broadband) within the standard's tolerance of ±max(5 %, 0.05 acum).
   - Cross-checked against MoSQITo for all four weightings.
@@ -1193,7 +1193,7 @@ Not stated by Swift & Gee codes, PsychoacousticParametersMeasurer, PsychoBox, an
 
 ### DIN 45692:2009
 
-LISQM ran 9 implementations of DIN 45692:2009 on the same 200 sound samples, from 22 to 29 December 2026, with the same settings. The values of S lie typically 7.79 % apart, at most 61.01 %.
+LISQM ran 9 implementations of DIN 45692:2009 on the same 200 sound samples, from 22 to 30 December 2026, with the same settings. The values of S lie typically 7.79 % apart, at most 61.01 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -1204,7 +1204,7 @@ LISQM ran 9 implementations of DIN 45692:2009 on the same 200 sound samples, fro
 | [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) commit 55a05e2 | −2.18 % · +68.90 % (184 of 199 marked, 88 strongly) |
 | [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 | +0.13 % · +1.78 % (8 of 200 marked) |
 | [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.html) commit 28e1ac8 | −0.68 % · −2.54 % (68 of 200 marked) |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | −1.74 % · −1.87 % (158 of 200 marked) |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 | −1.74 % · −1.87 % (158 of 200 marked) |
 | [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) 0.5.0 | 0.00 % · −0.94 % |
 | [SoundPalette](https://zhenxianli.github.io/LISQM/projects/soundpalette.html) v0.8.0 | +0.07 % · −21.26 % (62 of 200 marked, 6 strongly) |
 | [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) commit 67cafd7 | +0.11 % · +1.78 % (8 of 199 marked) |
@@ -1513,7 +1513,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal and two-ear ratio)
   - Gives 0.9999 asper for the calibration signal (1 kHz modulated at 70 Hz, 60 dB overall).
   - With one silent channel it gives √0.5 of the value with the same sound in both (Formula 112).
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 7 implementations: R typically 0.00 %, at most −0.60 %. The asper_HMS: R 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 7 implementations: R typically 0.00 %, at most −0.60 %. The asper_HMS: R 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
 - [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html), ECMA-418-2:2025 (4th ed.): standard or paper data (reference signal and binaural combination); also compared with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (its source)
   - Ported or adapted from **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)**. It was compared with the code it was ported from, which checks the port only.
   - The validation suite gives 1 asper_HMS for a 1 kHz tone at 60 dB, 100 % amplitude-modulated at 70 Hz, within 10 %; for the binaural combination (Formula 112), the same signal at both ears gives the value of one ear, and at one ear only 1/√2 of it, within 0.01.
@@ -1535,7 +1535,7 @@ Not stated by PsychoBox.
 
 ### ECMA-418-2:2025 (4th ed.)
 
-LISQM ran 7 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 29 December 2026, with the same settings. The values of R lie typically 0.01 % apart, at most 0.91 %.
+LISQM ran 7 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 30 December 2026, with the same settings. The values of R lie typically 0.01 % apart, at most 0.91 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -1546,7 +1546,7 @@ LISQM ran 7 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound s
 | [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) commit 55a05e2 | 0.00 % · +0.81 % |
 | [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 | 0.00 % · +1.00 % |
 | [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) commit b8361ac | 0.00 % · −0.60 % |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | 0.00 % · −0.60 % |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 | 0.00 % · −0.60 % |
 | [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) 0.7.0 | 0.00 % · −0.43 % |
 
 Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the standard.
@@ -1687,7 +1687,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), Osses et al. (2016): standard or paper data; also compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**
   - Compared with the literature values in Table 1 of Osses et al. (2016): for amplitude-modulated 70 dB tones the Pearson correlation is about 0.98, within a factor of about 2.1 at every point. SQAT's `FluctuationStrength_Osses2016` was consulted as a numeric reference for the shape of the sweep.
   - Validated for amplitude modulation only; a steady 1 kHz tone reads about 0.09 vacil.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 5 implementations: FS typically +528 %, at most over +10,000 % (Sine, 1 kHz, 20 dB SPL; 193 of 200 samples marked, 107 strongly). The vacil: FS +0.57 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 5 implementations: FS typically +528 %, at most over +10,000 % (Sine, 1 kHz, 20 dB SPL; 193 of 200 samples marked, 107 strongly). The vacil: FS +0.57 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html).
 - [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html), Osses et al. (2016): reference code: **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**
   - Cross-checked against SQAT's `FluctuationStrength_Osses2016`, run under Octave, on identical signals: 26 cases, including all 18 points of Fastl & Zwicker's AM/FM reference grid (Osses 2018 thesis, Table B.1), each reproduced to a relative tolerance of 1e-6 (measured 3e-9).
   - The grid stimuli are synthesised following the Osses et al. (2016) validation files that SQAT's own validation reads; the tests also check that each synthetic stimulus gives the value SQAT gives on the real file (tones to 5e-3, noise to 25 % across random draws).
@@ -1707,14 +1707,14 @@ Not stated by PsychoacousticParametersMeasurer.
 
 ## Run by LISQM
 
-LISQM ran 5 implementations of Osses et al. (2016) on the same 200 sound samples, from 28 to 29 December 2026, with the same settings. The values of FS lie typically 147 % apart, at most 200 %.
+LISQM ran 5 implementations of Osses et al. (2016) on the same 200 sound samples, from 28 to 30 December 2026, with the same settings. The values of FS lie typically 147 % apart, at most 200 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
 | Implementation | FS (typical · largest) |
 |---|---|
 | **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** v2.0 | 0.00 % · −0.89 % |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | +528 % · over +10,000 % (193 of 200 marked, 107 strongly) |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 | +528 % · over +10,000 % (193 of 200 marked, 107 strongly) |
 | [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) 0.5.0 | +9.77 % · +255 % (75 of 200 marked, 1 strongly) |
 | [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) commit 67cafd7 | 0.00 % · −0.89 % |
 | [fluctuation-strength-TUe](https://zhenxianli.github.io/LISQM/projects/fluctuation-strength-tue.html) 1.0 | −0.04 % · −0.94 % |
@@ -1806,7 +1806,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - Gives 0.9958 vacil_HMS for the calibration signal of 12 s (0.42 % low, more than the 0.25 % the standard allows) and 0.993 for one of 5 s. The project's errata say that the printed constant does not reach 1.
   - PySQA Web's port gives the same value for the 12 s signal, within 0.00001, with three of its defaults set to follow the printed text.
   - With one silent channel it gives √0.5 of the value with the same sound in both (Formula 170).
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 3 implementations: FS typically 0.00 %, at most +27.35 % (Combustion-engine vehicle, 40 km/h, left ear; 17 of 199 samples marked). The vacil_HMS: FS −0.42 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 3 implementations: FS typically 0.00 %, at most +27.35 % (Combustion-engine vehicle, 40 km/h, left ear; 17 of 199 samples marked). The vacil_HMS: FS −0.42 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html).
 - [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal only); also compared with [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) (its source)
   - Ported or adapted from [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html). It was compared with the code it was ported from, which checks the port only.
   - The validation suite gives 0.993 vacil_HMS for a 1 kHz tone at 60 dB, 100 % amplitude-modulated at 4 Hz, against 1 vacil, within 5 %.
@@ -1817,14 +1817,14 @@ Not stated by SQAT.
 
 ## Run by LISQM
 
-LISQM ran 3 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 28 December 2026, with the same settings. The values of FS lie typically 2.50 % apart, at most 156 %.
+LISQM ran 3 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 30 December 2026, with the same settings. The values of FS lie typically 2.50 % apart, at most 156 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
 | Implementation | FS (typical · largest) |
 |---|---|
 | [ecma418-torch](https://zhenxianli.github.io/LISQM/projects/ecma418-torch.html) commit b8361ac | 0.00 % · +29.14 % (20 of 199 marked, 1 strongly) |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | 0.00 % · +27.35 % (17 of 199 marked) |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 | 0.00 % · +27.35 % (17 of 199 marked) |
 | [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) 0.7.0 | 0.00 % · −87.01 % (23 of 199 marked) |
 
 Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the standard.
@@ -2045,7 +2045,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - **Run by LISQM:** 22 December 2026, MetaSona 0.2.2, 200 sound samples. From the median of 6 implementations: T typically 0.00 %, at most 0.00 %. The tu_HMS: T 0.00 %. Its code was ported or adapted from that of **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** and [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html); it, **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)**, and [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) all come from the code of [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html), so agreement between them is not an independent check. No value for Sine, 1 kHz, 60 dB SPL, 250 ms long. [Results and charts](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html).
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal only)
   - Gives 0.9998 tu_HMS for the calibration signal (1 kHz, 40 dB); nothing else is checked against the standard.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 6 implementations: T typically 0.00 %, at most +0.87 % (White noise (20 Hz to 16 kHz), fully amplitude-modulated at 4 Hz, 60 dB SPL; 1 of 199 samples marked). The tu_HMS: T 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 6 implementations: T typically 0.00 %, at most +184 % (Pink noise, 20 Hz to 20 kHz, 100 dB SPL; 4 of 199 samples marked, 1 strongly). The tu_HMS: T 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html).
 - [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html), ECMA-418-2:2025 (4th ed.): standard or paper data (reference signal; same as its source to about 1e-6); also compared with **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** (its source)
   - Ported or adapted from **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)**. It was compared with the code it was ported from, which checks the port only.
   - The validation suite gives 1 tu_HMS for a 1 kHz tone at 40 dB in a free field, within 2 %.
@@ -2061,7 +2061,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 
 ## Run by LISQM
 
-LISQM ran 6 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 29 December 2026, with the same settings. The values of T lie typically 0.01 % apart, at most 200 %.
+LISQM ran 6 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound samples, from 22 to 30 December 2026, with the same settings. The values of T lie typically 0.00 % apart, at most 200 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
@@ -2071,7 +2071,7 @@ LISQM ran 6 implementations of ECMA-418-2:2025 (4th ed.) on the same 200 sound s
 | **[sottek-hearing-model](https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html)** 0.1.14 | 0.00 % · 0.00 % |
 | [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) commit 55a05e2 | 0.00 % · 0.00 % |
 | [MetaSona](https://zhenxianli.github.io/LISQM/projects/metasona.html) 0.2.2 | 0.00 % · 0.00 % |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | 0.00 % · +0.87 % (1 of 199 marked) |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 | 0.00 % · +184 % (4 of 199 marked, 1 strongly) |
 | [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) 0.7.0 | 0.00 % · 0.00 % |
 
 Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the standard.
@@ -2170,7 +2170,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ECMA-418-1:2024 (3rd ed.): standard or paper data (formula examples; no published TNR or PR value)
   - Tests check worked examples printed in ECMA-418-1:2024: the critical band at 500 Hz and 1 kHz (Clause 10, Formula 2), its band edges at 1 kHz (Clause 12.2) and the proximity spacing at 150 and 850 Hz (Clause 11.6, Formula 14).
   - TNR and PR of a 1 kHz tone in white noise are compared with the values expected from the standard's formulas (within 0.4 dB for TNR and 0.1 dB for PR); no TNR or PR value published in the standard is checked.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 105 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. Against the values calculated for a tone in white noise: TNR at most +0.10 dB (4 samples) and PR at most −0.03 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 105 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. Against the values calculated for a tone in white noise: TNR at most +0.10 dB (4 samples) and PR at most −0.03 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html).
 - [rota-order](https://zhenxianli.github.io/LISQM/projects/rota-order.html), ECMA-418-1:2024 (3rd ed.): standard or paper data (formula examples; no published TNR or PR value); also compared with **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)**
   - Tests check worked examples printed in ECMA-418-1:2024: the critical bandwidth at 500 Hz and 1 kHz (Clause 10), the band edges at 1 kHz (Clause 12.2) and the proximity spacing at 150 and 850 Hz (Clause 11.6). The criteria are checked at 100 Hz, 1 kHz and 5 kHz.
   - TNR and PR of tones at 140 Hz, 1 kHz and 3 kHz in white noise are compared with the values that the standard's formulas give for the known tone and noise powers, within 0.5 dB; on spectra built line by line they agree to within 1e-9 dB for TNR and 0.03 dB for PR. No TNR or PR value published in the standard is checked.
@@ -2194,9 +2194,9 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 
 ### ECMA-418-1:2024 (3rd ed.)
 
-LISQM ran one implementation of ECMA-418-1:2024 (3rd ed.) on 105 sound samples, on 28 December 2026.
+LISQM ran one implementation of ECMA-418-1:2024 (3rd ed.) on 105 sound samples, on 30 December 2026.
 
-[phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+[phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
 
 [Every value and the settings](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html)
 
@@ -2486,15 +2486,15 @@ As reported by each project. Where LISQM has run the code itself, the result of 
 
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), ISO/PAS 1996-3:2022: own tests only
   - Tests compare a straight level ramp (30 dB in 0.3 s) with values worked out by hand (P = 8.95, KI = 7.12 dB) and check a steady sound, the merging of onsets and the categories of Clause 7.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. P: phonometry 4.1.0 finds an onset in 113 of 200 samples. [Every value](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. P: phonometry 4.2.0 finds an onset in 113 of 200 samples. [Every value](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html).
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), NT ACOU 112: own tests only
   - Tests compare with values worked out by hand from Formulae 1 and 2 (P = 11.95 at 1000 dB/s and 30 dB; KI = 9.0 dB at P = 10) and check the limits below which no adjustment is made.
 
 ## Run by LISQM
 
-LISQM ran one implementation of ISO/PAS 1996-3:2022 on 200 sound samples, on 28 December 2026.
+LISQM ran one implementation of ISO/PAS 1996-3:2022 on 200 sound samples, on 30 December 2026.
 
-[phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
+[phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 is the only implementation of this edition that has been run, so its values are shown without a comparison.
 
 [Every value and the settings](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html)
 
@@ -2584,7 +2584,7 @@ As reported by each project. Where LISQM has run the code itself, the result of 
   - `dev-tests/test_annoyance.js` compares one set of inputs with a value computed by hand from the published formula, and checks that the model falls back to Zwicker–Fastl when the term under the root is negative.
 - [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html), Zwicker & Fastl (1999): own tests only
   - Tests compare one set of inputs (N5 = 30 sone, S = 2.0 acum, F = 0.5 vacil, R = 0.3 asper) with the value worked out by hand from Eqs. 16.2–16.4 (37.0477, within 0.001) and check the terms of the formula; no published example is used.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 3 implementations: PA typically +1.42 %, at most +940 % (One 2 kHz tone burst of 5 ms, 65 dB SPL during the burst; 165 of 199 samples marked, 73 strongly). [Results and charts](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 3 implementations: PA typically +1.42 %, at most +940 % (One 2 kHz tone burst of 5 ms, 65 dB SPL during the burst; 165 of 199 samples marked, 73 strongly). [Results and charts](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html).
 - [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html), Zwicker & Fastl (1999): own tests only
   - `dev-tests/test_annoyance.js` compares one set of inputs with a value computed by hand from the formula.
 - [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html), Widmann (1992): compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**
@@ -2604,14 +2604,14 @@ Not stated by SQAT for Widmann (1992); refmap-psychoacoustics for Di et al. (201
 
 ### Zwicker & Fastl (1999)
 
-LISQM ran 3 implementations of Zwicker & Fastl (1999) on the same 200 sound samples, from 28 to 29 December 2026, with the same settings. The values of PA lie typically 6.33 % apart, at most 174 %.
+LISQM ran 3 implementations of Zwicker & Fastl (1999) on the same 200 sound samples, from 28 to 30 December 2026, with the same settings. The values of PA lie typically 6.33 % apart, at most 174 %.
 
 **Each implementation against the median of all**, over the samples for which it and at least one other implementation returned a value:
 
 | Implementation | PA (typical · largest) |
 |---|---|
 | **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** v2.0 | 0.00 % · −27.87 % (68 of 174 marked, 9 strongly) |
-| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.1.0 | +1.42 % · +940 % (165 of 199 marked, 73 strongly) |
+| [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) 4.2.0 | +1.42 % · +940 % (165 of 199 marked, 73 strongly) |
 | [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) commit 67cafd7 | 0.00 % · +43.07 % (85 of 197 marked, 17 strongly) |
 
 Neither the median nor any implementation is a reference value: agreement shows that implementations compute the same numbers, not that any of them follows the model.
@@ -3691,7 +3691,7 @@ As reported by the project. Where LISQM has run the code itself, the result of i
 
 - [Time-varying loudness (Moore–Glasberg–Schlittenlacher)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.html), ISO 532-3:2023: not stated
   - The folder "code for tables" has scripts that compute Table 5 (sone to phon) and the values of Annexes B and C (AnnexC.m is headed "Signals numbered as in ISO 532-2 Annex B"); the scripts do not name ISO 532-3.
-  - **Run by LISQM:** 29 December 2026, iso532-3 (tv2018.m) commit 8acf77a, 200 sound samples. From the median of 2 implementations: LTLmax typically +0.13 %, at most +9.66 % (Sine, 20 Hz, 90 dB SPL; 1 of 200 samples marked); STLmax typically +0.14 %, at most +6.13 % (Sine, 20 Hz, 90 dB SPL; 4 of 200 samples marked). The sone: LTLmax at most −0.09 % (1 sample) and STLmax at most −0.09 % (1 sample). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
+  - **Run by LISQM:** 29 December 2026, iso532-3 (tv2018.m) commit 8acf77a, 200 sound samples. From the median of 2 implementations: LTLmax typically +0.13 %, at most +9.56 % (Sine, 20 Hz, 90 dB SPL; 1 of 200 samples marked); STLmax typically +0.14 %, at most +6.19 % (Sine, 20 Hz, 90 dB SPL; 4 of 200 samples marked). The sone: LTLmax at most −0.09 % (1 sample) and STLmax at most −0.09 % (1 sample). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
 
 ## Project map
 
@@ -4519,7 +4519,7 @@ Python acoustics library (formerly PyOctaveBand) that added a large psychoacoust
 - **Maintainers:** José M. Requena Plens
 - **AI assistance:** disclosed — The paper submitted to JOSS (`paper/paper.md`) has an AI usage disclosure: language models drafted code, tests and documentation from the author's clause-by-clause readings, under the author's direction and review. 34 commits from July 2026 contain Claude Code session links.
 - **How to cite:** Software DOI: [10.5281/zenodo.21215280](https://doi.org/10.5281/zenodo.21215280). The repository has a [CITATION.cff](https://github.com/jmrplens/phonometry/blob/main/CITATION.cff) file. Name the version or commit you used.
-- **Run by LISQM:** version 4.1.0, 28 December 2026: [Zwicker loudness, ISO 532-1:2017](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness, DIN 45692:2009](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html), [Sottek Hearing Model roughness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html), [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html), [Moore–Glasberg loudness, ISO 532-2:2017](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html), [Time-varying loudness (Moore–Glasberg–Schlittenlacher), ISO 532-3:2023](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html), [Psychoacoustic annoyance, Zwicker & Fastl (1999)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html), [Tone-to-noise ratio and prominence ratio, ECMA-418-1:2024 (3rd ed.)](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html), [Impulse prominence](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html)
+- **Run by LISQM:** version 4.2.0, 30 December 2026: [Zwicker loudness, ISO 532-1:2017](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html), [Sharpness, DIN 45692:2009](https://zhenxianli.github.io/LISQM/validation/sharpness.html), [Sottek Hearing Model loudness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html), [Sottek Hearing Model roughness, ECMA-418-2:2025 (4th ed.)](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html), [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html), [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html), [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html), [Moore–Glasberg loudness, ISO 532-2:2017](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html), [Time-varying loudness (Moore–Glasberg–Schlittenlacher), ISO 532-3:2023](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html), [Psychoacoustic annoyance, Zwicker & Fastl (1999)](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html), [Tone-to-noise ratio and prominence ratio, ECMA-418-1:2024 (3rd ed.)](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html), [Impulse prominence](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html)
 - **Entry checked:** 2026-12-30
 
 ## What it implements
@@ -4555,44 +4555,44 @@ As reported by the project. Where LISQM has run the code itself, the result of i
   - Ported or adapted from ISO 532-1 Annex A reference program.
   - The tests check all 25 test signals of Annex B. Signals 10 to 25 are ISO's own files: their Nmax is within 0.1 % of ISO's results, and the N5 of the twelve technical signals (14 to 25) within 6 %. Signal 1 is computed from its band levels, and signals 2 to 9 are synthesized again.
   - The N5 of the tone pulses (signals 10 to 13) is not checked, because the project cannot derive ISO's values from ISO's own loudness traces.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 224 sound samples. From the median of 12 implementations: N typically 0.00 %, at most −0.74 %; N5 typically 0.00 %, at most +0.48 %; N50 typically 0.00 %, at most +0.48 %; Nmax typically 0.00 %, at most +0.48 %. ISO 532-1:2017, Annex B: N within the tolerance on the 5 samples that have one (at most −0.23 %); N5 at most 0.00 % (18 test signals) and Nmax at most 0.00 % (20 test signals), for which no tolerance is given. The sone: N −0.18 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 224 sound samples. From the median of 12 implementations: N typically 0.00 %, at most −0.74 %; N5 typically 0.00 %, at most +0.48 %; N50 typically 0.00 %, at most +0.48 %; Nmax typically 0.00 %, at most +0.48 %. ISO 532-1:2017, Annex B: N within the tolerance on the 5 samples that have one (at most −0.23 %); N5 at most 0.00 % (18 test signals) and Nmax at most 0.00 % (20 test signals), for which no tolerance is given. The sone: N −0.18 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-zwicker.html).
 - [Moore–Glasberg loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg.html), ISO 532-2:2017: standard or paper data
   - The documentation says it reproduces the tones, noises, complexes and one-third-octave spectra of Annex B to within one unit of the last printed digit, except the one spectrum that the annex calls inaudible.
   - Different sounds at the two ears, of which the standard prints no example, are compared with the program that ISO publishes with the standard (Annex C).
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: N +0.01 %. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. The sone: N +0.01 %. [Every value](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg.html).
 - [Time-varying loudness (Moore–Glasberg–Schlittenlacher)](https://zhenxianli.github.io/LISQM/metrics/loudness-moore-glasberg-time-varying.html), ISO 532-3:2023: standard or paper data (Annex C and ISO's program; 1.4 phon off between table rows); also compared with ISO 532-3 reference program (tv2018, Annex A)
   - Annex C: the tests check the steady tones of C.1 within 0.2 phon, and the three complexes of C.3 within 0.1 phon. The waveform files of Annex B are not used; two of its signals are checked with synthesized tones.
   - Compared with the program published with the standard: at the rows of Table 1, steady tones from 50 Hz to 10 kHz agree within 0.5 %. Between the rows, for which the standard gives no rule, a tone in the free field differs by up to +0.78 phon (7.1 kHz) and −1.40 phon (13.2 kHz), because the program interpolates differently.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 2 implementations: LTLmax typically −0.13 %, at most −9.66 % (Sine, 20 Hz, 90 dB SPL; 1 of 200 samples marked); STLmax typically −0.14 %, at most −6.13 % (Sine, 20 Hz, 90 dB SPL; 4 of 200 samples marked). The sone: LTLmax at most −0.01 % (1 sample) and STLmax at most −0.01 % (1 sample). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 2 implementations: LTLmax typically −0.13 %, at most −9.56 % (Sine, 20 Hz, 90 dB SPL; 1 of 200 samples marked); STLmax typically −0.14 %, at most −6.19 % (Sine, 20 Hz, 90 dB SPL; 4 of 200 samples marked). The sone: LTLmax at most −0.01 % (1 sample) and STLmax at most −0.01 % (1 sample). [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-moore-glasberg-time-varying.html).
 - [Sottek Hearing Model loudness](https://zhenxianli.github.io/LISQM/metrics/loudness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal and two-ear ratio)
   - Gives 0.9998 sone_HMS for the calibration signal (1 kHz, 40 dB), within the 0.25 % the standard allows.
   - With one silent channel it gives √0.5 of the value with the same sound in both (Formula 118).
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 6 implementations: N typically −0.66 %, at most −4.63 % (Sine, 1 kHz, 20 dB SPL; 68 of 199 samples marked). The sone_HMS: N −1.54 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 6 implementations: N typically +0.01 %, at most +8.72 % (Pink noise, 20 Hz to 20 kHz, 100 dB SPL; 3 of 199 samples marked, 1 strongly). The sone_HMS: N 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html).
 - [Sharpness](https://zhenxianli.github.io/LISQM/metrics/sharpness.html), DIN 45692:2009: standard or paper data
   - All 21 values of Table A.2 and all 20 of Table A.3 are within the tolerance of clause 6 (5 % or 0.05 acum). The reference signal gives 1 acum by construction, because the constant is derived from it.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 9 implementations: S typically −1.74 %, at most −1.87 % (Experiment 1, 72_Spray_03_49dB; 158 of 200 samples marked). The acum: S +0.07 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 9 implementations: S typically −1.74 %, at most −1.87 % (Experiment 1, 72_Spray_03_49dB; 158 of 200 samples marked). The acum: S +0.07 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/sharpness.html).
 - [Sottek Hearing Model roughness](https://zhenxianli.github.io/LISQM/metrics/roughness-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal and two-ear ratio)
   - Gives 0.9999 asper for the calibration signal (1 kHz modulated at 70 Hz, 60 dB overall).
   - With one silent channel it gives √0.5 of the value with the same sound in both (Formula 112).
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 7 implementations: R typically 0.00 %, at most −0.60 %. The asper_HMS: R 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 7 implementations: R typically 0.00 %, at most −0.60 %. The asper_HMS: R 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/roughness-ecma-418-2.html).
 - [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-osses.html), Osses et al. (2016): standard or paper data; also compared with **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**
   - Compared with the literature values in Table 1 of Osses et al. (2016): for amplitude-modulated 70 dB tones the Pearson correlation is about 0.98, within a factor of about 2.1 at every point. SQAT's `FluctuationStrength_Osses2016` was consulted as a numeric reference for the shape of the sweep.
   - Validated for amplitude modulation only; a steady 1 kHz tone reads about 0.09 vacil.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 5 implementations: FS typically +528 %, at most over +10,000 % (Sine, 1 kHz, 20 dB SPL; 193 of 200 samples marked, 107 strongly). The vacil: FS +0.57 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 5 implementations: FS typically +528 %, at most over +10,000 % (Sine, 1 kHz, 20 dB SPL; 193 of 200 samples marked, 107 strongly). The vacil: FS +0.57 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-osses.html).
 - [Fluctuation strength (Osses et al.)](https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-osses.html), Fastl & Zwicker (2007): standard or paper data
   - A conformance row checks Eq. (10.2) of Fastl & Zwicker for amplitude-modulated broadband noise.
 - [Sottek Hearing Model fluctuation strength](https://zhenxianli.github.io/LISQM/metrics/fluctuation-strength-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration and two-ear ratio; outside allowed adjustment); also compared with [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html)
   - Gives 0.9958 vacil_HMS for the calibration signal of 12 s (0.42 % low, more than the 0.25 % the standard allows) and 0.993 for one of 5 s. The project's errata say that the printed constant does not reach 1.
   - PySQA Web's port gives the same value for the 12 s signal, within 0.00001, with three of its defaults set to follow the printed text.
   - With one silent channel it gives √0.5 of the value with the same sound in both (Formula 170).
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 3 implementations: FS typically 0.00 %, at most +27.35 % (Combustion-engine vehicle, 40 km/h, left ear; 17 of 199 samples marked). The vacil_HMS: FS −0.42 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 3 implementations: FS typically 0.00 %, at most +27.35 % (Combustion-engine vehicle, 40 km/h, left ear; 17 of 199 samples marked). The vacil_HMS: FS −0.42 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/fluctuation-strength-ecma-418-2.html).
 - [Sottek Hearing Model tonality](https://zhenxianli.github.io/LISQM/metrics/tonality-ecma-418-2.html), ECMA-418-2:2025 (4th ed.): standard or paper data (calibration signal only)
   - Gives 0.9998 tu_HMS for the calibration signal (1 kHz, 40 dB); nothing else is checked against the standard.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 6 implementations: T typically 0.00 %, at most +0.87 % (White noise (20 Hz to 16 kHz), fully amplitude-modulated at 4 Hz, 60 dB SPL; 1 of 199 samples marked). The tu_HMS: T 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 6 implementations: T typically 0.00 %, at most +184 % (Pink noise, 20 Hz to 20 kHz, 100 dB SPL; 4 of 199 samples marked, 1 strongly). The tu_HMS: T 0.00 %. [Results and charts](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html).
 - [Tone-to-noise ratio and prominence ratio](https://zhenxianli.github.io/LISQM/metrics/tone-to-noise-prominence-ratio.html), ECMA-418-1:2024 (3rd ed.): standard or paper data (formula examples; no published TNR or PR value)
   - Tests check worked examples printed in ECMA-418-1:2024: the critical band at 500 Hz and 1 kHz (Clause 10, Formula 2), its band edges at 1 kHz (Clause 12.2) and the proximity spacing at 150 and 850 Hz (Clause 11.6, Formula 14).
   - TNR and PR of a 1 kHz tone in white noise are compared with the values expected from the standard's formulas (within 0.4 dB for TNR and 0.1 dB for PR); no TNR or PR value published in the standard is checked.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 105 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. Against the values calculated for a tone in white noise: TNR at most +0.10 dB (4 samples) and PR at most −0.03 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 105 sound samples. No other implementation of this edition has been run yet, so there is nothing to compare with. Against the values calculated for a tone in white noise: TNR at most +0.10 dB (4 samples) and PR at most −0.03 dB (4 samples). [Every value](https://zhenxianli.github.io/LISQM/validation/tone-to-noise-prominence-ratio.html).
 - [Audibility of tones in noise (ISO/TS 20065)](https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iso-20065.html), ISO/PAS 20065:2016: standard or paper data; also compared with DIN 45681 Annex J reference program
   - Reproduces the Annex E worked example, except two printed results that do not follow from the formulas: the mean audibility (printed 6.96 dB, 6.98 dB by Formula 20) and one uncertainty (2.79 and 2.80 dB).
   - Parts are checked against DIN 45681:2005 and its Annex J reference program.
@@ -4604,12 +4604,12 @@ As reported by the project. Where LISQM has run the code itself, the result of i
   - Tests compare two synthetic spectra with tones near 500 Hz with values worked out by hand from the formulas (tonal audibility 16.38 and 17.07 dB); no worked example of the standard is used.
 - [Impulse prominence](https://zhenxianli.github.io/LISQM/metrics/impulsiveness.html), ISO/PAS 1996-3:2022: own tests only
   - Tests compare a straight level ramp (30 dB in 0.3 s) with values worked out by hand (P = 8.95, KI = 7.12 dB) and check a steady sound, the merging of onsets and the categories of Clause 7.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. P: phonometry 4.1.0 finds an onset in 113 of 200 samples. [Every value](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. No other implementation has been run yet, so there is nothing to compare with. P: phonometry 4.2.0 finds an onset in 113 of 200 samples. [Every value](https://zhenxianli.github.io/LISQM/validation/impulsiveness.html).
 - [Impulse prominence](https://zhenxianli.github.io/LISQM/metrics/impulsiveness.html), NT ACOU 112: own tests only
   - Tests compare with values worked out by hand from Formulae 1 and 2 (P = 11.95 at 1000 dB/s and 30 dB; KI = 9.0 dB at P = 10) and check the limits below which no adjustment is made.
 - [Psychoacoustic annoyance](https://zhenxianli.github.io/LISQM/metrics/psychoacoustic-annoyance.html), Zwicker & Fastl (1999): own tests only
   - Tests compare one set of inputs (N5 = 30 sone, S = 2.0 acum, F = 0.5 vacil, R = 0.3 asper) with the value worked out by hand from Eqs. 16.2–16.4 (37.0477, within 0.001) and check the terms of the formula; no published example is used.
-  - **Run by LISQM:** 28 December 2026, phonometry 4.1.0, 200 sound samples. From the median of 3 implementations: PA typically +1.42 %, at most +940 % (One 2 kHz tone burst of 5 ms, 65 dB SPL during the burst; 165 of 199 samples marked, 73 strongly). [Results and charts](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html).
+  - **Run by LISQM:** 30 December 2026, phonometry 4.2.0, 200 sound samples. From the median of 3 implementations: PA typically +1.42 %, at most +940 % (One 2 kHz tone burst of 5 ms, 65 dB SPL during the burst; 165 of 199 samples marked, 73 strongly). [Results and charts](https://zhenxianli.github.io/LISQM/validation/psychoacoustic-annoyance.html).
 - [Equal-loudness contours](https://zhenxianli.github.io/LISQM/metrics/equal-loudness-contours.html), ISO 226:2023: standard or paper data
   - Tests compare 17 points of Table B.1 (20 to 90 phon, 20 Hz to 12.5 kHz) and 6 points of Table B.2 with the computed contours and loudness levels, within 0.05 dB or phon, and the hearing threshold with Table 1.
 - [Perceived noise level and EPNL](https://zhenxianli.github.io/LISQM/metrics/epnl.html), ICAO Annex 16, Vol. I: standard or paper data

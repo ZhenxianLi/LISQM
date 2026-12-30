@@ -673,9 +673,9 @@ metrics:
         ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631-L632)),
         where the others add it up directly. In the blocks where a sound begins, little but the rounding error is left
         of it. Under the root the small number hid this; after it, the tonality of some samples changes: pink noise of
-        100 dB has 0.197 instead of 0.069 tu_HMS, and a tone burst of 20 ms 0.332 instead of 0.374. LISQM ran a copy of
-        phonometry 4.2.0 that adds this energy up directly on seven samples with a difference of 2.7 % or more: its T is
-        then that of sottek-hearing-model within 0.01 %.
+        100 dB has 0.197 instead of 0.069 tu_HMS, a tone burst of 20 ms 0.332 instead of 0.374, and one of 5 ms 0.085
+        instead of 0. LISQM ran a copy of phonometry 4.2.0 that adds this energy up directly on the nine samples that
+        differ by more than 1 %: its T is then that of sottek-hearing-model within 0.01 %.
       - >-
         sottek-hearing-model 0.1.14
         ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L309-L311)),
