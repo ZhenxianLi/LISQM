@@ -2,6 +2,13 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-30: Version 0.7.9: phonometry 4.2.0, the differences only
+
+The results pages of [ECMA-418-2 loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) and
+[tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html) now say how far phonometry 4.2.0 is
+from sottek-hearing-model, and no longer look for the cause in its code. LISQM shows where numbers differ; finding out
+why is up to the authors of a project.
+
 ## 2026-12-30: Version 0.7.8: soneflow 0.6.0 and its sharpness
 
 The author of soneflow sent [a correction of its entry](https://github.com/ZhenxianLi/LISQM/issues/10), checked by

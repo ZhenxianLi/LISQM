@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.7.8",
+  "version": "0.7.9",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -10560,6 +10560,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-30",
+      "title": "Version 0.7.9: phonometry 4.2.0, the differences only",
+      "body": "The results pages of [ECMA-418-2 loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) and\n[tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html) now say how far phonometry 4.2.0 is\nfrom sottek-hearing-model, and no longer look for the cause in its code. LISQM shows where numbers differ; finding out\nwhy is up to the authors of a project.\n"
+    },
     {
       "date": "2026-12-30",
       "title": "Version 0.7.8: soneflow 0.6.0 and its sharpness",

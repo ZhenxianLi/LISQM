@@ -2,6 +2,14 @@
 # Body: Markdown paragraphs and "- " bullet lists. See data/SCHEMA.md.
 
 - date: 2026-12-30
+  title: "Version 0.7.9: phonometry 4.2.0, the differences only"
+  body: |
+    The results pages of [ECMA-418-2 loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) and
+    [tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html) now say how far phonometry 4.2.0 is
+    from sottek-hearing-model, and no longer look for the cause in its code. LISQM shows where numbers differ; finding out
+    why is up to the authors of a project.
+
+- date: 2026-12-30
   title: "Version 0.7.8: soneflow 0.6.0 and its sharpness"
   body: |
     The author of soneflow sent [a correction of its entry](https://github.com/ZhenxianLi/LISQM/issues/10), checked by
