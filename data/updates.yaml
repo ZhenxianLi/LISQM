@@ -16,8 +16,11 @@
 
     LISQM ran version 4.2.0 on all its sound samples. The
     [ECMA-418-2 loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) of phonometry 4.1.0 was
-    too low for tones, by up to 4.6 %, because a small constant was added in the wrong place; 4.2.0 agrees with
-    sottek-hearing-model within 0.03 %.
+    too low for tones, by up to 4.6 %, because a small constant was added in the wrong place. 4.2.0 agrees with
+    sottek-hearing-model within 0.03 % for 179 of 198 samples. Four differ by more than 1 %, among them pink noise of
+    100 dB by 8.7 %, because a rounding error at the start of a sound now shows; the
+    [tonality](https://zhenxianli.github.io/LISQM/validation/tonality-ecma-418-2.html) of some samples changes too. The
+    results pages say how much and why.
 
 - date: 2026-12-30
   title: "Version 0.7.6: results of commercial software are welcome"

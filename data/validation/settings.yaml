@@ -459,6 +459,14 @@ metrics:
         1 sone_HMS for the tone that defines it, and 4.6 % too little for a 1 kHz tone of 20 dB. Since 4.2.0 the number
         stands after the root ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L634)), as in the others.
       - >-
+        phonometry 4.2.0 takes the energy of the first part of a block for Formula (29) as the total less the rest
+        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631-L632)),
+        where the others add it up directly. In the blocks where a sound begins, little but the rounding error is left
+        of it. Under the root the small number hid this; after it, the loudness of some samples changes: by +8.7 % for
+        pink noise of 100 dB, +6.7 % for a tone burst of 20 ms and −1.2 % for one of 5 ms. LISQM ran a copy of phonometry
+        4.2.0 that adds this energy up directly on these three samples and three others: its N is then that of
+        sottek-hearing-model within 0.02 %.
+      - >-
         MetaSona 0.2.2
         ([`ms_ecma.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma.c#L59)),
         refmap-psychoacoustics
@@ -658,8 +666,16 @@ metrics:
     differences:
       - >-
         phonometry up to 4.1.0 added the small number 1e-12 of Formula (29), where the autocorrelation is normalised,
-        under the root instead of after it, which changed its tonality a little. Since 4.2.0 the number stands after the root
-        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L634)), as in the others.
+        under the root instead of after it, which changed its tonality a little. Since 4.2.0 the number stands after the
+        root ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L634)), as in the others.
+      - >-
+        phonometry 4.2.0 takes the energy of the first part of a block for Formula (29) as the total less the rest
+        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631-L632)),
+        where the others add it up directly. In the blocks where a sound begins, little but the rounding error is left
+        of it. Under the root the small number hid this; after it, the tonality of some samples changes: pink noise of
+        100 dB has 0.197 instead of 0.069 tu_HMS, and a tone burst of 20 ms 0.332 instead of 0.374. LISQM ran a copy of
+        phonometry 4.2.0 that adds this energy up directly on seven samples with a difference of 2.7 % or more: its T is
+        then that of sottek-hearing-model within 0.01 %.
       - >-
         sottek-hearing-model 0.1.14
         ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L309-L311)),
