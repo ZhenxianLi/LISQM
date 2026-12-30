@@ -39,7 +39,8 @@ def main() -> None:
         state = upkeep.plan(args.runner, datetime.now(timezone.utc).strftime("%Y-%m-%d"))
         upkeep.save_state(state, args.out)
         run = [i["runner"] for i in state["items"] if not i["verdict"] and not i["decision"]]
-        upkeep.set_output(any="true" if state["items"] else "false", runners=" ".join(run))
+        upkeep.set_output(any="true" if state["items"] else "false", runners=" ".join(run),
+                          problem=upkeep.one_line(state["problem"], 300))
     else:
         state = upkeep.load_state(args.state)
     if args.command == "judge":

@@ -40,6 +40,7 @@ jobs:
     outputs:
       any: ${{ steps.plan.outputs.any }}
       runners: ${{ steps.plan.outputs.runners }}
+      problem: ${{ steps.plan.outputs.problem }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -238,15 +239,6 @@ jobs:
             jq '{title: .[0], body: .[1]}' <<< "$issue" | gh api "repos/$GH_REPO/issues" --input - --jq .html_url
           done
 
-      - name: Fail when Claude could not be asked
-        # The versions that wait for a decision are tried again after the next Refresh.
-        if: ${{ !cancelled() && (needs.check.outputs.problem || needs.check-again.outputs.problem) }}
-        env:
-          PROBLEM: ${{ needs.check.outputs.problem || needs.check-again.outputs.problem }}
-        run: |
-          echo "Claude could not be asked: $PROBLEM"
-          exit 1
-
   pages:
     needs: publish
     if: ${{ !cancelled() && needs.publish.outputs.version != '' }}
@@ -262,3 +254,22 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/indexnow.yml
+
+  report:
+    # A run that could not do all of its work fails, after it has published the rest. What is left is tried again
+    # after the next Refresh.
+    needs: [plan, check, check-again, publish]
+    if: >-
+      ${{ !cancelled() && (needs.plan.outputs.problem || needs.check.outputs.problem ||
+      needs.check-again.outputs.problem) }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Name what could not be done
+        env:
+          PLAN: ${{ needs.plan.outputs.problem }}
+          CHECK: ${{ needs.check.outputs.problem || needs.check-again.outputs.problem }}
+        run: |
+          [ -z "$PLAN" ] || echo "::error::A version could not be prepared: $PLAN"
+          [ -z "$CHECK" ] || echo "::error::Claude could not be asked: $CHECK"
+          exit 1

@@ -799,7 +799,7 @@ JULIA_ENV = {"JULIA_DEPOT_PATH": "/venv/depot:", "JULIA_PROJECT": "/venv/project
              "JULIA_PKG_PRECOMPILE_AUTO": "0"}
 
 
-def _julia(spec: dict, ref: str, folder: Path, cache: Path, code: str, *options: str) -> None:
+def _julia(spec: dict, ref: str, folder: Path, cache: Path, code: str, *options: str, **kwargs) -> None:
     """Run a statement of Julia's package manager in a container of the runner's image, on the environment in
     `folder` (/venv), with the registry at the commit that runner.yaml names."""
     commit = spec["environment"]["registry"]
@@ -807,7 +807,7 @@ def _julia(spec: dict, ref: str, folder: Path, cache: Path, code: str, *options:
     variables = [x for k, v in JULIA_ENV.items() for x in ("-e", f"{k}={v}")]
     _docker("run", "--rm", *options, *variables, "-v", f"{folder.resolve()}:/venv",
             "-v", f"{registry.resolve()}:/venv/depot/registries/General:ro", ref,
-            "julia", "--startup-file=no", "-e", f"import Pkg; {code}")
+            "julia", "--startup-file=no", "-e", f"import Pkg; {code}", **kwargs)
 
 
 def _install_julia(spec: dict, ref: str, venv: Path, cache: Path) -> None:
@@ -829,12 +829,20 @@ def _lock_julia(spec: dict, cache: Path = CACHE) -> Path:
     """Resolve the packages of a Julia runner's Project.toml, which is written by hand, to exact versions of the
     registry at the commit that runner.yaml names, and write Manifest.toml with the checksum of each. The package
     manager reads the packages to do this, and runs none of their code."""
-    with tempfile.TemporaryDirectory() as tmp:
-        project = Path(tmp) / "project"
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        project = tmp / "project"
         project.mkdir()
         shutil.copyfile(spec["dir"] / "Project.toml", project / "Project.toml")
-        _julia(spec, image(spec["environment"]["image"]), Path(tmp), cache, "Pkg.resolve()", *_downloads())
+        _julia(spec, image(spec["environment"]["image"]), tmp, cache, "Pkg.resolve()", *_downloads(),
+               stderr=subprocess.PIPE, text=True)
         shutil.copyfile(project / "Manifest.toml", spec["dir"] / "Manifest.toml")
+    except subprocess.CalledProcessError as e:
+        print(e.stderr, file=sys.stderr, end="")
+        raise
+    finally:
+        # The container writes as root: what only root can delete (on GitHub, all of it) stays in the temporary folder.
+        shutil.rmtree(tmp, ignore_errors=True)
     return spec["dir"] / "Manifest.toml"
 
 

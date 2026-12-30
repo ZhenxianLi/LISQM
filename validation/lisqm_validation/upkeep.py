@@ -24,6 +24,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -216,6 +217,11 @@ def tag_commit(url: str, tag: str) -> str:
     return commit
 
 
+def julia_package(spec: dict) -> str:
+    """The name of a Julia runner's project in Julia's General registry: that of its repository."""
+    return spec["source"]["git"].rstrip("/").rsplit("/", 1)[-1].removesuffix(".git").removesuffix(".jl")
+
+
 def julia_versions(name: str) -> list[str]:
     """The versions of a package in Julia's General registry (they come there some time after the release)."""
     url = f"https://raw.githubusercontent.com/JuliaRegistries/General/master/{name[0].upper()}/{name}/Versions.toml"
@@ -260,7 +266,7 @@ def bump(runner: str, new: dict) -> None:
     path.write_text(text, encoding="utf-8")
     environment = spec["environment"]
     if environment["kind"] == "julia":
-        name = source["git"].rstrip("/").rsplit("/", 1)[-1].removesuffix(".git").removesuffix(".jl")
+        name = julia_package(spec)
         if version.removeprefix("v") not in julia_versions(name):
             raise Later(f"{name} {version} is not in Julia's General registry yet")
         project = spec["dir"] / "Project.toml"
@@ -275,6 +281,36 @@ def bump(runner: str, new: dict) -> None:
         raise Problem("runner.yaml could not be changed to the new version")
 
 
+def _loosen(project: Path, own: str) -> dict[str, str]:
+    """Let the packages that a Julia runner's Project.toml holds at a version, except its own, take a later one."""
+    text = project.read_text(encoding="utf-8")
+    held = {name: version for name, version in re.findall(r'^(\w+) = "=([\w.+-]+)"$', text, re.M) if name != own}
+    for name, version in held.items():
+        text = text.replace(f'{name} = "={version}"', f'{name} = ">= {version}"')
+    project.write_text(text, encoding="utf-8")
+    return held
+
+
+def _relock_julia(runner: str, folder: Path, own: str) -> None:
+    """Lock a Julia runner's packages again. Another package that its Project.toml holds at a version (one of the same
+    author, say) moves to a later one only when the new version of the project asks for it, and is held there."""
+    try:
+        runners.lock(runner)
+        return
+    except subprocess.CalledProcessError:
+        held = _loosen(folder / "Project.toml", own)
+        if not held:
+            raise
+    runners.lock(runner)
+    found = {name: entry[0].get("version", "") for name, entry in
+             tomllib.loads((folder / "Manifest.toml").read_text(encoding="utf-8")).get("deps", {}).items()}
+    text = (folder / "Project.toml").read_text(encoding="utf-8")
+    for name, version in held.items():
+        text = text.replace(f'{name} = ">= {version}"', f'{name} = "={found[name]}"')
+    (folder / "Project.toml").write_text(text, encoding="utf-8")
+    runners.lock(runner)  # the lock file names the state of Project.toml that it was made from
+
+
 def relock(runner: str) -> None:
     """Lock a runner's packages again, the others at the versions they have, or freely where that is not possible."""
     spec = runners.load(runner)
@@ -287,6 +323,8 @@ def relock(runner: str) -> None:
     fixed = {name(own), *(name(d) for d in spec["environment"].get("direct", []) if "==" in d)}
     keep = [p for p in pins(lock) if name(p) not in fixed] if lock.is_file() else []
     try:
+        if spec["environment"]["kind"] == "julia":
+            return _relock_julia(runner, spec["dir"], julia_package(spec))
         try:
             runners.lock(runner, keep)
         except subprocess.CalledProcessError:
@@ -343,7 +381,7 @@ def plan(chosen: list[str], day: str, ask: Ask = github) -> dict:
     wanted = {c.split("@")[0]: c.partition("@")[2] for c in chosen}
     for runner in wanted:
         runners.load(runner)  # an unknown id stops here
-    items, patches = [], {}
+    items, patches, waiting, broken = [], {}, [], ""
     for runner in wanted or runners.ids():
         spec = runners.load(runner)
         new = ({"version": wanted[runner], "ref": wanted[runner], "url": ""} if wanted.get(runner)
@@ -361,17 +399,19 @@ def plan(chosen: list[str], day: str, ask: Ask = github) -> dict:
         item["notes"] = release_notes(item["repository"], str(new["ref"]), ask)
         try:
             bump(runner, new)
-        except Later as e:
-            print(f"{runner}: {e}", file=sys.stderr)
+        except (Later, OSError) as e:  # not a fault of the version: it is tried again after the next Refresh
+            print(f"{runner}: {e!r}", file=sys.stderr)
+            waiting.append(f"{item['name']} (`{runner}`) {item['to']}: {one_line(e, 300)}")
+            broken = broken or ("" if isinstance(e, Later) else f"{runner}: {e!r}")
             undo(runner)
             items.remove(item)
             continue
-        except (Problem, SystemExit, OSError) as e:
+        except (Problem, SystemExit) as e:
             item.update(verdict="failed", problem=f"The runner could not be moved to the new version: {e}")
         item.update(to=new["version"], commit=new.get("commit", ""))
         patches[runner] = folder_patch(runner)
         undo(runner)
-    return {"step": 0, "date": day, "items": items, "patches": patches}
+    return {"step": 0, "date": day, "items": items, "patches": patches, "waiting": waiting, "problem": broken}
 
 
 # --- The values of a run against the published ones ---------------------------------------------------------------
@@ -732,9 +772,9 @@ def publish(state: dict, raw: Path, inputs: Path, run_url: str, bump_version: Ca
 
 def summary(state: dict) -> str:
     """What became of each runner so far, as a list in Markdown for the page of the workflow run."""
-    if not state["items"]:
+    lines = [f"- To try again after the next Refresh: {w}" for w in state.get("waiting") or []]
+    if not state["items"] and not lines:
         return "Every runner is at the latest version of its project."
-    lines = []
     for i in state["items"]:
         worst = max((c["largest"] for c in i.get("changes") or []), default=0.0)
         what = {"same": "values the same within 0.1 %", "failed": "the run failed", "changed": "values differ"

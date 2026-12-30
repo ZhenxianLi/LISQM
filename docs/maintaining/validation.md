@@ -92,7 +92,8 @@ What limits it:
 - **Cost.** Claude is asked only in step 4 and at the end of step 5: at most two conversations and two runs per
   version. A conversation is stopped at about $4, 40 replies (the last one: 16), and a round of all of them at
   `VALIDATION_BUDGET_USD` (a repository variable, default 10). What the budget does not reach, or an error of the API
-  leaves open, waits for the next Refresh. The costs are estimates, in the log of the run only.
+  or of the scripts leaves open, waits for the next Refresh; after such an error the run ends as failed, once it has
+  published the rest. The costs are estimates, in the log of the run only.
 - **The model** is the newest Opus that the API lists, so nothing has to be changed for a new one. The effort is
   `high` for the check, which reads code and corrects adapters, and `medium` for the last one, which corrects nothing.
   Where the newest model refuses the request, the known ones named in the script are used. Opus 5.6 needs an

@@ -277,6 +277,37 @@ class UpkeepTest(unittest.TestCase):
             item = self.up.plan([], "2027-01-02", no_answer)["items"][0]
         self.assertEqual((item["verdict"], self.up.open_items({"items": [item]})), ("failed", [item]))
 
+    def test_a_fault_of_the_tool_gives_up_no_version(self) -> None:
+        with mock.patch.object(self.up, "tag_commit", side_effect=PermissionError("not permitted")), \
+                contextlib.redirect_stderr(io.StringIO()):
+            state = self.up.plan([], "2027-01-02", no_answer)
+        self.assertEqual((state["items"], state["problem"]),
+                         ([], f"{RUNNER}: PermissionError('not permitted')"))
+        self.assertIn("To try again after the next Refresh", self.up.summary(state))
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+
+    def test_a_julia_package_of_the_same_author_moves_along(self) -> None:
+        folder = self.folder / "julia"
+        folder.mkdir()
+        project = folder / "Project.toml"
+        project.write_text('[compat]\nJSON = "1"\nOwn = "=0.6.0"\nOther = "=0.3.0"\n', encoding="utf-8")
+        seen = []
+
+        def lock(_: str) -> None:
+            text = project.read_text(encoding="utf-8")
+            seen.append(re.findall(r'Other = "(.*)"', text)[0])
+            if seen[-1] == "=0.3.0":
+                raise subprocess.CalledProcessError(1, "docker", stderr="Unsatisfiable")
+            (folder / "Manifest.toml").write_text('[[deps.Other]]\nversion = "0.4.0"\n', encoding="utf-8")
+
+        with mock.patch.object(self.up.runners, "lock", side_effect=lock):
+            self.up._relock_julia("own-jl", folder, "Own")
+            self.assertEqual(seen, ["=0.3.0", ">= 0.3.0", "=0.4.0"])
+            self.assertEqual(project.read_text(encoding="utf-8"),
+                             '[compat]\nJSON = "1"\nOwn = "=0.6.0"\nOther = "=0.4.0"\n')
+            self.up._relock_julia("own-jl", folder, "Own")  # nothing to loosen when it fits
+        self.assertEqual(seen[3:], ["=0.4.0"])
+
     def test_guard(self) -> None:
         item = self.plan()["items"][0]
         runner, settings = self.root / FOLDER / "runner.yaml", self.root / "data/validation/settings.yaml"
