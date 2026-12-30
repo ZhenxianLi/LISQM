@@ -38,7 +38,7 @@ notes:
   - "Not implemented: Daniel & Weber roughness, Aures tonality, More and Di annoyance."
   - Since 4.0.0 `phonometry.environment.binaural_indicators` gives the indicators of ISO/TS 12913-3:2019 Annex D for each ear of a two-channel recording, computed with the loudness, tonality, roughness and fluctuation strength listed here.
 caveats:
-  - Very new (psychoacoustics module first released in July 2026) and not yet seen to be widely used in the community; no independent verification has been published.
+  - Very new (psychoacoustics module first released in July 2026) and not yet seen to be widely used in the community.
   - Single maintainer; all validation comes from the project's own tests.
   - For ECMA-418-2 loudness, tonality and roughness the project reports no comparison with another implementation.
 conventions:

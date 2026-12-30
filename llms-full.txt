@@ -159,6 +159,7 @@ Projects whose code could not be opened, for example because the repository need
 - [Perceived noise level and EPNL: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/epnl.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/epnl.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/epnl.json)
 - [What LISQM has run](https://zhenxianli.github.io/LISQM/validation/overview.md): every listed project and function, run or not, with the reason
 - [Sound samples of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/samples.md): what each sample is, where it comes from, its licence and its calibration; also as [CSV](https://zhenxianli.github.io/LISQM/validation/samples.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/samples.json)
+- [Contribute results of commercial software](https://zhenxianli.github.io/LISQM/validation/commercial-software.md): which files and settings to use, the table to fill in and how to send it
 - [Source repository](https://github.com/ZhenxianLi/LISQM)
 
 
@@ -4039,7 +4040,7 @@ Implementations of the same metric can give different numbers without either bei
 
 ## Before you rely on it
 
-- Very new (first released in September 2026) and not yet seen to be widely used in the community; no independent verification has been published.
+- Very new (first released in September 2026) and not yet seen to be widely used in the community.
 - The README calls the current version experimental, particularly roughness and tonality, and says standards conformance has not been established.
 - Comparisons with SQAT and MoSQITo are described as kept outside the package repository, and the third-party notes say exact agreement with the MATLAB code is not established.
 
@@ -4141,7 +4142,7 @@ For single metrics:
 
 ## Before you rely on it
 
-- Very new (first published in October 2026) and not yet seen to be widely used in the community; no independent verification has been published.
+- Very new (first published in October 2026) and not yet seen to be widely used in the community.
 - Single author; one commit so far.
 
 ## Sources
@@ -4666,7 +4667,7 @@ For single metrics:
 
 ## Before you rely on it
 
-- Very new (psychoacoustics module first released in July 2026) and not yet seen to be widely used in the community; no independent verification has been published.
+- Very new (psychoacoustics module first released in July 2026) and not yet seen to be widely used in the community.
 - Single maintainer; all validation comes from the project's own tests.
 - For ECMA-418-2 loudness, tonality and roughness the project reports no comparison with another implementation.
 
@@ -5094,7 +5095,7 @@ For single metrics:
 
 ## Before you rely on it
 
-- Very new (first released in October 2026) and not yet seen to be widely used in the community; no independent verification has been published.
+- Very new (first released in October 2026) and not yet seen to be widely used in the community.
 - The README calls the current version pre-alpha and says that functions and signatures may still change before 1.0.
 - The SQAT wrappers need a licensed local MATLAB with the Signal Processing Toolbox and a checkout of SQAT v2.0.
 

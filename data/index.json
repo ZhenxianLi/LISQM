@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -6657,7 +6657,7 @@
         "`time_skip_s` (default 0 s) leaves out the start of the signal from the reported frames; the computation still runs over the whole signal. Time-varying results include every complete frame, labelled at frame centres, which differs from SQAT's handling of the last frame and of time stamps."
       ],
       "caveats": [
-        "Very new (first released in September 2026) and not yet seen to be widely used in the community; no independent verification has been published.",
+        "Very new (first released in September 2026) and not yet seen to be widely used in the community.",
         "The README calls the current version experimental, particularly roughness and tonality, and says standards conformance has not been established.",
         "Comparisons with SQAT and MoSQITo are described as kept outside the package repository, and the third-party notes say exact agreement with the MATLAB code is not established."
       ],
@@ -6845,7 +6845,7 @@
         "The outer and middle ear filter uses the coefficients as printed in Table 1 of the standard, where sottek-hearing-model uses unrounded ones."
       ],
       "caveats": [
-        "Very new (first published in October 2026) and not yet seen to be widely used in the community; no independent verification has been published.",
+        "Very new (first published in October 2026) and not yet seen to be widely used in the community.",
         "Single author; one commit so far."
       ],
       "implements": [
@@ -7344,7 +7344,7 @@
         "Since 4.0.0 `phonometry.environment.binaural_indicators` gives the indicators of ISO/TS 12913-3:2019 Annex D for each ear of a two-channel recording, computed with the loudness, tonality, roughness and fluctuation strength listed here."
       ],
       "caveats": [
-        "Very new (psychoacoustics module first released in July 2026) and not yet seen to be widely used in the community; no independent verification has been published.",
+        "Very new (psychoacoustics module first released in July 2026) and not yet seen to be widely used in the community.",
         "Single maintainer; all validation comes from the project's own tests.",
         "For ECMA-418-2 loudness, tonality and roughness the project reports no comparison with another implementation."
       ],
@@ -8330,7 +8330,7 @@
         "Input in any unit is turned into sound pressure in Pa by an explicit calibration factor and resampled to 48 kHz."
       ],
       "caveats": [
-        "Very new (first released in October 2026) and not yet seen to be widely used in the community; no independent verification has been published.",
+        "Very new (first released in October 2026) and not yet seen to be widely used in the community.",
         "The README calls the current version pre-alpha and says that functions and signatures may still change before 1.0.",
         "The SQAT wrappers need a licensed local MATLAB with the Signal Processing Toolbox and a checkout of SQAT v2.0."
       ],
@@ -10483,8 +10483,13 @@
   "updates": [
     {
       "date": "2026-12-30",
-      "title": "Version 0.7.6: phonometry 4.2.0",
+      "title": "Version 0.7.7: phonometry 4.2.0",
       "body": "The author of phonometry sent [corrections of its entry](https://github.com/ZhenxianLi/LISQM/issues/9), checked by\nLISQM against the source of version 4.2.0. The [entry](https://zhenxianli.github.io/LISQM/projects/phonometry.html)\nnow says:\n\n- since version 4.1.0 the loudness of ISO 532-2 and the loudness, roughness and fluctuation strength of ECMA-418-2\n  take a different sound at each ear;\n- which functions implement ISO 1996-2, IEC 61400-11, NT ACOU 112, ISO/PAS 1996-3 and EPNL, and how they were checked;\n- which results changed with versions 4.1.0 and 4.2.0, and what to know before comparing its numbers;\n- it needs Python 3.12 or newer, and is on conda-forge too.\n\nLISQM ran version 4.2.0 on all its sound samples. The\n[ECMA-418-2 loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) of phonometry 4.1.0 was\ntoo low for tones, by up to 4.6 %, because a small constant was added in the wrong place; 4.2.0 agrees with\nsottek-hearing-model within 0.03 %.\n"
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Version 0.7.6: results of commercial software are welcome",
+      "body": "LISQM cannot run commercial software itself. If you have a licence for a program that computes psychoacoustic\nmetrics, such as ArtemiS SUITE from HEAD acoustics, you are welcome to contribute the values it gives for LISQM's\nsound samples. They are used as reference values, with which the open implementations are compared, and are marked\nwith their source.\n\n[How to prepare and send the results](https://zhenxianli.github.io/LISQM/validation/commercial-software.html) says\nwhich files and settings to use, and has the table to fill in.\n"
     },
     {
       "date": "2026-12-29",

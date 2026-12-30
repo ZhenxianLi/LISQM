@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pmi import export, render_html, render_md, search  # noqa: E402
 from pmi.data import ROOT, DataError, load  # noqa: E402
 from pmi.paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, PROJECTS, STANDARDS,  # noqa: E402
-                       UPDATES, VALIDATION_PAGE, OVERVIEW_PAGE, SAMPLES_PAGE, md_twin, metric_path, project_path, run_path)
+                       UPDATES, VALIDATION_PAGE, COMMERCIAL_PAGE, OVERVIEW_PAGE, SAMPLES_PAGE, md_twin, metric_path, project_path, run_path)
 
 
 def write(path: Path, text: str) -> bool:
@@ -85,6 +85,8 @@ def build_site(index, out: Path) -> int:
         pages[SAMPLES_PAGE] = (render_html.samples_page(index), render_md.samples_page(index))
         write(out / "validation" / "samples.json", export.samples_json(index))
         write(out / "validation" / "samples.csv", export.samples_csv(index))
+        pages[COMMERCIAL_PAGE] = (render_html.commercial_page(index), render_md.commercial_page(index))
+        write(out / "validation" / "results-template.csv", export.results_template(index))
     for path, (html_text, md_text) in pages.items():
         write(out / path, html_text)
         write(out / md_twin(path), md_text)

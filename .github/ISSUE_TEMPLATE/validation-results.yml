@@ -1,0 +1,90 @@
+name: Results of commercial software
+description: Contribute the values that commercial software gives for the sound samples of the independent validation.
+title: "Results of commercial software: "
+labels: ["validation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for contributing results. The
+        [guide](https://zhenxianli.github.io/LISQM/validation/commercial-software.html) says which files and settings
+        to use and has the table to fill in. Everything you send here is public.
+
+  - type: input
+    id: software
+    attributes:
+      label: Program and version
+      description: The name, the manufacturer and the exact version, with the module or analysis if it has a version of its own.
+      placeholder: e.g. ArtemiS SUITE (HEAD acoustics), version …
+    validations:
+      required: true
+
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Metrics and editions
+      description: One line per metric, with the edition of the standard or the model that the program names.
+      placeholder: |
+        - Loudness: ISO 532-1, time-varying
+        - Sharpness: DIN 45692
+    validations:
+      required: true
+
+  - type: textarea
+    id: table
+    attributes:
+      label: Table of values
+      description: >-
+        Attach the table that you filled in (CSV or Excel; drag it into this box). Reports that the program exported
+        for one or two samples are welcome too.
+    validations:
+      required: true
+
+  - type: input
+    id: level
+    attributes:
+      label: Level that the program shows for sine-1k-60
+      description: In dB SPL, without frequency weighting. It shows that the calibration is right.
+      placeholder: e.g. 60.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: Sound field, method, percentiles, time or frequency resolution, and everything that you changed from the defaults. A screenshot is fine.
+    validations:
+      required: true
+
+  - type: input
+    id: credit
+    attributes:
+      label: Credit (optional)
+      description: The name to publish with the values. Leave it empty to be left out.
+
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Your relation to the manufacturer
+      options:
+        - No connection
+        - I work or have worked for the manufacturer
+        - Another connection (say which under "Anything else")
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Permission
+      options:
+        - label: I computed these values myself, and the licence of the software lets me publish them.
+          required: true
+        - label: LISQM may publish them under CC BY 4.0, the licence of its data.
+          required: true
+
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else (optional)

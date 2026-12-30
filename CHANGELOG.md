@@ -2,7 +2,7 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
-## 2026-12-30: Version 0.7.6: phonometry 4.2.0
+## 2026-12-30: Version 0.7.7: phonometry 4.2.0
 
 The author of phonometry sent [corrections of its entry](https://github.com/ZhenxianLi/LISQM/issues/9), checked by
 LISQM against the source of version 4.2.0. The [entry](https://zhenxianli.github.io/LISQM/projects/phonometry.html)
@@ -18,6 +18,16 @@ LISQM ran version 4.2.0 on all its sound samples. The
 [ECMA-418-2 loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) of phonometry 4.1.0 was
 too low for tones, by up to 4.6 %, because a small constant was added in the wrong place; 4.2.0 agrees with
 sottek-hearing-model within 0.03 %.
+
+## 2026-12-30: Version 0.7.6: results of commercial software are welcome
+
+LISQM cannot run commercial software itself. If you have a licence for a program that computes psychoacoustic
+metrics, such as ArtemiS SUITE from HEAD acoustics, you are welcome to contribute the values it gives for LISQM's
+sound samples. They are used as reference values, with which the open implementations are compared, and are marked
+with their source.
+
+[How to prepare and send the results](https://zhenxianli.github.io/LISQM/validation/commercial-software.html) says
+which files and settings to use, and has the table to fill in.
 
 ## 2026-12-29: Version 0.7.5: zwickerloudness in the validation
 

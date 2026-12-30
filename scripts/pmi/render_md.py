@@ -12,6 +12,7 @@ from .data import (ACCESS, ACCESS_WORDS,
                    GROUP_NAMES, GROUPS, IMPL_STATUS, IMPL_STATUS_LONG, KINDS, PROJECT_KINDS, REGISTRIES,
                    VALIDATION, VALIDATION_LONG, Index)
 from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS, activity_text, ai_guide,
+                       commercial_guide,
                        by_language, claims_not_tests, coverage, dedupe,
                        highlight_sentence, highlighted, validation_guide,
                        covers, dependence_note, derived_names, edition_state, faq, how_to_cite, in_sentence, in_short,
@@ -35,7 +36,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, NEW_LABEL, VALIDATION_FORMS
 from . import relations as RL
 from . import validation as V
 from .export import csv_fields
-from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, OVERVIEW_PAGE, PROJECTS, SAMPLES_PAGE,
+from .paths import (ABOUT, AI, BIBTEX, COMMERCIAL_PAGE, FAQ, HOME, LANGUAGES, MAP, METRICS, OVERVIEW_PAGE, PROJECTS, SAMPLES_PAGE,
                     STANDARDS, UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, run_path)
 from .text import first_sentence, join_words, long_date, month, oneline, plain, plural
 
@@ -636,12 +637,32 @@ def validation_page(index: Index) -> str:
     if index.runs:
         lines += _runs_hub(index)
     for anchor, heading, paragraph, items, closing in sections:
-        lines += [f"## {heading}", "", paragraph, ""] + [f"- {item}" for item in items] + [""]
+        lines += [f"## {heading}", "", paragraph, ""] + ([f"- {item}" for item in items] + [""] if items else [])
         if closing:
             lines += [closing, ""]
         if anchor in VALIDATION_FORMS:
             template, label = VALIDATION_FORMS[anchor]
             lines += [f"[{label}]({repo}/issues/new?template={template}) (you need a GitHub account)", ""]
+    return "\n".join(lines)
+
+
+def commercial_page(index: Index) -> str:
+    """Markdown twin of the guide to contributing results of commercial software."""
+    lead, sections = commercial_guide(index)
+    lines = ["# Contribute results of commercial software", "", _header(index, COMMERCIAL_PAGE), "", lead, ""]
+    for anchor, heading, blocks in sections:
+        lines += [f"## {heading}", ""]
+        for block in blocks:
+            if isinstance(block, str):
+                lines += [block, ""]
+            elif isinstance(block, list):
+                lines += [f"- {item}" for item in block] + [""]
+            else:
+                lines += _table(*block) + [""]
+        if anchor in VALIDATION_FORMS:
+            template, label = VALIDATION_FORMS[anchor]
+            lines += [f"[{label}]({index.site['repository']}/issues/new?template={template}) (you need a GitHub "
+                      "account)", ""]
     return "\n".join(lines)
 
 
@@ -1424,6 +1445,8 @@ def llms_txt(index: Index) -> str:
                    "each sample is, where it comes from, its licence and its calibration; also as "
                    f"[CSV]({site['base_url']}validation/samples.csv) and "
                    f"[JSON]({site['base_url']}validation/samples.json)"]
+                + [f"- [Contribute results of commercial software]({site['base_url']}{md_twin(COMMERCIAL_PAGE)}): which "
+                   "files and settings to use, the table to fill in and how to send it"]
                 if index.runs else
                 [f"- [Independent validation]({site['base_url']}{md_twin(VALIDATION_PAGE)}): planned for version "
                  f"{planned}; ideas and sound samples are welcome"]),

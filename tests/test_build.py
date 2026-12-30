@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import csv
 import html
 import io
 import json
@@ -314,14 +315,34 @@ class BuildTest(unittest.TestCase):
             text = (self.site / page).read_text(encoding="utf-8")
             self.assertNotIn("does not compute anything itself", text, page)
             self.assertIn("in its own runs, the numbers they give", text, page)
-        for template in ("validation-idea.yml", "sound-sample.yml"):
-            self.assertIn(f'name="template" value="{template}"', html)
+        guide = (self.site / "validation" / "commercial-software.html").read_text(encoding="utf-8")
+        for template, page in (("validation-idea.yml", html), ("sound-sample.yml", html),
+                               ("validation-results.yml", guide)):
+            self.assertIn(f'name="template" value="{template}"', page)
             form = yaml.safe_load((ROOT / ".github" / "ISSUE_TEMPLATE" / template).read_text(encoding="utf-8"))
             self.assertEqual(form["labels"], ["validation"])
         md = (self.site / "validation.md").read_text(encoding="utf-8")
         self.assertIn("issues/new?template=sound-sample.yml", md)
         self.assertIn("validation.html", (self.site / "sitemap.xml").read_text(encoding="utf-8"))
         self.assertIn("validation.md", (self.site / "llms.txt").read_text(encoding="utf-8"))
+
+    def test_guide_to_results_of_commercial_software(self) -> None:
+        """The Validation page links to the guide, whose table to fill in has a row for each sample, a column for each
+        quantity that is compared, and a mark where a metric is not run on a sample."""
+        self.assertIn('href="validation/commercial-software.html"',
+                      (self.site / "validation.html").read_text(encoding="utf-8"))
+        guide = (self.site / "validation" / "commercial-software.html").read_text(encoding="utf-8")
+        self.assertIn('href="../validation/results-template.csv"', guide)
+        self.assertIn('href="../validation.html#settings-loudness-zwicker"', guide)
+        self.assertIn("commercial-software.html", (self.site / "sitemap.xml").read_text(encoding="utf-8"))
+        text = (self.site / "validation" / "results-template.csv").read_text(encoding="utf-8-sig")
+        head, *rows = csv.reader(text.splitlines())
+        runs = self.index.runs.values()
+        self.assertEqual(len(head), 5 + sum(len(r["quantities"]) for r in runs))
+        self.assertEqual(len(set(head)), len(head))
+        self.assertEqual({row[0] for row in rows}, {s["id"] for s in self.index.validation["samples"]["samples"]})
+        filled = sum(cell == "" for row in rows for cell in row[5:])
+        self.assertEqual(filled, sum(len(r["samples"]) * len(r["quantities"]) for r in runs))
 
     def test_planned_work_is_on_the_updates_page_only(self) -> None:
         saved = self.index.site.get("planned")
