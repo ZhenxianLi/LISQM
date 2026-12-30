@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.7.7",
+  "version": "0.7.8",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -402,7 +402,7 @@
             "mosqito"
           ],
           "validation_details": [
-            "Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.3.0): total loudness within 4.7e-4 sone (stationary) and 1.7e-4 sone (time-varying, from MoSQITo's initial state; 3.9e-3 sone on a 60 to 80 dB step). Specific loudness differs by up to 2.2e-2 sone/Bark, which the README puts down to a slope that ends inside a 0.1 Bark cell being treated differently.",
+            "Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.6.0): total loudness within 4.7e-4 sone (stationary) and 1.7e-4 sone (time-varying, from MoSQITo's initial state; 3.9e-3 sone on a 60 to 80 dB step). Specific loudness differs by up to 2.2e-2 sone/Bark, which the README puts down to a slope that ends inside a 0.1 Bark cell being treated differently.",
             "With its default zero initial state, time-varying loudness of a 3 s test signal differs from MoSQITo by 5.8e-3 sone: MoSQITo starts the nonlinear decay from the last frame of the signal.",
             "The README says the test suite checks Annex B of ISO 532-1, but the results are not published."
           ],
@@ -1651,6 +1651,36 @@
             "Cross-checked against MoSQITo for all four weightings.",
             "Total loudness N is computed as the Riemann sum over the 240-bin specific loudness (`0.1 * sum`), not taken from `ZwickerResult.loudness` (see the `sharpness` docstring)."
           ]
+        },
+        {
+          "project": "soneflow",
+          "reference": "din-45692-2009",
+          "functions": [
+            "sharpness_din_st",
+            "sharpness_din_tv",
+            "sharpness_din_from_loudness",
+            "ZwtvStream.push_with_sharpness_din"
+          ],
+          "scope": "stationary, time-varying and streaming; free and diffuse field; DIN 45692 weighting",
+          "status": "available",
+          "since": "0.4.0",
+          "derived_from": [
+            "mosqito"
+          ],
+          "validation": "cross-implementation",
+          "compared_with": [
+            "mosqito"
+          ],
+          "validation_details": [
+            "Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.6.0): within 5.2e-4 acum (stationary, 5 signals) and 5.8e-3 acum (time-varying, 4 signals, from MoSQITo's initial state). With its default zero initial state the first frames differ by up to 3.7 acum."
+          ],
+          "conventions": [
+            "Where the total loudness is below 0.1 sone, the sharpness is 0; MoSQITo's stationary sharpness is not."
+          ],
+          "note": "`sharpness_din_from_loudness` is Python only; in Rust it is the method `sharpness_din` of a loudness result. The C API has `snf_sharpness_din_st`, `snf_sharpness_din_tv` and `snf_stream_push_with_sharpness_din_v1`.",
+          "comparison_relations": {
+            "mosqito": "source"
+          }
         },
         {
           "project": "soundpalette",
@@ -5405,6 +5435,7 @@
         "https://github.com/ggrecow/SQAT/pull/84"
       ],
       "checked": "2026-10-19",
+      "checked_version": "2.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/sqat.html",
       "last_commit": "2026-12-04",
       "latest_release": {
@@ -5621,6 +5652,7 @@
         "https://github.com/Eomys/MoSQITo/commit/04dab16b64041c820c08177aa74039fb3fc3ed20"
       ],
       "checked": "2026-10-08",
+      "checked_version": "1.2.1",
       "url": "https://zhenxianli.github.io/LISQM/projects/mosqito.html",
       "last_commit": "2024-04-22",
       "latest_release": {
@@ -5780,6 +5812,7 @@
         "https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/main/validation/ECMA-418-2/README.md"
       ],
       "checked": "2026-10-08",
+      "checked_version": "0.1.14",
       "url": "https://zhenxianli.github.io/LISQM/projects/sottek-hearing-model.html",
       "last_commit": "2026-09-18",
       "latest_release": {
@@ -5856,6 +5889,7 @@
         "https://github.com/Universite-Gustave-Eiffel/acoustic-toolbox/commit/5acd2a101b730b3bb740f38c678d4b2f066beaae"
       ],
       "checked": "2026-10-08",
+      "checked_version": "0.2.2",
       "url": "https://zhenxianli.github.io/LISQM/projects/acoustic-toolbox.html",
       "last_commit": "2026-02-12",
       "latest_release": {
@@ -6537,6 +6571,7 @@
         "https://github.com/porres/pd-psycho/tree/master/Help-files"
       ],
       "checked": "2026-10-06",
+      "checked_version": "1.1",
       "url": "https://zhenxianli.github.io/LISQM/projects/pd-psycho.html",
       "last_commit": "2025-10-14",
       "latest_release": {
@@ -6603,6 +6638,7 @@
         "https://github.com/jacobbaylesssmc/iso226"
       ],
       "checked": "2026-10-06",
+      "checked_version": "0.15.2",
       "url": "https://zhenxianli.github.io/LISQM/projects/pydsm.html",
       "last_commit": "2025-08-22",
       "latest_release": {
@@ -6803,6 +6839,7 @@
         "https://github.com/huaaudio/metasona/blob/main/docs/python-api.md"
       ],
       "checked": "2026-10-08",
+      "checked_version": "0.2.2",
       "url": "https://zhenxianli.github.io/LISQM/projects/metasona.html",
       "last_commit": "2026-09-25",
       "latest_release": {
@@ -6978,7 +7015,7 @@
         "Rust"
       ],
       "kind": "plugin",
-      "language_note": "A measurement plug-in for digital audio workstations (AU and VST3 on macOS, VST3 on Windows); the psychoacoustic engine is the Rust crate `kirin_measure` in the repository.",
+      "language_note": "A measurement plug-in for digital audio workstations (AU and VST3 on macOS, VST3 on Windows, and AAX in the releases that list it); the psychoacoustic engine is the Rust crate `kirin_measure` in the repository.",
       "standing": "newly-released",
       "standing_note": "First public commit in April 2026; v1.0.0 was released in May 2026.",
       "license": "GPL-3.0",
@@ -7046,7 +7083,8 @@
         "https://github.com/heyalohaloha/kirin_hypha/tree/main/crates/kirin_measure/src/phase_d",
         "https://github.com/heyalohaloha/kirin_hypha/releases"
       ],
-      "checked": "2026-10-07",
+      "checked": "2026-12-30",
+      "checked_version": "1.1.60",
       "url": "https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html",
       "last_commit": "2026-11-24",
       "latest_release": {
@@ -7765,6 +7803,7 @@
         "https://github.com/jmrplens/phonometry/blob/main/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py"
       ],
       "checked": "2026-12-30",
+      "checked_version": "4.2.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/phonometry.html",
       "last_commit": "2026-12-30",
       "latest_release": {
@@ -7906,6 +7945,7 @@
         "https://github.com/JuliaRegistries/General/tree/master/P/PsychoacousticMetrics"
       ],
       "checked": "2026-12-01",
+      "checked_version": "0.5.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html",
       "last_commit": "2026-09-03",
       "latest_release": {
@@ -8264,6 +8304,7 @@
         "https://github.com/henriquealende/PySQA-web/blob/main/CLAUDE.md"
       ],
       "checked": "2026-12-28",
+      "checked_version": "0.7.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/pysqa-web.html",
       "last_commit": "2026-12-27",
       "latest_release": {
@@ -8539,6 +8580,7 @@
         "https://pypi.org/project/rota-order/"
       ],
       "checked": "2026-11-01",
+      "checked_version": "0.8.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/rota-order.html",
       "last_commit": "2026-10-28",
       "latest_release": {
@@ -8570,15 +8612,15 @@
       "maintainers": [
         "cclin99"
       ],
-      "summary": "Rust engine for ISO 532-1:2017 Zwicker loudness, formerly iso532-1-rs: stationary, time-varying and a stateful 48 kHz stream on a 2 ms grid, with a C ABI and a Python binding (PyO3/maturin). Only ISO 532-1 loudness is implemented; the roadmap names sharpness next.",
+      "summary": "Rust engine for ISO 532-1:2017 Zwicker loudness and DIN 45692 sharpness, formerly iso532-1-rs: stationary, time-varying and a stateful 48 kHz stream on a 2 ms grid, with a C ABI and a Python binding (PyO3/maturin).",
       "ai_assistance": "disclosed",
-      "ai_note": "The README describes \"An AI-assisted Rust engine\" developed \"through human-directed AI collaboration\"; all 103 commits up to 2026-12-02 carry co-author lines naming Claude or GPT models.",
+      "ai_note": "The README describes \"An AI-assisted Rust engine\" developed \"through human-directed AI collaboration\"; 211 of the 217 commits up to version 0.6.0 carry co-author lines naming Claude, GPT or Gemini models.",
       "notes": [
         "Renamed by its author from iso532-1-rs, whose repository has returned \"not found\" since November 2026, and published in a new repository whose version series restarts at 0.1.0; the earlier development is not published ([issue #6](https://github.com/ZhenxianLi/LISQM/issues/6), CHANGELOG.md).",
-        "Four GitHub releases from 0.1.0 (2026-11-25) to 0.3.0 (2026-12-01), each with the source code only; not on crates.io or PyPI.",
+        "Seven GitHub releases from 0.1.0 (2026-11-25) to 0.6.0 (2026-12-13), each with the source code only; not on crates.io or PyPI.",
         "MoSQITo 1.2.1 is the reference implementation, credited in THIRD_PARTY_NOTICES.md; the stationary front end follows MoSQITo's spectrum path.",
-        "Expects calibrated pressure in pascals at exactly 48 kHz. The stream outputs sone, phon and status flags on a 2 ms grid, with 24 samples of latency, and marks the first 580 frames as warm-up.",
-        "Uses AVX2 and FMA on x86-64 where the processor has them; since 0.3.0, aarch64 (Linux, and macOS on Apple silicon) computes on a scalar path."
+        "Expects calibrated pressure in pascals at exactly 48 kHz. The stream outputs sone, phon and status flags on a 2 ms grid, with 24 samples of latency, and marks the first 580 frames as warm-up. Since 0.6.0, the Rust stream can also return the specific loudness of every frame.",
+        "Uses AVX2 and FMA on x86-64 and, since 0.5.0, NEON on aarch64 (Linux, and macOS on Apple silicon) where the processor has them, chosen at run time."
       ],
       "caveats": [
         "Its checks against Annex B of ISO 532-1 need the user's own licensed copy of the test signals, and their results are not published; the MoSQITo comparison data are generated locally. Continuous integration runs neither."
@@ -8605,11 +8647,38 @@
             "mosqito"
           ],
           "validation_details": [
-            "Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.3.0): total loudness within 4.7e-4 sone (stationary) and 1.7e-4 sone (time-varying, from MoSQITo's initial state; 3.9e-3 sone on a 60 to 80 dB step). Specific loudness differs by up to 2.2e-2 sone/Bark, which the README puts down to a slope that ends inside a 0.1 Bark cell being treated differently.",
+            "Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.6.0): total loudness within 4.7e-4 sone (stationary) and 1.7e-4 sone (time-varying, from MoSQITo's initial state; 3.9e-3 sone on a 60 to 80 dB step). Specific loudness differs by up to 2.2e-2 sone/Bark, which the README puts down to a slope that ends inside a 0.1 Bark cell being treated differently.",
             "With its default zero initial state, time-varying loudness of a 3 s test signal differs from MoSQITo by 5.8e-3 sone: MoSQITo starts the nonlinear decay from the last frame of the signal.",
             "The README says the test suite checks Annex B of ISO 532-1, but the results are not published."
           ],
           "note": "Python has the same names (`soneflow.loudness_zwst`, `soneflow.loudness_zwtv`, `soneflow.ZwtvStream`, `soneflow.sone2phon`); the C API has `snf_loudness_zwst`, `snf_loudness_zwtv` and `snf_stream_*`."
+        },
+        {
+          "metric": "sharpness",
+          "reference": "din-45692-2009",
+          "functions": [
+            "sharpness_din_st",
+            "sharpness_din_tv",
+            "sharpness_din_from_loudness",
+            "ZwtvStream.push_with_sharpness_din"
+          ],
+          "scope": "stationary, time-varying and streaming; free and diffuse field; DIN 45692 weighting",
+          "status": "available",
+          "since": "0.4.0",
+          "derived_from": [
+            "mosqito"
+          ],
+          "validation": "cross-implementation",
+          "compared_with": [
+            "mosqito"
+          ],
+          "validation_details": [
+            "Compared with MoSQITo 1.2.1 on synthetic signals (README, version 0.6.0): within 5.2e-4 acum (stationary, 5 signals) and 5.8e-3 acum (time-varying, 4 signals, from MoSQITo's initial state). With its default zero initial state the first frames differ by up to 3.7 acum."
+          ],
+          "conventions": [
+            "Where the total loudness is below 0.1 sone, the sharpness is 0; MoSQITo's stationary sharpness is not."
+          ],
+          "note": "`sharpness_din_from_loudness` is Python only; in Rust it is the method `sharpness_din` of a loudness result. The C API has `snf_sharpness_din_st`, `snf_sharpness_din_tv` and `snf_stream_push_with_sharpness_din_v1`."
         }
       ],
       "cite": {
@@ -8617,13 +8686,15 @@
       },
       "sources": [
         "https://github.com/ZhenxianLi/LISQM/issues/6",
+        "https://github.com/ZhenxianLi/LISQM/issues/10",
         "https://github.com/cclin99/soneflow-rs",
         "https://github.com/cclin99/soneflow-rs/blob/main/README.md",
         "https://github.com/cclin99/soneflow-rs/blob/main/CHANGELOG.md",
         "https://github.com/cclin99/soneflow-rs/blob/main/THIRD_PARTY_NOTICES.md",
         "https://github.com/cclin99/soneflow-rs/releases"
       ],
-      "checked": "2026-12-02",
+      "checked": "2026-12-30",
+      "checked_version": "0.6.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/soneflow.html",
       "last_commit": "2026-12-13",
       "latest_release": {
@@ -8819,6 +8890,7 @@
         "https://pypi.org/project/torch-amt/"
       ],
       "checked": "2026-10-06",
+      "checked_version": "0.2.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/torch-amt.html",
       "last_commit": "2026-03-19",
       "latest_release": {
@@ -8917,6 +8989,7 @@
         "https://github.com/slink/ZwickerLoudness.jl/blob/main/src/method2.jl"
       ],
       "checked": "2026-10-08",
+      "checked_version": "0.3.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.html",
       "last_commit": "2026-09-02",
       "latest_release": {
@@ -9374,6 +9447,7 @@
         "https://research.tue.nl/files/103868563/20180919_Osses_Vecchi.pdf"
       ],
       "checked": "2026-10-06",
+      "checked_version": "1.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/fluctuation-strength-tue.html",
       "last_commit": "2020-01-02",
       "latest_release": {
@@ -9502,6 +9576,7 @@
         "https://github.com/IoSR-Surrey/MatlabToolbox/blob/master/+iosr/+auditory/loudWeight.m"
       ],
       "checked": "2026-10-06",
+      "checked_version": "2.8",
       "url": "https://zhenxianli.github.io/LISQM/projects/iosr-matlab-toolbox.html",
       "last_commit": "2017-08-18",
       "latest_release": {
@@ -9829,6 +9904,7 @@
         "https://github.com/python-acoustics/python-acoustics/blob/master/docs/conf.py"
       ],
       "checked": "2026-10-08",
+      "checked_version": "0.2.6",
       "url": "https://zhenxianli.github.io/LISQM/projects/python-acoustics.html",
       "last_commit": "2023-08-20",
       "latest_release": {
@@ -9885,6 +9961,7 @@
         "https://github.com/suavecode/SUAVE/tree/develop/trunk/SUAVE/Methods/Noise/Fidelity_One/Noise_Tools"
       ],
       "checked": "2026-10-06",
+      "checked_version": "2.5.2",
       "url": "https://zhenxianli.github.io/LISQM/projects/suave.html",
       "last_commit": "2022-12-23",
       "latest_release": {
@@ -10290,6 +10367,7 @@
         "https://pypi.org/project/soundscapy/"
       ],
       "checked": "2026-10-06",
+      "checked_version": "0.8.5",
       "url": "https://zhenxianli.github.io/LISQM/projects/soundscapy.html",
       "last_commit": "2026-05-14",
       "latest_release": {
@@ -10389,6 +10467,7 @@
         "https://github.com/JuliaRegistries/General/tree/master/Z/ZwickerLoudnessAudio"
       ],
       "checked": "2026-10-06",
+      "checked_version": "0.3.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/zwickerloudnessaudio-jl.html",
       "last_commit": "2026-09-02",
       "latest_release": {
@@ -10481,6 +10560,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-30",
+      "title": "Version 0.7.8: soneflow 0.6.0 and its sharpness",
+      "body": "The author of soneflow sent [a correction of its entry](https://github.com/ZhenxianLi/LISQM/issues/10), checked by\nLISQM against the source of version 0.6.0. The\n[entry](https://zhenxianli.github.io/LISQM/projects/soneflow.html), which described version 0.3.0, now says that\nsoneflow computes the sharpness of DIN 45692 since version 0.4.0, that its Rust stream can return the specific\nloudness of every frame, and that it uses NEON on aarch64.\n\nLISQM ran this sharpness on 200 of its sound samples. It agrees with that of MoSQITo within 0.35 %, and is\ntypically 1.2 % from that of SQAT\n([results](https://zhenxianli.github.io/LISQM/validation/sharpness.html)).\n"
+    },
     {
       "date": "2026-12-30",
       "title": "Version 0.7.7: phonometry 4.2.0",

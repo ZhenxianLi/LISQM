@@ -2,6 +2,18 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-30: Version 0.7.8: soneflow 0.6.0 and its sharpness
+
+The author of soneflow sent [a correction of its entry](https://github.com/ZhenxianLi/LISQM/issues/10), checked by
+LISQM against the source of version 0.6.0. The
+[entry](https://zhenxianli.github.io/LISQM/projects/soneflow.html), which described version 0.3.0, now says that
+soneflow computes the sharpness of DIN 45692 since version 0.4.0, that its Rust stream can return the specific
+loudness of every frame, and that it uses NEON on aarch64.
+
+LISQM ran this sharpness on 200 of its sound samples. It agrees with that of MoSQITo within 0.35 %, and is
+typically 1.2 % from that of SQAT
+([results](https://zhenxianli.github.io/LISQM/validation/sharpness.html)).
+
 ## 2026-12-30: Version 0.7.7: phonometry 4.2.0
 
 The author of phonometry sent [corrections of its entry](https://github.com/ZhenxianLi/LISQM/issues/9), checked by

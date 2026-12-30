@@ -4,8 +4,8 @@ repository: https://github.com/heyalohaloha/kirin_hypha
 languages: [Rust]
 kind: plugin
 language_note: >-
-  A measurement plug-in for digital audio workstations (AU and VST3 on macOS, VST3 on Windows); the
-  psychoacoustic engine is the Rust crate `kirin_measure` in the repository.
+  A measurement plug-in for digital audio workstations (AU and VST3 on macOS, VST3 on Windows, and AAX in the
+  releases that list it); the psychoacoustic engine is the Rust crate `kirin_measure` in the repository.
 standing: newly-released
 standing_note: First public commit in April 2026; v1.0.0 was released in May 2026.
 license: GPL-3.0
@@ -54,8 +54,8 @@ implements:
     validation_details:
       - Tests assert agreement with MoSQITo within 0.05 acum.
 manual:
-  last_commit: 2026-10-07
-  latest_release: {version: v1.1.50, date: 2026-09-21}
+  last_commit: 2026-12-29
+  latest_release: {version: v1.1.60, date: 2026-12-29}
   archived: false
 sources:
   - https://github.com/heyalohaloha/kirin_hypha
@@ -63,4 +63,5 @@ sources:
   - https://github.com/heyalohaloha/kirin_hypha/blob/main/THIRD_PARTY_NOTICES.md
   - https://github.com/heyalohaloha/kirin_hypha/tree/main/crates/kirin_measure/src/phase_d
   - https://github.com/heyalohaloha/kirin_hypha/releases
-checked: 2026-10-07
+checked: 2026-12-30
+checked_version: 1.1.60
