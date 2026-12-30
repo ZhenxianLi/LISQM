@@ -60,7 +60,9 @@ Before results are published for the first time, or when they change by more tha
    against the project's documentation first. It is often the adapter (a wrong argument, a quantity of another
    method) rather than the project; fix the adapter, run again, and say in `notes` what the project needs.
 3. A difference that remains is the finding. Tell the project when it looks like a bug, with the input, the
-   values and how to repeat the run; LISQM states the numbers and does not judge.
+   values and how to repeat the run; LISQM states the numbers and does not judge. Do not look for the error in the
+   project's code: that is the work of its authors (the owner, 2026-12-30). A text under `differences` gives a cause
+   only where the project's documentation or a plain reading of its code shows another choice.
 
 ## New versions
 
