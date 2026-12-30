@@ -1,15 +1,15 @@
 # phonometry, run by LISQM (validation/README.md). The adapter run.py calls the functions below on every input.
 project: phonometry
-version: 4.1.0
+version: 4.2.0
 source:
-  package: pypi:phonometry==4.1.0
-  url: https://pypi.org/project/phonometry/4.1.0/
+  package: pypi:phonometry==4.2.0
+  url: https://pypi.org/project/phonometry/4.2.0/
 environment:
   kind: python
   python: "3.13"
   # The container that the Validation workflow installs the packages and runs the adapter in.
   image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
-  direct: [phonometry==4.1.0]
+  direct: [phonometry==4.2.0]
   requirements: requirements.txt
 command: ["{interpreter}", "-I", "run.py"]
 # The memory of the container in GB, and one part at a time (validation/README.md): see the last note.
