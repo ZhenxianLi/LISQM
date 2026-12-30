@@ -18,6 +18,7 @@ from .data import (ACCESS, ACCESS_WORDS,
                    GROUP_NAMES, GROUPS, IMPL_STATUS, IMPL_STATUS_LONG, KINDS, PROJECT_KINDS, REGISTRIES,
                    VALIDATION, VALIDATION_LONG, VERIFICATION_META, Index, only_new, update_anchor)
 from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS, activity_text, ai_guide,
+                       commercial_guide,
                        by_language, claims_not_tests, coverage,
                        highlight_sentence, highlighted, validation_guide,
                        covers, current_statement, dedupe, dependence_note, derived_names, edition_state, faq,
@@ -42,7 +43,7 @@ from .describe import (COVERAGE_COLUMNS, GROUP_RULE, ONLY_NEW, VALIDATION_FORMS,
 from . import relations as RL
 from . import validation as V
 from .export import csv_fields
-from .paths import (ABOUT, AI, BIBTEX, FAQ, HOME, LANGUAGES, MAP, METRICS, OVERVIEW_PAGE, PROJECTS, SAMPLES_PAGE,
+from .paths import (ABOUT, AI, BIBTEX, COMMERCIAL_PAGE, FAQ, HOME, LANGUAGES, MAP, METRICS, OVERVIEW_PAGE, PROJECTS, SAMPLES_PAGE,
                     STANDARDS, UPDATES, VALIDATION_PAGE, absolute, md_twin, metric_path, project_path, relative, run_path)
 from .text import blocks, esc, first_sentence, inline, join_words, long_date, month, plain, plural
 
@@ -1710,6 +1711,12 @@ def ai_page(index: Index) -> str:
                   body="\n".join(parts), section="For AI", jsonld=ld, side=side)
 
 
+def _local(index: Index, path: str, html: str) -> str:
+    """HTML in which the links to pages of the site itself are relative, as everywhere else on it."""
+    return re.sub(r'href="' + re.escape(index.site["base_url"]) + r'([^"]*)"',
+                  lambda m: f'href="{relative(path, m.group(1))}"', html)
+
+
 def _issue_form(index: Index, form: str) -> str:
     """A button that opens one of the repository's issue forms (no JavaScript, no other service)."""
     template, label = VALIDATION_FORMS[form]
@@ -1743,16 +1750,17 @@ def validation_page(index: Index) -> str:
         hub, on_page = _runs_hub(index, path)
         parts += hub
     for anchor, heading, paragraph, items, closing in sections:
-        box = anchor in VALIDATION_FORMS
+        box = anchor != "plan"
         if box:
             parts.append(f'<section class="message" aria-labelledby="{anchor}">')
         parts.append(f'<h2 id="{anchor}">{esc(heading)}</h2>')
         parts.append(f"<p>{inline(paragraph)}</p>")
-        parts.append("<ul>" + "".join(f"<li>{inline(item)}</li>" for item in items) + "</ul>")
+        if items:
+            parts.append("<ul>" + "".join(f"<li>{inline(item)}</li>" for item in items) + "</ul>")
         if closing:
-            parts.append(f"<p>{inline(closing)}</p>")
+            parts.append(f"<p>{_local(index, path, inline(closing))}</p>")
         if box:
-            parts.append(_issue_form(index, anchor) + "</section>")
+            parts.append((_issue_form(index, anchor) if anchor in VALIDATION_FORMS else "") + "</section>")
     on_page += [(a, h) for a, h, *_ in sections]
     if index.runs:
         parts.insert(2, _contents_line(on_page))
@@ -1792,6 +1800,8 @@ def _validation_side(index: Index, path: str, on_page: list[tuple[str, str]]) ->
                                           run_path(mid) == path) for mid, r in index.runs.items()],
                              href=relative(path, VALIDATION_PAGE) + "#results"))
         blocks_.append(_side("Inputs", [(relative(path, SAMPLES_PAGE), "Sound samples", SAMPLES_PAGE == path)]))
+        blocks_.append(_side("Contribute", [(relative(path, COMMERCIAL_PAGE), "Results of commercial software",
+                                             COMMERCIAL_PAGE == path)]))
     else:
         blocks_.append(_side("Updates", [(relative(path, UPDATES) + "#planned", "In the future", False)]))
     return '<aside class="sidebar" aria-label="Validation contents">' + "\n".join(blocks_) + "</aside>"
@@ -2345,6 +2355,34 @@ def samples_page(index: Index) -> str:
                                "what they are, with where each one comes from, its licence and its calibration."),
                   body="\n".join(parts), section="Validation", jsonld=ld,
                   side=_validation_side(index, path, on_page), facts=_RUN_FACTS)
+
+
+def commercial_page(index: Index) -> str:
+    """How to contribute the results of commercial software for the sound samples of LISQM's runs."""
+    path = COMMERCIAL_PAGE
+    lead, sections = commercial_guide(index)
+    on_page = [(anchor, heading) for anchor, heading, _ in sections]
+    text = lambda x: _local(index, path, inline(x))  # noqa: E731
+    parts = [_crumbs(f'<a href="{relative(path, VALIDATION_PAGE)}">Independent validation</a>'),
+             "<h1>Contribute results of commercial software</h1>", f'<p class="lead">{text(lead)}</p>',
+             _contents_line(on_page)]
+    for anchor, heading, blocks in sections:
+        parts.append(f'<h2 id="{anchor}">{esc(heading)}</h2>')
+        for block in blocks:
+            if isinstance(block, str):
+                parts.append(f"<p>{text(block)}</p>")
+            elif isinstance(block, list):
+                parts.append("<ul>" + "".join(f"<li>{text(item)}</li>" for item in block) + "</ul>")
+            else:
+                parts.append(_table("contribute-metrics", block[0], [[text(c) for c in row] for row in block[1]]))
+        if anchor in VALIDATION_FORMS:
+            parts.append(_issue_form(index, anchor))
+    description = ("How to contribute the values that commercial software, such as ArtemiS SUITE, gives for the sound "
+                   f"samples of {index.site['name']}'s independent validation: files, calibration, settings, table and form.")
+    ld = [{"@type": "WebPage", "name": "Contribute results of commercial software", "url": absolute(index, path),
+           "description": description}]
+    return layout(index, path, title="Contribute results of commercial software", description=description,
+                  body="\n".join(parts), section="Validation", jsonld=ld, side=_validation_side(index, path, on_page))
 
 
 def _published_section(index: Index, path: str, r: dict) -> list[str]:

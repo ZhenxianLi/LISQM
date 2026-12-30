@@ -159,6 +159,7 @@ Projects whose code could not be opened, for example because the repository need
 - [Perceived noise level and EPNL: results of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/epnl.md): 2 implementations, every value; also as [CSV](https://zhenxianli.github.io/LISQM/validation/epnl.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/epnl.json)
 - [What LISQM has run](https://zhenxianli.github.io/LISQM/validation/overview.md): every listed project and function, run or not, with the reason
 - [Sound samples of LISQM's runs](https://zhenxianli.github.io/LISQM/validation/samples.md): what each sample is, where it comes from, its licence and its calibration; also as [CSV](https://zhenxianli.github.io/LISQM/validation/samples.csv) and [JSON](https://zhenxianli.github.io/LISQM/validation/samples.json)
+- [Contribute results of commercial software](https://zhenxianli.github.io/LISQM/validation/commercial-software.md): which files and settings to use, the table to fill in and how to send it
 - [Source repository](https://github.com/ZhenxianLi/LISQM)
 
 

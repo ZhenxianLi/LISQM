@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape as xml_escape
 from . import validation as V
 from .data import ACCESS, GROUPS, IMPL_STATUS_LONG, KINDS, STANDING, VALIDATION_LONG, Index, update_anchor
 from .describe import coverage, is_preview, preview_version, run_days, run_settings
-from .paths import (ABOUT, AI, FAQ, HOME, LANGUAGES, MAP, METRICS, OVERVIEW_PAGE, PROJECTS, SAMPLES_PAGE, STANDARDS,
+from .paths import (ABOUT, AI, COMMERCIAL_PAGE, FAQ, HOME, LANGUAGES, MAP, METRICS, OVERVIEW_PAGE, PROJECTS, SAMPLES_PAGE, STANDARDS,
                     UPDATES, VALIDATION_PAGE,
                     absolute, metric_path, project_path, run_path)
 from .text import blocks, date_str, plain
@@ -312,7 +312,7 @@ def sitemap(index: Index) -> str:
     urls += [(absolute(index, metric_path(m)), as_of) for m in index.metrics]
     urls += [(absolute(index, run_path(mid)), r["date"]) for mid, r in index.runs.items()]
     if index.runs:
-        urls += [(absolute(index, p), as_of) for p in (OVERVIEW_PAGE, SAMPLES_PAGE)]
+        urls += [(absolute(index, p), as_of) for p in (OVERVIEW_PAGE, SAMPLES_PAGE, COMMERCIAL_PAGE)]
     urls += [(absolute(index, project_path(p)), max(date_str(p["checked"]), (p["_last_commit"] or "")[:10]))
              for p in index.projects]
     body = "\n".join(f"  <url><loc>{xml_escape(u)}</loc><lastmod>{d}</lastmod></url>" for u, d in urls)
@@ -543,6 +543,22 @@ def samples_json(index: Index) -> str:
                        for g in v["samples"].get("sources") or []],
            "samples": [_sample_row(index, s) for s in _samples_in_order(index)]}
     return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
+
+
+def results_template(index: Index) -> str:
+    """The table to fill in with the results of commercial software: a row per sample, a column per quantity of each
+    metric that was run; "-" where a metric is not run on a sample. The mark at its start tells Excel that it is
+    UTF-8."""
+    columns = [(r, q) for r in index.runs.values() for q in r["quantities"]]
+    used = {mid: {s["id"] for s in r["samples"]} for mid, r in index.runs.items()}
+    lines = ["\ufeff" + _csv(["sample", "title", "sound field", "level (dB SPL)", "level shown by the program (dB SPL)",
+                   *(f"{r['metric']['name']}, {r['reference']['label']}: {q['name']}" + (f" ({q['unit']})" if q["unit"] else "")
+                     for r, q in columns)])]
+    for s in _samples_in_order(index):
+        row = _sample_row(index, s)
+        lines.append(_csv([row["id"], row["title"], row["field"], row["level"], None,
+                           *(None if row["id"] in used[r["id"]] else "-" for r, _ in columns)]))
+    return "\n".join(lines) + "\n"
 
 
 SAMPLE_COLUMNS = ["id", "title", "class", "category", "stationary", "outside", "sample_source", "source_kind",

@@ -16,6 +16,7 @@ ABOUT = "about.html"
 FAQ = "faq.html"
 VALIDATION_PAGE = "validation.html"  # independent validation: LISQM's own runs of the implementations
 SAMPLES_PAGE = "validation/samples.html"  # the sound samples of those runs
+COMMERCIAL_PAGE = "validation/commercial-software.html"  # how to contribute results of commercial software
 OVERVIEW_PAGE = "validation/overview.html"  # which functions of the listed projects were run, and which not
 BIBTEX = "references.bib"  # every standard, model paper and software paper, as BibTeX
 

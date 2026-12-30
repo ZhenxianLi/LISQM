@@ -239,9 +239,20 @@ Once there are results ([validation.md](validation.md)):
   samples page.
 - **Settings** (what every implementation receives, per metric its settings and quantities, how the values are
   compared) and **How the runs are made** (environments, isolation, what the collect step keeps, the code).
-- Then the two boxes that ask for ideas and sound samples, each with a button that opens a GitHub issue form
-  (`.github/ISSUE_TEMPLATE/validation-idea.yml`, `sound-sample.yml`, label `validation`).
+- Then the boxes that ask for ideas and sound samples, each with a button that opens a GitHub issue form
+  (`.github/ISSUE_TEMPLATE/validation-idea.yml`, `sound-sample.yml`, label `validation`), and the one that asks for
+  results of commercial software, with a link to its guide.
 - *Check* after every run, and after a change of the samples or the settings.
+
+## Results of commercial software (`validation/commercial-software.html`)
+
+Built by `commercial_page()` from `commercial_guide()` in `describe.py`: how to contribute the values that commercial
+software gives for the sound samples (files, calibration, settings, the table to fill in, what to send, what happens
+with the values), with a button that opens the form `.github/ISSUE_TEMPLATE/validation-results.yml`. The table is
+`validation/results-template.csv` (`results_template()` in `export.py`): a row for each sample and a column for each
+quantity that is compared. Both follow `data/validation/`, so they change with the metrics and the samples.
+
+- *Check* after a change of the samples, the metrics or the way the inputs are prepared.
 
 ## Overview of what has been run (`validation/overview.html`)
 

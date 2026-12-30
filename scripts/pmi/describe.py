@@ -13,7 +13,8 @@ from typing import Callable
 
 from . import validation as RUNS
 from .data import GROUPS as GROUPS_TEXT, REF_STATUS, STATUS_ORDER, VALIDATION, Index, impl_rank, only_new
-from .paths import BIBTEX, LANGUAGES, MAP, METRICS, PROJECTS, VALIDATION_PAGE, md_twin
+from .paths import (BIBTEX, COMMERCIAL_PAGE, LANGUAGES, MAP, METRICS, PROJECTS, SAMPLES_PAGE, VALIDATION_PAGE, absolute,
+                    md_twin, run_path)
 from .text import esc, join_words, long_date, month, plural
 
 Fmt = Callable[[dict], str]
@@ -764,7 +765,8 @@ def ai_guide(index: Index) -> tuple[str, list[tuple[str, str, list[str]]]]:
 
 # The GitHub issue forms of the Validation page (.github/ISSUE_TEMPLATE/).
 VALIDATION_FORMS = {"ideas": ("validation-idea.yml", "Share an idea on GitHub"),
-                    "samples": ("sound-sample.yml", "Offer a sound sample on GitHub")}
+                    "samples": ("sound-sample.yml", "Offer a sound sample on GitHub"),
+                    "send": ("validation-results.yml", "Send results on GitHub")}
 
 
 def validation_guide(index: Index) -> tuple[str, str, list[tuple[str, str, str, list[str], str]]]:
@@ -815,7 +817,104 @@ def validation_guide(index: Index) -> tuple[str, str, list[tuple[str, str, str, 
         "results you have already computed for it, if any, with the name and version of the software.",
     ], "Please send no recording in which a private person can be recognised. Attach the files to the issue as a "
        "zip archive, or give a link where they can be downloaded. Everything sent this way is public.")
-    return status, intro, ([ideas, samples] if ran else [plan, ideas, samples])
+    commercial = ("commercial", "Contribute results of commercial software", "LISQM runs the open implementations "
+                  "itself, and it cannot run commercial software. If you have a licence for a program that computes "
+                  "these metrics, such as ArtemiS SUITE from HEAD acoustics, you are welcome to contribute the values "
+                  "it gives for the sound samples listed here, so that they can be shown beside those of the open "
+                  "implementations. One metric, or a part of the samples, is already useful.", [],
+                  f"[How to prepare and send the results]({absolute(index, COMMERCIAL_PAGE)})")
+    return status, intro, ([ideas, samples, commercial] if ran else [plan, ideas, samples])
+
+
+def commercial_guide(index: Index) -> tuple[str, list[tuple[str, str, list]]]:
+    """The guide to contributing results of commercial software, in inline Markdown with absolute links (shared by the
+    HTML page and its Markdown twin): a lead, then (anchor, heading, blocks) sections. A block is a paragraph (text),
+    a list (list of texts) or a table (a tuple of its head and its rows)."""
+    repo = index.site["repository"]
+    samples = index.validation["samples"].get("samples") or []
+    own = sum(1 for s in samples if s.get("make"))
+    level = {s["id"]: (s.get("_input") or {}).get("level") for s in samples}
+    hub, listed = absolute(index, VALIDATION_PAGE), absolute(index, SAMPLES_PAGE)
+    template = absolute(index, "validation/results-template.csv")
+    lead = ("LISQM runs the open implementations itself, and it cannot run commercial software. If you have a licence "
+            "for a program that computes psychoacoustic metrics, such as ArtemiS SUITE from HEAD acoustics, you are "
+            "welcome to contribute the values it gives for LISQM's sound samples. This page says how to prepare the "
+            "values, so that they can be compared with those of the open implementations, and how to send them.")
+    rows = [[f"[{r['metric']['name']}]({absolute(index, run_path(mid))})", r["reference"]["label"],
+             ", ".join(q["name"] + in_unit(q) for q in r["quantities"]),
+             f"[Settings]({hub}#settings-{mid})"] for mid, r in index.runs.items()]
+    return lead, [
+        ("before", "Before you start", [[
+            "Any program and any version is of interest, and so is a part of the work: one metric, or some of the "
+            f"samples. If you have little time, begin with the {own} signals that LISQM made itself.",
+            "Check that the licence of your software lets you publish values that you computed with it. Some licences "
+            "restrict the publication of test results; if in doubt, ask the manufacturer first.",
+            "The test signals of ISO 532-1 may be used for the purposes of that standard only: please compute only "
+            "Zwicker loudness for them.",
+        ]]),
+        ("files", "1. Get the sound files", [
+            "Please use the files that LISQM gives to every implementation, not the original recordings: the channel, "
+            "the calibration and the sampling rate are already settled in them. Each file has the id of its sample as "
+            f"its name; the [list of sound samples]({listed}) says what each one is.", [
+                f"**LISQM's own {own} signals** are in the folder [`validation/sounds`]({repo}/tree/main/validation/sounds) "
+                f"of the repository ([download the repository as a ZIP file]({repo}/archive/refs/heads/main.zip)). They "
+                "are in the public domain (CC0).",
+                f"**All {len(samples)} samples** are made on your own computer, with Python 3.13, in a copy of the "
+                "repository: `pip install -r validation/requirements.txt`, then `python validation/run.py prepare`. "
+                "This downloads the recordings from where their authors publish them, checks them, and writes the files "
+                "to `.cache/validation/inputs` (about 200 MB).",
+            ]]),
+        ("calibration", "2. Set the calibration", [
+            "The files are WAV files with one channel, 48 kHz and 32-bit floating-point values, and the values are the "
+            "sound pressure in pascals: 1.0 in the file is 1 Pa. Tell the program so when you import them.", [
+                f"Check it with `sine-1k-60`: the program must show {level.get('sine-1k-60') or 60:.1f} dB SPL, without "
+                "frequency weighting. The level of every file is in the [list of sound samples]"
+                f"({listed}) and in the table to fill in.",
+                "Some loud samples, such as `pink-100`, go above 1.0. Some programs cut them off there. If the level "
+                "that the program shows for such a file is too low, leave its values out.",
+            ]]),
+        ("compute", "3. Compute the values", [
+            "The settings are those that every implementation is run with:", [
+                "the whole file, with nothing left out at its start or end, and no filter or weighting before the "
+                "analysis (only the percentiles of the test signals of ISO 532-1 leave out their silent edges, as the "
+                "standard does: say so if your program cannot do this);",
+                "a free sound field, except for the samples that the table marks as diffuse;",
+                "everything else as the program sets it by default;",
+                "the same settings for every sample. Please do not adjust them for single samples, and give the values "
+                "as the program shows them, also where they look wrong.",
+            ],
+            "These are the metrics and editions that can be compared at present. If your program follows another "
+            "edition, its values are welcome too: say which edition it is.",
+            (["Metric", "Edition or model", "Values", "How it is run"], rows)]),
+        ("table", "4. Fill in the table", [
+            f"[The table to fill in (CSV)]({template}) has one row for each sample and one column for each value, and "
+            "opens in Excel and similar programs (where Excel puts everything into one column, open it with *Data*, *From "
+            "Text/CSV*). Delete the columns that you do not need. Leave a cell empty where you "
+            "computed nothing, and write *no tone* where the program finds no tone, or *error* where it gives no value. "
+            "A minus sign (-) marks what is not computed for a sample.",
+            "Use one table for each program, version and set of settings. Please give as many digits as the program "
+            "exports."]),
+        ("send", "5. Send it", [
+            "Send the table with the form below, together with:", [
+                "the name and the version of the program, and of the module or analysis that computes each metric;",
+                "the edition of the standard, or the model, that the program names for each metric;",
+                "the settings, or a screenshot of them;",
+                "for one or two samples, the report that the program exports, if you can share it: it lets others check "
+                "the table;",
+                "the name you want to be credited with, if any.",
+            ],
+            "Everything sent this way is public."]),
+        ("after", "What happens with the values", [[
+            "They are read through first: the levels, the units and the samples with a known value. Questions are asked "
+            "on your issue.",
+            "They are shown apart from LISQM's own runs and marked as contributed, with the program, its version, the "
+            "settings and, if you wish, your name. LISQM cannot repeat them, so they do not count in the median of the "
+            "implementations.",
+            "They are not reference values: a commercial program is one more implementation of a standard or a model.",
+            f"They are published under the licence of LISQM's data, [CC BY 4.0]({repo}/blob/main/LICENSE-DATA).",
+            "LISQM has no connection with the makers of commercial software.",
+        ]]),
+    ]
 
 
 # ---------------------------------------------------------------------------------------------- LISQM's own runs
