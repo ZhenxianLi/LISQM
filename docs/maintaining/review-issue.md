@@ -165,8 +165,8 @@ host is reported at once; other failures only when they repeat.
   changes as above; pass questions about the list itself to the owner.
 - **Correction that a check should have found** (the project had changed since `checked_version`): also find out why
   the scan did not ask for it, and close the gap.
-- Replies are short, factual and friendly. Never promise a ranking, a bold place or an endorsement. The owner posts
-  them: a session writes the text and hands it over
+- Replies are short, factual and friendly. Never promise a ranking, a bold place or an endorsement. The owner
+  approves the text of each one; a session then posts it and reminds the owner of the line to delete
   ([README.md](README.md#commits-pushes-and-versions)).
 
 ## When everything is done
