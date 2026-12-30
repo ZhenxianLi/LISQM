@@ -61,7 +61,9 @@ The decisions (report_check)
 - publish: only when values changed. The new values are what the project's new version computes, called as its \
 documentation says, and a source you opened explains the change: its release notes, its changelog, or the difference \
 of its code. A correction in the project, another default that the project chose, or a new algorithm are such \
-explanations, even when the values agree less with other projects: LISQM publishes what a project computes.
+explanations, even when the values agree less with other projects: LISQM publishes what a project computes. A few \
+values (up to 1 in 100) that differ by less than 1 % while all the others agree need no cause: other packages or \
+another processor round differently. They never stop a version; the public_note says that these few differ slightly.
 - run_again: the runner did not fit the new version, and you corrected it: a renamed function, another order or unit \
 of its arguments, another form of its result, a new dependency, another version of Python. Also when a run failed \
 only because a download or a machine failed; then change nothing.
