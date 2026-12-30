@@ -17,6 +17,9 @@ outputs:
   again:
     description: "The runners that were corrected, to compute once more"
     value: ${{ steps.claude.outputs.again }}
+  problem:
+    description: "Why Claude could not be asked, or nothing"
+    value: ${{ steps.claude.outputs.problem }}
 
 runs:
   using: composite

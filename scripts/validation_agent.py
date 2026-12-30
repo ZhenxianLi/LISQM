@@ -347,21 +347,28 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     state = upkeep.load_state(args.state)
     items = upkeep.open_items(state)
+    problem = ""
     if items:
         client = base.make_client()
         budget = base.Budget(args.budget_usd)
         with tempfile.TemporaryDirectory() as folder:
-            checker = Checker(client, base.Repositories(Path(folder)), budget, models(client))
+            checker = Checker(client, base.Repositories(Path(folder)), budget, models(client), REPO_ROOT)
             for item in items:
                 before = budget.spent
                 log(f"{item['runner']} {item['to']} ({item['verdict']}) with {checker.model}, effort "
                     f"{LAST if item['rounds'] > 1 else CHECK}")
-                checker.decide(state, item)
+                try:
+                    checker.decide(state, item)
+                except Exception as err:  # no access to the API: the other versions are published all the same
+                    problem = f"{type(err).__name__}: {upkeep.one_line(err, 300)}"
+                    log(f"  no decision, and no further item: {problem}")
+                    break
                 log(f"  {item['decision'] or 'no decision'}: {item.get('summary')} "
                     f"(about ${budget.spent - before:.2f})")
         log(f"Estimated cost: ${budget.spent:.2f}")
     upkeep.save_state(state, args.out)
-    upkeep.set_output(again=" ".join(i["runner"] for i in state["items"] if i["decision"] == "run_again"))
+    upkeep.set_output(again=" ".join(i["runner"] for i in state["items"] if i["decision"] == "run_again"),
+                      problem=problem)
     return 0
 
 

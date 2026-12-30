@@ -100,6 +100,7 @@ jobs:
       id-token: write # the GitHub OIDC token that is exchanged for an Anthropic token
     outputs:
       again: ${{ steps.check.outputs.again }}
+      problem: ${{ steps.check.outputs.problem }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -129,6 +130,8 @@ jobs:
     if: ${{ !cancelled() && needs.check.outputs.again != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    outputs:
+      problem: ${{ steps.check.outputs.problem }}
     permissions:
       contents: read
       actions: read # the logs of the runs that failed
@@ -139,6 +142,7 @@ jobs:
           persist-credentials: false
 
       - uses: ./.github/actions/check-new-versions
+        id: check
         with:
           round: 2
           ran: true
@@ -233,6 +237,15 @@ jobs:
           jq -c '.issues[]' "$RUNNER_TEMP/result/result.json" | while read -r issue; do
             jq '{title: .[0], body: .[1]}' <<< "$issue" | gh api "repos/$GH_REPO/issues" --input - --jq .html_url
           done
+
+      - name: Fail when Claude could not be asked
+        # The versions that wait for a decision are tried again after the next Refresh.
+        if: ${{ !cancelled() && (needs.check.outputs.problem || needs.check-again.outputs.problem) }}
+        env:
+          PROBLEM: ${{ needs.check.outputs.problem || needs.check-again.outputs.problem }}
+        run: |
+          echo "Claude could not be asked: $PROBLEM"
+          exit 1
 
   pages:
     needs: publish

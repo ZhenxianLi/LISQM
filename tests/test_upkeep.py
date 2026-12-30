@@ -388,6 +388,24 @@ class UpkeepTest(unittest.TestCase):
         self.assertEqual(client.requests[0]["output_config"], {"effort": "medium"})
         self.assertEqual((item["decision"], item["summary"]), ("stop", "Unclear."))
 
+    def test_without_the_api_the_version_waits(self) -> None:
+        import validation_agent
+        state = self.plan()
+        self.judge(state, self.folder / "raw")
+        self.up.save_state(state, self.folder / "judged")
+        refused = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(
+            stream=mock.Mock(side_effect=PermissionError("Token exchange failed")))))
+        with mock.patch.object(validation_agent, "upkeep", self.up), \
+                mock.patch.object(validation_agent, "REPO_ROOT", self.root), \
+                mock.patch.object(validation_agent.base, "make_client", return_value=refused), \
+                mock.patch.object(validation_agent.base, "api_errors", return_value=((), ())), \
+                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(validation_agent.main(["--state", str(self.folder / "judged"), "--out",
+                                                    str(self.folder / "decided")]), 0)
+        self.assertIn("problem=PermissionError: Token exchange failed", out.getvalue())
+        self.assertEqual(self.up.load_state(self.folder / "decided")["items"][0]["decision"], "")
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+
     def test_a_check_without_a_result_stops_the_version(self) -> None:
         from test_review import reply
         state = self.plan()
