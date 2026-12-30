@@ -1,8 +1,8 @@
-# Keeps the actions used in .github/workflows up to date.
+# Keeps the actions used in .github/workflows and .github/actions up to date.
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories: [/, /.github/actions/check-new-versions]
     schedule:
       interval: monthly
     groups:

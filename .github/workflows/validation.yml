@@ -2,17 +2,14 @@ name: Validation
 
 # LISQM's own runs of the listed implementations: every implementation on the same sound samples, with the same
 # settings (validation/README.md, docs/maintaining/validation.md).
-#   prepare  downloads the samples, checks them against their SHA-256 and makes the inputs. No project code.
-#   run      one job per runner. The packages of a Python or Julia runner are installed with their checksums, and
-#            its adapter runs in a container with no network, a read-only file system and the inputs read-only. A
-#            MATLAB runner runs in MATLAB on the job's machine (MathWorks' actions). Either way the job has no
-#            secret and a read-only token that is not kept, and its only output is a JSON file.
+#   compute  (compute.yml) prepares the samples and runs each runner in a job of its own, which has no secret.
 #   collect  runs no project code: it checks each JSON file, keeps only the numbers that the settings ask for,
 #            and commits the results. The website shows them from its next build. An output that is refused keeps
 #            the previous results of its runner and fails the job at its end, after the others are committed.
 # With from_run, the outputs that an earlier run has made and kept (30 days) are collected, and nothing is run.
 # With samples, the run is a trial on these samples only, to try a runner before its first whole run: the values are
 # printed in the log of its job, and nothing is collected.
+# This workflow is started by hand. New versions of the projects are followed by upkeep.yml.
 
 on:
   workflow_dispatch:
@@ -29,9 +26,6 @@ on:
         description: "A trial: sample ids, separated by spaces; nothing is collected (empty: every sample)"
         type: string
         default: ""
-  # Once a month (the owner turns this on):
-  # schedule:
-  #   - cron: "23 4 3 * *" # 04:23 UTC on the 3rd of every month
 
 permissions:
   contents: read
@@ -42,113 +36,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  prepare:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    outputs:
-      runners: ${{ steps.matrix.outputs.runners }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-
-      - name: Install the harness
-        run: pip install -r validation/requirements.txt
-
-      - name: Download the samples and prepare the inputs
-        env:
-          SAMPLES: ${{ inputs.samples }}
-        run: python validation/run.py prepare --inputs "$RUNNER_TEMP/inputs" ${SAMPLES:+--only $SAMPLES}
-
-      - name: List the runners
-        id: matrix
-        env:
-          CHOSEN: ${{ inputs.runners }}
-        # Unknown ids stop the run here.
-        run: python validation/run.py matrix $CHOSEN >> "$GITHUB_OUTPUT"
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: inputs
-          path: ${{ runner.temp }}/inputs
-          retention-days: 7
-          if-no-files-found: error
-
-  run:
-    needs: prepare
-    if: ${{ !inputs.from_run }}
-    name: run ${{ matrix.runner.id }}
-    runs-on: ubuntu-24.04
-    # The runners with many metrics take hours; they run in parts, as many at a time as their runner.yaml says (jobs).
-    # Six hours is the most that GitHub gives a job.
-    timeout-minutes: 360
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: ${{ fromJSON(needs.prepare.outputs.runners) }}
-    env:
-      LISQM_RUNNER: ${{ matrix.runner.id }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: inputs
-          path: ${{ runner.temp }}/inputs
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-
-      - name: Install the harness
-        run: pip install -r validation/requirements.txt
-
-      - name: Install and run in locked containers
-        if: matrix.runner.kind != 'matlab'
-        run: python validation/run.py run "$LISQM_RUNNER" --container --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw"
-
-      - name: Check out the project and write the MATLAB call
-        if: matrix.runner.kind == 'matlab'
-        id: matlab
-        run: python validation/run.py matlab "$LISQM_RUNNER" --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw" >> "$GITHUB_OUTPUT"
-
-      - uses: matlab-actions/setup-matlab@v3
-        if: matrix.runner.kind == 'matlab'
-        with:
-          release: ${{ steps.matlab.outputs.release }}
-          products: ${{ steps.matlab.outputs.products }}
-
-      - uses: matlab-actions/run-command@v3
-        if: matrix.runner.kind == 'matlab'
-        with:
-          command: ${{ steps.matlab.outputs.command }}
-
-      - name: Record in the MATLAB output what made it
-        # `run` does this for the other runners. The output is read without following a link.
-        if: matrix.runner.kind == 'matlab'
-        run: python validation/run.py stamp "$LISQM_RUNNER" --interpreter matlab --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw"
-
-      - name: Show the values of a trial
-        if: ${{ inputs.samples }}
-        run: python validation/run.py show "$LISQM_RUNNER" --raw "$RUNNER_TEMP/raw"
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: raw-${{ matrix.runner.id }}
-          path: ${{ runner.temp }}/raw/${{ matrix.runner.id }}.json
-          retention-days: 30
-          if-no-files-found: error
+  compute:
+    uses: ./.github/workflows/compute.yml
+    with:
+      runners: ${{ inputs.runners }}
+      samples: ${{ inputs.samples }}
+      run: ${{ !inputs.from_run }}
 
   collect:
-    needs: [prepare, run]
-    # The results of the runners that succeeded are kept even when another one failed.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && !inputs.samples }}
+    needs: compute
+    # The results of the runners that succeeded are kept even when another one failed. Without inputs (prepare failed)
+    # the download below stops the job.
+    if: ${{ !cancelled() && !inputs.samples }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -195,7 +94,7 @@ jobs:
         # download gives each artifact a folder of its own, but unpacks a single one into raw/ itself. The results
         # name the run that made them.
         env:
-          RUNNERS: ${{ needs.prepare.outputs.runners }}
+          CHOSEN: ${{ inputs.runners }}
           FROM_RUN: ${{ inputs.from_run }}
         run: |
           {
@@ -203,7 +102,7 @@ jobs:
             echo
           } >> "$GITHUB_STEP_SUMMARY"
           refused=""
-          for id in $(echo "$RUNNERS" | jq -r '.[].id'); do
+          for id in $(python validation/run.py matrix $CHOSEN | sed 's/^runners=//' | jq -r '.[].id'); do
             raw="$RUNNER_TEMP/raw/raw-$id"
             [ -d "$raw" ] || raw="$RUNNER_TEMP/raw"
             if [ ! -f "$raw/$id.json" ]; then

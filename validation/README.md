@@ -32,7 +32,7 @@ which allows their use in their original form for the purposes of the standard.
 | `validation/runners/<id>/` | One folder per runner: `runner.yaml`, the locked environment (`requirements.txt`, or `Project.toml` and `Manifest.toml` for Julia) and the adapter (`run.py`, `run.jl` for Julia, or `lisqm_run.m` for MATLAB) that calls the project; for a project in Rust, C# or C++ also LISQM's program that the adapter starts, with its build. `octave/` in the folder of a MATLAB runner holds functions of MATLAB for GNU Octave (*MATLAB code in GNU Octave*, below). |
 | `validation/matlab/` | `lisqm_samples.m`, the part that the adapters of most MATLAB runners share: it reads the inputs, runs several samples at a time and writes the output. A runner that uses it says `shared: true` under `environment`, so that a change of it counts as a change of the runner. |
 | `validation/octave/` | A container of GNU Octave, in which the runners of SQAT and fluctuation-strength-TUe are run locally. |
-| `.github/workflows/validation.yml` | The Validation workflow: each runner in its own job, then `collect`, which commits the results. The same steps can be run by hand (*Reproduce a run*, below). |
+| `.github/workflows/validation.yml` | The Validation workflow: each runner in its own job (`compute.yml`), then `collect`, which commits the results. The same steps can be run by hand (*Reproduce a run*, below). |
 
 The fields of the files in `data/validation/` are described in [data/SCHEMA.md](../data/SCHEMA.md#validation-lisqms-own-runs).
 
@@ -413,9 +413,10 @@ Then, for the maintainers only:
    of a few samples (`samples`): the values are shown in the log of the job, and nothing is collected or committed.
 3. Lock (`run.py lock <id>`), run with `--container`, collect, build the site and read the numbers: a value far from
    the others is checked against the project's documentation before it is published.
-4. A new release of a project: `run.py status` (or the review issue, once the Validation workflow runs every
-   month) names the runner. Read the release notes, change `version` and the source, lock again, check that the
-   adapter still calls the same functions, and run the Validation workflow.
+4. A new release of a project is followed twice a month without anybody's help
+   ([docs/maintaining/validation.md](../docs/maintaining/validation.md#new-versions)). By hand: `run.py status` names
+   the runner. Read the release notes, change `version` and the source, lock again, check that the adapter still calls
+   the same functions, and run the Validation workflow.
 5. Code that is not in a release (a pull request that is not merged) is run only when the owner asks, in a runner
    of its own: `version` "PR #<number>", and a `source` with `ref: refs/pull/<number>/head`, the full `commit` and
    the `url` of the pull request; it is built like a project that is not published as a package. `run.py status`

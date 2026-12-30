@@ -269,8 +269,10 @@ def repo_path(path: str, root: Path = REPO_ROOT) -> tuple[Path, str]:
     return full, rel
 
 
-def edit_file(command: dict[str, Any], root: Path = REPO_ROOT) -> str:
-    """Carry out one str_replace_based_edit_tool command: view anywhere in the repository, change data files."""
+def edit_file(command: dict[str, Any], root: Path = REPO_ROOT,
+              allowed: re.Pattern[str] = review_guard.ALLOWED) -> str:
+    """Carry out one str_replace_based_edit_tool command: view anywhere in the repository, change the files whose
+    path matches `allowed` (the data files of the review)."""
     full, rel = repo_path(command["path"], root)
     action = command["command"]
     if action == "view":
@@ -294,8 +296,8 @@ def edit_file(command: dict[str, Any], root: Path = REPO_ROOT) -> str:
                 raise ToolError("view_range is [first line, last line]; -1 as the last line means the end.")
             first, last = max(span[0], 1), (len(lines) if span[1] == -1 else min(span[1], len(lines)))
         return clip("\n".join(f"{n:6}\t{lines[n - 1]}" for n in range(first, last + 1)))
-    if not review_guard.ALLOWED.fullmatch(rel):
-        raise ToolError(f"{rel} is read-only in this run; only the data files listed in your instructions change.")
+    if not allowed.fullmatch(rel):
+        raise ToolError(f"{rel} is read-only in this run; only the files listed in your instructions change.")
     if action == "create":
         if "file_text" not in command:
             raise ToolError("create needs file_text.")
@@ -434,6 +436,13 @@ class Repositories:
         if action == "log":
             out = self.git(repo, "log", "-n", "40", "--format=%h %cs %s", ref, "--", path or ".").decode()
             return out.strip() or "No commits."
+        if action == "diff":
+            base = command.get("base") or ""
+            if not REF.fullmatch(base):
+                raise ToolError("diff needs base: the tag, branch or commit to compare with.")
+            out = self.git(repo, "diff", "--no-color", "--no-ext-diff", "--no-textconv",
+                           *([] if path else ["--stat=160"]), base, ref, "--", path or ".")
+            return clip(out.decode("utf-8", "replace")) or "No difference."
         if action == "tree":
             out = self.git(repo, "ls-tree", "-r", "--name-only", ref, "--", path or ".").decode()
             lines = out.splitlines()
@@ -559,6 +568,13 @@ def api_errors() -> tuple[tuple[type[BaseException], ...], tuple[type[BaseExcept
 
 
 class Agent:
+    """One conversation per item. What a run of another kind does differently (scripts/validation_agent.py) is in
+    these attributes and in call_tool."""
+
+    model, effort, max_tokens, max_turns = MODEL, EFFORT, MAX_TOKENS, MAX_TURNS
+    tools, schemas, report_tool = TOOLS, SCHEMAS, "report_item"
+    allowed = review_guard.ALLOWED
+
     def __init__(self, client: Any, repositories: Repositories, budget: Budget, root: Path = REPO_ROOT,
                  errors: tuple[tuple[type[BaseException], ...], tuple[type[BaseException], ...]] | None = None) -> None:
         self.client = client
@@ -573,37 +589,50 @@ class Agent:
         def result(text: str, error: bool = False) -> dict[str, Any]:
             return {"type": "tool_result", "tool_use_id": block.id, "content": text, **({"is_error": True} if error
                                                                                         else {})}
-        problem = invalid_input(SCHEMAS.get(block.name, {}), block.input) if block.name in SCHEMAS else "unknown tool"
+        problem = (invalid_input(self.schemas[block.name], block.input) if block.name in self.schemas
+                   else "unknown tool")
         if problem:
             return result(json.dumps({"INVALID_JSON": json.dumps(block.input, default=str)[:2000],
                                       "problem": problem}), True), None
         try:
             if block.name == EDITOR["name"]:
-                return result(edit_file(block.input, self.root)), None
+                return result(edit_file(block.input, self.root, self.allowed)), None
             if block.name == "inspect_repository":
                 return result(self.repositories.run(block.input)), None
             if block.name == "check_data":
                 ok, output = check_data(self.root)
                 return result(("The data is valid.\n" if ok else "The data check failed:\n") + output), None
-            if block.name == "report_item":
+            if block.name == self.report_tool:
+                self.accept_report(block.input)
                 return result("Recorded. Stop here: end your turn without calling more tools."), dict(block.input)
+            return result(self.other_tool(block.name, block.input)), None
         except ToolError as err:
             return result(str(err), True), None
         except (OSError, subprocess.SubprocessError, UnicodeDecodeError) as err:
             return result(f"The tool failed: {err}", True), None
-        return result("unknown tool", True), None
+
+    def accept_report(self, report: dict[str, Any]) -> None:
+        """Raise a ToolError with the reason where a report cannot be taken as it is."""
+
+    def other_tool(self, name: str, given: dict[str, Any]) -> str:
+        raise ToolError("unknown tool")
+
+    def other_model(self, error: BaseException) -> bool:
+        """Whether the conversation goes on with another model after an error of its first request."""
+        return False
 
     def converse(self, task: str) -> dict[str, Any]:
         """One conversation; returns the report_item input, or a failed outcome."""
         messages: list[dict[str, Any]] = [{"role": "user", "content": task}]
         report, nudged, parse_retries = None, False, 0
-        for _ in range(MAX_TURNS):
+        for _ in range(self.max_turns):
             if self.budget.exceeded:
-                return {"outcome": "failed", "summary": "The run's budget was used up before this item was done."}
+                return {"outcome": "failed", "later": True,
+                        "summary": "The run's budget was used up before this item was done."}
             try:
                 with self.client.beta.messages.stream(
-                        model=MODEL, max_tokens=MAX_TOKENS, system=self.system, messages=messages, tools=TOOLS,
-                        output_config={"effort": EFFORT}, cache_control={"type": "ephemeral"},
+                        model=self.model, max_tokens=self.max_tokens, system=self.system, messages=messages,
+                        tools=self.tools, output_config={"effort": self.effort}, cache_control={"type": "ephemeral"},
                         betas=[FALLBACK_BETA], fallbacks="default") as stream:
                     response = stream.get_final_message()
             except ValueError as err:  # a streamed tool input the SDK could not parse at all
@@ -614,7 +643,9 @@ class Agent:
             except self.fatal:
                 raise
             except self.item_errors as err:
-                return {"outcome": "failed", "summary": f"The API returned an error: {err}"}
+                if len(messages) == 1 and self.other_model(err):
+                    continue
+                return {"outcome": "failed", "later": True, "summary": f"The API returned an error: {err}"}
             self.budget.add(response.usage)
             messages.append({"role": "assistant", "content": response.content})
             if response.stop_reason == "refusal":
@@ -630,7 +661,8 @@ class Agent:
                 if nudged:
                     return {"outcome": "failed", "summary": "The conversation ended without a report."}
                 nudged = True
-                messages.append({"role": "user", "content": "Call report_item now with the outcome of this item."})
+                messages.append({"role": "user",
+                                 "content": f"Call {self.report_tool} now with the outcome of this item."})
                 continue
             results = []
             for block in uses:
@@ -638,7 +670,7 @@ class Agent:
                 results.append(content)
                 report = reported or report
             messages.append({"role": "user", "content": results})
-        return report or {"outcome": "failed", "summary": f"The item took more than {MAX_TURNS} turns."}
+        return report or {"outcome": "failed", "summary": f"The item took more than {self.max_turns} turns."}
 
     def settle(self, section: str, item: str, task: str) -> dict[str, Any]:
         """Run one task and keep its changes only when they pass the publishing checks, the data check and the

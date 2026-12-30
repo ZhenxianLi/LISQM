@@ -1,0 +1,156 @@
+name: Validation runs
+
+# Computes the values of runners (called by validation.yml and upkeep.yml; it publishes nothing):
+#   prepare  downloads the samples, checks them against their SHA-256 and makes the inputs. No project code.
+#   run      one job per runner. The packages of a Python or Julia runner are installed with their checksums, and
+#            its adapter runs in a container with no network, a read-only file system and the inputs read-only. A
+#            MATLAB runner runs in MATLAB on the job's machine (MathWorks' actions). Either way the job has no
+#            secret and a read-only token that is not kept, and its only output is a JSON file.
+# The outputs are artifacts of the calling run: `inputs`, and `raw-<runner>` (after `prefix`) for each runner.
+
+on:
+  workflow_call:
+    inputs:
+      runners:
+        description: "Runner ids, separated by spaces (empty: every runner)"
+        type: string
+        default: ""
+      samples:
+        description: "Only these samples, separated by spaces; their values are printed (empty: every sample)"
+        type: string
+        default: ""
+      run:
+        description: "false: only prepare the inputs"
+        type: boolean
+        default: true
+      prepared:
+        description: "The artifact with inputs that this workflow run has made already (empty: make them)"
+        type: string
+        default: ""
+      changes:
+        description: "An artifact with changes of runners to apply first, changes/<runner>.patch (empty: none)"
+        type: string
+        default: ""
+      prefix:
+        description: "What the names of the raw outputs begin with, for a second round in one workflow run"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      runners: ${{ steps.matrix.outputs.runners }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install the harness
+        run: pip install -r validation/requirements.txt
+
+      - name: Download the samples and prepare the inputs
+        if: ${{ !inputs.prepared }}
+        env:
+          SAMPLES: ${{ inputs.samples }}
+        run: python validation/run.py prepare --inputs "$RUNNER_TEMP/inputs" ${SAMPLES:+--only $SAMPLES}
+
+      - name: List the runners
+        id: matrix
+        env:
+          CHOSEN: ${{ inputs.runners }}
+        # Unknown ids stop the run here.
+        run: python validation/run.py matrix $CHOSEN >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.prepared }}
+        with:
+          name: inputs
+          path: ${{ runner.temp }}/inputs
+          retention-days: 7
+          if-no-files-found: error
+
+  run:
+    needs: prepare
+    if: ${{ inputs.run }}
+    name: run ${{ matrix.runner.id }}
+    runs-on: ubuntu-24.04
+    # The runners with many metrics take hours; they run in parts, as many at a time as their runner.yaml says (jobs).
+    # Six hours is the most that GitHub gives a job.
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(needs.prepare.outputs.runners) }}
+    env:
+      LISQM_RUNNER: ${{ matrix.runner.id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.prepared || 'inputs' }}
+          path: ${{ runner.temp }}/inputs
+
+      - uses: actions/download-artifact@v8
+        if: ${{ inputs.changes }}
+        with:
+          name: ${{ inputs.changes }}
+          path: ${{ runner.temp }}/changes
+
+      - name: Move the runner to the new version
+        if: ${{ inputs.changes }}
+        run: git apply --include="validation/runners/$LISQM_RUNNER/*" "$RUNNER_TEMP/changes/changes/$LISQM_RUNNER.patch"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install the harness
+        run: pip install -r validation/requirements.txt
+
+      - name: Install and run in locked containers
+        if: matrix.runner.kind != 'matlab'
+        run: python validation/run.py run "$LISQM_RUNNER" --container --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw"
+
+      - name: Check out the project and write the MATLAB call
+        if: matrix.runner.kind == 'matlab'
+        id: matlab
+        run: python validation/run.py matlab "$LISQM_RUNNER" --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw" >> "$GITHUB_OUTPUT"
+
+      - uses: matlab-actions/setup-matlab@v3
+        if: matrix.runner.kind == 'matlab'
+        with:
+          release: ${{ steps.matlab.outputs.release }}
+          products: ${{ steps.matlab.outputs.products }}
+
+      - uses: matlab-actions/run-command@v3
+        if: matrix.runner.kind == 'matlab'
+        with:
+          command: ${{ steps.matlab.outputs.command }}
+
+      - name: Record in the MATLAB output what made it
+        # `run` does this for the other runners. The output is read without following a link.
+        if: matrix.runner.kind == 'matlab'
+        run: python validation/run.py stamp "$LISQM_RUNNER" --interpreter matlab --inputs "$RUNNER_TEMP/inputs" --raw "$RUNNER_TEMP/raw"
+
+      - name: Show the values of a trial
+        if: ${{ inputs.samples }}
+        run: python validation/run.py show "$LISQM_RUNNER" --raw "$RUNNER_TEMP/raw"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.prefix }}raw-${{ matrix.runner.id }}
+          path: ${{ runner.temp }}/raw/${{ matrix.runner.id }}.json
+          retention-days: 30
+          if-no-files-found: error

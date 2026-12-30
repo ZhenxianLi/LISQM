@@ -18,7 +18,7 @@ issue or to the owner; do not change them yourself. Current values:
 | Pages | source: GitHub Actions |
 | Releases and tags | one GitHub release for each new second number (0.6.0, 0.7.0, …), made by the release workflow; third numbers are only pushed; no releases for versions before 0.6.0 (one old tag, `v0.5.0`) |
 | Comments | none on the website; the FAQ message box opens an issue |
-| Actions variables | optional, for the Review workflow: `REVIEW_BUDGET_USD`, and `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_WORKSPACE_ID` to override the IDs in `review.yml` ([review-issue.md](review-issue.md#automated-review)). No secrets: Claude is reached with Workload Identity Federation. |
+| Actions variables | optional, for the Review workflow: `REVIEW_BUDGET_USD`, `VALIDATION_BUDGET_USD` (the upkeep of the validation), and `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_WORKSPACE_ID` to override the IDs in `review.yml` ([review-issue.md](review-issue.md#automated-review)). No secrets: Claude is reached with Workload Identity Federation. |
 
 When the name, the tagline or the scope changes, the description, the topics and the social preview may need to
 follow: list what to change for the owner.
@@ -69,10 +69,11 @@ creates them when they are missing.
 | CI (`ci.yml`) | pull requests, and pushes to branches other than `main` | validation, tests and a full build |
 | Pages (`pages.yml`) | pushes to `main` that touch `data/`, `scripts/`, `site-src/`, `assets/`, the README or `requirements.txt`; by hand; called by Refresh | builds the site, commits the regenerated files, deploys to GitHub Pages |
 | Refresh (`refresh.yml`) | 01:17 UTC on the 1st and the 15th of every month; by hand | commits the metadata refresh, then discovery, standards watch, link check, the review issue, Pages and search engines |
-| Review (`review.yml`) | after each successful Refresh; when the owner comments on the open review issue; by hand | Claude works through the review issue; a second job checks its changes, raises the version, tests, commits, reports on the issue, then Pages and search engines |
+| Review (`review.yml`) | after each successful Refresh; when the owner comments on the open review issue; by hand | Claude works through the review issue; a second job checks its changes, raises the version, tests, commits, reports on the issue, then Pages and search engines. After a Refresh it also starts itself with *validation*, the next row |
+| Validation upkeep (`upkeep.yml`) | called by Review, in a run of its own after each successful Refresh; by hand: Review with *validation* | follows the new versions of the projects that the validation runs: moves the runner, computes, compares; Claude is asked only when a run fails or values change by more than 0.1 %; publishes, or gives the version up and opens an issue ([validation.md](validation.md#new-versions)) |
 | Search engines (`indexnow.yml`) | after Refresh and Review; by hand | submits the pages in the sitemap to IndexNow |
 | Release (`release.yml`) | pushes to `main` whose last commit begins "Release X.Y.Z"; by hand, with the version | checks, tests and a build, then the tag and the GitHub release with the notes and the data file |
-| Validation (`validation.yml`) | by hand, with the runners to run (monthly once the owner turns it on: [validation.md](validation.md)) | prepares the sound samples, runs each implementation in its own job (in locked containers, MATLAB in MathWorks' actions), checks the outputs in a job that runs no project code, commits `data/validation/results/`; on `main` then Pages |
+| Validation (`validation.yml`) | by hand, with the runners to run ([validation.md](validation.md#running-the-workflow)) | prepares the sound samples, runs each implementation in its own job (in locked containers, MATLAB in MathWorks' actions), checks the outputs in a job that runs no project code, commits `data/validation/results/`; on `main` then Pages |
 | Dependabot (`dependabot.yml`) | monthly | proposes newer versions of the actions; merge when CI passes |
 
 The site says the list is renewed "monthly" while Refresh runs twice a month: the owner wants it more active while

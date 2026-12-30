@@ -8,6 +8,10 @@ name: Review
 # and reports on the issue.
 # See docs/maintaining/review-issue.md.
 #
+# After each Refresh it also starts itself with "validation": that run follows the new versions of the projects that
+# the validation runs (upkeep.yml, docs/maintaining/validation.md), which can take hours. It is part of this workflow
+# because the federation rule accepts this workflow only.
+#
 # The IDs of the federation rule, the organisation, the service account and the workspace (from the Claude
 # Console; IDs, not secrets) are below; repository variables of the same names override them. The variable
 # REVIEW_BUDGET_USD (default 20) caps the estimated API cost of one run. Run the workflow by hand with
@@ -29,18 +33,26 @@ on:
         description: "Only check the connection to Claude (one token exchange and one short request)"
         type: boolean
         default: false
+      validation:
+        description: "Instead of the issue: bring the validation up to date with new versions of the projects"
+        type: boolean
+        default: false
+      runners:
+        description: "With validation: only these runners; <runner>@<version> for a trial that publishes nothing"
+        type: string
+        default: ""
 
 permissions: {}
 
 concurrency:
-  group: review
+  group: review${{ inputs.validation && '-validation' || '' }}
   cancel-in-progress: false
 
 jobs:
   review:
     if: >-
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && !inputs.validation) ||
       (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
        github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'review') &&
        github.event.comment.author_association == 'OWNER')
@@ -274,3 +286,28 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/indexnow.yml
+
+  start-validation:
+    # A run of its own, so that the owner's answers on the issue do not wait for it.
+    needs: [review, publish]
+    if: ${{ !cancelled() && github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the upkeep of the validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/review.yml/dispatches" -f ref=main -f 'inputs[validation]=true'
+
+  validation:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.validation }}
+    permissions:
+      contents: write
+      issues: write
+      actions: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/upkeep.yml
+    with:
+      runners: ${{ inputs.runners }}

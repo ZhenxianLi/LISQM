@@ -12,8 +12,8 @@ a preview.
 | Part | Done by |
 |---|---|
 | The shared set of samples (`samples.yaml`), the settings, which metrics are run | the owner; agents propose |
-| A runner: `runner.yaml`, its adapter, its locked environment | an agent or a person, from the project's documentation; checked by a person before its first results are published |
-| Running the code | the Validation workflow, or `validation/run.py run` as *Reproduce a run* in validation/README.md describes (the Python runners in locked containers or, without Docker, in local virtual environments; the Julia runners in locked containers; the MATLAB runners in GNU Octave or MATLAB); never the collect job, never Refresh or Review |
+| A runner: `runner.yaml`, its adapter, its locked environment | an agent or a person, from the project's documentation; checked by a person before its first results are published; moved to new versions by the upkeep ([below](#new-versions)) |
+| Running the code | the Validation workflow, or `validation/run.py run` as *Reproduce a run* in validation/README.md describes (the Python runners in locked containers or, without Docker, in local virtual environments; the Julia runners in locked containers; the MATLAB runners in GNU Octave or MATLAB); never a job that can write or that asks Claude |
 | Checking the outputs and writing `data/validation/results/` | `collect`, which runs no project code |
 | Comparing and showing the numbers | the build (`scripts/pmi/validation.py`) |
 
@@ -62,14 +62,64 @@ Before results are published for the first time, or when they change by more tha
 3. A difference that remains is the finding. Tell the project when it looks like a bug, with the input, the
    values and how to repeat the run; LISQM states the numbers and does not judge.
 
-## Keeping runners up to date
+## New versions
+
+After every Refresh, on the 1st and the 15th, the validation follows the projects by itself: the Review workflow
+starts itself once more with *validation* ([`upkeep.yml`](../../.github/workflows/upkeep.yml); by hand: Actions →
+Review → Run workflow, tick *validation*).
+
+1. **Plan** (`validation/upkeep.py plan`): finds each runner behind the latest release of its project (on PyPI or
+   GitHub, from `data/snapshot.json`; the newest version tag of a project that makes no releases; the state of a pull
+   request that is run), and moves it to that version: the version, the tag, the commit and the locked packages, of
+   which those of others keep their versions where they can. Nothing is behind: the run ends here.
+2. **Compute**: these runners run as in the Validation workflow (`compute.yml`), all metrics on all samples.
+3. **Compare** (`judge`): the values agree with the published ones within 0.1 % (in proportion to 1 dB at least for
+   a level, to 0.01 at least for other values), and the same samples have values. Then the new version is accepted; no
+   model has been asked.
+4. **Check**, only when a run failed or a value differs by more: one conversation with Claude per runner
+   ([`scripts/validation_agent.py`](../../scripts/validation_agent.py)) on the log or the values, the release notes and
+   the difference of the code. It decides: *publish* (a source explains the new values; the update note gives it), *run
+   again* (the runner did not fit the new version, and was corrected), or *stop*.
+5. **A corrected runner runs once more, and only once.** If it fails, the version is given up without asking again;
+   if its values differ, a last short conversation decides between *publish* and *stop*.
+6. **Publish** (a job without a model): checks the changes again, commits the runner and then its results in the
+   owner's name, runs the data check and the tests, raises the third number of the version with an update note, and
+   publishes the site. For a version that was given up, the published values stay, the version is recorded in
+   `data/validation/stopped.yaml`, and an issue tells the owner why. It is **not tried again**; the next version is.
+
+What limits it:
+
+- **Cost.** Claude is asked only in step 4 and at the end of step 5: at most two conversations and two runs per
+  version. A conversation is stopped at about $4, 40 replies (the last one: 16), and a round of all of them at
+  `VALIDATION_BUDGET_USD` (a repository variable, default 10). What the budget does not reach, or an error of the API
+  leaves open, waits for the next Refresh. The costs are estimates, in the log of the run only.
+- **The model** is the newest Opus that the API lists, so nothing has to be changed for a new one. The effort is
+  `high` for the check, which reads code and corrects adapters, and `medium` for the last one, which corrects nothing.
+  Where the newest model refuses the request, the known ones named in the script are used. Opus 5.6 needs an
+  organisation whose data is kept for 30 days; without that, the script goes on with Opus 5.5.
+- **What it may change**: the files of that runner's folder and the texts under `differences` in `settings.yaml` that
+  name its project. `guard()` in `validation/lisqm_validation/upkeep.py` refuses anything else: another project, source,
+  metric, edition or command, an image that no other runner uses, other build tools, an e-mail address. An adapter
+  passes on what the project returns, and never changes a value.
+- **Rights**: the jobs that run projects have no secret and can only read; the job that asks Claude cannot write and
+  runs no code of a project; the job that writes asks no model.
+
+**To try a version again**, delete its entry in `data/validation/stopped.yaml` and start the Review workflow with
+*validation*. **A trial** with a version of one's choice (`runners`: `metasona@0.2.1`) goes through all the steps and
+publishes nothing.
+
+**What it does not follow**: a project without releases or version tags, which stays at the commit of its runner until
+somebody moves it; a source that is an archive (AMT, the HAW code, ZwickerLoudness); a new project or metric, which
+needs a runner first. An adapter's `notes` can name an older version, which stays true of that version.
+
+## Keeping runners up to date by hand
 
 - `python validation/run.py status` names each runner behind its project's latest release (from
-  `data/snapshot.json`), and each runner whose results are of another version or of other inputs. Its report has
-  the format of the review issue.
-- A new release: read the release notes, change `version` and the source in `runner.yaml` (for a package also
-  `direct`), run `python validation/run.py lock <id>` (it reads PyPI and runs nothing), check that the adapter still
-  calls the same documented functions, and run the workflow for that runner.
+  `data/snapshot.json`), and each runner whose results are of another version or of other inputs.
+- `python validation/upkeep.py plan <id> --out DIR` moves a runner to the latest version and writes the change as a
+  patch; `python validation/run.py lock <id>` locks its packages again (it reads PyPI and runs nothing). Read the
+  release notes, check that the adapter still calls the same documented functions, and run the Validation workflow for
+  that runner.
 - A new implementation of a metric that is run: add a runner (validation/README.md, *Adding or updating a runner*).
 - A new metric, or another edition of one: the owner chooses it and its settings in `settings.yaml` (one entry per
   metric and edition), then each runner that has an implementation of it lists it.
@@ -80,14 +130,7 @@ Before results are published for the first time, or when they change by more tha
   it with the same `runners` and, as `from_run`, the number of that run (in its address). It keeps the outputs of a run
   for 30 days.
 
-## To turn on with the owner
+## Open with the owner
 
-- **Monthly runs**: uncomment the `schedule` of `.github/workflows/validation.yml`.
-- **Review issue**: Refresh adds a section *Validation* from `python validation/run.py status --report …`, so that
-  new releases of run projects reach the Review workflow. The agent may then edit `validation/runners/<id>/`
-  (`runner.yaml`, the adapter) and lock the environment, which `scripts/review_guard.py` refuses today; the second
-  job of Review, which runs no model, starts the Validation workflow for those runners
-  (`gh workflow run validation.yml -f runners="<ids>"`, which needs `actions: write`). The agent never runs a
-  project's code itself; the numbers come only from the Validation workflow.
 - **Frozen results**: whether the results of a release are kept at a version, apart from later runs, is for the owner
   to decide.

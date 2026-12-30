@@ -18,6 +18,7 @@ The essentials:
   begins "Release X.Y.0" (see [docs/maintaining/repository.md](docs/maintaining/repository.md)). Do not change
   GitHub settings.
 - The Review workflow works through the automated review issue with Claude (`scripts/review_agent.py`); see
-  [docs/maintaining/review-issue.md](docs/maintaining/review-issue.md#automated-review).
+  [docs/maintaining/review-issue.md](docs/maintaining/review-issue.md#automated-review). It also keeps the validation at
+  the latest version of each project ([docs/maintaining/validation.md](docs/maintaining/validation.md#new-versions)).
 - What is listed in [docs/maintaining/owner-decisions.md](docs/maintaining/owner-decisions.md) changes only when
   the owner asks.

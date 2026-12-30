@@ -37,7 +37,8 @@ every item was settled.
   deleted file and an e-mail address; those are made by hand.
 - **Authentication** is Workload Identity Federation, without an API key: the job's GitHub OIDC token (audience
   `https://api.anthropic.com`) is exchanged for a short-lived Anthropic token under a federation rule that accepts
-  only this workflow on `main`. The IDs are in the workflow file (repository variables of the same names
+  only this workflow on `main`; that is why the upkeep of the validation
+  ([validation.md](validation.md#new-versions)), which asks Claude too, is part of it. The IDs are in the workflow file (repository variables of the same names
   override them, [repository.md](repository.md)). Run the workflow by hand with *test_connection* to check the
   connection alone.
 - **Cost**: `REVIEW_BUDGET_USD` (default 20) caps the estimated cost of one run; items it does not reach wait for

@@ -1,0 +1,251 @@
+name: Validation upkeep
+
+# Follows new versions of the projects that the validation runs (docs/maintaining/validation.md, "New versions").
+# The Review workflow calls it after each Refresh, or by hand with `validation`.
+#   plan           finds the runners that are behind and moves each to the new version: no model, no project code.
+#   compute        runs them, as the Validation workflow does (compute.yml): no secret, a read-only token.
+#   check          compares the values with the published ones. Within 0.1 %: accepted, and no model is asked. Only a
+#                  run that failed, or other values, are looked into with Claude (scripts/validation_agent.py), which
+#                  accepts the new values, corrects the runner, or gives the version up.
+#   compute-again  runs the corrected ones, once.
+#   check-again    decides on them. There is no third round.
+#   publish        runs no model: it commits the accepted versions in the owner's name, and opens an issue for each
+#                  version that was given up, which is not tried again (data/validation/stopped.yaml).
+# With a version of one's choice (<runner>@<version>) it is a trial: everything but publish.
+
+on:
+  workflow_call:
+    inputs:
+      runners:
+        description: "Only these runners, separated by spaces; <runner>@<version> for a trial (empty: every one)"
+        type: string
+        default: ""
+
+permissions: {}
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID || 'e79a60d6-f7ca-46d2-a8b0-fc45117db8c6' }}
+  ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID || 'fdrl_01Vse21pRecUeDx6gzKVRaQh' }}
+  ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID || 'svac_011yi4Q7exTiuPpKRSwLGjqF' }}
+  ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || 'wrkspc_01DSKFyDoAZdFehYHmUyx5a3' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      any: ${{ steps.plan.outputs.any }}
+      runners: ${{ steps.plan.outputs.runners }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The versions of Python that the runners name, to lock their packages; the last one runs the harness.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: |
+            3.10
+            3.11
+            3.12
+            3.14
+            3.13
+
+      - name: Install the harness
+        run: pip install -r validation/requirements.txt
+
+      - name: Find the runners that are behind, and move them to the new version
+        id: plan
+        env:
+          CHOSEN: ${{ inputs.runners }}
+        run: python validation/upkeep.py plan $CHOSEN --out "$RUNNER_TEMP/state"
+
+      - name: Summarise
+        run: |
+          {
+            echo "## New versions"
+            echo
+            python validation/upkeep.py summary --state "$RUNNER_TEMP/state"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.any == 'true'
+        with:
+          name: state-1
+          path: ${{ runner.temp }}/state
+          retention-days: 30
+
+  compute:
+    needs: plan
+    if: ${{ needs.plan.outputs.runners != '' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/compute.yml
+    with:
+      runners: ${{ needs.plan.outputs.runners }}
+      changes: state-1
+
+  check:
+    needs: [plan, compute]
+    if: ${{ !cancelled() && needs.plan.outputs.any == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read # the logs of the runs that failed
+      id-token: write # the GitHub OIDC token that is exchanged for an Anthropic token
+    outputs:
+      again: ${{ steps.check.outputs.again }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/check-new-versions
+        id: check
+        with:
+          round: 1
+          ran: ${{ needs.plan.outputs.runners != '' }}
+          budget: ${{ vars.VALIDATION_BUDGET_USD || '10' }}
+
+  compute-again:
+    needs: [plan, check]
+    if: ${{ !cancelled() && needs.check.outputs.again != '' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/compute.yml
+    with:
+      runners: ${{ needs.check.outputs.again }}
+      changes: state-2
+      prefix: again-
+      prepared: ${{ needs.plan.outputs.runners != '' && 'inputs' || '' }}
+
+  check-again:
+    needs: [check, compute-again]
+    if: ${{ !cancelled() && needs.check.outputs.again != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read # the logs of the runs that failed
+      id-token: write # the GitHub OIDC token that is exchanged for an Anthropic token
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/check-new-versions
+        with:
+          round: 2
+          ran: true
+          budget: ${{ vars.VALIDATION_BUDGET_USD || '10' }}
+
+  publish:
+    needs: [plan, check, check-again]
+    # Not for a trial, and not when a check could not finish: then the versions are tried again after the next Refresh.
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success' && needs.check-again.result != 'failure' &&
+      !contains(inputs.runners, '@') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
+    env:
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r validation/requirements.txt
+
+      - name: Install Graphviz (it draws the project map)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq graphviz fonts-dejavu-core
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: state-*
+          path: ${{ runner.temp }}/state
+
+      - uses: actions/download-artifact@v8
+        if: ${{ needs.plan.outputs.runners != '' || needs.check.outputs.again != '' }}
+        with:
+          name: inputs
+          path: ${{ runner.temp }}/inputs
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "*raw-*"
+          path: ${{ runner.temp }}/raw
+
+      - name: Publish the accepted versions, record those that were given up
+        id: publish
+        # Each accepted version gets two commits, as its results name the commit of the harness that made them. When
+        # something else was pushed in the meantime, all of it is made again on top.
+        run: |
+          # The owner's name, as for the owner's own commits (at the owner's request).
+          git config user.name "Zhenxian LI"
+          git config user.email "142764273+ZhenxianLi@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git checkout -q -f -B main origin/main
+            GITHUB_OUTPUT="$RUNNER_TEMP/output" python validation/upkeep.py publish --state "$RUNNER_TEMP/state" \
+              --raw "$RUNNER_TEMP/raw" --inputs "$RUNNER_TEMP/inputs" --run-url "$RUN_URL" --out "$RUNNER_TEMP/result"
+            version=$(jq -r .version "$RUNNER_TEMP/result/result.json")
+            title=$(jq -r .title "$RUNNER_TEMP/result/result.json")
+            if [ -n "$version" ]; then
+              python scripts/build.py --check
+              python -m unittest discover -s tests
+              python scripts/build.py --out "$RUNNER_TEMP/site"
+            fi
+            git add -A -- data CITATION.cff README.md CHANGELOG.md llms.txt llms-full.txt
+            if ! git diff --cached --quiet; then
+              if [ -n "$version" ]; then message="Version $version: $title"; else
+                message="Validation: versions that are not run"
+              fi
+              git commit -q -m "$message"
+            fi
+            if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+              echo "Nothing to publish."
+              break
+            fi
+            if git push -q origin main; then
+              echo "version=$version" >> "$GITHUB_OUTPUT"
+              break
+            fi
+            [ "$attempt" -lt 3 ] || exit 1
+          done
+
+      - name: Tell the owner about the versions that were given up
+        run: |
+          jq -c '.issues[]' "$RUNNER_TEMP/result/result.json" | while read -r issue; do
+            jq '{title: .[0], body: .[1]}' <<< "$issue" | gh api "repos/$GH_REPO/issues" --input - --jq .html_url
+          done
+
+  pages:
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.outputs.version != '' }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  search-engines:
+    needs: pages
+    if: ${{ !cancelled() && needs.pages.result == 'success' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/indexnow.yml

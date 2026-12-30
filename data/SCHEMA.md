@@ -19,6 +19,7 @@ directory. Edit these files, never the generated output.
 | `index.json` | `scripts/build.py` | The whole index as one JSON document (generated, do not edit) |
 | `validation/samples.yaml` | people | The shared set of sound samples of LISQM's own runs ([below](#validation-lisqms-own-runs)) |
 | `validation/settings.yaml` | people | What every implementation receives in those runs, which metrics and quantities are run, how values are compared |
+| `validation/stopped.yaml` | `validation/upkeep.py publish` | Versions that the validation does not run, with the reason; they are not tried again ([validation.md](../docs/maintaining/validation.md#new-versions)). Absent while there is none |
 | `validation/inputs.json` | `validation/run.py collect` | Checksums, durations and levels of the prepared inputs that the results were computed from |
 | `validation/results/<runner>.json` | `validation/run.py collect` | The numbers of one runner (one project, one version), its environment and the run it came from |
 
