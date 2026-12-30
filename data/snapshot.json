@@ -428,11 +428,11 @@
         "description": "Standards-conformant acoustics library for Python: measurement and metrology, building, environmental and room acoustics, psychoacoustics, electroacoustics, vibration, underwater and aircraft/rotorcraft noise. Every method is implemented from the standard and validated against reference data, with teaching-style docs (formerly PyOctaveBand).",
         "forks": 25,
         "full_name": "jmrplens/phonometry",
-        "last_commit": "2026-12-15",
+        "last_commit": "2026-12-30",
         "latest_release": {
-          "date": "2026-12-12",
-          "tag": "v4.1.0",
-          "url": "https://github.com/jmrplens/phonometry/releases/tag/v4.1.0"
+          "date": "2026-12-29",
+          "tag": "v4.2.0",
+          "url": "https://github.com/jmrplens/phonometry/releases/tag/v4.2.0"
         },
         "license": "MIT",
         "open_issues": 0,
@@ -462,10 +462,10 @@
       },
       "packages": {
         "pypi:phonometry": {
-          "date": "2026-12-12",
+          "date": "2026-12-29",
           "prerelease": null,
           "url": "https://pypi.org/project/phonometry/",
-          "version": "4.1.0"
+          "version": "4.2.0"
         }
       }
     },

@@ -1129,7 +1129,11 @@ class BuildTest(unittest.TestCase):
                       page)
         self.assertIn('standard or paper data</span> <span class="muted">(outcome not stated)</span>', page)
         md = (self.site / "metrics/loudness-ecma-418-2.md").read_text(encoding="utf-8")
-        self.assertIn("standard or paper data (calibration signal only; outside the allowed adjustment)", md)
+        scopes = [i["validation_scope"] for p in self.index.project.values() for i in p.get("implements") or []
+                  if i["metric"] == "loudness-ecma-418-2" and i.get("validation_scope")]
+        self.assertTrue(scopes)
+        for scope in scopes:
+            self.assertIn(f"({scope})", md)
         impl = self.index.project["aarae"]["implements"][0]
         try:
             impl["validation_scope"] = "x" * 61

@@ -20,7 +20,7 @@ Developed by Zhenxian LI with assistance from Claude Code.
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 
 <!-- BEGIN GENERATED: stats -->
-Data as of 2026-12-29: 22 metrics, 43 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust.
+Data as of 2026-12-30: 22 metrics, 43 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust.
 <!-- END GENERATED: stats -->
 
 ## Why this list exists
@@ -157,7 +157,7 @@ Which languages have an implementation of each metric.
 | [Kirin Hypha](https://github.com/heyalohaloha/kirin_hypha) | newly released, not yet seen to be widely used | Rust | GPL-3.0 | v1.1.59 (2026-11) | 2026-11-24 | active |
 | [Mosqito.NET](https://github.com/onur-akaydin/Mosqito.NET) | newly released, not yet seen to be widely used | C# | Apache-2.0 | no release | 2026-06-07 | active |
 | [NumpyLibforPsychoAcoustic](https://github.com/Ryrybros/NumpyLibforPsychoAcoustic) | newly released, not yet seen to be widely used | Python | none | no release | 2026-06-07 | active |
-| [phonometry](https://github.com/jmrplens/phonometry) | newly released, not yet seen to be widely used | Python | MIT | v4.1.0 (2026-12) | 2026-12-15 | active |
+| [phonometry](https://github.com/jmrplens/phonometry) | newly released, not yet seen to be widely used | Python | MIT AND LicenseRef-EASA-ANP | v4.2.0 (2026-12) | 2026-12-30 | active |
 | [PsychoacousticMetrics.jl](https://github.com/slink/PsychoacousticMetrics.jl) | newly released, not yet seen to be widely used | Julia | MIT | v0.5.0 (2026-09) | 2026-09-03 | active |
 | [PySQA Web](https://github.com/henriquealende/PySQA-web) | newly released, not yet seen to be widely used | Python | AGPL-3.0-only | v0.7.0 (2026-12) | 2026-12-27 | active |
 | [rota-order](https://github.com/ZhenxianLi/rota-order) | newly released, not yet seen to be widely used | Python | GPL-3.0-or-later | v0.8.0 (2026-10) | 2026-10-28 | active |

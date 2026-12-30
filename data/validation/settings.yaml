@@ -87,7 +87,7 @@ metrics:
       - >-
         For the steepness of the slopes at a specific loudness from 0.30 to 0.42 sone/Bark, MetaSona 0.2.2
         ([`ms_loudness.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_loudness.c#L74)),
-        phonometry 4.1.0 ([`_zwicker_data.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/_zwicker_data.py#L484))
+        phonometry 4.2.0 ([`_zwicker_data.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/_zwicker_data.py#L484))
         and PsychoacousticParametersMeasurer ([`loudness_ISO532.py`](https://github.com/AndreaCastiella/PsychoacousticParametersMeasurer/blob/ff70605391ad5cdff4ee28c1189b1579f14eb8dd/loudness_ISO532.py#L150))
         have 0.22 in the fifth column of the table; the other implementations, SQAT v2.0 among them
         ([`Loudness_ISO532_1.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Loudness_ISO532_1/Loudness_ISO532_1.m#L519)), have 0.24. LISQM ran phonometry
@@ -262,14 +262,14 @@ metrics:
         MoSQITo 1.2.1 and Mosqito.NET divide by the total loudness of the loudness calculation
         ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/sharpness/sharpness_din/sharpness_din_from_loudness.py#L140),
         [Mosqito.NET](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Sharpness/SharpnessDin.cs#L136)),
-        SQAT v2.0, pySQAT, MetaSona 0.2.2, phonometry 4.1.0, SoundPalette v0.8.0 and PsychoacousticMetrics.jl 0.5.0 by
+        SQAT v2.0, pySQAT, MetaSona 0.2.2, phonometry 4.2.0, SoundPalette v0.8.0 and PsychoacousticMetrics.jl 0.5.0 by
         the sum of the specific loudness over its steps of 0.1 Bark. The documentation of PsychoacousticMetrics.jl says
         that the two differ by about 1 %
         ([`sharpness`](https://github.com/slink/PsychoacousticMetrics.jl/blob/123b4c1917a6a5d23ca0180e3ee23585efff93f5/src/sharpness.jl#L37-L41)).
       - >-
-        phonometry 4.1.0 does not multiply by the constant 0.11, but by the one with which its own loudness gives the
+        phonometry 4.2.0 does not multiply by the constant 0.11, but by the one with which its own loudness gives the
         reference sound of DIN 45692 a sharpness of 1 acum
-        ([`sharpness.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/sharpness.py#L136-L144)).
+        ([`sharpness.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/sharpness.py#L136-L144)).
         For every sample its sharpness is 1.9 % lower than that of MetaSona, which multiplies by 0.11.
   - metric: sharpness
     id: sharpness--fastl-zwicker-2007
@@ -439,10 +439,10 @@ metrics:
         text: Loudness of the whole signal, as each implementation gives it.
     differences:
       - >-
-        MetaSona 0.2.2, phonometry 4.1.0, refmap-psychoacoustics, sottek-hearing-model 0.1.14 and SQAT v2.0 all leave
+        MetaSona 0.2.2, phonometry 4.2.0, refmap-psychoacoustics, sottek-hearing-model 0.1.14 and SQAT v2.0 all leave
         out the first 57 values of the loudness over time (304 ms)
         ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L103),
-        [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L905-L919),
+        [phonometry](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L908-L922),
         [refmap-psychoacoustics](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMLoudness.m#L252-L254),
         [sottek-hearing-model](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_loudness_ecma.py#L638-L639),
         [SQAT](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Loudness_ECMA418_2/Loudness_ECMA418_2.m#L299-L325)).
@@ -454,24 +454,10 @@ metrics:
         `shm_loudness_ecma_from_comp` of that package in version 0.1.13, which leaves out the same 57 values
         ([`loudness_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/loudness_exact.py#L4-L12)).
       - >-
-        The small number 1e-12 that is added where the autocorrelation is normalised (Formula (29) of the standard)
-        stands under the root in phonometry 4.1.0
-        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
-        and after the root in MetaSona 0.2.2
-        ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)),
-        PySQA Web 0.7.0
-        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)),
-        refmap-psychoacoustics
-        ([`acousticSHMTonality.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMTonality.m#L346-L348)),
-        sottek-hearing-model 0.1.14
-        ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817))
-        and SQAT v2.0
-        ([`Tonality_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_ECMA418_2/Tonality_ECMA418_2.m#L342-L343)).
-        LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root
-        each added up from its own end of the block, as sottek-hearing-model does: it then gives the loudness of
-        sottek-hearing-model within 0.02 %, for the tone that defines 1 sone_HMS 1.000 instead of 0.985 sone_HMS.
-        phonometry's source calls its value "outside the +/-0.25 % adjustment the standard allows" ([the same
-        file](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L30-L40)).
+        phonometry up to 4.1.0 added the small number 1e-12 of Formula (29), where the autocorrelation is normalised,
+        under the root instead of after it. Tones in quiet bands lost loudness by this: LISQM had 0.985 instead of
+        1 sone_HMS for the tone that defines it, and 4.6 % too little for a 1 kHz tone of 20 dB. Since 4.2.0 the number
+        stands after the root ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L634)), as in the others.
       - >-
         MetaSona 0.2.2
         ([`ms_ecma.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma.c#L59)),
@@ -484,8 +470,8 @@ metrics:
         multiply the calibration constant 0.0211668 by 1.00132, for which refmap-psychoacoustics, sottek-hearing-model
         and SQAT cite a footnote of the standard, and PySQA Web calls its function for this step
         ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L145));
-        phonometry 4.1.0 takes 0.0211964
-        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L154)).
+        phonometry 4.2.0 takes 0.0211964
+        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L155)).
         The two values are the same within 0.01 %.
       - >-
         MetaSona 0.2.2 and sottek-hearing-model 0.1.14 take the loudness from the same analysis as the tonality
@@ -563,7 +549,7 @@ metrics:
         text: Roughness of the whole signal, as each implementation gives it.
     differences:
       - >-
-        MetaSona 0.2.2, phonometry 4.1.0, refmap-psychoacoustics, sottek-hearing-model 0.1.14, SQAT v2.0 and
+        MetaSona 0.2.2, phonometry 4.2.0, refmap-psychoacoustics, sottek-hearing-model 0.1.14, SQAT v2.0 and
         ecma418-torch all leave out the first 16 values of the roughness over time (320 ms) and take the 90th
         percentile of the rest. MetaSona
         ([`_ecma.py`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L192)),
@@ -573,7 +559,7 @@ metrics:
         ([`acousticSHMRoughness.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMRoughness.m#L666-L668)),
         take the percentile by Hazen's rule; the others take it with the default of NumPy and of PyTorch, linear
         interpolation
-        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L644-L649),
+        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L644-L649),
         [sottek-hearing-model](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_roughness_ecma.py#L669),
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/hearing.py#L314)).
         Of a signal with no more than 16 values, phonometry takes all. LISQM took the percentile of the values over
@@ -586,13 +572,13 @@ metrics:
       - >-
         None of the implementations applies the entropy weighting, which the standard gives as an option
         ([MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/python/metasona/_ecma.py#L168-L169),
-        [phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L32-L33),
+        [phonometry](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L32-L33),
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L58-L59));
         the code of refmap-psychoacoustics, of sottek-hearing-model and of SQAT does not name it.
       - >-
-        ecma418-torch and phonometry 4.1.0 take the coefficients of the outer and middle ear filter as Table 1 of the
+        ecma418-torch and phonometry 4.2.0 take the coefficients of the outer and middle ear filter as Table 1 of the
         standard prints them, with six decimals
-        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L136-L148));
+        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L137-L149));
         sottek-hearing-model 0.1.14
         ([`shm_subs.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_subs.py#L399-L407)),
         MetaSona 0.2.2
@@ -612,9 +598,9 @@ metrics:
         ([`Roughness_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Roughness_ECMA418_2/Roughness_ECMA418_2.m#L272-L273))
         and refmap-psychoacoustics
         ([`acousticSHMRoughness.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMRoughness.m#L224-L227))
-        multiply the calibration constant 0.0180909 by 1/1.0011565, which makes 0.01807; phonometry 4.1.0, MetaSona
+        multiply the calibration constant 0.0180909 by 1/1.0011565, which makes 0.01807; phonometry 4.2.0, MetaSona
         0.2.2 and ecma418-torch take 0.0180685
-        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L111),
+        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_roughness_ecma.py#L111),
         [MetaSona](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_rough.c#L310),
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/roughness.py#L28)).
   - metric: roughness-ecma-418-2
@@ -671,22 +657,9 @@ metrics:
         text: Tonality of the whole signal, as each implementation gives it.
     differences:
       - >-
-        The small number 1e-12 that is added where the autocorrelation is normalised (Formula (29) of the standard)
-        stands under the root in phonometry 4.1.0
-        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/ecma.py#L631)),
-        and after the root in MetaSona 0.2.2
-        ([`ms_ecma_tonal.c`](https://github.com/huaaudio/metasona/blob/11afbef856721a0de4f7ff2b6addeee3ff907165/src/ms_ecma_tonal.c#L99)),
-        PySQA Web 0.7.0
-        ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L159)),
-        refmap-psychoacoustics
-        ([`acousticSHMTonality.m`](https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/55a05e24ec572f67ee3f1f6feae964bb4a2bfb60/src/mlab/ECMA_418-2/acousticSHMTonality.m#L346-L348)),
-        sottek-hearing-model 0.1.14
-        ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L817))
-        and SQAT v2.0
-        ([`Tonality_ECMA418_2.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/Tonality_ECMA418_2/Tonality_ECMA418_2.m#L342-L343)).
-        LISQM ran phonometry on eleven samples with the number after the root, and with the two sums under the root
-        each added up from its own end of the block, as sottek-hearing-model does: it then gives the tonality of
-        sottek-hearing-model within 0.01 %.
+        phonometry up to 4.1.0 added the small number 1e-12 of Formula (29), where the autocorrelation is normalised,
+        under the root instead of after it, which changed its tonality a little. Since 4.2.0 the number stands after the root
+        ([`ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/ecma.py#L634)), as in the others.
       - >-
         sottek-hearing-model 0.1.14
         ([`shm_tonality_ecma.py`](https://github.com/mlotinga/sottek-hearing-model/blob/09c7fea07ed65245bb514befc46b07aa54bcbe21/src/sottek_hearing_model/shm_tonality_ecma.py#L309-L311)),
@@ -699,8 +672,8 @@ metrics:
         multiply the calibration constant by 1/0.9999043734252, for which refmap-psychoacoustics, sottek-hearing-model
         and SQAT cite a footnote of the standard, and so does PySQA Web 0.7.0
         ([`tonality_exact.py`](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/ecma_fast/tonality_exact.py#L278));
-        phonometry 4.1.0 takes the constant itself
-        ([`_tonality_ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_tonality_ecma.py#L75-L76)).
+        phonometry 4.2.0 takes the constant itself
+        ([`_tonality_ecma.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_tonality_ecma.py#L75-L76)).
         This makes a difference of 0.01 %.
       - >-
         PySQA Web 0.7.0 computes the tonality with its own copy of the function of sottek-hearing-model, rearranged to
@@ -728,12 +701,12 @@ metrics:
         ([`fluctuation.py`](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/fluctuation.py#L41),
         [`hearing.py`](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/hearing.py#L308-L314)).
       - >-
-        phonometry 4.1.0 leaves out the same 36 values and takes the 90th percentile of the rest; of a signal too
+        phonometry 4.2.0 leaves out the same 36 values and takes the 90th percentile of the rest; of a signal too
         short for that, it takes all values. It keeps the calibration constant as the standard tabulates it, and
         its source states that the tone that defines 1 vacil_HMS then gives 0.9958 vacil_HMS, or 0.9931 for a
         signal of 5 s
-        ([the statistics](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L979-L985),
-        [the constant](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L45-L51)).
+        ([the statistics](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L999-L1005),
+        [the constant](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L45-L58)).
       - >-
         ecma418-torch and phonometry read the constants of the fine tuning of the modulation rate (clause 9.1.7: a step
         of 1e-5, a limit of 2e-4 and a tolerance of 1e-7) in different units. ecma418-torch takes them in Hz, and its documentation says
@@ -741,8 +714,8 @@ metrics:
         [its documentation](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/src/ecma418_torch/fluctuation.py#L250)). phonometry takes them as fractions of
         1500 Hz, so that the limit is 0.3 Hz; its documentation says that the standard gives them without a unit, and
         that in Hz they would leave the tuning without effect
-        ([the constants](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L191-L196),
-        [its documentation](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L70-L75)). LISQM ran phonometry with the constants
+        ([the constants](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L211-L216),
+        [its documentation](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L90-L95)). LISQM ran phonometry with the constants
         in Hz on eight samples, and got the values of ecma418-torch within 0.01 %.
       - >-
         PySQA Web 0.7.0 is a NumPy port of ecma418-torch that chooses differently in three places, which it says the
@@ -754,7 +727,7 @@ metrics:
         LISQM ran ecma418-torch with all three as in PySQA Web on nine samples, and got the values of PySQA Web.
       - >-
         All three take Formulas (127) and (144) not as printed
-        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L59-L69),
+        ([phonometry](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength_ecma.py#L79-L89),
         [ecma418-torch](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L49-L52),
         [PySQA Web](https://github.com/henriquealende/PySQA-web/blob/v0.7.0/backend/psychoacoustics/fluctuation_ecma.py#L25-L26)). The README of ecma418-torch reports 0.99579 vacil_HMS for the
         tone that defines 1 vacil_HMS, over 10 s ([README](https://github.com/agrathwohl/ecma418-torch/blob/b8361ac150d3f08e5d4e84aeeb3d372be31ffa74/README.md?plain=1#L25)).
@@ -777,17 +750,17 @@ metrics:
         text: Fluctuation strength, the mean of the frames of the whole signal.
     differences:
       - >-
-        phonometry 4.1.0 names in its documentation what it does differently from the paper: a band-pass filter for the
+        phonometry 4.2.0 names in its documentation what it does differently from the paper: a band-pass filter for the
         envelopes that it fitted itself, from 2 to 10 Hz
-        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L157-L169)), an overlap of 50 %
+        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L157-L169)), an overlap of 50 %
         instead of 90 %, a Hann window instead of raised-cosine ramps of 50 ms, and thresholds relative to the
         largest component instead of the absolute hearing threshold. It gives the consequences that it measured:
         about 0.09 vacil instead of about 0 for a steady 1 kHz tone, and about 0.15 to 0.19 vacil for steady
         broadband noise
-        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L30-L40)).
+        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L30-L40)).
       - >-
-        phonometry 4.1.0 does not limit the modulation depth of a band to 1
-        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L413-L421)), as the code of the authors
+        phonometry 4.2.0 does not limit the modulation depth of a band to 1
+        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L413-L421)), as the code of the authors
         ([`FluctuationStrength_TUe.m`](https://github.com/aosses-tue/fluctuation-strength-TUe/blob/007ca1bdbdc6a4facec0472d5acdf7f024974a46/FluctuationStrength_TUe.m#L259)),
         SQAT ([`FluctuationStrength_Osses2016.m`](https://github.com/ggrecow/SQAT/blob/94f489c053d1366da05d5e62838c3f54ac7715c3/psychoacoustic_metrics/FluctuationStrength_Osses2016/FluctuationStrength_Osses2016.m#L439)),
         pySQAT ([`metrics_fluctuation.py`](https://github.com/PALILA-TUDelft/pySQAT/blob/67cafd7bd5ccb190365fe6c31a685d784427c99c/metrics_fluctuation.py#L385)) and PsychoacousticMetrics.jl
@@ -795,13 +768,13 @@ metrics:
         window is as long as the signal: the steady tone of 0.25 s gets 0.91 vacil, against 0.13 vacil in the code of the
         authors, SQAT and pySQAT and 0.14 vacil in PsychoacousticMetrics.jl, which use the ramps.
       - >-
-        phonometry 4.1.0 does not use the constant of the paper. Its documentation says that the constant is derived
+        phonometry 4.2.0 does not use the constant of the paper. Its documentation says that the constant is derived
         from the tone that defines 1 vacil, run through its own implementation, so that this tone returns exactly
         1 vacil
-        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L552-L557)).
+        ([`_fluctuation_strength.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L552-L557)).
         It resamples the signal to 44.1 kHz. Its own value of the whole signal is the median of its frames; LISQM
         takes their mean, as it does of every series
-        ([the same file](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L595-L604)).
+        ([the same file](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py#L595-L604)).
       - >-
         pySQAT is a Python port of SQAT v1.3. Its method 1 analyses windows of 2 s, which its code calls "the default
         from the original authors", with an overlap of 90 %, and a signal of up to 2 s as one window
@@ -835,10 +808,10 @@ metrics:
         text: Loudness of the whole signal, both ears.
     differences:
       - >-
-        ISO 532-2 takes a spectrum, not a signal. phonometry 4.1.0 makes the spectrum from the signal itself: one
+        ISO 532-2 takes a spectrum, not a signal. phonometry 4.2.0 makes the spectrum from the signal itself: one
         Fourier transform of the whole signal with a Hann window, each of its lines from 20 Hz to 20 kHz a
         component, without the lines more than 100 dB below the strongest
-        ([`moore_glasberg.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg.py#L1328-L1367)).
+        ([`moore_glasberg.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/moore_glasberg.py#L1340-L1379)).
   - metric: loudness-moore-glasberg
     id: loudness-moore-glasberg--moore-1997
     reference: moore-1997
@@ -894,23 +867,22 @@ metrics:
         text: Maximum of the short-term loudness over time.
     differences:
       - >-
-        phonometry 4.1.0 does not convert the signal to 32 kHz, as Clause 5 of the standard prescribes: it computes
-        at the rate of the signal, 48 kHz here. Its source gives 0.9999 sone at 48 kHz for the settled tone that
-        defines 1 sone, where it gives 1.0000 at 32 kHz
-        ([`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L44-L56)).
+        Clause 5 of the standard takes a signal sampled at 32 kHz. phonometry 4.2.0 computes at the rate of the signal
+        instead, 48 kHz here. Its source gives 0.9999 sone at 48 kHz for the settled tone that defines 1 sone, where it
+        gives 1.0000 at 32 kHz ([`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L69-L82)).
       - >-
         iso532-3 (tv2018.m) filters the signal with coefficients from a file, for the outer and the middle ear
         ([`SoundField2Cochlea.m`](https://github.com/js2251/iso532-3/blob/8acf77ae98e866e7320c17230015596839fd7540/TVL%202018/tv2018/SoundField2Cochlea.m#L1-L9));
         they make a tone of 20 Hz weaker by 33.9 dB and one of 50 Hz by 18.1 dB. phonometry computes its filter from
         the table of the standard
-        ([`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L805-L826)):
-        39.3 dB and 18.5 dB. LISQM ran a copy of phonometry with the filter of tv2018.m: its STLmax of the 20 Hz tone
+        ([`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L906-L965)):
+        39.6 dB and 18.5 dB. LISQM ran a copy of phonometry 4.1.0 with the filter of tv2018.m: its STLmax of the 20 Hz tone
         is then that of tv2018.m within 0.4 %, and otherwise 12 % lower.
       - >-
         The short-term loudness of a sound that is cut off can rise at its very end. For a signal of a whole number of
         milliseconds tv2018.m gives one value more than phonometry, that of the time at which the signal ends
         ([`FilteredSignal2MonauralInstantaneousSpecificLoudness.m`](https://github.com/js2251/iso532-3/blob/8acf77ae98e866e7320c17230015596839fd7540/TVL%202018/tv2018/FilteredSignal2MonauralInstantaneousSpecificLoudness.m#L36),
-        [`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L905-L916)).
+        [`moore_glasberg_time.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/loudness/moore_glasberg_time.py#L1125-L1136)).
         STLmax of three samples differs by more than 3 % for this reason: by 5.6 % for the combustion-engine vehicle
         at 132 km/h.
   - metric: loudness-moore-glasberg-time-varying
@@ -1123,11 +1095,11 @@ metrics:
         text: Psychoacoustic annoyance of the whole signal (a number without a unit).
     differences:
       - >-
-        phonometry 4.1.0 combines the N5 of its time-varying Zwicker loudness, its DIN 45692 sharpness at the
+        phonometry 4.2.0 combines the N5 of its time-varying Zwicker loudness, its DIN 45692 sharpness at the
         instant of the largest loudness, its ECMA-418-2 roughness and its fluctuation strength after Osses et al.;
         its documentation calls the result an engineering estimate
-        ([`annoyance.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/annoyance.py#L197-L211),
-        [the code](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/annoyance.py#L247-L257)).
+        ([`annoyance.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/annoyance.py#L197-L211),
+        [the code](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/annoyance.py#L247-L257)).
         Its fluctuation strength there is the median of the frames.
       - >-
         SQAT v2.0, and pySQAT, a Python port of SQAT v1.3, combine the values exceeded 5 % of the time of their
@@ -1280,18 +1252,18 @@ metrics:
           of the two bands beside it.
     differences:
       - >-
-        phonometry 4.1.0 does not search the spectrum for tones: without a frequency given, it assesses the highest line
-        of the spectrum from 89.1 Hz to 11.2 kHz ([`tonality.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L285-L299)).
+        phonometry 4.2.0 does not search the spectrum for tones: without a frequency given, it assesses the highest line
+        of the spectrum from 89.1 Hz to 11.2 kHz ([`tonality.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/tonality.py#L285-L299)).
         So it gives both ratios for every sound, also for a noise without a tone. TNR is then mostly below 0 dB; PR, which
         compares a critical band with the two beside it, is high for a noise that lies within one band.
       - >-
         Where the power of the tone, or that of the noise around it, comes out at zero or below, the code puts the
-        smallest positive number in its place ([tone](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L420),
-        [noise](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L454)).
+        smallest positive number in its place ([tone](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/tonality.py#L420),
+        [noise](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/tonality.py#L454)).
         TNR then lies about 3000 dB below or above 0 dB, as for two samples with narrow bands of noise.
       - >-
         Its spectrum is the average over spectra of 1 s that overlap by half, with lines 1 Hz apart; a sound shorter
-        than 1 s is refused ([the code](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/tonality.py#L259-L282)).
+        than 1 s is refused ([the code](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/tonality.py#L259-L282)).
   - metric: tone-to-noise-prominence-ratio
     id: tone-to-noise-prominence-ratio--ecma-74-ed17
     reference: ecma-74-ed17
@@ -1437,9 +1409,9 @@ metrics:
           Adjustment of the equivalent level, which follows from P: 1.8 dB for each unit of P above 5, and 0 dB otherwise.
     differences:
       - >-
-        phonometry 4.1.0 takes the A-weighted level with the time weighting F every 20 ms, and the onset rate as the slope
+        phonometry 4.2.0 takes the A-weighted level with the time weighting F every 20 ms, and the onset rate as the slope
         of a straight line through the values of the onset
-        ([`impulsive_sound.py`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/assessment/impulsive_sound.py#L1035-L1044)).
+        ([`impulsive_sound.py`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/environment/assessment/impulsive_sound.py#L1035-L1044)).
   - metric: epnl
     reference: cfr-14-part-36
     samples:
@@ -1537,15 +1509,15 @@ not_run:
     metrics: [tone-to-noise-prominence-ratio]
   - text: >-
       Not computed from a sound: these functions of phonometry take levels, a spectrum or numbers read from them. ISO/PAS
-      20065 ([`analyze_spectrum`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/psychoacoustics/quality/_tone_audibility.py#L704-L710)) and IEC 61400-11
-      ([`wind_turbine_tonality`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/sources/wind_turbine.py#L560-L565)) take the levels of a narrow-band
+      20065 ([`analyze_spectrum`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/psychoacoustics/quality/_tone_audibility.py#L704-L710)) and IEC 61400-11
+      ([`wind_turbine_tonality`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/environment/sources/wind_turbine.py#L560-L565)) take the levels of a narrow-band
       spectrum; ISO 1996-2 takes the levels of the tone and of the noise
-      ([`tonal_audibility`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/assessment/measurement.py#L183-L185)) or those of third-octave bands
-      ([`assess_tonal_survey`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/assessment/measurement.py#L456-L458)); NT ACOU 112 takes the onset rate and
+      ([`tonal_audibility`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/environment/assessment/measurement.py#L183-L185)) or those of third-octave bands
+      ([`assess_tonal_survey`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/environment/assessment/measurement.py#L456-L458)); NT ACOU 112 takes the onset rate and
       the level difference of an impulse
-      ([`predicted_prominence`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/environment/assessment/impulsive_sound.py#L335-L337)); and the effective perceived
+      ([`predicted_prominence`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/environment/assessment/impulsive_sound.py#L335-L337)); and the effective perceived
       noise level takes third-octave levels over time
-      ([`effective_perceived_noise_level`](https://github.com/jmrplens/phonometry/blob/v4.1.0/src/phonometry/aircraft/certification.py#L848-L854)).
+      ([`effective_perceived_noise_level`](https://github.com/jmrplens/phonometry/blob/v4.2.0/src/phonometry/aircraft/certification.py#L848-L854)).
     short: takes levels or a spectrum, not a sound
     projects: [phonometry]
     metrics: [tonal-audibility-iso-20065, tonal-audibility-iso-1996-2, tonal-audibility-iec-61400-11, impulsiveness, epnl]

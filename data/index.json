@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -14,7 +14,7 @@
     "github": "ZhenxianLi"
   },
   "credit": "Developed by Zhenxian LI with assistance from Claude Code.",
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "schema": "https://github.com/ZhenxianLi/LISQM/blob/main/data/SCHEMA.md",
   "counts": {
     "metrics": 22,
@@ -377,7 +377,8 @@
             "ISO 532-1 Annex A reference program"
           ],
           "validation_details": [
-            "Annex B test signals are used in the tests."
+            "The tests check all 25 test signals of Annex B. Signals 10 to 25 are ISO's own files: their Nmax is within 0.1 % of ISO's results, and the N5 of the twelve technical signals (14 to 25) within 6 %. Signal 1 is computed from its band levels, and signals 2 to 9 are synthesized again.",
+            "The N5 of the tone pulses (signals 10 to 13) is not checked, because the project cannot derive ISO's values from ISO's own loudness traces."
           ]
         },
         {
@@ -790,12 +791,17 @@
             "loudness_moore_glasberg_from_spectrum",
             "loudness_moore_glasberg_from_third_octave"
           ],
-          "scope": "with binaural inhibition",
+          "scope": "with binaural inhibition; the same sound or a different one at each ear",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
           "validation_details": [
-            "The documentation says it reproduces the Annex B tone and broadband cases to within a percent or two."
+            "The documentation says it reproduces the tones, noises, complexes and one-third-octave spectra of Annex B to within one unit of the last printed digit, except the one spectrum that the annex calls inaudible.",
+            "Different sounds at the two ears, of which the standard prints no example, are compared with the program that ISO publishes with the standard (Annex C)."
+          ],
+          "conventions": [
+            "Table 5 (sone to phon) is read on straight lines in phon over the logarithm of the loudness; ISO 532-3 in the same library reads its table with a cubic.",
+            "Results from before 4.1.0 differ by up to about 5 % for components that lie close together, and by more for a single low one-third-octave band (80 dB at 25 Hz alone read 21 % too loud). Single tones did not change."
           ]
         },
         {
@@ -892,7 +898,7 @@
         "iso-532-3-2023"
       ],
       "conventions": [
-        "**Sample rate.** The Cambridge programs and ISO 532-3 work at 32 kHz. Most implementations resample to it; phonometry runs at the native rate (a documented deviation), and the Swift & Gee code and the HAW tool expect 32 kHz input.",
+        "**Sample rate.** The Cambridge programs and ISO 532-3 work at 32 kHz. Most implementations resample to it; phonometry computes at the rate of the signal, and the Swift & Gee code and the HAW tool expect 32 kHz input.",
         "**Which output.** The models give instantaneous, short-term and long-term loudness; compare like with like."
       ],
       "edition_notes": {
@@ -977,14 +983,22 @@
           "functions": [
             "loudness_moore_glasberg_time"
           ],
+          "scope": "the same sound or a different one at each ear",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
+          "compared_with": [
+            "ISO 532-3 reference program (tv2018, Annex A)"
+          ],
+          "validation_scope": "Annex C and ISO's program; 1.4 phon off between table rows",
           "validation_details": [
-            "A documented deviation: the Annex B WAV-file cases are not reproduced, and Annex C values are used instead."
+            "Annex C: the tests check the steady tones of C.1 within 0.2 phon, and the three complexes of C.3 within 0.1 phon. The waveform files of Annex B are not used; two of its signals are checked with synthesized tones.",
+            "Compared with the program published with the standard: at the rows of Table 1, steady tones from 50 Hz to 10 kHz agree within 0.5 %. Between the rows, for which the standard gives no rule, a tone in the free field differs by up to +0.78 phon (7.1 kHz) and −1.40 phon (13.2 kHz), because the program interpolates differently."
           ],
           "conventions": [
-            "Documented deviation: it runs at the native sample rate instead of resampling to 32 kHz."
+            "It computes at the sample rate of the signal, where clause 5 of the standard has 32 kHz. A 60 dB tone from 63 Hz to 14 kHz is within 0.05 % at 44.1 kHz and 0.12 % at 48 kHz of the same tone at 32 kHz.",
+            "Table 1 (outer and middle ear) is read linearly in dB over frequency between its rows; the program published with the standard uses a cubic spline over the logarithm of frequency.",
+            "Results from before 4.1.0 read low tones too loud (at 90 dB by 22 % at 50 Hz and 48 % at 40 Hz) and changed with the sample rate. In 4.2.0 tones below 100 Hz changed again, by a few percent, and loudness levels in phon by up to 0.15 phon."
           ]
         },
         {
@@ -1301,13 +1315,17 @@
           "functions": [
             "loudness_ecma"
           ],
-          "scope": "mono only",
+          "scope": "mono or two channels, with each ear and the binaural value (since 4.1.0)",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
-          "validation_scope": "calibration signal only; outside the allowed adjustment",
+          "validation_scope": "calibration signal and two-ear ratio",
           "validation_details": [
-            "Checked at the calibration signal only, where it gives 0.9843 sone_HMS (−1.55 %)."
+            "Gives 0.9998 sone_HMS for the calibration signal (1 kHz, 40 dB), within the 0.25 % the standard allows.",
+            "With one silent channel it gives √0.5 of the value with the same sound in both (Formula 118)."
+          ],
+          "conventions": [
+            "Results from before 4.2.0 are too low for tones in quiet bands: by 4.6 % for a 1 kHz tone at 20 dB, 1.5 % at 40 dB and 0.2 % at 80 dB. The constant of Formula 29 was added in the wrong place."
           ]
         },
         {
@@ -1601,12 +1619,15 @@
             "sharpness_din",
             "sharpness_din_from_specific"
           ],
-          "scope": "also the informative Aures and von Bismarck variants",
+          "scope": "stationary; also the informative Aures and von Bismarck variants",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
           "validation_details": [
-            "Checked with the DIN 45692 reference signal and Tables A.2 and A.3."
+            "All 21 values of Table A.2 and all 20 of Table A.3 are within the tolerance of clause 6 (5 % or 0.05 acum). The reference signal gives 1 acum by construction, because the constant is derived from it."
+          ],
+          "conventions": [
+            "The Aures and von Bismarck variants use the factor 0.11 printed in Annex B, so the reference signal gives about 0.96 acum (Aures) and 1.02 acum (von Bismarck)."
           ]
         },
         {
@@ -2261,13 +2282,14 @@
           "functions": [
             "roughness_ecma"
           ],
-          "scope": "mono only; no entropy weighting",
+          "scope": "mono or two channels, with each ear and the binaural value (since 4.1.0); no entropy weighting",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
-          "validation_scope": "calibration signal only",
+          "validation_scope": "calibration signal and two-ear ratio",
           "validation_details": [
-            "Checked at the calibration signal only."
+            "Gives 0.9999 asper for the calibration signal (1 kHz modulated at 70 Hz, 60 dB overall).",
+            "With one silent channel it gives √0.5 of the value with the same sound in both (Formula 112)."
           ]
         },
         {
@@ -2480,6 +2502,10 @@
           "validation_details": [
             "Compared with the literature values in Table 1 of Osses et al. (2016): for amplitude-modulated 70 dB tones the Pearson correlation is about 0.98, within a factor of about 2.1 at every point. SQAT's `FluctuationStrength_Osses2016` was consulted as a numeric reference for the shape of the sweep.",
             "Validated for amplitude modulation only; a steady 1 kHz tone reads about 0.09 vacil."
+          ],
+          "conventions": [
+            "Differs from the paper, as its documentation says: 50 % overlap instead of 90 %, a Hann window, floors relative to the signal instead of the hearing threshold, and a modulation band-pass refitted to 2 to 10 Hz.",
+            "For amplitude-modulated broadband noise it reads high (5.5 vacil instead of 3.7 at 60 dB and 4 Hz); the documentation says to quote `fluctuation_strength_am_noise` there."
           ]
         },
         {
@@ -2669,13 +2695,22 @@
           "functions": [
             "fluctuation_strength_ecma"
           ],
-          "scope": "mono only",
+          "scope": "mono or two channels, with each ear and the binaural value (since 4.1.0)",
           "status": "available",
           "since": "3.3.0",
           "validation": "standard-data",
-          "validation_scope": "calibration signal only",
+          "compared_with": [
+            "pysqa-web"
+          ],
+          "validation_scope": "calibration and two-ear ratio; outside allowed adjustment",
           "validation_details": [
-            "Checked at the calibration signal only (0.993 vacil_HMS)."
+            "Gives 0.9958 vacil_HMS for the calibration signal of 12 s (0.42 % low, more than the 0.25 % the standard allows) and 0.993 for one of 5 s. The project's errata say that the printed constant does not reach 1.",
+            "PySQA Web's port gives the same value for the 12 s signal, within 0.00001, with three of its defaults set to follow the printed text.",
+            "With one silent channel it gives √0.5 of the value with the same sound in both (Formula 170)."
+          ],
+          "conventions": [
+            "The epsilon of Formula 158 is the machine epsilon, as printed. With 1e-12 in its place, as in sottek-hearing-model and PySQA Web, the calibration signal reads 0.2 % lower.",
+            "The step limit of Formula 152, printed without a unit, is read as a normalized modulation rate (about 0.3 Hz)."
           ],
           "note": "Misprints found in Clause 9 are listed in the project's errata."
         },
@@ -3013,7 +3048,7 @@
           "validation": "standard-data",
           "validation_scope": "calibration signal only",
           "validation_details": [
-            "Checked at the calibration signal only."
+            "Gives 0.9998 tu_HMS for the calibration signal (1 kHz, 40 dB); nothing else is checked against the standard."
           ]
         },
         {
@@ -3168,8 +3203,7 @@
           "reference": "ecma-418-1-ed3",
           "functions": [
             "tone_to_noise_ratio",
-            "prominence_ratio",
-            "assess_tones"
+            "prominence_ratio"
           ],
           "status": "available",
           "since": "3.1.0",
@@ -3392,10 +3426,13 @@
           "functions": [
             "tone_audibility",
             "analyze_spectrum",
+            "assess_tones",
             "audibility_from_levels",
             "mean_audibility",
-            "audibility_uncertainty"
+            "audibility_uncertainty",
+            "mean_audibility_uncertainty"
           ],
+          "scope": "from a narrow-band spectrum or levels read from one",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
@@ -3403,10 +3440,14 @@
             "DIN 45681 Annex J reference program"
           ],
           "validation_details": [
-            "Reproduces the Annex E worked example.",
+            "Reproduces the Annex E worked example, except two printed results that do not follow from the formulas: the mean audibility (printed 6.96 dB, 6.98 dB by Formula 20) and one uncertainty (2.79 and 2.80 dB).",
             "Parts are checked against DIN 45681:2005 and its Annex J reference program."
           ],
-          "note": "Follows the 2016 PAS, not the 2022 TS. Does not apply the A-weighting required by clause 5.3.2. DIN 45681 itself is not implemented."
+          "conventions": [
+            "The caller applies the A-weighting that clause 5.3.2 requires.",
+            "The edge steepness of a tone (clause 5.3.4) is tested as DIN 45681:2005 prints it, not as the PAS does."
+          ],
+          "note": "Follows the 2016 PAS, not the 2022 TS. DIN 45681 itself is not implemented."
         }
       ]
     },
@@ -3480,16 +3521,35 @@
         {
           "project": "phonometry",
           "reference": "iso-1996-2-2017",
-          "scope": "Annex K survey method and Table J.1; in the phonometry.environment namespace",
+          "functions": [
+            "assess_tonal_survey",
+            "tonal_adjustment_from_mean_audibility"
+          ],
+          "scope": "Annex K survey method, and Table J.1 from a given mean audibility; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.1.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "Tests check the level differences of Annex K and the steps of Table J.1 with made-up values; no worked example of the standard is used."
+          ],
+          "note": "The mean audibility of the engineering method (Annex J) comes from the functions listed for ISO/PAS 20065:2016. `assess_tonal_survey` was called `tonal_seeking_survey` before 4.0.0."
         },
         {
           "project": "phonometry",
           "reference": "iso-1996-2-2007",
-          "scope": "Annex C; in the phonometry.environment namespace",
+          "functions": [
+            "tonal_audibility",
+            "tonal_adjustment",
+            "assess_tonal_audibility",
+            "critical_bandwidth"
+          ],
+          "scope": "Annex C, from given levels of the tone and of the masking noise; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.1.0",
+          "validation": "standard-data",
+          "validation_details": [
+            "Tests check the worked examples of Annex C.5 from their printed levels: the audibility of examples 1, 2 and 4 within 0.05 dB, that of example 3 within 0.7 dB (the formula gives about 11.2 dB, the example prints 10.6)."
+          ]
         },
         {
           "project": "python-acoustics",
@@ -3551,8 +3611,14 @@
           "functions": [
             "wind_turbine_tonality"
           ],
+          "scope": "from one narrow-band spectrum; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.1.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "Tests compare two synthetic spectra with tones near 500 Hz with values worked out by hand from the formulas (tonal audibility 16.38 and 17.07 dB); no worked example of the standard is used."
+          ],
+          "note": "Follows Amendment 1 (2018), by which the lines of a tone need not be adjacent. Averaging over the spectra of a wind-speed bin is left to the caller."
         }
       ]
     },
@@ -3594,16 +3660,34 @@
         {
           "project": "phonometry",
           "reference": "iso-pas-1996-3-2022",
-          "scope": "in the phonometry.environment namespace",
+          "functions": [
+            "impulsive_sound_adjustment",
+            "detect_onsets",
+            "sound_pressure_level_history"
+          ],
+          "scope": "from a calibrated signal; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.3.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "Tests compare a straight level ramp (30 dB in 0.3 s) with values worked out by hand (P = 8.95, KI = 7.12 dB) and check a steady sound, the merging of onsets and the categories of Clause 7."
+          ]
         },
         {
           "project": "phonometry",
           "reference": "nt-acou-112-2002",
-          "scope": "in the phonometry.environment namespace",
+          "functions": [
+            "predicted_prominence",
+            "impulse_adjustment",
+            "impulse_prominence"
+          ],
+          "scope": "from given onset rates and level differences; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.1.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "Tests compare with values worked out by hand from Formulae 1 and 2 (P = 11.95 at 1000 dB/s and 30 dB; KI = 9.0 dB at P = 10) and check the limits below which no adjustment is made."
+          ]
         }
       ]
     },
@@ -3787,9 +3871,12 @@
           "since": "3.1.0",
           "validation": "self-tests",
           "validation_details": [
-            "Tests compare one set of inputs (N5 = 30 sone, S = 2.0 acum, F = 0.5 vacil, R = 0.3 asper) with the value worked out by hand from Eqs. 16.2–16.4 (37.0478, within 0.001) and check the terms of the formula; no published example is used."
+            "Tests compare one set of inputs (N5 = 30 sone, S = 2.0 acum, F = 0.5 vacil, R = 0.3 asper) with the value worked out by hand from Eqs. 16.2–16.4 (37.0477, within 0.001) and check the terms of the formula; no published example is used."
           ],
-          "note": "Follows Eqs. 16.2–16.4 of Fastl & Zwicker (2007), the textbook form of Widmann's model."
+          "conventions": [
+            "From a signal it combines N5 of ISO 532-1, sharpness of DIN 45692 at the loudness maximum, the 90th percentile of ECMA-418-2 roughness and the median fluctuation strength of Osses et al. (2016), which is always that in the free field. The documentation calls the result an engineering estimate, because the model was calibrated with Zwicker's own metrics."
+          ],
+          "note": "Follows Eqs. 16.2–16.4 of the 3rd edition of the book (Fastl & Zwicker 2007), the textbook form of Widmann's model; the list files the model under the 2nd edition (1999)."
         },
         {
           "project": "pysqa-web",
@@ -4075,11 +4162,20 @@
         {
           "project": "phonometry",
           "reference": "icao-annex-16-vol-1",
-          "scope": "PNL, PNLT and EPNL, in the phonometry.aircraft namespace",
+          "functions": [
+            "perceived_noisiness",
+            "perceived_noise_level",
+            "tone_correction",
+            "epnl_from_pnlt",
+            "effective_perceived_noise_level"
+          ],
+          "scope": "PNL, PNLT and EPNL for aeroplanes and helicopters; phonometry.aircraft",
           "status": "available",
+          "since": "3.1.0",
           "validation": "standard-data",
           "validation_details": [
-            "Tested with the EPNL example of ICAO Doc 9501 (Environmental Technical Manual)."
+            "From the PNLT values of the example in ICAO Doc 9501 (Environmental Technical Manual, Table 4-4) it gives the printed EPNL of 92.619 EPNdB, tested within 0.01 dB.",
+            "The tone correction is checked with Table 3-7 of the same manual (2.0 dB at 2500 Hz) and with every step of the example in ISO 3891:1978 Annex C."
           ]
         },
         {
@@ -7212,18 +7308,23 @@
       "id": "phonometry",
       "name": "phonometry",
       "repository": "https://github.com/jmrplens/phonometry",
-      "docs": "https://jmrplens.github.io/phonometry/",
+      "docs": "https://phonometry.dev/",
       "languages": [
         "Python"
       ],
       "kind": "library",
-      "language_note": "Pure Python; needs only NumPy and SciPy.",
+      "language_note": "Pure Python; needs Python 3.12 or newer, NumPy and SciPy. Since 4.0.0 a function is imported from the package of its domain (`from phonometry import psychoacoustics`), no longer from `phonometry` itself.",
       "standing": "newly-released",
       "standing_note": "Its psychoacoustics module was first released in July 2026 (version 3.1.0).",
-      "license": "MIT",
+      "license": "MIT AND LicenseRef-EASA-ANP",
+      "license_note": "The code is MIT. The tables of the aircraft noise and performance (ANP) database of EASA and EUROCONTROL that come with it are under EASA's own terms; none of the functions listed here uses them.",
       "packages": [
         {
           "registry": "pypi",
+          "name": "phonometry"
+        },
+        {
+          "registry": "conda-forge",
           "name": "phonometry"
         }
       ],
@@ -7231,21 +7332,32 @@
       "maintainers": [
         "José M. Requena Plens"
       ],
-      "summary": "Python acoustics library (formerly PyOctaveBand) that added a large psychoacoustics module in July 2026: ISO 532-1, -2 and -3 loudness, ECMA-418-2:2025 loudness, tonality, roughness and fluctuation strength (monaural), DIN 45692 sharpness, Osses fluctuation strength, ECMA-418-1:2024 TNR/PR, tonal audibility, impulsiveness, EPNL and ISO 226:2023. Only NumPy and SciPy are required.",
+      "summary": "Python acoustics library (formerly PyOctaveBand) that added a large psychoacoustics module in July 2026: ISO 532-1, -2 and -3 loudness, ECMA-418-2:2025 loudness, tonality, roughness and fluctuation strength, DIN 45692 sharpness, Osses fluctuation strength, ECMA-418-1:2024 TNR/PR, tonal audibility, impulsiveness, EPNL and ISO 226:2023. Only NumPy and SciPy are required.",
       "ai_assistance": "disclosed",
-      "ai_note": "The draft paper (`paper/paper.md`) has an AI usage disclosure: language models drafted code, tests and documentation from the author's clause-by-clause readings, under the author's direction and review. 34 commits from July 2026 contain Claude Code session links.",
+      "ai_note": "The paper submitted to JOSS (`paper/paper.md`) has an AI usage disclosure: language models drafted code, tests and documentation from the author's clause-by-clause readings, under the author's direction and review. 34 commits from July 2026 contain Claude Code session links.",
       "notes": [
-        "Renamed from PyOctaveBand (octave-band filtering) at 3.0.0 on 2026-07-06; the psychoacoustics module arrived in 3.1.0 on 2026-07-13. 873 of its 905 commits are from 2026.",
-        "The README reports 1793 of 1793 conformance checks passing across 519 standards, generated by the project's own CI ([CONFORMANCE.md](https://github.com/jmrplens/phonometry/blob/main/docs/CONFORMANCE.md)).",
-        "Keeps a public errata list of misprints found in standards, including ECMA-418-1:2024 and ECMA-418-2:2025 ([ERRATA.md](https://github.com/jmrplens/phonometry/blob/main/docs/ERRATA.md)).",
-        "A JOSS-format paper draft exists in the repository; no published paper yet. Version 4.0 (release candidate since 2026-09-10) moves modules.",
-        "Not implemented: Daniel & Weber roughness, Aures tonality, More and Di annoyance, and binaural combination for ECMA-418-2."
+        "Renamed from PyOctaveBand (octave-band filtering) at 3.0.0 on 2026-07-06; the psychoacoustics module arrived in 3.1.0 on 2026-07-13. All but 32 of its commits are from 2026; the other 32 are from 2020 to 2023.",
+        "The README reports 2037 conformance checks in 113 domains, all passing. The project's own script writes the report ([CONFORMANCE.md](https://github.com/jmrplens/phonometry/blob/main/docs/CONFORMANCE.md)), and its CI rejects a change whose report is out of date.",
+        "Keeps a public list of errata in standards, textbooks and papers, with 386 entries ([ERRATA.md](https://github.com/jmrplens/phonometry/blob/main/docs/ERRATA.md)), among them ECMA-418-1:2024, ECMA-418-2:2025, the three parts of ISO 532, ISO/PAS 20065:2016 and Osses et al. (2016).",
+        "The paper was submitted to JOSS and has been in pre-review since 2026-08-11 ([#11116](https://github.com/openjournals/joss-reviews/issues/11116)); it is not reviewed or published yet.",
+        "Not implemented: Daniel & Weber roughness, Aures tonality, More and Di annoyance.",
+        "Since 4.0.0 `phonometry.environment.binaural_indicators` gives the indicators of ISO/TS 12913-3:2019 Annex D for each ear of a two-channel recording, computed with the loudness, tonality, roughness and fluctuation strength listed here."
       ],
       "caveats": [
         "Very new (psychoacoustics module first released in July 2026) and not yet seen to be widely used in the community; no independent verification has been published.",
         "Single maintainer; all validation comes from the project's own tests.",
-        "The ECMA-418-2 checks only use the calibration signals, and no comparison with another implementation is reported. Its loudness reads 0.984 sone_HMS at the calibration point, which its own documentation says is outside the adjustment the standard allows.",
-        "Requires Python 3.13 or newer."
+        "For ECMA-418-2 loudness, tonality and roughness the project reports no comparison with another implementation."
+      ],
+      "conventions": [
+        {
+          "text": "The calibration constants of ECMA-418-2 are used as the standard prints them; the adjustment of up to 0.25 % that it allows is not made.",
+          "metrics": [
+            "loudness-ecma-418-2",
+            "tonality-ecma-418-2",
+            "roughness-ecma-418-2",
+            "fluctuation-strength-ecma-418-2"
+          ]
+        }
       ],
       "implements": [
         {
@@ -7263,7 +7375,8 @@
             "ISO 532-1 Annex A reference program"
           ],
           "validation_details": [
-            "Annex B test signals are used in the tests."
+            "The tests check all 25 test signals of Annex B. Signals 10 to 25 are ISO's own files: their Nmax is within 0.1 % of ISO's results, and the N5 of the twelve technical signals (14 to 25) within 6 %. Signal 1 is computed from its band levels, and signals 2 to 9 are synthesized again.",
+            "The N5 of the tone pulses (signals 10 to 13) is not checked, because the project cannot derive ISO's values from ISO's own loudness traces."
           ]
         },
         {
@@ -7274,12 +7387,17 @@
             "loudness_moore_glasberg_from_spectrum",
             "loudness_moore_glasberg_from_third_octave"
           ],
-          "scope": "with binaural inhibition",
+          "scope": "with binaural inhibition; the same sound or a different one at each ear",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
           "validation_details": [
-            "The documentation says it reproduces the Annex B tone and broadband cases to within a percent or two."
+            "The documentation says it reproduces the tones, noises, complexes and one-third-octave spectra of Annex B to within one unit of the last printed digit, except the one spectrum that the annex calls inaudible.",
+            "Different sounds at the two ears, of which the standard prints no example, are compared with the program that ISO publishes with the standard (Annex C)."
+          ],
+          "conventions": [
+            "Table 5 (sone to phon) is read on straight lines in phon over the logarithm of the loudness; ISO 532-3 in the same library reads its table with a cubic.",
+            "Results from before 4.1.0 differ by up to about 5 % for components that lie close together, and by more for a single low one-third-octave band (80 dB at 25 Hz alone read 21 % too loud). Single tones did not change."
           ]
         },
         {
@@ -7288,14 +7406,22 @@
           "functions": [
             "loudness_moore_glasberg_time"
           ],
+          "scope": "the same sound or a different one at each ear",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
+          "compared_with": [
+            "ISO 532-3 reference program (tv2018, Annex A)"
+          ],
+          "validation_scope": "Annex C and ISO's program; 1.4 phon off between table rows",
           "validation_details": [
-            "A documented deviation: the Annex B WAV-file cases are not reproduced, and Annex C values are used instead."
+            "Annex C: the tests check the steady tones of C.1 within 0.2 phon, and the three complexes of C.3 within 0.1 phon. The waveform files of Annex B are not used; two of its signals are checked with synthesized tones.",
+            "Compared with the program published with the standard: at the rows of Table 1, steady tones from 50 Hz to 10 kHz agree within 0.5 %. Between the rows, for which the standard gives no rule, a tone in the free field differs by up to +0.78 phon (7.1 kHz) and −1.40 phon (13.2 kHz), because the program interpolates differently."
           ],
           "conventions": [
-            "Documented deviation: it runs at the native sample rate instead of resampling to 32 kHz."
+            "It computes at the sample rate of the signal, where clause 5 of the standard has 32 kHz. A 60 dB tone from 63 Hz to 14 kHz is within 0.05 % at 44.1 kHz and 0.12 % at 48 kHz of the same tone at 32 kHz.",
+            "Table 1 (outer and middle ear) is read linearly in dB over frequency between its rows; the program published with the standard uses a cubic spline over the logarithm of frequency.",
+            "Results from before 4.1.0 read low tones too loud (at 90 dB by 22 % at 50 Hz and 48 % at 40 Hz) and changed with the sample rate. In 4.2.0 tones below 100 Hz changed again, by a few percent, and loudness levels in phon by up to 0.15 phon."
           ]
         },
         {
@@ -7304,13 +7430,17 @@
           "functions": [
             "loudness_ecma"
           ],
-          "scope": "mono only",
+          "scope": "mono or two channels, with each ear and the binaural value (since 4.1.0)",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
-          "validation_scope": "calibration signal only; outside the allowed adjustment",
+          "validation_scope": "calibration signal and two-ear ratio",
           "validation_details": [
-            "Checked at the calibration signal only, where it gives 0.9843 sone_HMS (−1.55 %)."
+            "Gives 0.9998 sone_HMS for the calibration signal (1 kHz, 40 dB), within the 0.25 % the standard allows.",
+            "With one silent channel it gives √0.5 of the value with the same sound in both (Formula 118)."
+          ],
+          "conventions": [
+            "Results from before 4.2.0 are too low for tones in quiet bands: by 4.6 % for a 1 kHz tone at 20 dB, 1.5 % at 40 dB and 0.2 % at 80 dB. The constant of Formula 29 was added in the wrong place."
           ]
         },
         {
@@ -7325,7 +7455,7 @@
           "validation": "standard-data",
           "validation_scope": "calibration signal only",
           "validation_details": [
-            "Checked at the calibration signal only."
+            "Gives 0.9998 tu_HMS for the calibration signal (1 kHz, 40 dB); nothing else is checked against the standard."
           ]
         },
         {
@@ -7334,13 +7464,14 @@
           "functions": [
             "roughness_ecma"
           ],
-          "scope": "mono only; no entropy weighting",
+          "scope": "mono or two channels, with each ear and the binaural value (since 4.1.0); no entropy weighting",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
-          "validation_scope": "calibration signal only",
+          "validation_scope": "calibration signal and two-ear ratio",
           "validation_details": [
-            "Checked at the calibration signal only."
+            "Gives 0.9999 asper for the calibration signal (1 kHz modulated at 70 Hz, 60 dB overall).",
+            "With one silent channel it gives √0.5 of the value with the same sound in both (Formula 112)."
           ]
         },
         {
@@ -7349,13 +7480,22 @@
           "functions": [
             "fluctuation_strength_ecma"
           ],
-          "scope": "mono only",
+          "scope": "mono or two channels, with each ear and the binaural value (since 4.1.0)",
           "status": "available",
           "since": "3.3.0",
           "validation": "standard-data",
-          "validation_scope": "calibration signal only",
+          "compared_with": [
+            "pysqa-web"
+          ],
+          "validation_scope": "calibration and two-ear ratio; outside allowed adjustment",
           "validation_details": [
-            "Checked at the calibration signal only (0.993 vacil_HMS)."
+            "Gives 0.9958 vacil_HMS for the calibration signal of 12 s (0.42 % low, more than the 0.25 % the standard allows) and 0.993 for one of 5 s. The project's errata say that the printed constant does not reach 1.",
+            "PySQA Web's port gives the same value for the 12 s signal, within 0.00001, with three of its defaults set to follow the printed text.",
+            "With one silent channel it gives √0.5 of the value with the same sound in both (Formula 170)."
+          ],
+          "conventions": [
+            "The epsilon of Formula 158 is the machine epsilon, as printed. With 1e-12 in its place, as in sottek-hearing-model and PySQA Web, the calibration signal reads 0.2 % lower.",
+            "The step limit of Formula 152, printed without a unit, is read as a normalized modulation rate (about 0.3 Hz)."
           ],
           "note": "Misprints found in Clause 9 are listed in the project's errata."
         },
@@ -7366,12 +7506,15 @@
             "sharpness_din",
             "sharpness_din_from_specific"
           ],
-          "scope": "also the informative Aures and von Bismarck variants",
+          "scope": "stationary; also the informative Aures and von Bismarck variants",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
           "validation_details": [
-            "Checked with the DIN 45692 reference signal and Tables A.2 and A.3."
+            "All 21 values of Table A.2 and all 20 of Table A.3 are within the tolerance of clause 6 (5 % or 0.05 acum). The reference signal gives 1 acum by construction, because the constant is derived from it."
+          ],
+          "conventions": [
+            "The Aures and von Bismarck variants use the factor 0.11 printed in Annex B, so the reference signal gives about 0.96 acum (Aures) and 1.02 acum (von Bismarck)."
           ]
         },
         {
@@ -7389,6 +7532,10 @@
           "validation_details": [
             "Compared with the literature values in Table 1 of Osses et al. (2016): for amplitude-modulated 70 dB tones the Pearson correlation is about 0.98, within a factor of about 2.1 at every point. SQAT's `FluctuationStrength_Osses2016` was consulted as a numeric reference for the shape of the sweep.",
             "Validated for amplitude modulation only; a steady 1 kHz tone reads about 0.09 vacil."
+          ],
+          "conventions": [
+            "Differs from the paper, as its documentation says: 50 % overlap instead of 90 %, a Hann window, floors relative to the signal instead of the hearing threshold, and a modulation band-pass refitted to 2 to 10 Hz.",
+            "For amplitude-modulated broadband noise it reads high (5.5 vacil instead of 3.7 at 60 dB and 4 Hz); the documentation says to quote `fluctuation_strength_am_noise` there."
           ]
         },
         {
@@ -7416,17 +7563,19 @@
           "since": "3.1.0",
           "validation": "self-tests",
           "validation_details": [
-            "Tests compare one set of inputs (N5 = 30 sone, S = 2.0 acum, F = 0.5 vacil, R = 0.3 asper) with the value worked out by hand from Eqs. 16.2–16.4 (37.0478, within 0.001) and check the terms of the formula; no published example is used."
+            "Tests compare one set of inputs (N5 = 30 sone, S = 2.0 acum, F = 0.5 vacil, R = 0.3 asper) with the value worked out by hand from Eqs. 16.2–16.4 (37.0477, within 0.001) and check the terms of the formula; no published example is used."
           ],
-          "note": "Follows Eqs. 16.2–16.4 of Fastl & Zwicker (2007), the textbook form of Widmann's model."
+          "conventions": [
+            "From a signal it combines N5 of ISO 532-1, sharpness of DIN 45692 at the loudness maximum, the 90th percentile of ECMA-418-2 roughness and the median fluctuation strength of Osses et al. (2016), which is always that in the free field. The documentation calls the result an engineering estimate, because the model was calibrated with Zwicker's own metrics."
+          ],
+          "note": "Follows Eqs. 16.2–16.4 of the 3rd edition of the book (Fastl & Zwicker 2007), the textbook form of Widmann's model; the list files the model under the 2nd edition (1999)."
         },
         {
           "metric": "tone-to-noise-prominence-ratio",
           "reference": "ecma-418-1-ed3",
           "functions": [
             "tone_to_noise_ratio",
-            "prominence_ratio",
-            "assess_tones"
+            "prominence_ratio"
           ],
           "status": "available",
           "since": "3.1.0",
@@ -7444,10 +7593,13 @@
           "functions": [
             "tone_audibility",
             "analyze_spectrum",
+            "assess_tones",
             "audibility_from_levels",
             "mean_audibility",
-            "audibility_uncertainty"
+            "audibility_uncertainty",
+            "mean_audibility_uncertainty"
           ],
+          "scope": "from a narrow-band spectrum or levels read from one",
           "status": "available",
           "since": "3.1.0",
           "validation": "standard-data",
@@ -7455,10 +7607,14 @@
             "DIN 45681 Annex J reference program"
           ],
           "validation_details": [
-            "Reproduces the Annex E worked example.",
+            "Reproduces the Annex E worked example, except two printed results that do not follow from the formulas: the mean audibility (printed 6.96 dB, 6.98 dB by Formula 20) and one uncertainty (2.79 and 2.80 dB).",
             "Parts are checked against DIN 45681:2005 and its Annex J reference program."
           ],
-          "note": "Follows the 2016 PAS, not the 2022 TS. Does not apply the A-weighting required by clause 5.3.2. DIN 45681 itself is not implemented."
+          "conventions": [
+            "The caller applies the A-weighting that clause 5.3.2 requires.",
+            "The edge steepness of a tone (clause 5.3.4) is tested as DIN 45681:2005 prints it, not as the PAS does."
+          ],
+          "note": "Follows the 2016 PAS, not the 2022 TS. DIN 45681 itself is not implemented."
         },
         {
           "metric": "equal-loudness-contours",
@@ -7479,16 +7635,35 @@
         {
           "metric": "tonal-audibility-iso-1996-2",
           "reference": "iso-1996-2-2007",
-          "scope": "Annex C; in the phonometry.environment namespace",
+          "functions": [
+            "tonal_audibility",
+            "tonal_adjustment",
+            "assess_tonal_audibility",
+            "critical_bandwidth"
+          ],
+          "scope": "Annex C, from given levels of the tone and of the masking noise; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.1.0",
+          "validation": "standard-data",
+          "validation_details": [
+            "Tests check the worked examples of Annex C.5 from their printed levels: the audibility of examples 1, 2 and 4 within 0.05 dB, that of example 3 within 0.7 dB (the formula gives about 11.2 dB, the example prints 10.6)."
+          ]
         },
         {
           "metric": "tonal-audibility-iso-1996-2",
           "reference": "iso-1996-2-2017",
-          "scope": "Annex K survey method and Table J.1; in the phonometry.environment namespace",
+          "functions": [
+            "assess_tonal_survey",
+            "tonal_adjustment_from_mean_audibility"
+          ],
+          "scope": "Annex K survey method, and Table J.1 from a given mean audibility; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.1.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "Tests check the level differences of Annex K and the steps of Table J.1 with made-up values; no worked example of the standard is used."
+          ],
+          "note": "The mean audibility of the engineering method (Annex J) comes from the functions listed for ISO/PAS 20065:2016. `assess_tonal_survey` was called `tonal_seeking_survey` before 4.0.0."
         },
         {
           "metric": "tonal-audibility-iec-61400-11",
@@ -7496,31 +7671,64 @@
           "functions": [
             "wind_turbine_tonality"
           ],
+          "scope": "from one narrow-band spectrum; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.1.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "Tests compare two synthetic spectra with tones near 500 Hz with values worked out by hand from the formulas (tonal audibility 16.38 and 17.07 dB); no worked example of the standard is used."
+          ],
+          "note": "Follows Amendment 1 (2018), by which the lines of a tone need not be adjacent. Averaging over the spectra of a wind-speed bin is left to the caller."
         },
         {
           "metric": "impulsiveness",
           "reference": "nt-acou-112-2002",
-          "scope": "in the phonometry.environment namespace",
+          "functions": [
+            "predicted_prominence",
+            "impulse_adjustment",
+            "impulse_prominence"
+          ],
+          "scope": "from given onset rates and level differences; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.1.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "Tests compare with values worked out by hand from Formulae 1 and 2 (P = 11.95 at 1000 dB/s and 30 dB; KI = 9.0 dB at P = 10) and check the limits below which no adjustment is made."
+          ]
         },
         {
           "metric": "impulsiveness",
           "reference": "iso-pas-1996-3-2022",
-          "scope": "in the phonometry.environment namespace",
+          "functions": [
+            "impulsive_sound_adjustment",
+            "detect_onsets",
+            "sound_pressure_level_history"
+          ],
+          "scope": "from a calibrated signal; phonometry.environment",
           "status": "available",
-          "validation": "not-stated"
+          "since": "3.3.0",
+          "validation": "self-tests",
+          "validation_details": [
+            "Tests compare a straight level ramp (30 dB in 0.3 s) with values worked out by hand (P = 8.95, KI = 7.12 dB) and check a steady sound, the merging of onsets and the categories of Clause 7."
+          ]
         },
         {
           "metric": "epnl",
           "reference": "icao-annex-16-vol-1",
-          "scope": "PNL, PNLT and EPNL, in the phonometry.aircraft namespace",
+          "functions": [
+            "perceived_noisiness",
+            "perceived_noise_level",
+            "tone_correction",
+            "epnl_from_pnlt",
+            "effective_perceived_noise_level"
+          ],
+          "scope": "PNL, PNLT and EPNL for aeroplanes and helicopters; phonometry.aircraft",
           "status": "available",
+          "since": "3.1.0",
           "validation": "standard-data",
           "validation_details": [
-            "Tested with the EPNL example of ICAO Doc 9501 (Environmental Technical Manual)."
+            "From the PNLT values of the example in ICAO Doc 9501 (Environmental Technical Manual, Table 4-4) it gives the printed EPNL of 92.619 EPNdB, tested within 0.01 dB.",
+            "The tone correction is checked with Table 3-7 of the same manual (2.0 dB at 2500 Hz) and with every step of the example in ISO 3891:1978 Annex C."
           ]
         }
       ],
@@ -7538,16 +7746,30 @@
         "https://github.com/jmrplens/phonometry/blob/main/tests/psychoacoustics/loudness/test_contours.py",
         "https://github.com/jmrplens/phonometry/blob/main/CITATION.cff",
         "https://github.com/jmrplens/phonometry/blob/main/paper/paper.md",
-        "https://jmrplens.github.io/phonometry/",
+        "https://phonometry.dev/",
+        "https://phonometry.dev/perception/psychoacoustics/advanced-loudness/",
+        "https://phonometry.dev/perception/psychoacoustics/sound-quality/",
+        "https://phonometry.dev/perception/psychoacoustics/psychoacoustic-annoyance/",
         "https://pypi.org/project/phonometry/",
+        "https://anaconda.org/conda-forge/phonometry",
+        "https://github.com/openjournals/joss-reviews/issues/11116",
+        "https://github.com/jmrplens/phonometry/blob/main/tests/psychoacoustics/loudness/test_zwicker.py",
+        "https://github.com/jmrplens/phonometry/blob/main/tests/psychoacoustics/loudness/test_moore_glasberg.py",
+        "https://github.com/jmrplens/phonometry/blob/main/tests/psychoacoustics/loudness/test_moore_glasberg_time.py",
+        "https://github.com/jmrplens/phonometry/blob/main/tests/psychoacoustics/quality/test_sharpness.py",
+        "https://github.com/jmrplens/phonometry/blob/main/tests/environment/assessment/test_measurement.py",
+        "https://github.com/jmrplens/phonometry/blob/main/tests/environment/assessment/test_impulse_prominence.py",
+        "https://github.com/jmrplens/phonometry/blob/main/tests/environment/assessment/test_impulsive_sound.py",
+        "https://github.com/jmrplens/phonometry/blob/main/tests/environment/sources/test_wind_turbine.py",
+        "https://github.com/jmrplens/phonometry/blob/main/tests/aircraft/test_certification.py",
         "https://github.com/jmrplens/phonometry/blob/main/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py"
       ],
-      "checked": "2026-11-01",
+      "checked": "2026-12-30",
       "url": "https://zhenxianli.github.io/LISQM/projects/phonometry.html",
-      "last_commit": "2026-12-15",
+      "last_commit": "2026-12-30",
       "latest_release": {
-        "version": "v4.1.0",
-        "date": "2026-12-12",
+        "version": "v4.2.0",
+        "date": "2026-12-29",
         "source": "GitHub release"
       },
       "prerelease": null,
@@ -10259,6 +10481,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2026-12-30",
+      "title": "Version 0.7.6: phonometry 4.2.0",
+      "body": "The author of phonometry sent [corrections of its entry](https://github.com/ZhenxianLi/LISQM/issues/9), checked by\nLISQM against the source of version 4.2.0. The [entry](https://zhenxianli.github.io/LISQM/projects/phonometry.html)\nnow says:\n\n- since version 4.1.0 the loudness of ISO 532-2 and the loudness, roughness and fluctuation strength of ECMA-418-2\n  take a different sound at each ear;\n- which functions implement ISO 1996-2, IEC 61400-11, NT ACOU 112, ISO/PAS 1996-3 and EPNL, and how they were checked;\n- which results changed with versions 4.1.0 and 4.2.0, and what to know before comparing its numbers;\n- it needs Python 3.12 or newer, and is on conda-forge too.\n\nLISQM ran version 4.2.0 on all its sound samples. The\n[ECMA-418-2 loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) of phonometry 4.1.0 was\ntoo low for tones, by up to 4.6 %, because a small constant was added in the wrong place; 4.2.0 agrees with\nsottek-hearing-model within 0.03 %.\n"
+    },
     {
       "date": "2026-12-29",
       "title": "Version 0.7.5: zwickerloudness in the validation",

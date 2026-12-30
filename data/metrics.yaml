@@ -128,8 +128,7 @@ metrics:
     conventions:
       - >-
         **Sample rate.** The Cambridge programs and ISO 532-3 work at 32 kHz. Most implementations resample to it;
-        phonometry runs at the native rate (a documented deviation), and the Swift & Gee code and the HAW tool expect
-        32 kHz input.
+        phonometry computes at the rate of the signal, and the Swift & Gee code and the HAW tool expect 32 kHz input.
       - >-
         **Which output.** The models give instantaneous, short-term and long-term loudness; compare like with like.
     edition_notes:

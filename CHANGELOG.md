@@ -2,6 +2,23 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-30: Version 0.7.6: phonometry 4.2.0
+
+The author of phonometry sent [corrections of its entry](https://github.com/ZhenxianLi/LISQM/issues/9), checked by
+LISQM against the source of version 4.2.0. The [entry](https://zhenxianli.github.io/LISQM/projects/phonometry.html)
+now says:
+
+- since version 4.1.0 the loudness of ISO 532-2 and the loudness, roughness and fluctuation strength of ECMA-418-2
+  take a different sound at each ear;
+- which functions implement ISO 1996-2, IEC 61400-11, NT ACOU 112, ISO/PAS 1996-3 and EPNL, and how they were checked;
+- which results changed with versions 4.1.0 and 4.2.0, and what to know before comparing its numbers;
+- it needs Python 3.12 or newer, and is on conda-forge too.
+
+LISQM ran version 4.2.0 on all its sound samples. The
+[ECMA-418-2 loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) of phonometry 4.1.0 was
+too low for tones, by up to 4.6 %, because a small constant was added in the wrong place; 4.2.0 agrees with
+sottek-hearing-model within 0.03 %.
+
 ## 2026-12-29: Version 0.7.5: zwickerloudness in the validation
 
 LISQM ran zwickerloudness, a program in C from 2011, on 200 of its sound samples. It is the only implementation of
