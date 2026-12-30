@@ -259,9 +259,10 @@ metrics:
         SoundPalette v0.8.0 takes the sharpness from the mean over time of its time-varying specific loudness, not from
         its stationary function ([`psycho.cpp`](https://github.com/onyx-prismantium/soundpalette/blob/470027b98c200d12b969759cae686b7a4bcb68df/core/src/psycho/psycho.cpp#L48-L55)).
       - >-
-        MoSQITo 1.2.1 and Mosqito.NET divide by the total loudness of the loudness calculation
+        MoSQITo 1.2.1, Mosqito.NET and soneflow 0.6.0 divide by the total loudness of the loudness calculation
         ([MoSQITo](https://github.com/Eomys/MoSQITo/blob/v1.2.1/mosqito/sq_metrics/sharpness/sharpness_din/sharpness_din_from_loudness.py#L140),
-        [Mosqito.NET](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Sharpness/SharpnessDin.cs#L136)),
+        [Mosqito.NET](https://github.com/onur-akaydin/Mosqito.NET/blob/28e1ac8d1ae199ed2df34fa76ddd63342b5c4674/Mosqito.NET/SqMetrics/Sharpness/SharpnessDin.cs#L136),
+        [soneflow](https://github.com/cclin99/soneflow-rs/blob/2c9c9f9bbb2c06f55ff0624bcf4cbcea18823587/soneflow/src/core/sharpness.rs#L26-L36)),
         SQAT v2.0, pySQAT, MetaSona 0.2.2, phonometry 4.2.0, SoundPalette v0.8.0 and PsychoacousticMetrics.jl 0.5.0 by
         the sum of the specific loudness over its steps of 0.1 Bark. The documentation of PsychoacousticMetrics.jl says
         that the two differ by about 1 %

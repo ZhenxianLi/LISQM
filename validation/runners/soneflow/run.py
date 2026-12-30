@@ -11,12 +11,15 @@ from importlib import metadata
 
 import numpy as np
 
-from soneflow import loudness_zwst, loudness_zwtv
+from soneflow import loudness_zwst, loudness_zwtv, sharpness_din_st
 
 CALLS = {
     "loudness-zwicker": {
         "N": lambda x, fs, field: loudness_zwst(x, fs, field_type=field)[0],
         "N_t": lambda x, fs, field: loudness_zwtv(x, fs, field_type=field)[0],
+    },
+    "sharpness": {
+        "S": lambda x, fs, field: sharpness_din_st(x, fs, field_type=field),
     },
 }
 

@@ -32,6 +32,7 @@ metrics:
     calls:
       N: loudness_zwst(signal, fs, field_type=field)[0]
       N_t: loudness_zwtv(signal, fs, field_type=field)[0]
-notes:
-  - Version 0.6.0 also computes DIN 45692 sharpness, which the list does not record yet; it is run once the list
-    has the row.
+  sharpness:
+    reference: din-45692-2009
+    calls:
+      S: sharpness_din_st(signal, fs, field_type=field)
