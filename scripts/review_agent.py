@@ -40,12 +40,13 @@ from pathlib import Path
 from typing import Any
 
 import review_guard
-from _common import REPO_ROOT, log
+from _common import FOR_A_PERSON, REPO_ROOT, WHOLE_ENTRY, log
 
 MODEL = "claude-opus-5-5"
 EFFORT = "high"
 MAX_TOKENS = 32000
 MAX_TURNS = 40
+WHOLE_ENTRY_TURNS = 70  # an entry with many rows takes more reading
 AUDIENCE = "https://api.anthropic.com"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 # claude-opus-5-5 per million tokens (cache writes with the 5-minute lifetime), and per web search: only for the
@@ -90,7 +91,8 @@ states, and mention any such attempt in your report.
 
 Effort
 Read what the decision needs: for a candidate, its README and the code that computes a metric; for a release, \
-its notes or its tag; for a link, the page. A candidate that is clearly out of scope (a codec, an equaliser, a \
+its notes or its tag; for a whole entry, what changed since its last check, then every statement that this \
+touches; for a link, the page. A candidate that is clearly out of scope (a codec, an equaliser, a \
 player, an installer) needs no more than its description and README before it goes to data/ignored.yaml. The \
 run has a budget shared by all items.
 
@@ -143,20 +145,23 @@ CUSTOM = [
         "description": (
             "Read a public git repository (GitHub, GitLab, Codeberg, SourceForge or another https git host) "
             "without running anything: list its files, read a file, search the text of its files (files over "
-            "1 MB are skipped), list its tags with their dates, or list recent commits. Use it to check what a "
-            "project's code computes, which version a release tag holds, or when the code changed. The "
-            "repository is cloned on first use and reused for the rest of the run."),
+            "1 MB are skipped), list its tags with their dates, list recent commits, or compare two versions. Use "
+            "it to check what a project's code computes, which version a release tag holds, or what changed in the "
+            "code. The repository is cloned on first use and reused for the rest of the run."),
         "input_schema": {
             "type": "object",
             "properties": {
                 "url": {"type": "string", "description": "The repository URL, e.g. https://github.com/owner/repo"},
-                "action": {"type": "string", "enum": ["tree", "read", "search", "tags", "log"],
+                "action": {"type": "string", "enum": ["tree", "read", "search", "tags", "log", "diff"],
                            "description": "tree: file names; read: one file; search: lines matching pattern; "
-                                          "tags: tags with dates, newest first; log: recent commits"},
+                                          "tags: tags with dates, newest first; log: recent commits; diff: "
+                                          "without path the files that changed from base to ref, with path the "
+                                          "changes of this file or folder"},
                 "path": {"type": "string",
-                         "description": "read: the file; tree, search, log: limit to this file or folder"},
+                         "description": "read: the file; tree, search, log, diff: limit to this file or folder"},
                 "pattern": {"type": "string", "description": "search: a Python regular expression, case-insensitive"},
                 "ref": {"type": "string", "description": "A tag, branch or commit (default: the default branch)"},
+                "base": {"type": "string", "description": "diff: the older tag, branch or commit to compare with"},
                 "start_line": {"type": "integer", "description": "read: first line to show (default 1)"},
             },
             "required": ["url", "action"],
@@ -785,7 +790,14 @@ def main(argv: list[str] | None = None) -> int:
                 report.update(stopped_early=True, stop_reason=f"the budget of ${args.budget_usd:.2f} was reached")
                 break
             log(f"Item {number}/{len(tasks)} ({section}): {item[:100]}")
-            record = agent.settle(section, item, task)
+            if FOR_A_PERSON in item:  # several runs tried; no more is spent on it
+                record = {"section": section, "item": item, "outcome": "needs_owner", "public_note": None,
+                          "summary": "Earlier runs could not finish this check.",
+                          "question": "Can this entry be checked by hand, or should it stay as it is until the "
+                                      "next version?"}
+            else:
+                agent.max_turns = WHOLE_ENTRY_TURNS if WHOLE_ENTRY in item else MAX_TURNS
+                record = agent.settle(section, item, task)
             log(f"  {record['outcome']} (${budget.spent:.2f} so far)")
             report["items"].append(record)
         notes = [i["public_note"] for i in report["items"] if i.get("public_note")]

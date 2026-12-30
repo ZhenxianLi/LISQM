@@ -46,3 +46,4 @@ sources:
   - https://pypi.org/project/pydsm/
   - https://github.com/jacobbaylesssmc/iso226
 checked: 2026-10-06
+checked_version: 0.15.2

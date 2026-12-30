@@ -156,3 +156,4 @@ sources:
   - https://github.com/Eomys/MoSQITo/blob/master/mosqito/sq_metrics/loudness/loudness_zwst/_main_loudness.py
   - https://github.com/Eomys/MoSQITo/commit/04dab16b64041c820c08177aa74039fb3fc3ed20
 checked: 2026-10-08
+checked_version: 1.2.1

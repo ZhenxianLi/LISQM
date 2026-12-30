@@ -253,3 +253,4 @@ sources:
   - https://github.com/ZhenxianLi/rota-order/blob/main/.github/workflows/tests.yml
   - https://pypi.org/project/rota-order/
 checked: 2026-11-01
+checked_version: 0.8.0

@@ -67,3 +67,4 @@ sources:
   - https://github.com/slink/ZwickerLoudnessAudio.jl/releases
   - https://github.com/JuliaRegistries/General/tree/master/Z/ZwickerLoudnessAudio
 checked: 2026-10-06
+checked_version: 0.3.0

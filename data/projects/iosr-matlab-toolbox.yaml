@@ -37,3 +37,4 @@ sources:
   - https://github.com/IoSR-Surrey/MatlabToolbox/blob/master/+iosr/+auditory/iso226.m
   - https://github.com/IoSR-Surrey/MatlabToolbox/blob/master/+iosr/+auditory/loudWeight.m
 checked: 2026-10-06
+checked_version: "2.8"

@@ -39,3 +39,4 @@ sources:
   - https://github.com/suavecode/SUAVE/blob/develop/README.md
   - https://github.com/suavecode/SUAVE/tree/develop/trunk/SUAVE/Methods/Noise/Fidelity_One/Noise_Tools
 checked: 2026-10-06
+checked_version: 2.5.2

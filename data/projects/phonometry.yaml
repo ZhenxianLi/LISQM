@@ -379,3 +379,4 @@ sources:
   - https://github.com/jmrplens/phonometry/blob/main/tests/aircraft/test_certification.py
   - https://github.com/jmrplens/phonometry/blob/main/src/phonometry/psychoacoustics/quality/_fluctuation_strength.py
 checked: 2026-12-30
+checked_version: 4.2.0

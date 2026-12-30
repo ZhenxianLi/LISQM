@@ -333,3 +333,4 @@ sources:
   - https://github.com/ggrecow/SQAT/blob/v2.0/gui/SQAT_GUI.m
   - https://github.com/ggrecow/SQAT/pull/84
 checked: 2026-10-19
+checked_version: "2.0"

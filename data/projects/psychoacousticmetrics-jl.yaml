@@ -125,3 +125,4 @@ sources:
   - https://github.com/slink/PsychoacousticMetrics.jl/blob/main/Project.toml
   - https://github.com/JuliaRegistries/General/tree/master/P/PsychoacousticMetrics
 checked: 2026-12-01
+checked_version: 0.5.0

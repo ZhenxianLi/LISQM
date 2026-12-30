@@ -23,18 +23,22 @@ import re
 import sys
 import urllib.parse
 from collections.abc import Callable, Iterator
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from _common import (DATA_DIR, FETCH_ERRORS, GITHUB_API, Http, HttpError, day, describe_error, dump_json,
-                     github_repo, github_token, load_json, load_projects, log, md_text, parse_time, plural,
-                     timestamp, utc_now, write_report)
+from _common import (DATA_DIR, FETCH_ERRORS, FOR_A_PERSON, GITHUB_API, WHOLE_ENTRY, Http, HttpError, day,
+                     describe_error, dump_json, github_repo, github_token, load_json, load_projects, log, md_text,
+                     parse_time, plural, timestamp, utc_now, write_report)
 
 REGISTRY_LABELS = {"pypi": "PyPI", "crates": "crates.io", "npm": "npm"}
 
 # Sections of the change report, in display order.
 SECTIONS = ("Releases", "Last commits", "Archived", "Licences", "Descriptions", "Moved repositories", "Errors")
+
+# When a whole entry is checked again (recheck), in days: after a small change, for a project that the scan cannot
+# read, and how long the automated review tries before it leaves the entry to a person (three scans).
+RECHECK_SMALL, RECHECK_UNSEEN, RECHECK_TRIES = 30, 180, 40
 
 # PEP 440 pre-release and development versions: 1.0a1, 1.0b2, 1.0rc1, 1.0.dev3 (and unnormalised spellings).
 _PEP440_PRERELEASE = re.compile(r"(a|alpha|b|beta|c|rc|pre|preview|dev)\d*", re.IGNORECASE)
@@ -246,6 +250,61 @@ def write_snapshot(path: Path, snapshot: dict[str, Any], previous: dict[str, Any
 # ---------------------------------------------------------------------------------------------- report
 
 
+def latest_release(entry: dict[str, Any]) -> dict[str, str] | None:
+    """{version, date, url} of the newest stable release of a snapshot entry: on GitHub or in a package registry."""
+    found = []
+    release = (entry.get("github") or {}).get("latest_release")
+    if release and release.get("date"):
+        found.append({"version": str(release["tag"]), "date": str(release["date"]), "url": release["url"]})
+    for package in (entry.get("packages") or {}).values():
+        if package and package.get("version") and package.get("date"):
+            found.append({"version": str(package["version"]), "date": str(package["date"]), "url": package["url"]})
+    return max(found, key=lambda r: (version_numbers(r["version"]), r["date"]), default=None)
+
+
+def version_numbers(version: str) -> tuple[int, ...]:
+    """The numbers of a version or tag ("v1.2.10" is (1, 2, 10)); empty when it has none."""
+    match = re.search(r"\d+(?:\.\d+)*", version)
+    return tuple(int(n) for n in match.group().split(".")) if match else ()
+
+
+def recheck(project: dict[str, Any], entry: dict[str, Any], today: date) -> tuple[str, date] | None:
+    """Why the whole entry of a project has to be checked again, and since when; None when nothing asks for it.
+
+    The entry is compared with what its file says of the last check (`checked`, and `checked_version`, the version it
+    was checked against), not with the last snapshot: what is due is asked for at every scan until it is done.
+      - The first or second number of the version is higher: at once.
+      - Something smaller is new, a third number or, in a project without releases, commits: when the last check is
+        RECHECK_SMALL days old, so that a project that changes every week is not checked at every scan.
+      - The scan cannot read the project (it is not on GitHub or in a package registry): every RECHECK_UNSEEN days.
+    """
+    if project.get("access") == "unavailable" or not project.get("checked"):
+        return None
+    checked, version = date.fromisoformat(str(project["checked"])), project.get("checked_version")
+    release, github = latest_release(entry), entry.get("github") or {}
+    if release:
+        since = date.fromisoformat(release["date"])
+        what = f"version [{md_text(release['version'])}]({release['url']}) ({since})"
+        if not version:  # there was no release yet when the entry was checked
+            return (f"{what}, entry checked on {checked}", since) if since > checked else None
+        what += f", entry checked against {md_text(version)}"
+        new, old = version_numbers(release["version"]), version_numbers(str(version))
+        if (*new, 0)[:2] > (*old, 0)[:2]:
+            return what, since
+        if new <= old:
+            return None
+    elif github:
+        since = date.fromisoformat(github["last_commit"]) if github.get("last_commit") else checked
+        if since <= checked:
+            return None
+        what = f"no releases, commits up to {since}, entry checked on {checked}"
+    else:
+        since = checked + timedelta(days=RECHECK_UNSEEN)
+        what = f"not read by the scan, entry checked on {checked}"
+    since = max(since, checked + timedelta(days=RECHECK_SMALL))
+    return (what, since) if since <= today else None
+
+
 def _was(old: Any) -> str:
     return f", previously {md_text(old)}" if old else ""
 
@@ -313,16 +372,18 @@ def render_report(previous: dict[str, Any], current: dict[str, Any], projects: l
 
 
 def render_review(previous: dict[str, Any], current: dict[str, Any], projects: list[dict[str, Any]],
-                  refreshed: list[str]) -> str:
+                  refreshed: list[str], today: date | None = None) -> str:
     """Markdown list of the metadata changes that a person has to act on; a single line when there are none.
 
-    Everything else (new commits, versions and releases, archiving, descriptions) only changes generated output
-    and is committed without review. A person is needed when a repository moved or its licence changed (both are
-    written by hand in the project file), when a project that has unreleased or proposed implementations
-    publishes a release (their status may now be "available"), and when a fetch fails twice in a row (a single
-    failure is often temporary). For a project listed as unavailable (`access: unavailable`, its repository could
-    not be opened), failures are expected; a person is needed when its repository can be opened again.
+    Everything else (new commits, versions and releases, archiving, descriptions) changes generated output, which is
+    committed without review. A person is needed when a repository moved or its licence changed (both are written by
+    hand in the project file), when the project changed since its entry was last checked (its text may be out of date:
+    recheck), when a project that has unreleased or proposed implementations publishes a release (their status may now
+    be "available"), and when a fetch fails twice in a row (a single failure is often temporary). For a project listed
+    as unavailable (`access: unavailable`, its repository could not be opened), failures are expected; a person is
+    needed when its repository can be opened again.
     """
+    today = today or utc_now().date()
     by_id = {project["id"]: project for project in projects}
     items: list[str] = []
     old_entries = previous.get("projects") or {}
@@ -331,11 +392,16 @@ def render_review(previous: dict[str, Any], current: dict[str, Any], projects: l
         label = f"**{md_text(project.get('name') or pid)}** (`{pid}`)"
         where = f"`data/projects/{pid}.yaml`"
         pending = sorted({i.get("status") for i in project.get("implements") or []} & {"unreleased", "proposed"})
+        due = recheck(project, new, today)
+        if due:
+            items.append(f"- {label}: {due[0]}; {WHOLE_ENTRY} in {where}"
+                         + (f", also its {' and '.join(pending)} implementations" if pending else "")
+                         + (f" ({FOR_A_PERSON})" if (today - due[1]).days > RECHECK_TRIES else ""))
         if old:
             for section, text in compare(old, new):
                 if section == "Licences":
                     items.append(f"- {label}: licence {text}; check `license` in {where}")
-                elif section == "Releases" and pending:
+                elif section == "Releases" and pending and not due:
                     items.append(f"- {label}: {text}; check whether its {' and '.join(pending)} implementations in "
                                  f"{where} are in this release")
         repo, github = github_repo(project.get("repository")), new.get("github")

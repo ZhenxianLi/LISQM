@@ -51,3 +51,4 @@ sources:
   - https://pypi.org/project/acoustics/
   - https://github.com/python-acoustics/python-acoustics/blob/master/docs/conf.py
 checked: 2026-10-08
+checked_version: 0.2.6

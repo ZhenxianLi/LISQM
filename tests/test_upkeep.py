@@ -30,7 +30,7 @@ except ImportError:
     numpy = None
 
 NEEDS = "the harness needs NumPy and SciPy (pip install -r validation/requirements.txt)"
-RUNNER, PROJECT = "soneflow", "soneflow"  # one metric; a source on GitHub with release tags
+RUNNER, PROJECT = "soneflow", "soneflow"  # few metrics; a source on GitHub with release tags
 NEW = "b" * 40
 FOLDER = f"validation/runners/{RUNNER}"
 
@@ -146,7 +146,6 @@ class UpkeepTest(unittest.TestCase):
         self.enterContext(mock.patch.object(self.up, "tag_commit", return_value=NEW))
         self.enterContext(mock.patch.object(self.up, "release_notes", return_value="Faster."))
         self.old = json.loads((self.root / f"data/validation/results/{RUNNER}.json").read_text(encoding="utf-8"))
-        self.metric = next(iter(self.old["metrics"]))
         self.version = self.old["version"]  # not written out here: the runner moves to new versions
         self.inputs, self.logs = self.folder / "inputs", self.folder / "logs"
         self.inputs.mkdir()
@@ -169,14 +168,14 @@ class UpkeepTest(unittest.TestCase):
         where = raw / f"{'again-' if rounds > 1 else ''}raw-{RUNNER}"
         where.mkdir(parents=True, exist_ok=True)
         manifest = json.loads((self.inputs / "manifest.json").read_text(encoding="utf-8"))
-        values = {} if errors else {s: {q: v * factor for q, v in x.items()}
-                                    for s, x in self.old["metrics"][self.metric]["values"].items()}
+        values = {m: {} if errors else {s: {q: v * factor for q, v in x.items()} for s, x in r["values"].items()}
+                  for m, r in self.old["metrics"].items()}
         self.up.apply(state, RUNNER)
         made = self.up.runners.made_by(self.up.runners.load(RUNNER), manifest["samples"], "container")
         self.up.undo(RUNNER)
         (where / f"{RUNNER}.json").write_text(json.dumps({
             "runtime": "Python 3.13", "platform": "Linux", "packages": {}, "date": "2027-01-02", "made": made,
-            "values": {self.metric: values}, "errors": {self.metric: errors or {}}}), encoding="utf-8")
+            "values": values, "errors": {m: errors or {} for m in values}}), encoding="utf-8")
         return raw
 
     def judge(self, state: dict, raw: Path) -> dict:

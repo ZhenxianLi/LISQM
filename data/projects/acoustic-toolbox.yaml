@@ -49,3 +49,4 @@ sources:
   - https://github.com/Universite-Gustave-Eiffel/acoustic-toolbox/blob/main/LICENSE
   - https://github.com/Universite-Gustave-Eiffel/acoustic-toolbox/commit/5acd2a101b730b3bb740f38c678d4b2f066beaae
 checked: 2026-10-08
+checked_version: 0.2.2

@@ -124,14 +124,8 @@ LAST_TASK = """
 The runner was corrected before, and this is its second and last run. Change nothing: the decision is publish or \
 stop. What was said of the correction: {summary}"""
 
-INSPECT = json.loads(json.dumps(next(t for t in base.CUSTOM if t["name"] == "inspect_repository")))
-INSPECT["description"] += (" With diff, compare two versions: without path the list of the changed files, with path "
-                           "the changes of this file or folder.")
-INSPECT["input_schema"]["properties"]["action"]["enum"].append("diff")
-INSPECT["input_schema"]["properties"]["base"] = {
-    "type": "string", "description": "diff: the tag, branch or commit to compare with; ref is the newer one"}
 CUSTOM = [
-    INSPECT,
+    next(t for t in base.CUSTOM if t["name"] == "inspect_repository"),
     {
         "name": "lock_packages",
         "description": ("Resolve the packages of the runner again from runner.yaml (`direct`, `python`), or from "

@@ -63,3 +63,4 @@ sources:
   - https://github.com/StefanoGiacomelli/torch_amt/blob/main/docs/source/index.rst
   - https://pypi.org/project/torch-amt/
 checked: 2026-10-06
+checked_version: 0.2.0

@@ -52,14 +52,45 @@ every item was settled.
 | The issue says | What to do |
 |---|---|
 | licence *A* → *B*; check `license` | Open the licence file in the repository and the package metadata. Set `license` to the SPDX expression, or `none` when there is no licence file. Explain anything unusual in `license_note`: licences that disagree, files under their own licences, a different licence for the releases and for the default branch (as for SQAT up to v1.3). The tags `no licence`, `non-commercial` and `source-available` follow from `license`. |
+| *what changed*; check the whole entry | See [Checking a whole entry](#checking-a-whole-entry). With "earlier runs did not settle this", three scans have asked for it: the automated review leaves it to a person. |
 | a release; check whether its `unreleased` or `proposed` implementations are in this release | Read the release notes, or compare the release tag with the commit that added the code. For each row now in a release: `status: available` and `since: <version>`; remove notes such as "on `main` only"; check that `validation_details` and `validation_scope` still describe the released code. Rows that are not in the release stay as they are. A `proposed` row whose pull request was merged becomes `unreleased`, or `available` once released. |
 | `owner/repo` is now `owner2/repo2`; update `repository` | Update `repository`, and the same URL in `sources`, `docs`, `homepage`, `packages` and in the text. Keep the project `id`. |
 | failed twice in a row | Open the URL. A moved repository: as above. A host that is down: leave it and say so in the issue. A repository that is gone or private: do not delete the entry; tell the owner (it may move to *status unknown*, with `access: unavailable`, an `access_note` that says since when and the last date it could be opened, and a `claim` with what its code did then, in place of `implements`). For code hosted outside GitHub, the dates come from `manual` (last commit, latest release, archived): update them by hand. |
 | `<project>`: its repository can be opened again | A project listed as unavailable is back. Open the repository, bring back `implements` from the git history (the commit that set `access: unavailable`), check every row against the current code, remove `access`, `access_note` and `claim`, and set `checked`. |
 
-Everything else in the metadata (new commits, versions, archiving) was committed already and needs nothing. A
+Everything else in the metadata (new commits, versions, archiving) was committed already and needs nothing: a new
+version changes only the number that the pages show, and what a project computes is read when its entry is checked. A
 project that reaches three years without a commit becomes legacy automatically; check that its page still reads
 well, and leave its `standing` as it is.
+
+### Checking a whole entry
+
+The scan compares each project with the last check of its entry: `checked`, and `checked_version` for a project with
+releases (`recheck()` in [`scripts/refresh.py`](../../scripts/refresh.py)). It asks for a check
+
+- at once when the first or second number of the version is higher (0.3.0 → 0.4.0);
+- once the last check is 30 days old, when only the third number is higher, or when a project without releases has new
+  commits;
+- 180 days after the last check, for a project that the scan cannot read (SourceForge, Zenodo, File Exchange, a
+  GitLab server).
+
+It asks again at every scan until the entry says that it was checked. What to do:
+
+1. **Read what changed since the last check**: the changelog and the release notes of every version after
+   `checked_version`, or the commits after `checked`; then the difference of the code (compare the two tags), above
+   all new, renamed and removed public functions, the README and the documentation.
+2. **Compare every statement of the file** with the new version: `summary`, `languages`, `kind`, `license`,
+   `packages`, `ai_note`, `notes`, `caveats`, `conventions`, `manual`, the links, and in every `implements` row the
+   edition, `status`, `since`, `functions`, `validation`, `validation_details` and `validation_scope`.
+3. **Add a row for each metric in scope that is new**, with its edition, functions, `since` and the evidence that the
+   project gives; mark a row that was removed or renamed. Say in the report when the validation has a runner for the
+   project (`validation/runners/<id>/`) that does not compute the new metric yet: the overview of the validation then
+   shows it as missing.
+4. **Set `checked` to today and `checked_version` to the version you read**, also when nothing changed and when a
+   question for the owner remains; ask the question in the report. A decision of the owner (a new standing, a
+   borderline metric) is never a reason to leave the facts out of date.
+
+An entry that was right gets its new date without a new version of the website.
 
 ## New candidates
 
@@ -132,7 +163,11 @@ host is reported at once; other failures only when they repeat.
 - **Standard edition** (label `standards`): as in [Standards](#standards).
 - **Messages from the FAQ box** (prefilled issues): answer from the data and the sources; turn requests into data
   changes as above; pass questions about the list itself to the owner.
-- Replies are short, factual and friendly. Never promise a ranking, a bold place or an endorsement.
+- **Correction that a check should have found** (the project had changed since `checked_version`): also find out why
+  the scan did not ask for it, and close the gap.
+- Replies are short, factual and friendly. Never promise a ranking, a bold place or an endorsement. The owner posts
+  them: a session writes the text and hands it over
+  ([README.md](README.md#commits-pushes-and-versions)).
 
 ## When everything is done
 

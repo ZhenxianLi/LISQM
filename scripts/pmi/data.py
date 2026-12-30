@@ -433,6 +433,9 @@ class Index:
             if not isinstance(p.get("languages", []), list):
                 add(f"{w}: languages must be a list")
             check_date(p.get("checked"), f"{w}: checked")
+            version = p.get("checked_version")
+            if version is not None and not (isinstance(version, str) and re.search(r"\d", version)):
+                add(f"{w}: checked_version must be a version in quotes, such as \"1.10\"")
             repo = p.get("repository")
             if repo:
                 if not str(repo).startswith("https://"):

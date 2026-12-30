@@ -354,3 +354,4 @@ sources:
   - https://github.com/henriquealende/PySQA-web/blob/main/dev-tests/bench_ecma.py
   - https://github.com/henriquealende/PySQA-web/blob/main/CLAUDE.md
 checked: 2026-12-28
+checked_version: 0.7.0

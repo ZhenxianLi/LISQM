@@ -185,7 +185,8 @@ To have the scheduled job watch a standard that it does not cover yet, add a pat
   is `not-stated`.
 - **Caveats** are limitations the project states or documents, such as a known deviation or an open issue,
   with a link.
-- **Update `checked`** (`YYYY-MM-DD`) whenever you compare an entry with its sources, even if nothing changed.
+- **Update `checked`** (`YYYY-MM-DD`) whenever you compare an entry with its sources, even if nothing changed, and
+  `checked_version`, the version you compared it with, for a project with releases.
 - **Plain English**, short sentences, inline Markdown only (links, `code`, *emphasis*). Write designations as
   the publisher does, for example ISO 532-1:2017 or DIN 45692:2009.
 
@@ -233,8 +234,9 @@ The Refresh workflow ([`.github/workflows/refresh.yml`](.github/workflows/refres
 4. **Review issue.** Only what needs a person goes into one open issue labelled `review`, which is updated with
    each run's findings (or opened if none is open); nothing is posted when there is nothing to review. That is:
    new candidates, new editions or stage changes of standards, a repository that moved, a licence that changed
-   (the `license` field is written by hand), a release of a project that has `unreleased` or `proposed`
-   implementations (their status may now be `available`), and a fetch that failed twice in a row.
+   (the `license` field is written by hand), a project that changed since its entry was last checked (a new first or
+   second version number at once, smaller changes at longer intervals), a release of a project that has `unreleased`
+   or `proposed` implementations (their status may now be `available`), and a fetch that failed twice in a row.
 5. **Review.** The Review workflow ([`.github/workflows/review.yml`](.github/workflows/review.yml)) then works
    through the issue with Claude, following [docs/maintaining/review-issue.md](docs/maintaining/review-issue.md):
    it adds or rejects candidates, records new editions, confirms status changes and updates `checked` dates from

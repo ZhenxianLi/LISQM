@@ -180,7 +180,10 @@ manual:                                       # optional fallback when the refre
   latest_release: {version: 0.2.2, date: 2026-09-25}
   archived: false
 sources: [URLs the facts above were taken from]
-checked: 2026-10-06                           # last time a person checked this entry
+checked: 2026-10-06                           # last time this entry was compared with its sources
+checked_version: 0.2.2                        # the version it was compared with, for a project with releases (quote
+                                              # "1.10"). The scan asks for a new check when it is behind (see
+                                              # docs/maintaining/review-issue.md); not shown on the website
 ```
 
 ### Standing and group of a project

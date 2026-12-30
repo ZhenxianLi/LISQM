@@ -12,7 +12,7 @@ import time
 import unittest
 import urllib.request
 from contextlib import redirect_stdout
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -311,6 +311,58 @@ class ReportTest(unittest.TestCase):
                                        ["metasona"])
         self.assertTrue(review.startswith("1 item in the repository"), review)
         self.assertIn("its repository can be opened again; check it and restore the entry", review)
+
+    def review(self, today: str, entry: dict | None = None, **project: object) -> str:
+        """The review of one project whose snapshot did not change."""
+        entry = EXPECTED_ENTRY if entry is None else entry
+        now = {"projects": {"metasona": entry}}
+        return refresh.render_review(now, now, [{**PROJECT, **project}], ["metasona"], date.fromisoformat(today))
+
+    def test_new_version_asks_for_the_whole_entry(self) -> None:
+        # Asked for at every scan until the entry says that it was checked: no change of the snapshot is needed.
+        text = self.review("2026-10-01", checked="2026-09-01", checked_version="0.1.4",
+                           implements=[{"status": "proposed"}])
+        self.assertIn("- **MetaSona** (`metasona`): version [v0.2.2](https://github.com/huaaudio/metasona/releases/tag/"
+                      "v0.2.2) (2026-09-25), entry checked against 0.1.4; check the whole entry in `data/projects/"
+                      "metasona.yaml`, also its proposed implementations\n", text)
+        # The owner is asked when three scans did not settle it.
+        self.assertNotIn(refresh.FOR_A_PERSON, self.review("2026-11-01", checked="2026-09-01", checked_version="0.1.4"))
+        self.assertIn(refresh.FOR_A_PERSON, self.review("2026-11-15", checked="2026-09-01", checked_version="0.1.4"))
+        nothing = "Nothing in the repository and package metadata needs a person"
+        for version in ("0.2.2", "v0.2.2", "0.2.3", "0.3.0"):  # checked, or ahead of the snapshot
+            self.assertTrue(self.review("2027-06-01", checked="2026-09-26", checked_version=version)
+                            .startswith(nothing), version)
+        # The entry was written before the first release, or after it.
+        self.assertIn("entry checked on 2026-09-01; check", self.review("2026-10-01", checked="2026-09-01"))
+        self.assertTrue(self.review("2026-10-01", checked="2026-09-25").startswith(nothing))
+        self.assertTrue(self.review("2026-10-01", checked="2026-09-01", checked_version="0.1.4", access="unavailable",
+                                    ).count("whole entry") == 0)
+
+    def test_smaller_changes_ask_for_it_later(self) -> None:
+        nothing = "Nothing in the repository and package metadata needs a person"
+        third = {"checked": "2026-09-10", "checked_version": "0.2.1"}
+        self.assertTrue(self.review("2026-10-01", **third).startswith(nothing))
+        self.assertIn("entry checked against 0.2.1; check the whole entry", self.review("2026-10-15", **third))
+        # A project without releases: its commits.
+        entry = {"github": {**EXPECTED_ENTRY["github"], "latest_release": None}, "packages": {}, "errors": []}
+        self.assertTrue(self.review("2026-10-01", entry, checked="2026-09-10").startswith(nothing))
+        self.assertIn("no releases, commits up to 2026-09-25, entry checked on 2026-09-10; check the whole entry",
+                      self.review("2026-10-15", entry, checked="2026-09-10"))
+        self.assertTrue(self.review("2027-10-15", entry, checked="2026-09-25").startswith(nothing))
+        # A project that the scan cannot read.
+        entry = {"github": None, "packages": {}, "errors": []}
+        self.assertTrue(self.review("2027-03-01", entry, checked="2026-09-10").startswith(nothing))
+        self.assertIn("not read by the scan, entry checked on 2026-09-10; check the whole entry",
+                      self.review("2027-03-15", entry, checked="2026-09-10"))
+
+    def test_every_listed_project_can_be_followed(self) -> None:
+        # A version that was never compared with its project would hide what is new from every scan.
+        snapshot = _common.load_json(_common.DATA_DIR / "snapshot.json")["projects"]
+        for project in _common.load_projects(_common.DATA_DIR / "projects"):
+            release = refresh.latest_release(snapshot.get(project["id"]) or {})
+            if release and release["date"] <= str(project["checked"]):
+                self.assertTrue(refresh.version_numbers(project.get("checked_version") or ""),
+                                f"{project['id']}: add checked_version, the version the entry was checked against")
 
     def test_routine_changes_need_no_review(self) -> None:
         old = copy.deepcopy(EXPECTED_ENTRY)

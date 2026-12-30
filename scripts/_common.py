@@ -25,6 +25,10 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 GITHUB_API = "https://api.github.com"
+# How the review issue asks for the check of a whole entry (scripts/refresh.py), and what it adds when the runs before
+# did not settle it: scripts/review_agent.py then leaves it to a person.
+WHOLE_ENTRY = "check the whole entry"
+FOR_A_PERSON = "earlier runs did not settle this; a person has to"
 
 
 def log(message: str) -> None:

@@ -160,9 +160,18 @@ def bump_version(root: Path, day: str, notes: list[str], title: str = TITLE_FALL
     return version
 
 
+def only_checked(root: Path, path: str) -> bool:
+    """Whether a project file changed in nothing but when, and against which version, it was checked."""
+    old, new = _head_yaml(root, path), yaml.safe_load((root / path).read_text(encoding="utf-8"))
+    if not path.startswith("data/projects/") or not isinstance(old, dict) or not isinstance(new, dict):
+        return False
+    return all(old.get(k) == new.get(k) for k in {*old, *new} - {"checked", "checked_version"})
+
+
 def finish(root: Path, report: dict[str, Any]) -> str | None:
-    """Bump the version when the review changed what the website shows; return the new version or None."""
-    published = [path for _, path in changes(root) if path not in UNPUBLISHED]
+    """Bump the version when the review changed what the website says; return the new version or None. An entry that
+    was checked and is still right is committed with its new date, without a version of its own."""
+    published = [path for _, path in changes(root) if path not in UNPUBLISHED and not only_checked(root, path)]
     notes = [i["public_note"] for i in report.get("items", []) if i.get("public_note")]
     if not published:
         return None

@@ -125,3 +125,4 @@ sources:
   - https://github.com/mlotinga/sottek-hearing-model/tree/main/tests
   - https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/main/validation/ECMA-418-2/README.md
 checked: 2026-10-08
+checked_version: 0.1.14

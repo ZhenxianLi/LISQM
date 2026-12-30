@@ -74,3 +74,4 @@ sources:
   - https://github.com/MitchellAcoustics/Soundscapy/issues/123
   - https://pypi.org/project/soundscapy/
 checked: 2026-10-06
+checked_version: 0.8.5

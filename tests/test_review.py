@@ -163,7 +163,9 @@ class GuardTest(unittest.TestCase):
                   "items": [{"public_note": "Added Gamma, a\nlibrary."}, {"public_note": None}]}
         self.write("data/ignored.yaml", "[]\n")
         self.assertIsNone(RG.finish(self.root, report))  # ignored.yaml alone does not show on the website
-        self.write("data/projects/alpha.yaml", PROJECT + "checked: 2026-11-01\n")
+        self.write("data/projects/alpha.yaml", PROJECT + "checked: 2026-11-01\nchecked_version: 1.0.0\n")
+        self.assertIsNone(RG.finish(self.root, report))  # checked, and nothing to change
+        self.write("data/projects/alpha.yaml", PROJECT + "checked: 2026-11-01\ndocs: https://example.org/docs\n")
         self.assertEqual(RG.finish(self.root, report), "0.5.11")
         self.assertIn("version: 0.5.11", (self.root / "data/site.yaml").read_text())
         cff = (self.root / "CITATION.cff").read_text()
@@ -182,7 +184,7 @@ class GuardTest(unittest.TestCase):
         for bad in ("Automated review", "Results of the review", "Claude updates", "AI-found projects", "", "x" * 81):
             self.assertIsNone(RG.clean_title(bad), bad)
         report = {"date": "2026-11-01", "update_title": "Automated review", "items": []}
-        self.write("data/projects/alpha.yaml", PROJECT + "checked: 2026-11-01\n")
+        self.write("data/projects/alpha.yaml", PROJECT + "docs: https://example.org/docs\n")
         RG.finish(self.root, report)
         self.assertEqual(report["update_title"], RG.TITLE_FALLBACK)
         self.assertIn(f'title: "Version 0.5.11: {RG.TITLE_FALLBACK}"', (self.root / "data/updates.yaml").read_text())
@@ -357,6 +359,25 @@ class AgentLoopTest(unittest.TestCase):
         self.assertEqual((report["mode"], len(report["items"])), ("review", 3))
         self.assertGreater(report["cost_usd"], 0)
         self.assertIn('section "New candidates"', client.requests[2]["messages"][0]["content"])
+
+    def test_whole_entries_and_those_left_to_a_person(self) -> None:
+        issue = Path(self.tmp.name) / "issue.md"
+        issue.write_text("## Repository and package metadata\n\n"
+                         f"- **A** (`a`): version 2.0; {RA.WHOLE_ENTRY} in `x` ({RA.FOR_A_PERSON})\n"
+                         f"- **B** (`b`): version 2.0; {RA.WHOLE_ENTRY} in `y`\n- **C** (`c`): licence\n", encoding="utf-8")
+        out, turns = Path(self.tmp.name) / "report.json", []
+
+        def settle(agent: RA.Agent, section: str, item: str, task: str) -> dict:
+            turns.append((item[:5], agent.max_turns))
+            return {"section": section, "item": item, "outcome": "no_change"}
+
+        with mock.patch.object(RA, "make_client"), mock.patch.object(RA, "api_errors", return_value=((), ())), \
+                mock.patch.object(RA, "REPO_ROOT", self.root), mock.patch.object(RA.Agent, "settle", settle):
+            RA.main(["--issue", str(issue), "--report", str(out)])
+        self.assertEqual(turns, [("**B**", RA.WHOLE_ENTRY_TURNS), ("**C**", RA.MAX_TURNS)])
+        report = json.loads(out.read_text())
+        self.assertEqual([i["outcome"] for i in report["items"]], ["needs_owner", "no_change", "no_change"])
+        self.assertFalse(RG.can_close(report))
 
 
 if __name__ == "__main__":
