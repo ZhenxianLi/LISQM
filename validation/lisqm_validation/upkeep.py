@@ -626,6 +626,7 @@ def issue(item: dict, run_url: str) -> tuple[str, str]:
             f"{item['summary']} The validation still runs it as `{item['runner']}`, at the commit it had. Decide "
             "whether this runner stays, or is removed or replaced by a release that holds the change.\n")
     title = f"Validation: {item['name']} {item['to']} is not run"
+    why = one_line(item.get("summary") or item.get("problem"), 1200)
     changed = [f"- `{c['metric']}`, {c['quantity']}: {c['differ']} values differ"
                + (f", by up to {min(c['largest'], 1e6):.2%}" if c["differ"] and c["largest"] < 1e6 else "")
                + (f"; {c['lost']} samples have no value any more" if c["lost"] else "")
@@ -633,7 +634,7 @@ def issue(item: dict, run_url: str) -> tuple[str, str]:
     lines = [f"**{item['name']}** (`{item['runner']}`) is at version {item['to']}"
              + (f" ([release]({item['url']}))" if item["url"] else "")
              + f". The validation stays at {item['from']}.", "",
-             one_line(item.get("summary") or item.get("problem"), 1200), "",
+             re.sub(r"(?<![\w/])([@#])(?=\w)", "\\1\u200b", why), "",  # notifies nobody, links no other issue
              *([*changed[:12], ""] if changed else []),
              *([f"[Workflow run]({run_url}).", ""] if run_url else []),
              "This version is not tried again. To try it again, delete its entry in `data/validation/stopped.yaml` and "

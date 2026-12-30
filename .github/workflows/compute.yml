@@ -86,6 +86,8 @@ jobs:
     # The runners with many metrics take hours; they run in parts, as many at a time as their runner.yaml says (jobs).
     # Six hours is the most that GitHub gives a job.
     timeout-minutes: 360
+    # The new version of a project may well fail: upkeep.yml looks into it, and its run is no failure of the workflow.
+    continue-on-error: ${{ inputs.changes != '' }}
     strategy:
       fail-fast: false
       matrix:

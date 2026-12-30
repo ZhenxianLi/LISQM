@@ -53,7 +53,7 @@ def small_repository(folder: Path) -> tuple[Path, ModuleType]:
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, root / name)
     (root / "data/snapshot.json").write_text(json.dumps({"projects": {PROJECT: {"github": {"latest_release": {
-        "tag": "v9.1.0", "url": "https://github.com/a/b/releases/tag/v9.1.0"}}}}}), encoding="utf-8")
+        "tag": "v999.1.0", "url": "https://github.com/a/b/releases/tag/v999.1.0"}}}}}), encoding="utf-8")
     shutil.copyfile(ROOT / ".gitignore", root / ".gitignore")
     git(root, "init", "-q")
     git(root, "config", "user.name", "t")
@@ -147,6 +147,7 @@ class UpkeepTest(unittest.TestCase):
         self.enterContext(mock.patch.object(self.up, "release_notes", return_value="Faster."))
         self.old = json.loads((self.root / f"data/validation/results/{RUNNER}.json").read_text(encoding="utf-8"))
         self.metric = next(iter(self.old["metrics"]))
+        self.version = self.old["version"]  # not written out here: the runner moves to new versions
         self.inputs, self.logs = self.folder / "inputs", self.folder / "logs"
         self.inputs.mkdir()
         self.logs.mkdir()
@@ -192,13 +193,13 @@ class UpkeepTest(unittest.TestCase):
         before = (self.root / FOLDER / "runner.yaml").read_text(encoding="utf-8")
         state = self.plan()
         item = state["items"][0]
-        self.assertEqual((item["to"], item["commit"], item["verdict"], item["notes"]), ("9.1.0", NEW, "", "Faster."))
+        self.assertEqual((item["to"], item["commit"], item["verdict"], item["notes"]), ("999.1.0", NEW, "", "Faster."))
         self.assertEqual(git(self.root, "status", "--porcelain"), "")
         self.up.apply(state, RUNNER)
         after = (self.root / FOLDER / "runner.yaml").read_text(encoding="utf-8")
         self.assertEqual(self.up.guard(item), [])
         changed = [(a, b) for a, b in zip(before.splitlines(), after.splitlines()) if a != b]
-        self.assertEqual([b.strip() for _, b in changed], ["version: 9.1.0", "ref: v9.1.0", f"commit: {NEW}"])
+        self.assertEqual([b.strip() for _, b in changed], ["version: 999.1.0", "ref: v999.1.0", f"commit: {NEW}"])
         self.assertEqual(len(before.splitlines()), len(after.splitlines()))
 
     def test_a_version_like_a_number_stays_text(self) -> None:
@@ -209,12 +210,12 @@ class UpkeepTest(unittest.TestCase):
         item = self.judge(state, self.output(state, factor=1.0005))
         self.assertEqual((item["verdict"], self.up.open_items(state)), ("same", []))
         result = self.publish(state)
-        self.assertEqual((result["title"], result["issues"]), (f"{item['name']} 9.1.0 in the validation", []))
+        self.assertEqual((result["title"], result["issues"]), (f"{item['name']} 999.1.0 in the validation", []))
         subjects = git(self.root, "log", "--format=%s").splitlines()
         self.assertEqual([s.split(" of ")[0] for s in subjects], ["Validation: results", "Validation: runner", "start"])
         new = json.loads((self.root / f"data/validation/results/{RUNNER}.json").read_text(encoding="utf-8"))
         self.assertEqual((new["version"], new["source"]["commit"], new["run"], new["date"]),
-                         ("9.1.0", NEW, "https://example.org/run/7", "2027-01-02"))
+                         ("999.1.0", NEW, "https://example.org/run/7", "2027-01-02"))
         self.assertEqual(new["harness"], git(self.root, "rev-parse", "HEAD~1"))  # the commit of the runner
         note = yaml.safe_load((self.root / "data/updates.yaml").read_text(encoding="utf-8"))[0]
         self.assertIn(result["version"], note["title"])
@@ -231,7 +232,7 @@ class UpkeepTest(unittest.TestCase):
         item.update(decision="publish", public_note="Its values are 1 % higher ([release](https://example.org)).")
         self.assertTrue(self.publish(state)["version"])
         note = yaml.safe_load((self.root / "data/updates.yaml").read_text(encoding="utf-8"))[0]
-        self.assertIn("in place of 0.6.0. Its values are 1 % higher", note["body"])
+        self.assertIn(f"in place of {self.version}. Its values are 1 % higher", note["body"])
 
     def test_a_failed_run_is_corrected_once_and_then_given_up(self) -> None:
         state = self.plan()
@@ -245,13 +246,13 @@ class UpkeepTest(unittest.TestCase):
         self.assertIn("The function was renamed. After this correction the run failed again", item["summary"])
         result = self.publish(state)
         self.assertEqual((result["version"], len(result["issues"])), ("", 1))
-        self.assertIn("9.1.0 is not run", result["issues"][0][0])
+        self.assertIn("999.1.0 is not run", result["issues"][0][0])
         self.assertEqual(git(self.root, "log", "--format=%s"), "start")
         stopped = yaml.safe_load((self.root / "data/validation/stopped.yaml").read_text(encoding="utf-8"))
-        self.assertEqual([(e["runner"], e["version"]) for e in stopped], [(RUNNER, "9.1.0")])
+        self.assertEqual([(e["runner"], e["version"]) for e in stopped], [(RUNNER, "999.1.0")])
         self.assertEqual(self.up.plan([], "2027-02-02", no_answer)["items"], [])  # never tried again
-        self.assertTrue(self.up.was_stopped(RUNNER, "v9.1.0"))
-        self.assertFalse(self.up.was_stopped(RUNNER, "v9.1.1") or self.up.was_stopped("other", "9.1.0"))
+        self.assertTrue(self.up.was_stopped(RUNNER, "v999.1.0"))
+        self.assertFalse(self.up.was_stopped(RUNNER, "v999.1.1") or self.up.was_stopped("other", "999.1.0"))
 
     def test_items_outside_the_second_round_stay_as_they_are(self) -> None:
         state = self.plan()
@@ -261,8 +262,9 @@ class UpkeepTest(unittest.TestCase):
     def test_results_that_fail_the_tests_are_not_published(self) -> None:
         state = self.plan()
         self.judge(state, self.output(state))
-        result = self.publish(state, checks="FAIL: test_x")
+        result = self.publish(state, checks="FAIL: test_x @someone")
         self.assertEqual((result["version"], len(result["issues"])), ("", 1))
+        self.assertNotIn("@someone", result["issues"][0][1])  # nobody is notified
         self.assertIn("FAIL: test_x", result["issues"][0][1])
         self.assertEqual(git(self.root, "log", "--format=%s"), "start")
         self.assertEqual(git(self.root, "status", "--porcelain", "--", "validation", "data/validation/results"), "")
@@ -288,15 +290,16 @@ class UpkeepTest(unittest.TestCase):
 
         def released(text: str) -> str:
             commit = self.old["source"]["commit"]
-            return text.replace("version: 0.6.0", "version: 9.1.0").replace(commit, NEW)
+            return self.up._set(text, "version", "999.1.0").replace(commit, NEW)
 
         self.assertEqual(problems(runner, released), "")
-        self.assertIn("the version is 9.1.0", problems(runner, lambda t: t + "\n"))
-        for change, said in ((lambda t: t.replace("cclin99", "someone"), "its source stay"),
+        self.assertIn("the version is 999.1.0", problems(runner, lambda t: t + "\n"))
+        for change, said in ((lambda t: t.replace("git: https://github.com/", "git: https://github.com/x"),
+                              "its source stay"),
                              (lambda t: t.replace("iso-532-1-2017", "din-45631-1991"), "their editions"),
                              (lambda t: t.replace('"run.py"]', '"other.py"]'), "`command` stays"),
-                             (lambda t: t.replace("python:3.13-slim", "someone/python"), "an image that no other"),
-                             (lambda t: t.replace("maturin-1.16.0-py3", "maturin-1.16.0-py4"), "the build tools"),
+                             (lambda t: t.replace("image: python:", "image: some/python:"), "an image that no other"),
+                             (lambda t: t.replace("url: https://files", "url: https://other"), "the build tools"),
                              (lambda t: t + "# mail someone@example.org\n", "e-mail"), (lambda t: t + "a: [", "read")):
             self.assertIn(said, problems(runner, lambda t, change=change: change(released(t))))
         runner.write_text(released(runner.read_text(encoding="utf-8")), encoding="utf-8")
@@ -372,7 +375,7 @@ class UpkeepTest(unittest.TestCase):
         self.assertEqual(client.requests[2]["messages"][-1]["content"][0]["content"], "No problem found.")
         self.assertEqual((item["decision"], item["summary"]), ("run_again", "Fix."))
         self.assertIn(b"+# corrected", state["patches"][RUNNER])
-        self.assertIn(b"+version: 9.1.0", state["patches"][RUNNER])
+        self.assertIn(b"+version: 999.1.0", state["patches"][RUNNER])
         # The second run gives other values: a last short check, which can only accept or stop.
         self.judge(state, self.output(state, 2, factor=1.5))
         item, client = self.decide(

@@ -60,7 +60,8 @@ runs:
       run: |
         mkdir -p "$RUNNER_TEMP/logs"
         gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
-          --jq '.jobs[] | select(.conclusion == "failure") | [.id, .name] | @tsv' > "$RUNNER_TEMP/failed.tsv"
+          --jq '.jobs[] | select(.conclusion == "failure" or any(.steps[]?; .conclusion == "failure")) | [.id, .name] | @tsv' \
+          > "$RUNNER_TEMP/failed.tsv"
         while IFS=$'\t' read -r id name; do
           case " $name" in
             *"$JOBS"*) gh api "repos/$GH_REPO/actions/jobs/$id/logs" > "$RUNNER_TEMP/logs/${name##* }.txt" || true ;;

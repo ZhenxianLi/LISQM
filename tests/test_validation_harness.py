@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import runpy
 import shutil
 import subprocess
@@ -298,14 +299,15 @@ class CollectTest(unittest.TestCase):
                 (root / "raw.json").write_text(json.dumps(good), encoding="utf-8")
                 self.assertEqual(collect.collect("mosqito", root / "raw.json", root / "manifest.json"), out)
                 result = json.loads(out.read_text(encoding="utf-8"))
-                self.assertEqual((result["version"], result["inputs"]), ("1.2.1", "set"))
+                version = str(runners.load("mosqito")["version"])
+                self.assertEqual((result["version"], result["inputs"]), (version, "set"))
                 self.assertNotIn("made", result)
                 self.assertTrue(collect.compare("mosqito", root / "raw.json", root / "manifest.json", 0.0)[1])
 
                 made = good["made"]
                 check({"values": good["values"]}, "does not say what made it")
                 check({**good, "made": {**made, "runner": {**made["runner"], "version": "1.2.0"}}},
-                      r"another version of the runner \(1.2.0, now 1.2.1\)")
+                      rf"another version of the runner \(1.2.0, now {re.escape(version)}\)")
                 for key in ("source", "environment", "command"):
                     check({**good, "made": {**made, "runner": {**made["runner"], key: "x"}}}, f"another {key} of")
                 check({**good, "made": {**made, "samples": {**made["samples"], "sine-1k-40": "other"}}},
