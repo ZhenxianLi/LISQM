@@ -820,8 +820,8 @@ def validation_guide(index: Index) -> tuple[str, str, list[tuple[str, str, str, 
     commercial = ("commercial", "Contribute results of commercial software", "LISQM runs the open implementations "
                   "itself, and it cannot run commercial software. If you have a licence for a program that computes "
                   "these metrics, such as ArtemiS SUITE from HEAD acoustics, you are welcome to contribute the values "
-                  "it gives for the sound samples listed here, so that they can be shown beside those of the open "
-                  "implementations. One metric, or a part of the samples, is already useful.", [],
+                  "it gives for the sound samples listed here. LISQM uses them as reference values: the open "
+                  "implementations are compared with them. One metric, or a part of the samples, is already useful.", [],
                   f"[How to prepare and send the results]({absolute(index, COMMERCIAL_PAGE)})")
     return status, intro, ([ideas, samples, commercial] if ran else [plan, ideas, samples])
 
@@ -838,8 +838,9 @@ def commercial_guide(index: Index) -> tuple[str, list[tuple[str, str, list]]]:
     template = absolute(index, "validation/results-template.csv")
     lead = ("LISQM runs the open implementations itself, and it cannot run commercial software. If you have a licence "
             "for a program that computes psychoacoustic metrics, such as ArtemiS SUITE from HEAD acoustics, you are "
-            "welcome to contribute the values it gives for LISQM's sound samples. This page says how to prepare the "
-            "values, so that they can be compared with those of the open implementations, and how to send them.")
+            "welcome to contribute the values it gives for LISQM's sound samples. LISQM uses them as reference values, "
+            "with which the open implementations are compared. This page says how to prepare the values and how to "
+            "send them.")
     rows = [[f"[{r['metric']['name']}]({absolute(index, run_path(mid))})", r["reference"]["label"],
              ", ".join(q["name"] + in_unit(q) for q in r["quantities"]),
              f"[Settings]({hub}#settings-{mid})"] for mid, r in index.runs.items()]
@@ -907,10 +908,10 @@ def commercial_guide(index: Index) -> tuple[str, list[tuple[str, str, list]]]:
         ("after", "What happens with the values", [[
             "They are read through first: the levels, the units and the samples with a known value. Questions are asked "
             "on your issue.",
-            "They are shown apart from LISQM's own runs and marked as contributed, with the program, its version, the "
-            "settings and, if you wish, your name. LISQM cannot repeat them, so they do not count in the median of the "
-            "implementations.",
-            "They are not reference values: a commercial program is one more implementation of a standard or a model.",
+            "They are used as reference values: the results pages then show how far each open implementation is from them.",
+            "They have a place of their own, apart from LISQM's own runs, and are marked with their source: the program, "
+            "its version, the settings and, if you wish, your name. LISQM cannot repeat them, so they do not count in "
+            "the median of the implementations.",
             f"They are published under the licence of LISQM's data, [CC BY 4.0]({repo}/blob/main/LICENSE-DATA).",
             "LISQM has no connection with the makers of commercial software.",
         ]]),

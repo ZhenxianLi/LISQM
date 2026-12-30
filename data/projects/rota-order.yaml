@@ -56,7 +56,7 @@ conventions:
     metrics: [loudness-ecma-418-2, tonality-ecma-418-2, roughness-ecma-418-2]
   - Input in any unit is turned into sound pressure in Pa by an explicit calibration factor and resampled to 48 kHz.
 caveats:
-  - Very new (first released in October 2026) and not yet seen to be widely used in the community; no independent verification has been published.
+  - Very new (first released in October 2026) and not yet seen to be widely used in the community.
   - The README calls the current version pre-alpha and says that functions and signatures may still change before 1.0.
   - The SQAT wrappers need a licensed local MATLAB with the Signal Processing Toolbox and a checkout of SQAT v2.0.
 implements:

@@ -36,7 +36,7 @@ conventions:
     The outer and middle ear filter uses the coefficients as printed in Table 1 of the standard, where
     sottek-hearing-model uses unrounded ones.
 caveats:
-  - Very new (first published in October 2026) and not yet seen to be widely used in the community; no independent verification has been published.
+  - Very new (first published in October 2026) and not yet seen to be widely used in the community.
   - Single author; one commit so far.
 implements:
   - metric: roughness-ecma-418-2

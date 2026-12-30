@@ -252,6 +252,9 @@ with the values), with a button that opens the form `.github/ISSUE_TEMPLATE/vali
 `validation/results-template.csv` (`results_template()` in `export.py`): a row for each sample and a column for each
 quantity that is compared. Both follow `data/validation/`, so they change with the metrics and the samples.
 
+Contributed values are reference values (the owner's decision): the implementations are compared with them. They are
+shown apart from LISQM's own runs, marked with their source, and do not count in the median.
+
 - *Check* after a change of the samples, the metrics or the way the inputs are prepared.
 
 ## Overview of what has been run (`validation/overview.html`)

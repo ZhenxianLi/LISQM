@@ -2,6 +2,16 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2026-12-30: Version 0.7.6: results of commercial software are welcome
+
+LISQM cannot run commercial software itself. If you have a licence for a program that computes psychoacoustic
+metrics, such as ArtemiS SUITE from HEAD acoustics, you are welcome to contribute the values it gives for LISQM's
+sound samples. They are used as reference values, with which the open implementations are compared, and are marked
+with their source.
+
+[How to prepare and send the results](https://zhenxianli.github.io/LISQM/validation/commercial-software.html) says
+which files and settings to use, and has the table to fill in.
+
 ## 2026-12-29: Version 0.7.5: zwickerloudness in the validation
 
 LISQM ran zwickerloudness, a program in C from 2011, on 200 of its sound samples. It is the only implementation of

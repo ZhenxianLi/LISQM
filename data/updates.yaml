@@ -1,6 +1,17 @@
 # Dated notes shown on the Updates page, in the Atom feed and in CHANGELOG.md. Newest first.
 # Body: Markdown paragraphs and "- " bullet lists. See data/SCHEMA.md.
 
+- date: 2026-12-30
+  title: "Version 0.7.6: results of commercial software are welcome"
+  body: |
+    LISQM cannot run commercial software itself. If you have a licence for a program that computes psychoacoustic
+    metrics, such as ArtemiS SUITE from HEAD acoustics, you are welcome to contribute the values it gives for LISQM's
+    sound samples. They are used as reference values, with which the open implementations are compared, and are marked
+    with their source.
+
+    [How to prepare and send the results](https://zhenxianli.github.io/LISQM/validation/commercial-software.html) says
+    which files and settings to use, and has the table to fill in.
+
 - date: 2026-12-29
   title: "Version 0.7.5: zwickerloudness in the validation"
   body: |
