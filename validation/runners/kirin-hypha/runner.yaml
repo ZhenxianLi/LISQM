@@ -1,11 +1,11 @@
 # Kirin Hypha, run by LISQM (validation/README.md). The psychoacoustic engine of the plug-in is a Rust crate of the
 # repository, kirin_measure. program.rs, LISQM's own, calls it; run.py starts that program for every input.
 project: kirin-hypha
-version: v1.1.59
+version: v1.1.60
 source:
   git: https://github.com/heyalohaloha/kirin_hypha
-  ref: v1.1.59
-  commit: 68af3ee6f0223db2b1fbd2b64ee0f20c1a9f6f3b
+  ref: v1.1.60
+  commit: f61ea99816238120308d86a5909e42950ba1523b
 environment:
   kind: python
   python: "3.13"
