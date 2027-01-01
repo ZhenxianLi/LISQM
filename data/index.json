@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.7.10",
+  "version": "0.7.11",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -10667,6 +10667,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2027-01-01",
+      "title": "Version 0.7.11: Kirin Hypha v1.1.60 in the validation",
+      "body": "- The validation runs Kirin Hypha v1.1.60 in place of v1.1.59: its values are the same within 0.1 %.\n"
+    },
     {
       "date": "2027-01-01",
       "title": "Version 0.7.10: refmap-psychoacoustics fixes and chethandvg/psychoacoustics added",

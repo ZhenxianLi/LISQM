@@ -2,6 +2,10 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2027-01-01: Version 0.7.11: Kirin Hypha v1.1.60 in the validation
+
+- The validation runs Kirin Hypha v1.1.60 in place of v1.1.59: its values are the same within 0.1 %.
+
 ## 2027-01-01: Version 0.7.10: refmap-psychoacoustics fixes and chethandvg/psychoacoustics added
 
 - refmap-psychoacoustics checked again: the entry notes a December 2026 fix to its aural-detectability code and a new output of its psychoacoustic annoyance function.
