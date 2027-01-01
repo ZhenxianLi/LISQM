@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-15T20:19:47Z",
+  "generated": "2027-01-01T08:17:09Z",
   "projects": {
     "aarae": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -22,12 +22,12 @@
     },
     "acoustic-toolbox": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
         "description": "A Python library for acousticians.",
-        "forks": 8,
+        "forks": 9,
         "full_name": "Universite-Gustave-Eiffel/acoustic-toolbox",
         "last_commit": "2026-02-12",
         "latest_release": {
@@ -36,7 +36,7 @@
           "url": "https://github.com/Universite-Gustave-Eiffel/acoustic-toolbox/releases/tag/v0.2.2"
         },
         "license": "BSD-3-Clause",
-        "open_issues": 10,
+        "open_issues": 11,
         "pushed_at": "2026-02-12T07:32:02Z",
         "stars": 33,
         "topics": [
@@ -58,13 +58,13 @@
     },
     "amt": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": null,
       "packages": {}
     },
     "deeuu-loudness": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -83,7 +83,7 @@
     },
     "ecma418-torch": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -102,7 +102,7 @@
     },
     "fluctuation-strength-tue": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -125,13 +125,13 @@
     },
     "haw-specific-loudness": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": null,
       "packages": {}
     },
     "iosr-matlab-toolbox": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -154,7 +154,7 @@
     },
     "iso532-2-loudness": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -173,13 +173,13 @@
     },
     "ita-toolbox": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": null,
       "packages": {}
     },
     "js2251-iso532-3": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -198,22 +198,22 @@
     },
     "kirin-hypha": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
         "description": "Louder, or better? Free, open-source loudness meter that lets you hear before and after your processing at matched loudness, even blind. macOS (AU/VST3/AAX) / Windows (VST3/AAX), GPLv3.",
         "forks": 0,
         "full_name": "heyalohaloha/kirin_hypha",
-        "last_commit": "2026-11-24",
+        "last_commit": "2026-12-29",
         "latest_release": {
-          "date": "2026-11-24",
-          "tag": "v1.1.59",
-          "url": "https://github.com/heyalohaloha/kirin_hypha/releases/tag/v1.1.59"
+          "date": "2026-12-29",
+          "tag": "v1.1.60",
+          "url": "https://github.com/heyalohaloha/kirin_hypha/releases/tag/v1.1.60"
         },
         "license": "GPL-3.0",
-        "open_issues": 3,
-        "pushed_at": "2026-12-14T06:01:51Z",
+        "open_issues": 4,
+        "pushed_at": "2026-12-29T07:15:48Z",
         "stars": 7,
         "topics": [
           "aax",
@@ -241,7 +241,7 @@
     },
     "loudnessmodel": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -253,14 +253,14 @@
         "license": "BSD-2-Clause",
         "open_issues": 0,
         "pushed_at": "2025-03-20T04:02:17Z",
-        "stars": 20,
+        "stars": 21,
         "topics": []
       },
       "packages": {}
     },
     "metasona": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -293,12 +293,12 @@
     },
     "mosqito": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
         "description": "MoSQITo is a unified and modular development framework of key sound quality metrics favoring reproducible science and efficient shared scripting among engineers, teachers and researchers community.",
-        "forks": 48,
+        "forks": 49,
         "full_name": "Eomys/MoSQITo",
         "last_commit": "2024-04-22",
         "latest_release": {
@@ -307,7 +307,7 @@
           "url": "https://github.com/Eomys/MoSQITo/releases/tag/v1.2.1"
         },
         "license": "Apache-2.0",
-        "open_issues": 30,
+        "open_issues": 31,
         "pushed_at": "2024-09-10T07:15:52Z",
         "stars": 178,
         "topics": [
@@ -331,7 +331,7 @@
     },
     "mosqito-fdp": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": true,
         "default_branch": "master",
@@ -350,7 +350,7 @@
     },
     "mosqito-net": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -379,7 +379,7 @@
     },
     "numpylib-psychoacoustic": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -398,7 +398,7 @@
     },
     "pd-psycho": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -421,14 +421,14 @@
     },
     "phonometry": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
         "description": "Standards-conformant acoustics library for Python: measurement and metrology, building, environmental and room acoustics, psychoacoustics, electroacoustics, vibration, underwater and aircraft/rotorcraft noise. Every method is implemented from the standard and validated against reference data, with teaching-style docs (formerly PyOctaveBand).",
-        "forks": 25,
+        "forks": 27,
         "full_name": "jmrplens/phonometry",
-        "last_commit": "2026-12-30",
+        "last_commit": "2026-12-31",
         "latest_release": {
           "date": "2026-12-29",
           "tag": "v4.2.0",
@@ -436,8 +436,8 @@
         },
         "license": "MIT",
         "open_issues": 0,
-        "pushed_at": "2026-12-15T15:37:57Z",
-        "stars": 142,
+        "pushed_at": "2026-12-31T17:26:07Z",
+        "stars": 149,
         "topics": [
           "acoustics",
           "aircraft-noise",
@@ -471,7 +471,7 @@
     },
     "psychoacoustic-parameters-measurer": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -490,7 +490,7 @@
     },
     "psychoacousticmetrics-jl": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -513,7 +513,7 @@
     },
     "psychobox": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -532,7 +532,7 @@
     },
     "psysound3": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -551,13 +551,13 @@
     },
     "psytools": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": null,
       "packages": {}
     },
     "pydsm": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -587,23 +587,23 @@
     },
     "pysqa-web": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
         "description": "Web app for sound quality analysis: psychoacoustic metrics (ISO 532-1, ECMA-418-2, DIN 45692), spectra, filtering and auralization. FastAPI + React. AGPL-3.0.",
         "forks": 1,
         "full_name": "henriquealende/PySQA-web",
-        "last_commit": "2026-12-27",
+        "last_commit": "2026-12-31",
         "latest_release": {
           "date": "2026-12-27",
           "tag": "v0.7.0",
           "url": "https://github.com/henriquealende/PySQA-web/releases/tag/v0.7.0"
         },
         "license": "AGPL-3.0",
-        "open_issues": 22,
-        "pushed_at": "2026-12-15T18:53:53Z",
-        "stars": 1,
+        "open_issues": 53,
+        "pushed_at": "2026-12-31T17:58:18Z",
+        "stars": 3,
         "topics": [
           "acoustics",
           "agpl-3",
@@ -621,7 +621,7 @@
     },
     "pysqat": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -633,26 +633,26 @@
         "license": null,
         "open_issues": 1,
         "pushed_at": "2026-06-27T19:16:08Z",
-        "stars": 7,
+        "stars": 8,
         "topics": []
       },
       "packages": {}
     },
     "python-acoustics": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": true,
         "default_branch": "master",
         "description": "A Python library aimed at acousticians.",
-        "forks": 154,
+        "forks": 155,
         "full_name": "python-acoustics/python-acoustics",
         "last_commit": "2023-08-20",
         "latest_release": null,
         "license": "BSD-3-Clause",
         "open_issues": 32,
         "pushed_at": "2023-12-10T22:34:10Z",
-        "stars": 566,
+        "stars": 567,
         "topics": [
           "acoustics",
           "audio",
@@ -671,24 +671,24 @@
     },
     "rapid-loudness-sharpness": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": null,
       "packages": {}
     },
     "refmap-psychoacoustics": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
         "description": "REFMAP project task 4.3: Psychoacoustics of unmanned aerial vehicle (UAV) sound",
         "forks": 4,
         "full_name": "acoustics-code-salford/refmap-psychoacoustics",
-        "last_commit": "2026-12-14",
+        "last_commit": "2026-12-28",
         "latest_release": null,
         "license": "GPL-3.0",
         "open_issues": 4,
-        "pushed_at": "2026-12-14T15:51:34Z",
+        "pushed_at": "2026-12-28T12:27:16Z",
         "stars": 23,
         "topics": []
       },
@@ -696,7 +696,7 @@
     },
     "rota-order": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -739,14 +739,14 @@
     },
     "soneflow": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
         "description": "Real-time loudness and sharpness engine in Rust",
         "forks": 0,
         "full_name": "cclin99/soneflow-rs",
-        "last_commit": "2026-12-13",
+        "last_commit": "2026-12-31",
         "latest_release": {
           "date": "2026-12-13",
           "tag": "v0.6.0",
@@ -754,7 +754,7 @@
         },
         "license": "Apache-2.0",
         "open_issues": 0,
-        "pushed_at": "2026-12-13T11:23:33Z",
+        "pushed_at": "2026-12-31T16:07:24Z",
         "stars": 0,
         "topics": [
           "dsp",
@@ -771,12 +771,12 @@
     },
     "sottek-hearing-model": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
         "description": "An implementation of the Sottek Hearing Model psychoacoustic sound quality metrics defined in ECMA-418-2.",
-        "forks": 2,
+        "forks": 3,
         "full_name": "mlotinga/sottek-hearing-model",
         "last_commit": "2026-09-18",
         "latest_release": {
@@ -785,9 +785,9 @@
           "url": "https://github.com/mlotinga/sottek-hearing-model/releases/tag/v0.1.14"
         },
         "license": "GPL-3.0",
-        "open_issues": 4,
+        "open_issues": 5,
         "pushed_at": "2026-09-18T21:08:49Z",
-        "stars": 23,
+        "stars": 24,
         "topics": [
           "psychoacoustics",
           "signal-processing",
@@ -806,7 +806,7 @@
     },
     "soundpalette": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -825,7 +825,7 @@
     },
     "soundscapy": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -855,23 +855,23 @@
     },
     "sqat": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
         "description": "SQAT: a sound quality analysis toolbox for MATLAB. Open-source implementations of key psychoacoustic models and a sound level meter, validated against standards and published data, with ready-to-run examples.",
-        "forks": 22,
+        "forks": 23,
         "full_name": "ggrecow/SQAT",
-        "last_commit": "2026-12-04",
+        "last_commit": "2026-12-16",
         "latest_release": {
           "date": "2026-10-15",
           "tag": "v2.0",
           "url": "https://github.com/ggrecow/SQAT/releases/tag/v2.0"
         },
         "license": "GPL-3.0",
-        "open_issues": 2,
-        "pushed_at": "2026-12-04T08:52:40Z",
-        "stars": 100,
+        "open_issues": 4,
+        "pushed_at": "2026-12-22T14:33:53Z",
+        "stars": 102,
         "topics": [
           "acoustics",
           "audio-analysis",
@@ -891,7 +891,7 @@
     },
     "suave": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "develop",
@@ -907,7 +907,7 @@
         "license": "LGPL-2.1",
         "open_issues": 40,
         "pushed_at": "2024-02-14T22:19:54Z",
-        "stars": 539,
+        "stars": 542,
         "topics": [
           "aerospace",
           "aircraft",
@@ -922,12 +922,12 @@
     },
     "torch-amt": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
         "description": "Differentiable, GPU-accelerated PyTorch implementations of Computational Auditory models from the MATLAB Auditory Modeling Toolbox (AMT).",
-        "forks": 1,
+        "forks": 2,
         "full_name": "StefanoGiacomelli/torch_amt",
         "last_commit": "2026-03-19",
         "latest_release": {
@@ -960,7 +960,7 @@
     },
     "zhen-ni-epnl": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "master",
@@ -979,7 +979,7 @@
     },
     "zwickerloudness-jl": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",
@@ -1011,13 +1011,13 @@
     },
     "zwickerloudness-sourceforge": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": null,
       "packages": {}
     },
     "zwickerloudnessaudio-jl": {
       "errors": [],
-      "fetched": "2026-12-15T20:19:47Z",
+      "fetched": "2027-01-01T08:17:09Z",
       "github": {
         "archived": false,
         "default_branch": "main",

@@ -14,7 +14,7 @@
     "github": "ZhenxianLi"
   },
   "credit": "Developed by Zhenxian LI with assistance from Claude Code.",
-  "as_of": "2026-12-30",
+  "as_of": "2027-01-01",
   "schema": "https://github.com/ZhenxianLi/LISQM/blob/main/data/SCHEMA.md",
   "counts": {
     "metrics": 22,
@@ -5437,7 +5437,7 @@
       "checked": "2026-10-19",
       "checked_version": "2.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/sqat.html",
-      "last_commit": "2026-12-04",
+      "last_commit": "2026-12-16",
       "latest_release": {
         "version": "v2.0",
         "date": "2026-10-15",
@@ -5446,7 +5446,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 100,
+      "stars": 102,
       "group": "established"
     },
     {
@@ -5823,7 +5823,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 23,
+      "stars": 24,
       "group": "established"
     },
     {
@@ -6193,7 +6193,7 @@
       ],
       "checked": "2026-10-07",
       "url": "https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html",
-      "last_commit": "2026-12-14",
+      "last_commit": "2026-12-28",
       "latest_release": null,
       "prerelease": null,
       "activity": "active",
@@ -7086,10 +7086,10 @@
       "checked": "2026-12-30",
       "checked_version": "1.1.60",
       "url": "https://zhenxianli.github.io/LISQM/projects/kirin-hypha.html",
-      "last_commit": "2026-11-24",
+      "last_commit": "2026-12-29",
       "latest_release": {
-        "version": "v1.1.59",
-        "date": "2026-11-24",
+        "version": "v1.1.60",
+        "date": "2026-12-29",
         "source": "GitHub release"
       },
       "prerelease": null,
@@ -7805,7 +7805,7 @@
       "checked": "2026-12-30",
       "checked_version": "4.2.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/phonometry.html",
-      "last_commit": "2026-12-30",
+      "last_commit": "2026-12-31",
       "latest_release": {
         "version": "v4.2.0",
         "date": "2026-12-29",
@@ -7814,7 +7814,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 142,
+      "stars": 149,
       "group": "newly-released"
     },
     {
@@ -8306,7 +8306,7 @@
       "checked": "2026-12-28",
       "checked_version": "0.7.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/pysqa-web.html",
-      "last_commit": "2026-12-27",
+      "last_commit": "2026-12-31",
       "latest_release": {
         "version": "v0.7.0",
         "date": "2026-12-27",
@@ -8315,7 +8315,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 1,
+      "stars": 3,
       "group": "newly-released"
     },
     {
@@ -8696,7 +8696,7 @@
       "checked": "2026-12-30",
       "checked_version": "0.6.0",
       "url": "https://zhenxianli.github.io/LISQM/projects/soneflow.html",
-      "last_commit": "2026-12-13",
+      "last_commit": "2026-12-31",
       "latest_release": {
         "version": "v0.6.0",
         "date": "2026-12-13",
@@ -9233,7 +9233,7 @@
       "prerelease": null,
       "activity": "active",
       "archived": false,
-      "stars": 7,
+      "stars": 8,
       "group": "developing"
     },
     {
@@ -9294,7 +9294,7 @@
       "prerelease": null,
       "activity": "inactive",
       "archived": false,
-      "stars": 20,
+      "stars": 21,
       "group": "developing"
     },
     {
@@ -9915,7 +9915,7 @@
       "prerelease": null,
       "activity": "archived",
       "archived": true,
-      "stars": 566,
+      "stars": 567,
       "group": "legacy"
     },
     {
@@ -9972,7 +9972,7 @@
       "prerelease": null,
       "activity": "inactive",
       "archived": false,
-      "stars": 539,
+      "stars": 542,
       "group": "legacy"
     },
     {
