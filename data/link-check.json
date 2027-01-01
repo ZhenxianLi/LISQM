@@ -1,9 +1,17 @@
 {
   "failing": {
-    "https://github.com/henriquealende/PySQA-web/blob/main/backend/psychoacoustics/fluctuation_strength.py": {
-      "detail": "HTTP 404",
-      "since": "2026-12-15"
+    "https://git.rwth-aachen.de/ita/toolbox": {
+      "detail": "network error: [Errno 101] Network is unreachable",
+      "since": "2027-01-01"
+    },
+    "https://git.rwth-aachen.de/ita/toolbox/-/blob/master/license.txt": {
+      "detail": "network error: [Errno 101] Network is unreachable",
+      "since": "2027-01-01"
+    },
+    "https://git.rwth-aachen.de/ita/toolbox/-/tree/master/applications/Psychoacoustics": {
+      "detail": "network error: [Errno 101] Network is unreachable",
+      "since": "2027-01-01"
     }
   },
-  "generated": "2026-12-15T20:25:28Z"
+  "generated": "2027-01-01T08:20:26Z"
 }
