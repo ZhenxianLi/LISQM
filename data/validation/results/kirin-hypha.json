@@ -1,20 +1,20 @@
 {
  "runner": "kirin-hypha",
  "project": "kirin-hypha",
- "version": "v1.1.59",
+ "version": "v1.1.60",
  "source": {
   "git": "https://github.com/heyalohaloha/kirin_hypha",
-  "ref": "v1.1.59",
-  "commit": "68af3ee6f0223db2b1fbd2b64ee0f20c1a9f6f3b"
+  "ref": "v1.1.60",
+  "commit": "f61ea99816238120308d86a5909e42950ba1523b"
  },
  "environment_kind": "python",
- "date": "2026-12-28",
+ "date": "2027-01-01",
  "inputs": "f185caa247286006b02c88dd29a44c08804fb31bc568604bae61aec645115a79",
- "harness": "72111ad771c52ed2db124486d3b1b683e4332743",
- "run": "",
+ "harness": "d55fcd010e1c726ebe9e74e75878a3acfaa97295",
+ "run": "https://github.com/ZhenxianLi/LISQM/actions/runs/53113216821",
  "environment": {
   "runtime": "Rust 1.97.0",
-  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.36",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.36",
   "packages": {}
  },
  "metrics": {
