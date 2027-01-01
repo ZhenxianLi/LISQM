@@ -2,6 +2,11 @@
 
 Notable changes to the list. This file is generated from `data/updates.yaml`; the same notes are on the website (https://zhenxianli.github.io/LISQM/updates.html) and in its Atom feed.
 
+## 2027-01-01: Version 0.7.10: refmap-psychoacoustics fixes and chethandvg/psychoacoustics added
+
+- refmap-psychoacoustics checked again: the entry notes a December 2026 fix to its aural-detectability code and a new output of its psychoacoustic annoyance function.
+- Added chethandvg/psychoacoustics, a new Rust library with Python and WebAssembly bindings that computes the ISO 226:2023 equal-loudness contours (not yet released as a package).
+
 ## 2026-12-30: Version 0.7.9: phonometry 4.2.0, the differences only
 
 The results pages of [ECMA-418-2 loudness](https://zhenxianli.github.io/LISQM/validation/loudness-ecma-418-2.html) and

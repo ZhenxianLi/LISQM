@@ -44,7 +44,7 @@ notes:
   - Also contains listening-test apps and analysis notebooks.
   - >-
     sottek-hearing-model's fluctuation strength was translated from `acousticSHMFluctuation.m`, which its
-    verification report places in this repository; the file is not on the `main` branch (checked 2026-10-07).
+    verification report places in this repository; the file is not on the `main` branch (checked 2027-01-01).
 caveats:
   - >-
     The README calls it "'work in progress' code for a research project. It is not a completed package or code
@@ -101,7 +101,10 @@ implements:
         with values from Widmann (1992).
     note: >-
       The MATLAB header names the model Widmann (1992), "commonly misattributed to Zwicker". The Python `widmannPA`
-      takes precomputed metric values.
+      takes precomputed metric values. Since a
+      [commit of 2026-11-03](https://github.com/acoustics-code-salford/refmap-psychoacoustics/commit/6b991eb), the
+      MATLAB function also returns `psychAnnoyFromMean`, from N5 with the mean sharpness, fluctuation strength and
+      roughness, beside the value from 5 %-exceeded values.
   - metric: psychoacoustic-annoyance
     reference: more-2010
     functions: [morePA]
@@ -123,6 +126,8 @@ implements:
     note: >-
       Code headers describe the Fidell, Pearsons & Bennett (1974) model as "developed further by NASA" and cite
       "Rizzi, SA et al, 2024"; the README cites Rizzi et al. (2025), *Journal of Aircraft*, doi:10.2514/1.C038188.
+      An incorrect spectral aggregation of the time-dependent detectability in the MATLAB code was fixed on
+      [2026-12-10](https://github.com/acoustics-code-salford/refmap-psychoacoustics/commit/ae010e0).
   - metric: aural-detectability
     reference: rizzi-2025
     functions: [auralDetectability, aural_detect]
@@ -136,7 +141,7 @@ cite:
     ECMA-418-2 code is described in the paper above.
   cff: https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/main/citation.cff
 manual:
-  last_commit: 2026-10-02
+  last_commit: 2026-12-28
   archived: false
 sources:
   - https://github.com/acoustics-code-salford/refmap-psychoacoustics
@@ -146,4 +151,4 @@ sources:
   - https://github.com/acoustics-code-salford/refmap-psychoacoustics/blob/main/LICENSE
   - https://doi.org/10.5281/zenodo.18849587
   - https://pypi.org/project/sottek-hearing-model/
-checked: 2026-10-07
+checked: 2027-01-01

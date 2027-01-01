@@ -2,7 +2,7 @@
 
 > A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.
 
-Data as of 2027-01-01. 22 metrics, 43 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust. Each implementation is tied to the standard edition or model paper it follows, with its validation evidence as stated by the project. Repository and package metadata are refreshed monthly. Implementations are listed with established projects first, SQAT and MoSQITo (widely used), and sottek-hearing-model (a very good implementation) at the top and in bold. Projects marked (newly released) were first released less than about a year ago and are not yet seen to be widely used in the community; projects marked (legacy) are archived or have had no commit for three years or more.
+Data as of 2027-01-01. 22 metrics, 44 projects, languages: C, C#, C++, JavaScript, Julia, MATLAB, Octave, Pure Data, Python, Rust. Each implementation is tied to the standard edition or model paper it follows, with its validation evidence as stated by the project. Repository and package metadata are refreshed monthly. Implementations are listed with established projects first, SQAT and MoSQITo (widely used), and sottek-hearing-model (a very good implementation) at the top and in bold. Projects marked (newly released) were first released less than about a year ago and are not yet seen to be widely used in the community; projects marked (legacy) are archived or have had no commit for three years or more.
 
 Developed by Zhenxian LI with assistance from Claude Code.
 
@@ -48,7 +48,7 @@ Developed by Zhenxian LI with assistance from Claude Code.
 
 ## Related quantities
 
-- [Equal-loudness-level contours (ISO 226)](https://zhenxianli.github.io/LISQM/metrics/equal-loudness-contours.md): current edition ISO 226:2023; implementations: phonometry (newly released)
+- [Equal-loudness-level contours (ISO 226)](https://zhenxianli.github.io/LISQM/metrics/equal-loudness-contours.md): current edition ISO 226:2023; implementations: phonometry (newly released), chethandvg/psychoacoustics (newly released, unreleased)
 - [Perceived noise level, PNLT and EPNL (ICAO Annex 16, 14 CFR Part 36)](https://zhenxianli.github.io/LISQM/metrics/epnl.md): current edition ICAO Annex 16, Vol. I and 14 CFR Part 36; implementations: SQAT, phonometry (newly released), pySQAT (developing), SUAVE (legacy)
 - [Aural detectability of sounds in background noise](https://zhenxianli.github.io/LISQM/metrics/aural-detectability.md): current edition Fidell et al. (1974); implementations: refmap-psychoacoustics
 
@@ -79,6 +79,7 @@ Developed by Zhenxian LI with assistance from Claude Code.
 - [SoundPalette](https://zhenxianli.github.io/LISQM/projects/soundpalette.md): C++; newly released (not yet seen to be widely used); C++ tool for game audio that analyses a folder of sound effects and draws each file as a glyph in a palette, built as a static library, a command-line tool (including a lint mode for CI) and a desktop app.
 - [torch_amt](https://zhenxianli.github.io/LISQM/projects/torch-amt.md): Python; newly released (not yet seen to be widely used); PyTorch implementations of models from the MATLAB Auditory Modeling Toolbox (AMT), differentiable and able to run on GPU.
 - [ZwickerLoudness.jl](https://zhenxianli.github.io/LISQM/projects/zwickerloudness-jl.md): Julia; newly released (not yet seen to be widely used); Julia package that computes ISO 532-1:2017 Zwicker loudness from one-third-octave band levels: the stationary method (clause 5) from 28 band levels and, since v0.3.0, the time-varying method (clause 6) with N5 and N10 from a band-level time series.
+- [chethandvg/psychoacoustics](https://zhenxianli.github.io/LISQM/projects/chethandvg-psychoacoustics.md): Rust, Python, JavaScript; newly released (not yet seen to be widely used); Rust library with Python and WebAssembly bindings that answers questions about what people hear, written for music software and sound generation.
 - [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.md): Python; developing; Python port of the MATLAB toolbox SQAT (README title "SQAT4PY") with a PySide6 graphical interface.
 - [LoudnessModel](https://zhenxianli.github.io/LISQM/projects/loudnessmodel.md): Python; developing; Python translation of the Cambridge MATLAB code for the TVL2018 loudness model: Moore et al. (2016) with the revised time constants of Moore et al. (2018).
 - [deeuu/loudness](https://zhenxianli.github.io/LISQM/projects/deeuu-loudness.md): C++, Python; legacy, no commit since 2019-08; C++ library with SWIG Python bindings for building loudness models from cascaded processing modules.

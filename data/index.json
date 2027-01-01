@@ -2,7 +2,7 @@
   "name": "LISQM",
   "full_name": "List of Implementations of Sound Quality Metrics",
   "tagline": "A List of Open-Source Implementations of Psychoacoustic and Sound Quality Metrics",
-  "version": "0.7.9",
+  "version": "0.7.10",
   "description": "A list of open-source implementations of psychoacoustic metrics, also called sound quality (SQ) metrics: loudness, sharpness, roughness, fluctuation strength, tonality, impulsiveness and psychoacoustic annoyance. Each implementation is listed under the standard edition or model it follows. All programming languages.",
   "url": "https://zhenxianli.github.io/LISQM/",
   "repository": "https://github.com/ZhenxianLi/LISQM",
@@ -18,7 +18,7 @@
   "schema": "https://github.com/ZhenxianLi/LISQM/blob/main/data/SCHEMA.md",
   "counts": {
     "metrics": 22,
-    "projects": 43,
+    "projects": 44,
     "references": 56
   },
   "ordering": "Implementations and projects are listed by group: established, newly released, developing, legacy, others, status unknown. Newly released projects were first released less than about a year ago and are not yet seen to be widely used in the community. Legacy projects are archived or have had no commit for three years or more; the projects with a highlight (shown in bold on the website) and reference programs are never legacy. Within each group the projects with a highlight come first, then ranked and active ones. Projects in the others group do not compute the metrics themselves; they call another listed project (listed in calls), and their rows appear under also_through instead of implementations. Projects in the unknown group could not be opened (access); they list a claim and no implementations.",
@@ -3854,7 +3854,7 @@
           "validation_details": [
             "A validation script (`validation/metrics/mlab/acousticPsychAnnoyValidation.m`) compares the MATLAB version with values from Widmann (1992)."
           ],
-          "note": "The MATLAB header names the model Widmann (1992), \"commonly misattributed to Zwicker\". The Python `widmannPA` takes precomputed metric values."
+          "note": "The MATLAB header names the model Widmann (1992), \"commonly misattributed to Zwicker\". The Python `widmannPA` takes precomputed metric values. Since a [commit of 2026-11-03](https://github.com/acoustics-code-salford/refmap-psychoacoustics/commit/6b991eb), the MATLAB function also returns `psychAnnoyFromMean`, from N5 with the mean sharpness, fluctuation strength and roughness, beside the value from 5 %-exceeded values."
         },
         {
           "project": "pysqa-web",
@@ -4053,7 +4053,7 @@
         "Python": "new",
         "MATLAB/Octave": "partial",
         "C/C++": "partial",
-        "Rust": "",
+        "Rust": "partial",
         "Julia": "",
         "Other": "partial"
       },
@@ -4103,6 +4103,31 @@
           "validation": "standard-data",
           "validation_details": [
             "Tests compare 17 points of Table B.1 (20 to 90 phon, 20 Hz to 12.5 kHz) and 6 points of Table B.2 with the computed contours and loudness levels, within 0.05 dB or phon, and the hearing threshold with Table 1."
+          ]
+        },
+        {
+          "project": "chethandvg-psychoacoustics",
+          "reference": "iso-226-2023",
+          "functions": [
+            "phon_to_spl",
+            "spl_to_phon",
+            "equal_loudness_contour",
+            "hearing_threshold_db",
+            "loudness_compensation",
+            "loudness_compensation_at"
+          ],
+          "scope": "20 to 90 phon (80 above 4 kHz), 20 Hz to 12.5 kHz",
+          "status": "unreleased",
+          "validation": "standard-data",
+          "validation_scope": "23 table values, taken from phonometry's tests",
+          "validation_details": [
+            "Tests check 23 values of Tables B.1 and B.2 of ISO 226:2023 (20 Hz to 12.5 kHz, 20 to 90 phon) within 0.051 dB or phon, the rounding of the tables. The project took these values from the tests of phonometry, which cite the tables, because Annex B is not openly readable.",
+            "The 29 rows of parameters come from the openly readable preview of the standard; the project says that they agree with those of phonometry and jericho-falls.",
+            "The Rust, Python and WebAssembly builds are checked against the same golden vectors, computed from the same formulas in 40-digit arithmetic by a script that never calls the library (within 1e-10)."
+          ],
+          "conventions": [
+            "Between the 29 frequencies of the standard, which gives no rule there, the three parameters are interpolated on straight lines over the logarithm of the frequency. The project reports that a cubic spline through the same table gives levels up to 1.1 dB different from 20 to 80 phon, most near 11 kHz.",
+            "The limit of 80 phon begins right above 4000 Hz; levels outside 20 to 90 phon are an error, and `loudness_compensation` leaves the bands above 4000 Hz empty when a level is above 80 phon."
           ]
         },
         {
@@ -4318,7 +4343,7 @@
           "scope": "MATLAB and Python",
           "status": "available",
           "validation": "not-stated",
-          "note": "Code headers describe the Fidell, Pearsons & Bennett (1974) model as \"developed further by NASA\" and cite \"Rizzi, SA et al, 2024\"; the README cites Rizzi et al. (2025), *Journal of Aircraft*, doi:10.2514/1.C038188."
+          "note": "Code headers describe the Fidell, Pearsons & Bennett (1974) model as \"developed further by NASA\" and cite \"Rizzi, SA et al, 2024\"; the README cites Rizzi et al. (2025), *Journal of Aircraft*, doi:10.2514/1.C038188. An incorrect spectral aggregation of the time-dependent detectability in the MATLAB code was fixed on [2026-12-10](https://github.com/acoustics-code-salford/refmap-psychoacoustics/commit/ae010e0)."
         }
       ]
     }
@@ -6050,7 +6075,7 @@
         "Further metrics without an entry in this list: partial loudness and partial tonality of a target in a masker (\"based on ECMA-418-2:2025\", an extension of the standard), quasi-loudness from the spectral elements of ISO 532-1 with optional ISO 532-3:2023 or ECMA-418-2:2025 ear filters, tonal sharpness, and impulsiveness after Willemsen & Rao (2010) from ISO 532-1:2017 or ECMA-418-2:2025 loudness.",
         "The Python code also has annoyance models after Willemsen et al. (2010), Torija et al. (2022) and Boucher et al. (2024), which have no reference entry in this list.",
         "Also contains listening-test apps and analysis notebooks.",
-        "sottek-hearing-model's fluctuation strength was translated from `acousticSHMFluctuation.m`, which its verification report places in this repository; the file is not on the `main` branch (checked 2026-10-07)."
+        "sottek-hearing-model's fluctuation strength was translated from `acousticSHMFluctuation.m`, which its verification report places in this repository; the file is not on the `main` branch (checked 2027-01-01)."
       ],
       "caveats": [
         "The README calls it \"'work in progress' code for a research project. It is not a completed package or code library.\"",
@@ -6129,7 +6154,7 @@
           "validation_details": [
             "A validation script (`validation/metrics/mlab/acousticPsychAnnoyValidation.m`) compares the MATLAB version with values from Widmann (1992)."
           ],
-          "note": "The MATLAB header names the model Widmann (1992), \"commonly misattributed to Zwicker\". The Python `widmannPA` takes precomputed metric values."
+          "note": "The MATLAB header names the model Widmann (1992), \"commonly misattributed to Zwicker\". The Python `widmannPA` takes precomputed metric values. Since a [commit of 2026-11-03](https://github.com/acoustics-code-salford/refmap-psychoacoustics/commit/6b991eb), the MATLAB function also returns `psychAnnoyFromMean`, from N5 with the mean sharpness, fluctuation strength and roughness, beside the value from 5 %-exceeded values."
         },
         {
           "metric": "psychoacoustic-annoyance",
@@ -6163,7 +6188,7 @@
           "scope": "MATLAB and Python",
           "status": "available",
           "validation": "not-stated",
-          "note": "Code headers describe the Fidell, Pearsons & Bennett (1974) model as \"developed further by NASA\" and cite \"Rizzi, SA et al, 2024\"; the README cites Rizzi et al. (2025), *Journal of Aircraft*, doi:10.2514/1.C038188."
+          "note": "Code headers describe the Fidell, Pearsons & Bennett (1974) model as \"developed further by NASA\" and cite \"Rizzi, SA et al, 2024\"; the README cites Rizzi et al. (2025), *Journal of Aircraft*, doi:10.2514/1.C038188. An incorrect spectral aggregation of the time-dependent detectability in the MATLAB code was fixed on [2026-12-10](https://github.com/acoustics-code-salford/refmap-psychoacoustics/commit/ae010e0)."
         },
         {
           "metric": "aural-detectability",
@@ -6191,7 +6216,7 @@
         "https://doi.org/10.5281/zenodo.18849587",
         "https://pypi.org/project/sottek-hearing-model/"
       ],
-      "checked": "2026-10-07",
+      "checked": "2027-01-01",
       "url": "https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html",
       "last_commit": "2026-12-28",
       "latest_release": null,
@@ -9004,6 +9029,88 @@
       "group": "newly-released"
     },
     {
+      "id": "chethandvg-psychoacoustics",
+      "name": "chethandvg/psychoacoustics",
+      "full_name": "Psychoacoustics: missing fundamental, binaural constraints and equal-loudness compensation",
+      "repository": "https://github.com/chethandvg/psychoacoustics",
+      "languages": [
+        "Rust",
+        "Python",
+        "JavaScript"
+      ],
+      "kind": "library",
+      "language_note": "One Rust crate, with Python bindings built with PyO3 and a WebAssembly build for JavaScript (browser and Node). The function names are the same in the three languages. No package is published yet; in a clone, `python -m pip install ./bindings/python` installs the Python package and needs Rust.",
+      "standing": "newly-released",
+      "standing_note": "First published on GitHub on 2027-01-01; not yet released as a package.",
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "license_note": "PolyForm Noncommercial License 1.0.0: free for non-commercial use (personal use, research, education, charities and public institutions); commercial use is described in [COMMERCIAL.md](https://github.com/chethandvg/psychoacoustics/blob/main/COMMERCIAL.md).",
+      "maintainers": [
+        "Chethan Dandebala Venkatarama"
+      ],
+      "summary": "Rust library with Python and WebAssembly bindings that answers questions about what people hear, written for music software and sound generation. Its in-scope part is the ISO 226:2023 equal-loudness contours, with loudness levels, the threshold of hearing and a loudness compensation for playback at another level.",
+      "ai_assistance": "not-stated",
+      "notes": [
+        "The README says it is not released yet (January 2027): the crates.io, PyPI and npm packages it names are not published so far. The repository's first commit is of 2027-01-01.",
+        "Its other functions are outside the list: roughness, chord roughness and dissonance curves use Sethares' model, a music dissonance model; pitch of missing fundamentals, binaural-beat checks, tone-on-tone masking, just noticeable differences, frequency scales, A- and C-weighting and the phon-to-sone conversion are not metrics the list tracks.",
+        "Works on partials given as frequencies and levels at the listener's ears; the README says the library does not analyse recordings.",
+        "Each claim is listed with how it is known (proved, tested, referenced or assumed) in [claims.yaml](https://github.com/chethandvg/psychoacoustics/blob/main/claims.yaml)."
+      ],
+      "caveats": [
+        "Very new (first published on 2027-01-01) and not yet seen to be widely used in the community."
+      ],
+      "cite": {
+        "cff": "https://github.com/chethandvg/psychoacoustics/blob/main/CITATION.cff",
+        "text": "The README asks users to cite it from its CITATION.cff file, and to cite the studies behind its numbers too."
+      },
+      "implements": [
+        {
+          "metric": "equal-loudness-contours",
+          "reference": "iso-226-2023",
+          "functions": [
+            "phon_to_spl",
+            "spl_to_phon",
+            "equal_loudness_contour",
+            "hearing_threshold_db",
+            "loudness_compensation",
+            "loudness_compensation_at"
+          ],
+          "scope": "20 to 90 phon (80 above 4 kHz), 20 Hz to 12.5 kHz",
+          "status": "unreleased",
+          "validation": "standard-data",
+          "validation_scope": "23 table values, taken from phonometry's tests",
+          "validation_details": [
+            "Tests check 23 values of Tables B.1 and B.2 of ISO 226:2023 (20 Hz to 12.5 kHz, 20 to 90 phon) within 0.051 dB or phon, the rounding of the tables. The project took these values from the tests of phonometry, which cite the tables, because Annex B is not openly readable.",
+            "The 29 rows of parameters come from the openly readable preview of the standard; the project says that they agree with those of phonometry and jericho-falls.",
+            "The Rust, Python and WebAssembly builds are checked against the same golden vectors, computed from the same formulas in 40-digit arithmetic by a script that never calls the library (within 1e-10)."
+          ],
+          "conventions": [
+            "Between the 29 frequencies of the standard, which gives no rule there, the three parameters are interpolated on straight lines over the logarithm of the frequency. The project reports that a cubic spline through the same table gives levels up to 1.1 dB different from 20 to 80 phon, most near 11 kHz.",
+            "The limit of 80 phon begins right above 4000 Hz; levels outside 20 to 90 phon are an error, and `loudness_compensation` leaves the bands above 4000 Hz empty when a level is above 80 phon."
+          ]
+        }
+      ],
+      "sources": [
+        "https://github.com/chethandvg/psychoacoustics",
+        "https://github.com/chethandvg/psychoacoustics/blob/main/README.md",
+        "https://github.com/chethandvg/psychoacoustics/blob/main/src/loudness.rs",
+        "https://github.com/chethandvg/psychoacoustics/blob/main/claims.yaml",
+        "https://github.com/chethandvg/psychoacoustics/blob/main/vectors/README.md",
+        "https://github.com/chethandvg/psychoacoustics/blob/main/vectors/published.json",
+        "https://github.com/chethandvg/psychoacoustics/blob/main/LICENSE",
+        "https://github.com/chethandvg/psychoacoustics/blob/main/COMMERCIAL.md",
+        "https://github.com/chethandvg/psychoacoustics/blob/main/CITATION.cff"
+      ],
+      "checked": "2027-01-01",
+      "url": "https://zhenxianli.github.io/LISQM/projects/chethandvg-psychoacoustics.html",
+      "last_commit": null,
+      "latest_release": null,
+      "prerelease": null,
+      "activity": "unknown",
+      "archived": false,
+      "stars": null,
+      "group": "newly-released"
+    },
+    {
       "id": "pysqat",
       "name": "pySQAT",
       "repository": "https://github.com/PALILA-TUDelft/pySQAT",
@@ -10560,6 +10667,11 @@
     }
   ],
   "updates": [
+    {
+      "date": "2027-01-01",
+      "title": "Version 0.7.10: refmap-psychoacoustics fixes and chethandvg/psychoacoustics added",
+      "body": "- refmap-psychoacoustics checked again: the entry notes a December 2026 fix to its aural-detectability code and a new output of its psychoacoustic annoyance function.\n- Added chethandvg/psychoacoustics, a new Rust library with Python and WebAssembly bindings that computes the ISO 226:2023 equal-loudness contours (not yet released as a package).\n"
+    },
     {
       "date": "2026-12-30",
       "title": "Version 0.7.9: phonometry 4.2.0, the differences only",

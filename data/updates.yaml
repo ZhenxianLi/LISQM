@@ -1,6 +1,12 @@
 # Dated notes shown on the Updates page, in the Atom feed and in CHANGELOG.md. Newest first.
 # Body: Markdown paragraphs and "- " bullet lists. See data/SCHEMA.md.
 
+- date: 2027-01-01
+  title: "Version 0.7.10: refmap-psychoacoustics fixes and chethandvg/psychoacoustics added"
+  body: |
+    - refmap-psychoacoustics checked again: the entry notes a December 2026 fix to its aural-detectability code and a new output of its psychoacoustic annoyance function.
+    - Added chethandvg/psychoacoustics, a new Rust library with Python and WebAssembly bindings that computes the ISO 226:2023 equal-loudness contours (not yet released as a package).
+
 - date: 2026-12-30
   title: "Version 0.7.9: phonometry 4.2.0, the differences only"
   body: |

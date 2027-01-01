@@ -1,0 +1,81 @@
+id: chethandvg-psychoacoustics
+name: chethandvg/psychoacoustics
+full_name: "Psychoacoustics: missing fundamental, binaural constraints and equal-loudness compensation"
+repository: https://github.com/chethandvg/psychoacoustics
+languages: [Rust, Python, JavaScript]
+kind: library
+language_note: >-
+  One Rust crate, with Python bindings built with PyO3 and a WebAssembly build for JavaScript (browser and Node). The
+  function names are the same in the three languages. No package is published yet; in a clone,
+  `python -m pip install ./bindings/python` installs the Python package and needs Rust.
+standing: newly-released
+standing_note: First published on GitHub on 2027-01-01; not yet released as a package.
+license: PolyForm-Noncommercial-1.0.0
+license_note: >-
+  PolyForm Noncommercial License 1.0.0: free for non-commercial use (personal use, research, education, charities and
+  public institutions); commercial use is described in
+  [COMMERCIAL.md](https://github.com/chethandvg/psychoacoustics/blob/main/COMMERCIAL.md).
+maintainers: [Chethan Dandebala Venkatarama]
+summary: >-
+  Rust library with Python and WebAssembly bindings that answers questions about what people hear, written for music
+  software and sound generation. Its in-scope part is the ISO 226:2023 equal-loudness contours, with loudness levels,
+  the threshold of hearing and a loudness compensation for playback at another level.
+ai_assistance: not-stated
+notes:
+  - >-
+    The README says it is not released yet (January 2027): the crates.io, PyPI and npm packages it names are not
+    published so far. The repository's first commit is of 2027-01-01.
+  - >-
+    Its other functions are outside the list: roughness, chord roughness and dissonance curves use Sethares' model,
+    a music dissonance model; pitch of missing fundamentals, binaural-beat checks, tone-on-tone masking, just
+    noticeable differences, frequency scales, A- and C-weighting and the phon-to-sone conversion are not metrics the
+    list tracks.
+  - >-
+    Works on partials given as frequencies and levels at the listener's ears; the README says the library does not
+    analyse recordings.
+  - >-
+    Each claim is listed with how it is known (proved, tested, referenced or assumed) in
+    [claims.yaml](https://github.com/chethandvg/psychoacoustics/blob/main/claims.yaml).
+caveats:
+  - Very new (first published on 2027-01-01) and not yet seen to be widely used in the community.
+cite:
+  cff: https://github.com/chethandvg/psychoacoustics/blob/main/CITATION.cff
+  text: The README asks users to cite it from its CITATION.cff file, and to cite the studies behind its numbers too.
+implements:
+  - metric: equal-loudness-contours
+    reference: iso-226-2023
+    functions: [phon_to_spl, spl_to_phon, equal_loudness_contour, hearing_threshold_db, loudness_compensation, loudness_compensation_at]
+    scope: 20 to 90 phon (80 above 4 kHz), 20 Hz to 12.5 kHz
+    status: unreleased
+    validation: standard-data
+    validation_scope: 23 table values, taken from phonometry's tests
+    validation_details:
+      - >-
+        Tests check 23 values of Tables B.1 and B.2 of ISO 226:2023 (20 Hz to 12.5 kHz, 20 to 90 phon) within 0.051 dB
+        or phon, the rounding of the tables. The project took these values from the tests of phonometry, which cite
+        the tables, because Annex B is not openly readable.
+      - >-
+        The 29 rows of parameters come from the openly readable preview of the standard; the project says that they
+        agree with those of phonometry and jericho-falls.
+      - >-
+        The Rust, Python and WebAssembly builds are checked against the same golden vectors, computed from the same
+        formulas in 40-digit arithmetic by a script that never calls the library (within 1e-10).
+    conventions:
+      - >-
+        Between the 29 frequencies of the standard, which gives no rule there, the three parameters are interpolated
+        on straight lines over the logarithm of the frequency. The project reports that a cubic spline through the
+        same table gives levels up to 1.1 dB different from 20 to 80 phon, most near 11 kHz.
+      - >-
+        The limit of 80 phon begins right above 4000 Hz; levels outside 20 to 90 phon are an error, and
+        `loudness_compensation` leaves the bands above 4000 Hz empty when a level is above 80 phon.
+sources:
+  - https://github.com/chethandvg/psychoacoustics
+  - https://github.com/chethandvg/psychoacoustics/blob/main/README.md
+  - https://github.com/chethandvg/psychoacoustics/blob/main/src/loudness.rs
+  - https://github.com/chethandvg/psychoacoustics/blob/main/claims.yaml
+  - https://github.com/chethandvg/psychoacoustics/blob/main/vectors/README.md
+  - https://github.com/chethandvg/psychoacoustics/blob/main/vectors/published.json
+  - https://github.com/chethandvg/psychoacoustics/blob/main/LICENSE
+  - https://github.com/chethandvg/psychoacoustics/blob/main/COMMERCIAL.md
+  - https://github.com/chethandvg/psychoacoustics/blob/main/CITATION.cff
+checked: 2027-01-01

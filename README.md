@@ -20,7 +20,7 @@ Developed by Zhenxian LI with assistance from Claude Code.
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 
 <!-- BEGIN GENERATED: stats -->
-Data as of 2027-01-01: 22 metrics, 43 projects, languages: C, C#, C++, Julia, MATLAB, Octave, Pure Data, Python, Rust.
+Data as of 2027-01-01: 22 metrics, 44 projects, languages: C, C#, C++, JavaScript, Julia, MATLAB, Octave, Pure Data, Python, Rust.
 <!-- END GENERATED: stats -->
 
 ## Why this list exists
@@ -77,7 +77,7 @@ has its own page on the website with the full edition history, function names an
 | Tonality | [Tonal audibility of wind turbines (IEC 61400-11)](https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iec-61400-11.html) | IEC 61400-11:2012+AMD1:2018 | Python: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (newly released) |
 | Impulsiveness | [Impulse prominence](https://zhenxianli.github.io/LISQM/metrics/impulsiveness.html) | ISO/PAS 1996-3:2022 | Python: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (newly released) · earlier or related: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (NT ACOU 112) |
 | Psychoacoustic annoyance | [Psychoacoustic annoyance](https://zhenxianli.github.io/LISQM/metrics/psychoacoustic-annoyance.html) | Widmann (1992), Zwicker & Fastl (1999), More (2010), and Di et al. (2016) | Python: [PySQA Web](https://zhenxianli.github.io/LISQM/projects/pysqa-web.html) (newly released), [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (newly released), [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) (developing), [PsychoacousticParametersMeasurer](https://zhenxianli.github.io/LISQM/projects/psychoacoustic-parameters-measurer.html) (legacy) · MATLAB: **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)**, [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (also Python) · Julia: [PsychoacousticMetrics.jl](https://zhenxianli.github.io/LISQM/projects/psychoacousticmetrics-jl.html) (newly released) |
-| Related quantities | [Equal-loudness contours](https://zhenxianli.github.io/LISQM/metrics/equal-loudness-contours.html) | ISO 226:2023 | Python: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (newly released) · earlier or related: **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (ISO 226:2003), [PSYCHO](https://zhenxianli.github.io/LISQM/projects/pd-psycho.html) (ISO 226:2003), [PyDSM](https://zhenxianli.github.io/LISQM/projects/pydsm.html) (ISO 226:2003), [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.html) (ISO 226:2003), [IoSR Matlab Toolbox](https://zhenxianli.github.io/LISQM/projects/iosr-matlab-toolbox.html) (ISO 226:2003) |
+| Related quantities | [Equal-loudness contours](https://zhenxianli.github.io/LISQM/metrics/equal-loudness-contours.html) | ISO 226:2023 | Python: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (newly released) · Rust: [chethandvg/psychoacoustics](https://zhenxianli.github.io/LISQM/projects/chethandvg-psychoacoustics.html) (newly released; also Python, JavaScript; unreleased) · earlier or related: **[MoSQITo](https://zhenxianli.github.io/LISQM/projects/mosqito.html)** (ISO 226:2003), [PSYCHO](https://zhenxianli.github.io/LISQM/projects/pd-psycho.html) (ISO 226:2003), [PyDSM](https://zhenxianli.github.io/LISQM/projects/pydsm.html) (ISO 226:2003), [Mosqito.NET](https://zhenxianli.github.io/LISQM/projects/mosqito-net.html) (ISO 226:2003), [IoSR Matlab Toolbox](https://zhenxianli.github.io/LISQM/projects/iosr-matlab-toolbox.html) (ISO 226:2003) |
 | Related quantities | [Perceived noise level and EPNL](https://zhenxianli.github.io/LISQM/metrics/epnl.html) | ICAO Annex 16, Vol. I and 14 CFR Part 36 | Python: [phonometry](https://zhenxianli.github.io/LISQM/projects/phonometry.html) (newly released), [pySQAT](https://zhenxianli.github.io/LISQM/projects/pysqat.html) (developing), [SUAVE](https://zhenxianli.github.io/LISQM/projects/suave.html) (legacy) · MATLAB: **[SQAT](https://zhenxianli.github.io/LISQM/projects/sqat.html)** |
 | Related quantities | [Aural detectability](https://zhenxianli.github.io/LISQM/metrics/aural-detectability.html) | Fidell et al. (1974) | MATLAB: [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (also Python) · earlier or related: [refmap-psychoacoustics](https://zhenxianli.github.io/LISQM/projects/refmap-psychoacoustics.html) (Rizzi et al. (2025)) |
 <!-- END GENERATED: overview -->
@@ -128,7 +128,7 @@ Which languages have an implementation of each metric.
 | [Tonal audibility of wind turbines (IEC 61400-11)](https://zhenxianli.github.io/LISQM/metrics/tonal-audibility-iec-61400-11.html) | ◐ | — | — | — | — | — |
 | [Impulse prominence](https://zhenxianli.github.io/LISQM/metrics/impulsiveness.html) | ◐ | — | — | — | — | — |
 | [Psychoacoustic annoyance](https://zhenxianli.github.io/LISQM/metrics/psychoacoustic-annoyance.html) | ● | ● | — | — | ◐ | — |
-| [Equal-loudness contours](https://zhenxianli.github.io/LISQM/metrics/equal-loudness-contours.html) | ◐ | ○ | ○ | — | — | ○ |
+| [Equal-loudness contours](https://zhenxianli.github.io/LISQM/metrics/equal-loudness-contours.html) | ◐ | ○ | ○ | ○ | — | ○ |
 | [Perceived noise level and EPNL](https://zhenxianli.github.io/LISQM/metrics/epnl.html) | ● | ● | — | ○ | — | — |
 | [Aural detectability](https://zhenxianli.github.io/LISQM/metrics/aural-detectability.html) | ● | ● | — | — | — | — |
 
@@ -165,6 +165,7 @@ Which languages have an implementation of each metric.
 | [SoundPalette](https://github.com/onyx-prismantium/soundpalette) | newly released, not yet seen to be widely used | C++ | FSL-1.1-Apache-2.0 | v0.8.0 (2026-09) | 2026-09-27 | active |
 | [torch_amt](https://github.com/StefanoGiacomelli/torch_amt) | newly released, not yet seen to be widely used | Python | GPL-3.0-or-later | 0.2.0 (2026-02) | 2026-03-19 | active |
 | [ZwickerLoudness.jl](https://github.com/slink/ZwickerLoudness.jl) | newly released, not yet seen to be widely used | Julia | MIT | v0.3.0 (2026-09) | 2026-09-02 | active |
+| [chethandvg/psychoacoustics](https://github.com/chethandvg/psychoacoustics) | newly released, not yet seen to be widely used | Rust, Python, JavaScript | PolyForm-Noncommercial-1.0.0 | no release | unknown | unknown |
 | [pySQAT](https://github.com/PALILA-TUDelft/pySQAT) | developing | Python | none | no release | 2026-06-27 | active |
 | [LoudnessModel](https://github.com/MalcolmSlaney/LoudnessModel) | developing | Python | BSD-2-Clause | no release | 2025-03-20 | inactive since 2025-03 |
 | [deeuu/loudness](https://github.com/deeuu/loudness) | legacy, no commit since 2019-08 | C++, Python | GPL-3.0-or-later | no release | 2019-08-08 | inactive since 2019-08 |
